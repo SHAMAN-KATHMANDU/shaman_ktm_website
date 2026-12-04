@@ -33,12 +33,12 @@ export const BANNED_WORDS = [
   "premium",
   "exquisite",
   "stunning",
-  "vibes",
+  "vibes?",
   "good energy",
 ] as const;
 
 const PROMISE_RE =
-  /\b(heals?|cures?|protects? you|brings? wealth|guarantee[ds]?)\b/i;
+  /\b(heals?|healing (?:powers?|properties)|cures?|protects? (?:you|the wearer|the owner)|brings? wealth|guarantee[ds]?)\b/i;
 const ENERGY_WORDS =
   /\b(energy|energies|calm|calming|aura|vibration|vibrations|chakras?|grounding|balance[sd]?|harmony|spirit|spiritual|soothing)\b/i;
 const EMOJI_RE = /[\p{Emoji_Presentation}\u{1F000}-\u{1FAFF}☀-➿️]/u;
@@ -100,7 +100,7 @@ function checkName(name: string, out: CheckFailure[]) {
     fail("Name has a size or weight; sizes go in dimensions.");
   if (/\b[A-Za-z]{1,5}-?\d{2,}\b|\b\d+[A-Za-z]{1,3}-\d+\b/.test(n))
     fail("Name has a code.");
-  if (/["“”‘’]|(^|\s)'|'(\s|$)/.test(n)) fail("Name has quotation marks.");
+  if (/["“”]|(^|\s)['‘]|['’](\s|$)/.test(n)) fail("Name has quotation marks.");
   if (/[()[\]{}<>]/.test(n)) fail("Name has brackets.");
   const lower = n.split(/[\s,]+/).filter((w) => /^\p{Ll}/u.test(w) && !SMALL_WORDS.has(w));
   if (lower.length) fail(`Name is not Title Case: ${lower.join(", ")}.`);
@@ -134,7 +134,7 @@ export function checkListing(input: ListingInput): CheckFailure[] {
   }
 
   // Banned words, punctuation, emoji, questions, promises.
-  const haystack = [description, input.seoTitle, input.seoDescription]
+  const haystack = [input.name, description, input.seoTitle, input.seoDescription]
     .filter(Boolean)
     .join("\n");
   for (const w of BANNED_WORDS)
@@ -143,7 +143,7 @@ export function checkListing(input: ListingInput): CheckFailure[] {
   if (/!/.test(haystack)) add("punctuation", "Exclamation mark found.");
   if (/\?/.test(haystack)) add("punctuation", "Question to the reader found.");
   if (EMOJI_RE.test(`${input.name}\n${haystack}`)) add("emoji", "Emoji found.");
-  const promise = PROMISE_RE.exec(prose);
+  const promise = PROMISE_RE.exec(`${prose}\n${input.seoDescription ?? ""}`);
   if (promise) add("promise", `Promise word: "${promise[0]}".`);
 
   // At most one energy sentence (prose only).
@@ -151,7 +151,8 @@ export function checkListing(input: ListingInput): CheckFailure[] {
   if (energy.length > 1)
     add("energy", `${energy.length} energy sentences; at most one.`);
 
-  // Details block: only the five labels, each once, in order.
+  // Details block: present, only the five labels, each once, in order.
+  if (details.length === 0) add("details", "No details block; at least a Material line is needed.");
   const seen: number[] = [];
   for (const d of details) {
     const idx = DETAIL_LABELS.findIndex((l) => l.toLowerCase() === d.label.toLowerCase());
@@ -176,6 +177,9 @@ export function checkListing(input: ListingInput): CheckFailure[] {
     for (const v of vals)
       if (!elementOk(v)) add("element", `Element "${v}" is not one of the six.`);
     if (vals.length > 2) add("element", "More than two elements.");
+    const slugs = new Set((input.elementSlugs ?? []).map((x) => x.toLowerCase()));
+    if (input.elementSlugs && vals.some((v) => !slugs.has(v.toLowerCase())))
+      add("element", "Element line does not match the element slugs.");
   }
 
   // SEO lengths (9.11 / brand voice section 11).

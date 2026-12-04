@@ -105,6 +105,31 @@ describe("brand voice checker: description", () => {
   });
 });
 
+describe("brand voice checker: fix round", () => {
+  it("flags a missing details block", () => {
+    expect(withDesc("Three small natural shells threaded on a coloured woven cord. It is light on the wrist and easy to stack with other bracelets. Choose the cord colour at checkout.")).toContain("details");
+  });
+  it("checks the name for banned words and punctuation", () => {
+    expect(withName("Premium Singing Bowl, Bronze")).toContain("banned-word");
+    expect(withName("Luxury Bowl, Brass")).toContain("banned-word");
+    expect(withName("Singing Bowl, Bronze!")).toContain("punctuation");
+    expect(withName("Singing Bowl, Bronze?")).toContain("punctuation");
+  });
+  it("flags more promise wording, also in the SEO description", () => {
+    const ok = BRACELET.description;
+    expect(withDesc(`It has healing powers. ${ok}`)).toContain("promise");
+    expect(withDesc(`It protects the wearer. ${ok}`)).toContain("promise");
+    expect(withDesc(`Good vibe. ${ok}`)).toContain("banned-word");
+    expect(rules({ ...BRACELET, seoDescription: "Heals and calms." })).toContain("promise");
+  });
+  it("cross-checks the Element line with the slugs", () => {
+    expect(rules({ ...BRACELET, elementSlugs: ["metal"] })).toContain("element");
+  });
+  it("accepts a curly apostrophe in the name", () => {
+    expect(withName("Buddha’s Hand Bowl, Brass")).not.toContain("name");
+  });
+});
+
 describe("brand voice checker: details, element, SEO, tags", () => {
   it("rejects the old Energy line and unknown labels", () => {
     expect(rules({ ...BRACELET, description: BRACELET.description + "\n- Energy: Calm · Clarity · Focus" })).toContain("details");
