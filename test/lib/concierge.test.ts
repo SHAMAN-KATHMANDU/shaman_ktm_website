@@ -30,7 +30,7 @@ describe("concierge message", () => {
   });
 
   it("uses the enquiry wording when there is no price to show", () => {
-    expect(buildConciergeMessage({ ...base, price: "enquiry" })).toContain("Price: price on enquiry");
+    expect(buildConciergeMessage({ ...base, price: "enquiry" })).toContain("Price: on enquiry");
   });
 
   it("adds the SKU line only when one is passed (unique), and the showroom only when chosen", () => {

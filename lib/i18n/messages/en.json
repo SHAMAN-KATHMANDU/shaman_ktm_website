@@ -71,7 +71,7 @@
     "msgViewing": "Hello, I would like to book a private viewing of: {name}",
     "msgDelivery": "Hello, I would like delivery and placement in the valley for: {name}",
     "msgPrice": "Price: {price}",
-    "msgPriceOnEnquiry": "price on enquiry",
+    "msgPriceOnEnquiry": "on enquiry",
     "msgSku": "SKU: {sku}",
     "msgShowroom": "Preferred showroom: {name}"
   },

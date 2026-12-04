@@ -201,7 +201,7 @@ export function ProductActions({
           <select
             value={showroomKey}
             onChange={(e) => chooseShowroom(e.target.value)}
-            className="w-full border border-line bg-ground px-3 py-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="select-flat w-full border border-line bg-ground px-3 py-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <option value="">{p.reserveShowroomAny}</option>
             {concierge.showrooms.map((r) => (
@@ -218,7 +218,7 @@ export function ProductActions({
             key={id}
             type="button"
             onClick={() => setPanel(id)}
-            className="py-1 text-left text-accent underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 py-2.5 text-left text-accent underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {id === "viewing" ? p.viewingLink : p.deliveryLink}
           </button>

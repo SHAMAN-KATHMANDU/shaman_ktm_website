@@ -17,8 +17,13 @@ export function onlineUnits(p: {
 
 export const canBuyOnline = (units: number | null): boolean => units !== null && units > 0;
 
-/** Product level: any active variation with Online stock, else the product count. */
-export function productReady(stockQuantity: number | null | undefined, variationStocks: number[]): boolean {
+/** Product level: any active variation with Online stock, else the product count. A price-on-enquiry piece is never bought online. */
+export function productReady(
+  stockQuantity: number | null | undefined,
+  variationStocks: number[],
+  priceOnEnquiry = false,
+): boolean {
+  if (priceOnEnquiry) return false;
   return variationStocks.length > 0
     ? variationStocks.some((s) => canBuyOnline(onlineUnits({ hasVariations: true, variationStock: s })))
     : canBuyOnline(onlineUnits({ hasVariations: false, stockQuantity }));

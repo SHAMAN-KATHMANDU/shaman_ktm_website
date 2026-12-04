@@ -94,6 +94,7 @@ export async function listCatalogue(
       ready: productReady(
         r.stockQuantity,
         r.variations.map((v) => onlineStockOf(v)),
+        r.priceOnEnquiry,
       ),
       elementSlugs: r.elementSlugs,
       categorySlug: r.category?.slug ?? "",

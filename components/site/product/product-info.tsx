@@ -118,8 +118,14 @@ export function ProductInfo({
   // Show a selector when there's a text option to pick or image-only variants.
   const hasOptions = groups.length > 0 || imageOnlyVariants.length > 1;
 
+  // Open on the first option checkout would accept, so a piece listed as
+  // "Ready to ship" does not open on a sold-out colour.
   const [selectedId, setSelectedId] = useState<string | undefined>(
-    variations[0]?.id,
+    (
+      variations.find((v) =>
+        canBuyOnline(onlineUnits({ hasVariations: true, variationStock: v.stock })),
+      ) ?? variations[0]
+    )?.id,
   );
   const selectedVariant =
     variations.find((v) => v.id === selectedId) ?? variations[0];

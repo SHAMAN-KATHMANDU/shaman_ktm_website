@@ -26,5 +26,6 @@ describe("online buying rule (checkout's own)", () => {
     expect(productReady(0, [])).toBe(false);
     expect(productReady(50, [0, 0])).toBe(false);
     expect(productReady(null, [0, 4])).toBe(true);
+    expect(productReady(3, [], true)).toBe(false); // price on enquiry: reserved, not bought
   });
 });

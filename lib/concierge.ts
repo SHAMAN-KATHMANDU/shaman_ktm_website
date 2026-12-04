@@ -1,3 +1,5 @@
+import { formatNpr } from "@/lib/format";
+
 // WhatsApp messages and numbers for "Reserve this piece" and the two concierge
 // panels (WP-06; D-63, D-65, D-107, D-108). Pure, so it is unit tested.
 
@@ -32,7 +34,7 @@ export function buildConciergeMessage(i: ConciergeMessageInput): string {
       ? null
       : i.price === "enquiry"
         ? l.priceOnEnquiry
-        : `NPR ${Math.round(i.price).toLocaleString("en-IN")}`;
+        : formatNpr(i.price);
   return [
     l.greeting.replace("{name}", i.name),
     i.url,
