@@ -327,8 +327,9 @@ export default function BlogEditorPage({ params }: { params: Promise<{ id: strin
                           : "The web address: /stories/<address>. It follows the title until you publish."
                       }
                     >
-                      {/* A live post keeps its address when retitled: the link source stays its saved title. */}
+                      {/* A live post keeps its address when retitled: the link source stays its saved title; the key remounts the field after a save so it restarts unlinked from the new title. */}
                       <SlugInput
+                        key={lastSavedAt?.getTime() ?? 0}
                         value={state.slug}
                         source={base.status === "draft" ? state.title : base.title}
                         onChange={(v) => patch({ slug: v })}
@@ -427,7 +428,7 @@ export default function BlogEditorPage({ params }: { params: Promise<{ id: strin
                   </Field>
                 </FieldGrid>
                 <div className="mt-4">
-                  <Field label="Tags" hint="Existing tags are suggested as you type, so spelling stays the same.">
+                  <Field label="Tags" hint="Tap an existing tag to add it, so spelling stays the same.">
                     <TagInput value={state.tags} onChange={(tags) => patch({ tags })} suggestions={knownTags} />
                   </Field>
                 </div>
