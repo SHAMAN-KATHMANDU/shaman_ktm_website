@@ -2,7 +2,7 @@
 // Product JSON-LD never says InStock for a piece that only offers Reserve.
 
 import { describe, expect, it } from "vitest";
-import { productSeoDescription, seoTitleFor } from "@/lib/seo";
+import { buildMetadata, fitSeoTitle, productSeoDescription, seoTitleFor } from "@/lib/seo";
 import { buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { organizationJsonLd, productJsonLd, showroomJsonLd } from "@/lib/structured-data";
 import {
@@ -21,6 +21,24 @@ describe("seoTitleFor (9.11: Name | Shaman Kathmandu, 60 at most)", () => {
     expect(t.length).toBeLessThanOrEqual(60);
     expect(t.endsWith(" | Shaman Kathmandu")).toBe(true);
     expect(t).not.toMatch(/\|.*\|/);
+  });
+});
+
+describe("built titles and descriptions are cut to 9.11, typed CMS values are not", () => {
+  it("fitSeoTitle keeps the brand tail and cuts the name at a word", () => {
+    const t = fitSeoTitle("Sound Healing Session (Private) in Kathmandu | Shaman Kathmandu");
+    expect(t.length).toBeLessThanOrEqual(60);
+    expect(t.endsWith(" | Shaman Kathmandu")).toBe(true);
+    expect(fitSeoTitle("Short | Shaman Kathmandu")).toBe("Short | Shaman Kathmandu");
+  });
+  it("buildMetadata cuts a fallback, leaves a CMS value alone", () => {
+    const long = "Word ".repeat(40);
+    const built = buildMetadata({ fallbackTitle: `${long} | Shaman Kathmandu`, fallbackDescription: long, path: "/x" });
+    expect(String(built.title).length).toBeLessThanOrEqual(60);
+    expect(String(built.description).length).toBeLessThanOrEqual(155);
+    const typed = buildMetadata({ seoTitle: long, seoDescription: long, fallbackTitle: "x", path: "/x" });
+    expect(typed.title).toBe(long.trim());
+    expect(typed.description).toBe(long.trim());
   });
 });
 

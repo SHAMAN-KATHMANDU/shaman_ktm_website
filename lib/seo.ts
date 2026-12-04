@@ -16,6 +16,9 @@ import { absoluteUrl } from "@/lib/image";
 /** Brand image (singing bowl + mark) used when a page has no image of its own. */
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.jpg`;
 
+const SEO_TITLE_MAX = 60;
+const SEO_DESCRIPTION_MAX = 155;
+
 export interface SeoSource {
   seoTitle?: string | null;
   seoDescription?: string | null;
@@ -40,9 +43,14 @@ export interface SeoSource {
 }
 
 export function buildMetadata(s: SeoSource): Metadata {
-  const title = s.seoTitle?.trim() || s.fallbackTitle;
-  const description =
-    s.seoDescription?.trim() || s.fallbackDescription || undefined;
+  // A value typed into a CMS SEO field is used as typed; the ones built here fit 9.11.
+  const title = s.seoTitle?.trim() || fitSeoTitle(s.fallbackTitle);
+  const fallbackDescription = s.fallbackDescription
+    ? s.fallbackDescription.length > SEO_DESCRIPTION_MAX
+      ? metaDescription(s.fallbackDescription, SEO_DESCRIPTION_MAX)
+      : s.fallbackDescription
+    : undefined;
+  const description = s.seoDescription?.trim() || fallbackDescription;
   const canonical = s.canonicalUrl?.trim() || `${SITE_URL}${s.path}`;
   // Meta requires absolute https image URLs; stored thumbnails may be relative.
   // A page's openGraph replaces the layout's wholesale, so the brand default
@@ -135,12 +143,10 @@ export function fillSeo(copy: SeoCopy, name: string): SeoCopy {
 export const SITE_NAME = "Shaman Kathmandu";
 export const siteUrl = SITE_URL;
 
-const SEO_TITLE_MAX = 60;
-const SEO_DESCRIPTION_MAX = 155;
 
 /** Page or product title per brand voice 9.11: "Name | Shaman Kathmandu", 60 characters at most (a long name is cut at a word). */
-export function seoTitleFor(name: string): string {
-  const suffix = ` | ${SITE_NAME}`;
+export function seoTitleFor(name: string, brand: string = SITE_NAME): string {
+  const suffix = ` | ${brand}`;
   const room = SEO_TITLE_MAX - suffix.length;
   const clean = name.replace(/\s+/g, " ").trim();
   if (clean.length <= room) return `${clean}${suffix}`;
@@ -170,3 +176,11 @@ export function productSeoDescription(
 }
 
 const KATHMANDU = "Kathmandu";
+
+/** A built title cut to 60 characters: "{name} | Shaman Kathmandu" keeps its tail and the name is cut at a word. */
+export function fitSeoTitle(title: string): string {
+  if (title.length <= SEO_TITLE_MAX) return title;
+  const i = title.lastIndexOf(" | ");
+  if (i <= 0) return title.slice(0, SEO_TITLE_MAX).replace(/[\s,.;:—|-]+$/, "");
+  return seoTitleFor(title.slice(0, i), title.slice(i + 3));
+}

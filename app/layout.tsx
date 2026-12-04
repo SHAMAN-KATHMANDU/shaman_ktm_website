@@ -177,7 +177,10 @@ export default async function RootLayout({
                 dataLayer, gtag) are defined at once, so every event the page fires is
                 queued and sent when the library arrives. The libraries load on the
                 visitor's first touch, key press or scroll, or after 8 seconds (WP-12).
-                A visit that does neither in 8 seconds is not counted by either tool. */}
+                A visit that does neither in 8 seconds is not counted by either tool. The
+                loader also writes the _fbc cookie from a fbclid in the URL (the format Meta
+                documents), because the library used to do that on landing and checkout's
+                server-side events read it. */}
             <Script id="meta-pixel" strategy="afterInteractive">
               {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document);fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
             </Script>
@@ -191,10 +194,10 @@ export default async function RootLayout({
               />
             </noscript>
             <Script id="ga-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-ELKPQSLMPS');`}
+              {`window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-ELKPQSLMPS', {page_location: location.href, page_referrer: document.referrer});`}
             </Script>
             <Script id="trackers-loader" strategy="afterInteractive">
-              {`(function(){var d=false,ev=['pointerdown','keydown','scroll','touchstart'];function go(){if(d)return;d=true;ev.forEach(function(e){removeEventListener(e,go,true)});['https://connect.facebook.net/en_US/fbevents.js','https://www.googletagmanager.com/gtag/js?id=G-ELKPQSLMPS'].forEach(function(u){var s=document.createElement('script');s.async=true;s.src=u;document.head.appendChild(s)})}ev.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});setTimeout(go,8000)})();`}
+              {`(function(){var m=location.search.match(/[?&]fbclid=([^&]+)/);if(m&&!/(^|; )_fbc=/.test(document.cookie))document.cookie='_fbc=fb.1.'+Date.now()+'.'+m[1]+'; Max-Age=7776000; Path=/; SameSite=Lax';var d=false,ev=['pointerdown','keydown','scroll','touchstart'];function go(){if(d)return;d=true;ev.forEach(function(e){removeEventListener(e,go,true)});['https://connect.facebook.net/en_US/fbevents.js','https://www.googletagmanager.com/gtag/js?id=G-ELKPQSLMPS'].forEach(function(u){var s=document.createElement('script');s.async=true;s.src=u;document.head.appendChild(s)})}ev.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});setTimeout(go,8000)})();`}
             </Script>
             <PixelRouteEvents />
             <ClickTracking />
