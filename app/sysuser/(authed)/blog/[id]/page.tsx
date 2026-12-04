@@ -197,17 +197,7 @@ export default function BlogEditorPage({
     );
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        if (dirty) save();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, dirty]);
+  // ⌘S is handled by StickySaveBar (visible exactly when dirty).
 
   const remove = async () => {
     const ok = await confirm({

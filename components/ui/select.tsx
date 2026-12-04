@@ -1,9 +1,10 @@
 "use client";
 
-// Custom popover Select. NOT browser-default. Click to open, search to filter,
-// keyboard nav. Replaces every native <select>.
+// Custom popover Select / combobox. Rulebook: use it for 6+ options or loaded
+// data; it turns searchable automatically at 6+ options. For 2-5 options use
+// SegmentedControl instead.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 
 export interface SelectOption {
@@ -18,9 +19,13 @@ interface SelectProps {
   onChange: (next: string) => void;
   options: SelectOption[];
   placeholder?: string;
+  /** Defaults to true at 6+ options. */
   searchable?: boolean;
   emptyLabel?: string;
   disabled?: boolean;
+  /** Accessible name when there is no visible label wired to the trigger. */
+  "aria-label"?: string;
+  id?: string;
 }
 
 export function Select({
@@ -28,15 +33,19 @@ export function Select({
   onChange,
   options,
   placeholder = "Select…",
-  searchable = false,
-  emptyLabel = "— None —",
+  searchable,
+  emptyLabel = "No matches",
   disabled,
+  "aria-label": ariaLabel,
+  id,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [highlight, setHighlight] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  const isSearchable = searchable ?? options.length >= 6;
 
   const filtered = useMemo(() => {
     if (!search) return options;
@@ -44,75 +53,99 @@ export function Select({
     return options.filter(
       (o) =>
         o.label.toLowerCase().includes(q) ||
-        o.value.toLowerCase().includes(q),
+        o.value.toLowerCase().includes(q) ||
+        (o.description ?? "").toLowerCase().includes(q),
     );
   }, [search, options]);
 
   const selected = options.find((o) => o.value === value);
 
+  const close = (refocus = true) => {
+    setOpen(false);
+    setSearch("");
+    if (refocus) triggerRef.current?.focus();
+  };
+
+  const choose = (o: SelectOption) => {
+    onChange(o.value);
+    close();
+  };
+
   useEffect(() => {
     if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) close(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-      if (e.key === "ArrowDown") {
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  const openList = () => {
+    const i = options.findIndex((o) => o.value === value);
+    setHighlight(i >= 0 ? i : 0);
+    setOpen(true);
+  };
+
+  // Keys are handled on this component, not on window, so Escape here does not
+  // also close a Dialog or Drawer around it.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        setHighlight((h) => Math.min(filtered.length - 1, h + 1));
+        openList();
       }
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setHighlight((h) => Math.max(0, h - 1));
-      }
-      if (e.key === "Enter") {
-        const o = filtered[highlight];
-        if (o) {
-          onChange(o.value);
-          setOpen(false);
-          setSearch("");
-        }
-      }
-    };
-    window.addEventListener("mousedown", onClick);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("mousedown", onClick);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, filtered, highlight, onChange]);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlight((h) => Math.min(filtered.length - 1, h + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight((h) => Math.max(0, h - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const o = filtered[highlight];
+      if (o) choose(o);
+    } else if (e.key === "Tab") {
+      close(false);
+    }
+  };
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onKeyDown={onKeyDown}>
       <button
+        ref={triggerRef}
+        id={id}
         type="button"
         disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
-        className={`flex h-9 w-full items-center justify-between gap-2 border px-3 text-left text-sm text-ink transition ${
-          open
-            ? "border-metal"
-            : "border-line hover:border-metal/40"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-label={ariaLabel}
+        onClick={() => (open ? close(false) : openList())}
+        className={`flex h-9 w-full items-center justify-between gap-2 border px-3 text-left text-sm text-ink transition pointer-coarse:h-11 ${
+          open ? "border-metal" : "border-line hover:border-metal/40"
         } bg-bone ${disabled ? "opacity-50" : ""}`}
       >
-        <span className="flex flex-1 items-center gap-2 truncate">
+        <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
           {selected?.icon}
-          <span className={selected ? "" : "text-ink-soft"}>
+          <span className={`truncate ${selected ? "" : "text-ink-soft"}`}>
             {selected?.label ?? placeholder}
           </span>
         </span>
-        <ChevronDown size={14} className="text-ink-soft" />
+        <ChevronDown size={14} className="shrink-0 text-ink-soft" aria-hidden />
       </button>
 
       {open && (
-        <div
-          ref={listRef}
-          className="absolute z-50 mt-1 w-full overflow-hidden border border-line bg-bone shadow-card"
-        >
-          {searchable && (
+        <div className="absolute z-50 mt-1 w-full min-w-[12rem] overflow-hidden border border-line bg-bone shadow-card">
+          {isSearchable && (
             <div className="flex items-center gap-2 border-b border-line px-2 py-1.5">
-              <Search size={12} className="text-ink-soft" />
+              <Search size={12} className="text-ink-soft" aria-hidden />
               <input
                 autoFocus
                 value={search}
@@ -120,12 +153,14 @@ export function Select({
                   setSearch(e.target.value);
                   setHighlight(0);
                 }}
-                placeholder="Search…"
-                className="w-full bg-transparent text-sm text-ink focus:outline-none"
+                placeholder="Type to search…"
+                aria-label="Search options"
+                aria-controls={listId}
+                className="h-8 w-full bg-transparent text-sm text-ink focus:outline-none pointer-coarse:h-10"
               />
             </div>
           )}
-          <div className="max-h-72 overflow-y-auto py-1">
+          <div id={listId} role="listbox" className="max-h-72 overflow-y-auto py-1">
             {filtered.length === 0 && (
               <div className="px-3 py-2 text-xs text-ink-soft">{emptyLabel}</div>
             )}
@@ -136,13 +171,12 @@ export function Select({
                 <button
                   key={o.value}
                   type="button"
+                  role="option"
+                  aria-selected={active}
+                  tabIndex={-1}
                   onMouseEnter={() => setHighlight(i)}
-                  onClick={() => {
-                    onChange(o.value);
-                    setOpen(false);
-                    setSearch("");
-                  }}
-                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink transition ${
+                  onClick={() => choose(o)}
+                  className={`flex min-h-9 w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink transition pointer-coarse:min-h-11 ${
                     hl ? "bg-cream" : ""
                   }`}
                 >

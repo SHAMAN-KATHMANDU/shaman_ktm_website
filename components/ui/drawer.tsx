@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useId } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useOverlay } from "./use-overlay";
 
+// Record drawer. Rulebook: short create/edit (up to ~6 fields) and quick edits
+// of 1-3 fields, with the list still visible behind it. A right-hand panel from
+// 640px up; a bottom sheet on phones so the footer action sits in thumb reach.
 export function Drawer({
   open,
   onOpenChange,
@@ -21,44 +25,39 @@ export function Drawer({
   footer?: React.ReactNode;
   width?: "md" | "lg" | "xl";
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onOpenChange(false);
-    };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open, onOpenChange]);
+  const { panelRef, onKeyDown } = useOverlay(open, () => onOpenChange(false));
+  const titleId = useId();
 
   if (!open || typeof document === "undefined") return null;
 
   const w =
     width === "md"
-      ? "max-w-md"
+      ? "sm:max-w-md"
       : width === "xl"
-        ? "max-w-2xl"
-        : "max-w-lg";
+        ? "sm:max-w-2xl"
+        : "sm:max-w-lg";
 
   return createPortal(
-    <div className="fixed inset-0 z-[800]" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[800]" onKeyDown={onKeyDown}>
       <div
         className="absolute inset-0 bg-ink/55 backdrop-blur-sm"
         onClick={() => onOpenChange(false)}
         style={{ animation: "sk-fade-in 200ms ease-out both" }}
+        aria-hidden
       />
       <aside
-        className={`absolute right-0 top-0 flex h-full w-full ${w} flex-col border-l border-line bg-bone shadow-card`}
-        style={{ animation: "sk-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both" }}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
+        className={`sk-drawer-panel absolute inset-x-0 bottom-0 flex max-h-[92dvh] w-full flex-col border-t border-line bg-bone shadow-card outline-none sm:inset-x-auto sm:right-0 sm:top-0 sm:h-full sm:max-h-none ${w} sm:border-l sm:border-t-0`}
       >
         {(title || description) && (
           <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-            <div>
+            <div className="min-w-0">
               {title && (
-                <h2 className="font-display text-xl text-ink">
+                <h2 id={titleId} className="font-display text-xl text-ink">
                   {title}
                 </h2>
               )}
@@ -67,9 +66,11 @@ export function Drawer({
               )}
             </div>
             <button
+              type="button"
               onClick={() => onOpenChange(false)}
-              className="p-1 text-ink-soft hover:bg-cream hover:text-ink"
+              className="-m-1 inline-flex h-9 w-9 shrink-0 items-center justify-center text-ink-soft hover:bg-cream hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11"
               aria-label="Close"
+              title="Close"
             >
               <X size={18} />
             </button>
@@ -77,7 +78,10 @@ export function Drawer({
         )}
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
         {footer && (
-          <footer className="border-t border-line bg-surface p-4">
+          <footer
+            className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface p-4"
+            style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+          >
             {footer}
           </footer>
         )}

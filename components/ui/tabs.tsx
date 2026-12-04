@@ -1,6 +1,8 @@
 "use client";
 
 import { ReactNode, createContext, useContext, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 interface TabsCtx {
   value: string;
@@ -32,7 +34,9 @@ export function Tabs({
 export function TabList({ children }: { children: ReactNode }) {
   return (
     <div
-      className="-mx-4 flex flex-nowrap gap-0 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      // position:relative keeps visually-hidden children inside the scroller
+      // (otherwise they widen the whole page on phones).
+      className="relative flex max-w-full flex-nowrap gap-0 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       role="tablist"
     >
       {children}
@@ -58,7 +62,7 @@ export function Tab({
       role="tab"
       aria-selected={active}
       onClick={() => ctx.setValue(value)}
-      className={`relative -mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition ${
+      className={`relative -mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition pointer-coarse:min-h-11 ${
         active
           ? "text-ink"
           : "text-ink-soft hover:text-ink"
@@ -87,5 +91,44 @@ export function TabPanel({
     <div role="tabpanel" className="mt-6 space-y-6">
       {children}
     </div>
+  );
+}
+
+// Tabs whose views are separate routes (e.g. Blog: Posts / Categories / Tags).
+// Rulebook: views of one area are tabs, not extra sidebar entries.
+export function TabLinks({
+  tabs,
+  label,
+}: {
+  tabs: { href: string; label: string; exact?: boolean }[];
+  label: string;
+}) {
+  const pathname = usePathname();
+  // The longest matching href wins, so /blog does not also light up on /blog/tags.
+  const active = tabs
+    .filter((t) => (t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(t.href + "/")))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  return (
+    <nav
+      aria-label={label}
+      className="relative mb-6 flex max-w-full flex-nowrap overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {tabs.map((t) => {
+        const on = t.href === active;
+        return (
+          <Link
+            key={t.href}
+            href={t.href}
+            aria-current={on ? "page" : undefined}
+            className={`relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition pointer-coarse:min-h-11 ${
+              on ? "text-ink" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            {t.label}
+            {on && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-metal" />}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

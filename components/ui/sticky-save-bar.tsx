@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Button } from "./button";
 import { Kbd } from "./kbd";
 
@@ -16,10 +17,30 @@ export function StickySaveBar({
   onDiscard?: () => void;
   lastSavedAt?: Date | null;
 }) {
+  // ⌘S / Ctrl+S saves whenever the bar is showing, on every form page that
+  // uses it (the hint below used to promise this on pages that lacked it).
+  const latest = useRef({ visible, saving, onSave });
+  useEffect(() => {
+    latest.current = { visible, saving, onSave };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        const l = latest.current;
+        if (l.visible && !l.saving) l.onSave();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!visible) return null;
 
   return (
     <div
+      role="region"
+      aria-label="Unsaved changes"
       className="sticky bottom-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-metal-deep/95 px-3 py-2.5 text-bone shadow-card backdrop-blur sm:px-4 sm:py-3"
       style={{
         animation: "sk-slide-up 200ms ease-out both",

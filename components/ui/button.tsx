@@ -32,9 +32,10 @@ const VARIANT: Record<ButtonVariant, string> = {
     "border border-metal-deep text-metal-text hover:bg-metal-deep hover:text-bone",
 };
 
+// Touch screens get 44px targets (rulebook: touch).
 const SIZE: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-9 px-4 text-sm",
+  sm: "h-8 px-3 text-xs pointer-coarse:h-11",
+  md: "h-9 px-4 text-sm pointer-coarse:h-11",
   lg: "h-11 px-5 text-base",
 };
 
@@ -57,6 +58,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        type={rest.type ?? "button"}
         className={`inline-flex items-center justify-center gap-2 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT[variant]} ${SIZE[size]} ${className}`}
         {...rest}
       >
