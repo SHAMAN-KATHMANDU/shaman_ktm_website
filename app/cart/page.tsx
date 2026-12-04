@@ -94,10 +94,11 @@ function CartPageInner() {
               </div>
               <div className="text-right">
                 <p className="text-ink font-display tabular-nums">
-                  <PriceDual npr={item.priceAtAdd * item.quantity} className="justify-end" />
+                  <PriceDual npr={item.priceAtAdd * item.quantity} stacked usdClassName="font-sans text-small" />
                 </p>
                 <p className="text-xs text-ink-soft mb-3 tabular-nums">
-                  <PriceDual npr={item.priceAtAdd} className="justify-end" /> {t.cart.perUnit}
+                  <PriceDual npr={item.priceAtAdd} stacked />
+                  <span className="block">{t.cart.perUnit}</span>
                 </p>
                 <button
                   onClick={() => remove(item.productId, item.variationId)}

@@ -45,7 +45,7 @@ export function ServiceCard({
         </p>
         {service.pricePerSession && service.pricePerSession > 0 && (
           <p className="font-display text-lg text-ink tabular-nums mb-4">
-            <PriceDual npr={service.pricePerSession} />
+            <PriceDual npr={service.pricePerSession} usdClassName="font-sans text-small" />
           </p>
         )}
         <span className="text-accent text-sm">

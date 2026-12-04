@@ -14,23 +14,29 @@ interface Props {
   className?: string;
   /** Extra classes for the dollar figure, e.g. a smaller size beside a large price. */
   usdClassName?: string;
+  /** Dollars under the rupees, right-aligned: for narrow right-hand columns such as the cart. */
+  stacked?: boolean;
 }
 
 /** "NPR 60,000" with "approx. USD 410" beside it at the day's NRB rate (D-61, D-62). */
-export function PriceDual({ npr, usd, className = "", usdClassName = "" }: Props) {
+export function PriceDual({ npr, usd, className = "", usdClassName = "", stacked = false }: Props) {
   const { locale } = splitLocale(usePathname());
   const t = getDictionary(locale);
   const fx = useFx();
   const dollars = usd !== undefined ? usd : nprToUsd(npr, fx?.rate);
+  // A sub-dollar price would read "approx. USD 0": show the rupees alone.
+  const showUsd = dollars != null && Math.round(dollars) >= 1;
   return (
-    <span className={`inline-flex flex-wrap items-baseline gap-x-2 tabular-nums ${className}`}>
+    <span
+      className={`inline-flex tabular-nums ${stacked ? "flex-col items-end" : "flex-wrap items-baseline gap-x-2"} ${className}`}
+    >
       <span>{formatNpr(npr)}</span>
-      {dollars != null && (
+      {showUsd && (
         <span
           className={`text-mute ${usdClassName}`}
           title={fx ? t.product.fxNote.replace("{date}", fx.date).replace("{rate}", fx.rate.toFixed(2)) : undefined}
         >
-          {t.product.approxUsd.replace("{n}", Math.round(dollars).toLocaleString("en-US"))}
+          {t.product.approxUsd.replace("{n}", Math.round(dollars as number).toLocaleString("en-US"))}
         </span>
       )}
     </span>

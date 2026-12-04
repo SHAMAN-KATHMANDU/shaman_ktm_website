@@ -17,6 +17,7 @@ import {
 } from "@/lib/product-images";
 import { Badge } from "@/components/site/shared/badge";
 import { Button } from "@/components/site/shared/button";
+import { formatNpr } from "@/lib/format";
 import { buildEnquireUrl } from "@/lib/whatsapp";
 import { siteUrl } from "@/lib/site-url";
 import { splitLocale } from "@/lib/i18n/locale";
@@ -326,7 +327,7 @@ export function ProductInfo({
             />
             {product.compareAtPrice && (
               <span className="text-lg text-ink-soft line-through tabular-nums">
-                {product.currency} {product.compareAtPrice.toLocaleString()}
+                {formatNpr(product.compareAtPrice)}
               </span>
             )}
           </div>

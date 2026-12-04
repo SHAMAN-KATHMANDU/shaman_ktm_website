@@ -38,6 +38,15 @@ export const prismaFxStore: FxStore = {
   },
 };
 
+// NRB enters a day's rate a few seconds after Nepal midnight, so a row fetched before
+// 00:05 that still carries yesterday's date is not today's rate yet.
+function isFresh(row: FxRow, today: string): boolean {
+  if (nepalDay(row.fetchedAt) !== today) return false;
+  if (row.date === today) return true;
+  const nepal = new Date(row.fetchedAt.getTime() + (5 * 60 + 45) * 60_000);
+  return nepal.getUTCHours() * 60 + nepal.getUTCMinutes() >= 5;
+}
+
 /** Newest USD buying rate in NRB's answer (units are divided out). Throws when there is none. */
 export function parseNrbUsd(body: unknown): FxRateInfo {
   const payload = (body as { data?: { payload?: unknown } })?.data?.payload;
@@ -93,8 +102,9 @@ export async function refreshFxRate(
   lastAttempt = now.getTime();
   try {
     const latest = await store.latest();
-    if (latest && nepalDay(latest.fetchedAt) === today) {
+    if (latest && isFresh(latest, today)) {
       doneDay = today;
+      lastAttempt = 0; // a fresh check must not hold back tomorrow's first fetch
       return "fresh";
     }
     await store.save({ ...(await fetchNrbUsd(fetchFn, now)), fetchedAt: now });

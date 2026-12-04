@@ -191,7 +191,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <p className="label-eyebrow mb-3">{t.services.perSession}</p>
               <p className="font-display text-2xl text-ink tabular-nums mb-6 leading-snug">
                 {service.pricePerSession && service.pricePerSession > 0
-                  ? <PriceDual npr={service.pricePerSession} />
+                  ? <PriceDual npr={service.pricePerSession} usdClassName="font-sans text-small" />
                   : t.product.priceOnEnquiry}
               </p>
               <Button

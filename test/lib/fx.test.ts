@@ -108,6 +108,26 @@ describe("refreshFxRate", () => {
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
+  it("refetches when the stored row was fetched just before NRB published the day", async () => {
+    // 00:00:30 Nepal on 2026-12-05 = 2026-12-04T18:15:30Z: still yesterday's rate.
+    const early = new Date("2026-12-04T18:15:30Z");
+    const store = memoryStore({ rate: 147.39, date: "2026-12-04", fetchedAt: early });
+    const fetchFn = vi.fn(async () => ok(nrb("148.00", "2026-12-05")));
+    expect(await refreshFxRate({ store, fetchFn, now })).toBe("fetched");
+    // a row fetched later in the day with an older date counts as fresh (NRB had nothing newer)
+    resetFxThrottle();
+    const late = memoryStore({ rate: 147.39, date: "2026-12-04", fetchedAt: new Date("2026-12-05T02:00:00Z") });
+    expect(await refreshFxRate({ store: late, fetchFn, now })).toBe("fresh");
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("a fresh check late in the day does not block the first fetch after midnight", async () => {
+    const store = memoryStore({ rate: 147.39, date: "2026-12-05", fetchedAt: new Date("2026-12-05T10:00:00Z") });
+    const fetchFn = vi.fn(async () => ok(nrb("148.00", "2026-12-06")));
+    expect(await refreshFxRate({ store, fetchFn, now: new Date("2026-12-05T18:00:00Z") })).toBe("fresh");
+    expect(await refreshFxRate({ store, fetchFn, now: new Date("2026-12-05T18:30:00Z") })).toBe("fetched");
+  });
+
   it("reads null before any rate exists, and when the store throws", async () => {
     expect(await readFxRate(memoryStore())).toBeNull();
     expect(await readFxRate({ latest: async () => Promise.reject(new Error("db")), save: async () => {} })).toBeNull();
