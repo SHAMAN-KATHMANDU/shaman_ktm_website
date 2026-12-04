@@ -2,7 +2,7 @@
 
 // The three views of a signed-in account: orders, wishlist, password. They are
 // views of one area, so they are tabs (rulebook section 2), and they tell the
-// visitor where they are. Order detail keeps "Orders" lit.
+// visitor where they are. Order detail has no tabs: it has a way back to Orders.
 
 import { usePathname } from "next/navigation";
 import { TabLinks } from "@/components/ui/tabs";

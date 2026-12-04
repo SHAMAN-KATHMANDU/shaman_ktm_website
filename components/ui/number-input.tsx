@@ -65,6 +65,8 @@ export function NumberInput({
         id={id}
         aria-label={ariaLabel}
         type="number"
+        min={min}
+        max={max}
         // Phone number pads have no minus key: offer one only where negatives are allowed.
         inputMode={min === undefined || min < 0 ? "text" : step % 1 === 0 ? "numeric" : "decimal"}
         value={value ?? ""}

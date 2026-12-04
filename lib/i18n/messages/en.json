@@ -690,6 +690,7 @@
     "required": "Fill in this field.",
     "emailInvalid": "Enter an email address like name@example.com.",
     "phoneInvalid": "Enter a phone number with at least 10 digits.",
+    "phoneInvalidTrade": "Enter a phone number of 7 to 20 characters: digits, spaces, dashes or a leading +.",
     "passwordShort": "Use at least 8 characters.",
     "passwordMismatch": "The two passwords do not match.",
     "fixErrors": "Check the highlighted fields and try again.",

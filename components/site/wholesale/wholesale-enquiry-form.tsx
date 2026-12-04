@@ -8,7 +8,8 @@ import { Field, TextInput, Textarea } from "@/components/ui/field";
 import { NumberInput } from "@/components/ui/number-input";
 import { splitLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { isEmail, isPhone } from "@/lib/form-checks";
+import { isEmail } from "@/lib/form-checks";
+import { LEAD_PHONE_PATTERN } from "@/lib/crm/constants";
 import { storeAttributionIfNew, getStoredAttribution, formatAttributionForSubmission } from "@/lib/attribution";
 import { trackGenerateLead } from "@/lib/analytics";
 import { track as pixelTrack } from "@/lib/pixel";
@@ -51,7 +52,7 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
     if (!companyName.trim()) bad.company = f.forms.required;
     if (!contactName.trim()) bad.contact = f.forms.required;
     if (!whatsapp.trim()) bad.whatsapp = f.forms.required;
-    else if (!isPhone(whatsapp)) bad.whatsapp = f.forms.phoneInvalid;
+    else if (!LEAD_PHONE_PATTERN.test(whatsapp.trim())) bad.whatsapp = f.forms.phoneInvalidTrade; // same rule as the API
     if (email.trim() && !isEmail(email)) bad.email = f.forms.emailInvalid;
     setErrors(bad);
     const firstBad = (["company", "contact", "whatsapp", "email"] as const).find((k) => bad[k]);

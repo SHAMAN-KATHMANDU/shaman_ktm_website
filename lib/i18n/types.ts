@@ -96,6 +96,7 @@ export interface Messages {
     required: string;
     emailInvalid: string;
     phoneInvalid: string;
+    phoneInvalidTrade: string;
     passwordShort: string;
     passwordMismatch: string;
     fixErrors: string;

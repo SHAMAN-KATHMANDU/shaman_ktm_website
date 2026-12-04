@@ -36,7 +36,8 @@ export function StoriesFilter({ initialPosts, categories, locale: initialLocale 
         if (!cancelled) setPosts(res.posts);
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        // The first load only refreshes what the server already drew: keep it on failure.
+        if (!cancelled && (active !== undefined || attempt > 0)) setFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

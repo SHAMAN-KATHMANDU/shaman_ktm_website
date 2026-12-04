@@ -21,6 +21,7 @@ function ResetForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -50,6 +51,9 @@ function ResetForm() {
       });
       if (res.ok) {
         setSuccess(true);
+      } else if (res.status === 400) {
+        // The server refuses an expired or used link: send the visitor to ask for a new one.
+        setExpired(true);
       } else {
         setFormError(t.account.reset.failed);
       }
@@ -77,7 +81,7 @@ function ResetForm() {
 
   // A link opened without its user id or token cannot work: say so up front
   // and offer the way forward, instead of letting the visitor type a password first.
-  if (!userId || !token) {
+  if (!userId || !token || expired) {
     return (
       <section className="px-6 py-20 mx-auto max-w-[420px] text-center">
         <h1 className="font-display text-h1 text-ink mb-4">{t.account.reset.linkBroken}</h1>
