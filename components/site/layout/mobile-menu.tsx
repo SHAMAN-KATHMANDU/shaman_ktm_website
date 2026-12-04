@@ -36,6 +36,12 @@ export function MobileMenu({ open, onClose, nav, chrome }: Props) {
   const t = getDictionary(locale);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [shopOpen, setShopOpen] = useState(false);
+  // The effect below must not re-run (and re-grab focus) when the parent
+  // re-renders with a new onClose function, so it reads the latest one here.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -44,7 +50,7 @@ export function MobileMenu({ open, onClose, nav, chrome }: Props) {
     document.body.style.overflow = "hidden";
     dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
+      if (e.key === "Escape") return onCloseRef.current();
       if (e.key !== "Tab") return;
       const items = Array.from(
         dialogRef.current?.querySelectorAll<HTMLElement>("a[href], button") ?? [],
@@ -66,7 +72,7 @@ export function MobileMenu({ open, onClose, nav, chrome }: Props) {
       window.removeEventListener("keydown", onKey);
       opener?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

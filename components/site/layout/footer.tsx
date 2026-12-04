@@ -96,6 +96,7 @@ export function Footer({
               size="lg"
               href={localizeHref(nav.logoHref, locale)}
               label={t.nav.home}
+              ringClassName="focus-visible:outline-band-ink"
             />
             {pickLocalized(homeCopy, "footerTagline", locale) && (
               <p className="mt-4 max-w-sm text-small">

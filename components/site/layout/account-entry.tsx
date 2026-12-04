@@ -33,6 +33,9 @@ export function AccountLinks({
   const t = getDictionary(locale);
   const { user, hydrated, logout } = useAuth();
 
+  // CMS contract: clearing the label or href hides the entry, here and in the menu.
+  if (nav.headerLoginLabel === "" || nav.headerLoginHref === "") return null;
+
   if (hydrated && user) {
     const firstName = user.name.trim().split(/\s+/)[0] || t.nav.account;
     return (

@@ -12,18 +12,21 @@ export function Logo({
   size = "md",
   href = "/",
   label = "Shaman Kathmandu",
+  ringClassName = "focus-visible:outline-accent",
 }: {
   className?: string;
   size?: "sm" | "md" | "lg";
   href?: string;
   /** Accessible name of the link (the caller passes the localised one). */
   label?: string;
+  /** Focus-ring colour class: pine on the light ground, band-ink on the dark band. */
+  ringClassName?: string;
 }) {
   const px = SIZE_PX[size];
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 ${ringClassName} ${className}`}
       aria-label={label}
     >
       <Image
