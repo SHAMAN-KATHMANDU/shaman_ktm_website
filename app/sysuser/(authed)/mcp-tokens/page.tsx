@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { Menu } from "@/components/ui/menu";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
@@ -262,17 +261,25 @@ export default function AiConnectionsPage() {
       ? [
           {
             key: "actions",
-            header: "",
-            mobile: "badge",
+            header: "Actions",
+            mobile: "meta",
             align: "right",
-            width: "6rem",
-            render: (c: Conn) => {
-              const items = [
-                ...(c.rename ? [{ label: "Rename", icon: <Pencil size={14} />, onSelect: c.rename }] : []),
-                ...(c.revoke ? [{ label: "Revoke", icon: <Trash2 size={14} />, danger: true, onSelect: c.revoke }] : []),
-              ];
-              return <Menu items={items} />;
-            },
+            width: "12rem",
+            // Visible buttons, not a menu: an open menu inside a phone card was covered by the next card.
+            render: (c: Conn) => (
+              <div className="flex flex-wrap justify-end gap-2">
+                {c.rename && (
+                  <Button size="sm" variant="secondary" icon={<Pencil size={14} />} onClick={c.rename}>
+                    Rename
+                  </Button>
+                )}
+                {c.revoke && (
+                  <Button size="sm" variant="danger" icon={<Trash2 size={14} />} onClick={c.revoke}>
+                    Revoke
+                  </Button>
+                )}
+              </div>
+            ),
           } satisfies Column<Conn>,
         ]
       : []),
