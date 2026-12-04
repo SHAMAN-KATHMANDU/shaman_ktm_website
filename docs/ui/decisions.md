@@ -55,5 +55,10 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 - Implemented as one token block in `app/globals.css` scoped with `:root:has([data-admin-theme])` (the attribute sits on the `/sysuser` layout), so every page, dialog, drawer, menu and toast in the admin follows it and the storefront is untouched. Pages keep the same semantic classes (`bg-bone`, `text-ink`, `bg-metal-ink` …); only their values change.
 - Shared components were restyled once (field labels, table headers, page title, cards, tabs, segmented control, empty state, badges, sticky save bar, sidebar, bottom bar, menu sheet).
 - Contrast is AA: ink on white 12.3, secondary text 5.3, white on the primary blue 5.7, input outlines 3.4 (a new `line-strong` token, darker than Notion's own faint borders, so inputs stay visible).
-- Corners stay square. Notion rounds corners slightly, but square corners are a test-enforced owner rule for the whole repo (`AGENTS.md` rule 6); changing it is one token and one test, so it is left for the owner to decide.
+- Corners: the owner chose small Notion-like radii for the admin only (decision page, 2026-12-04, A-1): 4 px on controls, buttons, inputs and tags, 6 px on panels and popovers, 8 px on dialogs, a 12 px top edge on phone sheets. Set only in `:root:has([data-admin-theme])` rules in `app/globals.css` through `data-panel` / `data-popover` / `data-dialog` / `data-tag` / `data-control` hooks on the shared components; the storefront stays square. `AGENTS.md` rule 6 and `test/design/no-border-radius.test.ts` were narrowed to say exactly that (rounded* classes and inline radius stay banned everywhere).
 - Fonts: the system UI stack (as Notion uses), with Mukta behind it for Devanagari; nothing new is downloaded for the admin.
+
+## Owner answers (decision page, 2026-12-04)
+
+- A-2: AI connections (MCP) get exactly the rights of the person's admin role.
+- A-3: AI connections may record sales, move stock and log payments for staff and above, recorded against the staff member, as in the admin.

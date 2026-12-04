@@ -12,7 +12,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="border border-line bg-bone px-6 py-12 text-center">
+    <div data-panel className="border border-line bg-bone px-6 py-12 text-center">
       {icon && (
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center bg-cream text-ink-soft">
           {icon}

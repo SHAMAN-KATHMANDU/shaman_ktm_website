@@ -14,7 +14,7 @@ export function ErrorState({
   action?: ReactNode;
 }) {
   return (
-    <div role="alert" className="border border-rakta/40 bg-rakta-tint p-8 text-center">
+    <div role="alert" data-panel className="border border-rakta/40 bg-rakta-tint p-8 text-center">
       <AlertTriangle size={20} className="mx-auto mb-2 text-rakta-deep" aria-hidden />
       <h3 className="font-display text-lg text-ink">{title}</h3>
       <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">{description}</p>

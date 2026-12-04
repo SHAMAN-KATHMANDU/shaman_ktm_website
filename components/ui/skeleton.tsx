@@ -12,7 +12,7 @@ export function SkeletonRows({
   label?: string;
 }) {
   return (
-    <div role="status" aria-label={label} className="divide-y divide-line border border-line bg-bone">
+    <div role="status" aria-label={label} data-panel className="divide-y divide-line border border-line bg-bone">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 p-3">
           <Skeleton className="h-4 w-1/3" />

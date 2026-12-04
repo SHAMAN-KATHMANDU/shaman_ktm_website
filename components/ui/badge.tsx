@@ -25,6 +25,7 @@ export function Badge({
 }) {
   return (
     <span
+      data-tag
       className={`inline-flex items-center gap-1 border px-2 py-0.5 text-xs font-medium ${TONE[tone]} ${className}`}
     >
       {icon}

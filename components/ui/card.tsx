@@ -19,6 +19,7 @@ export function Card({
 }: CardProps) {
   return (
     <section
+      data-panel
       className={`border border-line bg-bone ${className}`}
       style={accent ? { borderLeft: `3px solid ${accent}` } : undefined}
     >

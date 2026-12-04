@@ -106,6 +106,7 @@ export function Menu({
         <div
           id={menuId}
           role="menu"
+          data-popover
           aria-labelledby={triggerId}
           className={`absolute z-50 mt-1 min-w-[12rem] border border-line bg-bone py-1 shadow-lift ${
             align === "end" ? "right-0" : "left-0"

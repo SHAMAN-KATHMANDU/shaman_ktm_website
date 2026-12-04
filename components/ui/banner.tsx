@@ -25,6 +25,7 @@ export function Banner({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
+      data-panel
       className={`flex flex-wrap items-start gap-3 border p-3 ${t.box}`}
     >
       <t.Icon size={18} className={`mt-0.5 shrink-0 ${t.fg}`} aria-hidden />

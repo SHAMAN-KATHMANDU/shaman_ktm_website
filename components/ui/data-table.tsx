@@ -103,7 +103,7 @@ export function DataTable<T>({
   return (
     <div aria-busy={loading || undefined}>
       {/* Phone: card list */}
-      <ul className="divide-y divide-line border border-line bg-bone sm:hidden" aria-label={label}>
+      <ul data-panel className="divide-y divide-line border border-line bg-bone sm:hidden" aria-label={label}>
         {rows.map((r) => {
           const id = rowKey(r);
           const title = titleCol.render(r);
@@ -162,7 +162,7 @@ export function DataTable<T>({
       </ul>
 
       {/* Tablet and desktop: table */}
-      <div className="hidden overflow-x-auto border border-line bg-bone sm:block">
+      <div data-panel className="hidden overflow-x-auto border border-line bg-bone sm:block">
         <table className="w-full text-sm" aria-label={label}>
           <thead className="border-b border-line bg-bone text-left text-xs font-medium text-ink-soft">
             <tr>

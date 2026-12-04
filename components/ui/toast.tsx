@@ -108,6 +108,7 @@ export function Toaster() {
           <div
             key={t.id}
             role={t.variant === "error" ? "alert" : "status"}
+            data-popover
             className={`pointer-events-auto border ${VARIANT_BOX[t.variant]} p-3 shadow-card`}
             style={{ animation: "sk-toast-in 200ms ease-out both" }}
           >

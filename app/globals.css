@@ -159,6 +159,37 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+/* Admin corners (owner decision 2026-12-04): small Notion-like radii in the
+   admin only. Set here and nowhere else (no rounded* classes, no inline radius);
+   the storefront stays square. test/design/no-border-radius.test.ts allows
+   non-zero radii only in rules under :root:has([data-admin-theme]). */
+:root:has([data-admin-theme]) :is(button, select, textarea, kbd, [data-tag], [data-control],
+  input:not([type="checkbox"]):not([type="radio"])) {
+  border-radius: 4px !important;
+}
+:root:has([data-admin-theme]) :is([data-control], [data-panel], [data-popover], [data-dialog]) {
+  overflow: hidden;
+}
+:root:has([data-admin-theme]) :is([data-control] input, [data-control] button) {
+  border-radius: 0 !important;
+}
+:root:has([data-admin-theme]) input[type="checkbox"] {
+  border-radius: 3px !important;
+}
+:root:has([data-admin-theme]) :is([data-panel], [data-popover], [role="radiogroup"]) {
+  border-radius: 6px !important;
+}
+:root:has([data-admin-theme]) [data-dialog] {
+  border-radius: 8px !important;
+}
+:root:has([data-admin-theme]) :is(nav[aria-label="Admin sections"] a, [aria-label="Menu"] a, main img) {
+  border-radius: 4px !important;
+}
+@media (max-width: 639px) {
+  :root:has([data-admin-theme]) .sk-drawer-panel {
+    border-radius: 12px 12px 0 0 !important;
+  }
+}
 :root:has([data-admin-theme]) ::selection {
   background: rgba(35, 131, 226, 0.28);
 }

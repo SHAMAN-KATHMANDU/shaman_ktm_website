@@ -142,7 +142,7 @@ export function Select({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full min-w-[12rem] overflow-hidden border border-line bg-bone shadow-lift">
+        <div data-popover className="absolute z-50 mt-1 w-full min-w-[12rem] overflow-hidden border border-line bg-bone shadow-lift">
           {isSearchable && (
             <div className="flex items-center gap-2 border-b border-line px-2 py-1.5">
               <Search size={12} className="text-ink-soft" aria-hidden />

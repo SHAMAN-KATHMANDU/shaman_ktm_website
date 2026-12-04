@@ -56,6 +56,7 @@ export function Dialog({
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
+        data-dialog
         className={`relative flex max-h-[calc(100dvh-2rem)] w-full ${SIZE_CLASSES[size]} flex-col border border-line bg-bone shadow-card outline-none`}
         onClick={(e) => e.stopPropagation()}
       >

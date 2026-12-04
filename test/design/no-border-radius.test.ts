@@ -1,6 +1,9 @@
-// HARD RULE (AGENTS.md rule 6): every corner on the site is a square 90°.
-// This test is the gate — it fails `pnpm verify` (and so CI) when rounding
-// creeps back in through a Tailwind class, an inline style, or a CSS rule.
+// HARD RULE (AGENTS.md rule 6): every corner on the storefront is a square 90°.
+// The admin (/sysuser) uses small radii by owner decision (2026-12-04), and
+// only through CSS rules scoped to :root:has([data-admin-theme]) in
+// app/globals.css. This test is the gate: it fails `pnpm verify` (and so CI)
+// when rounding creeps in through a Tailwind class, an inline style, or any
+// CSS rule outside that admin scope.
 
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -16,6 +19,25 @@ const ROUNDED_CLASS =
 const INLINE_RADIUS = /\bborder(?:[A-Z][a-z]+)*Radius\b/;
 // Any radius declaration — shorthand, corner longhands or a radius token.
 const CSS_RADIUS = /(border(?:-[a-z]+)*-radius|--[\w-]*radius[\w-]*)\s*:\s*([^;]+);/g;
+
+const ADMIN_SCOPE = ":root:has([data-admin-theme])";
+
+// Split a selector list on commas that are not inside (...) or [...].
+function topLevelParts(selector: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of selector) {
+    if (ch === "(" || ch === "[") depth++;
+    if (ch === ")" || ch === "]") depth--;
+    if (ch === "," && depth === 0) {
+      parts.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  parts.push(cur.trim());
+  return parts;
+}
 
 function walk(dir: string, exts: string[]): string[] {
   const out: string[] = [];
@@ -50,22 +72,42 @@ describe("hard rule: square corners", () => {
     expect(offenders(SOURCE_DIRS, [".ts", ".tsx"], INLINE_RADIUS)).toEqual([]);
   });
 
-  it("every radius declaration in CSS is zero", () => {
+  it("every radius declaration in CSS is zero, except in admin-scoped rules", () => {
     const hits: string[] = [];
     for (const d of SOURCE_DIRS) {
       for (const file of walk(join(ROOT, d), [".css"])) {
-        for (const m of readFileSync(file, "utf8").matchAll(CSS_RADIUS)) {
-          const value = m[2].replace(/!important/, "").trim();
-          if (value !== "0") hits.push(`${relative(ROOT, file)}: ${m[0]}`);
+        // Innermost rule blocks: selector text, then the declarations.
+        for (const block of readFileSync(file, "utf8").matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+          const selector = block[1].replace(/\/\*[\s\S]*?\*\//g, "").trim();
+          const adminOnly = topLevelParts(selector).every((part) =>
+            part.startsWith(ADMIN_SCOPE),
+          );
+          for (const m of block[2].matchAll(CSS_RADIUS)) {
+            const value = m[2].replace(/!important/, "").trim();
+            if (value !== "0" && !adminOnly) hits.push(`${relative(ROOT, file)}: ${selector} { ${m[0]} }`);
+          }
         }
       }
     }
     expect(hits).toEqual([]);
   });
 
+  it("admin radii stay inside the admin scope", () => {
+    const css = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
+    expect(css).toMatch(/:root:has\(\[data-admin-theme\]\)[^{]*\{\s*border-radius:\s*4px !important/);
+  });
+
   it("globals.css keeps the !important square catch-all", () => {
     const css = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
     expect(css).toMatch(/\*,\s*\*::before,\s*\*::after,[\s\S]*?border-radius:\s*0\s*!important/);
+  });
+
+  it("the admin-scope check splits selector lists correctly", () => {
+    const isAdmin = (sel: string) => topLevelParts(sel).every((p) => p.startsWith(ADMIN_SCOPE));
+    expect(isAdmin(":root:has([data-admin-theme]) :is(a, b:not([x]))")).toBe(true);
+    expect(isAdmin(":root:has([data-admin-theme]) a, :root:has([data-admin-theme]) b")).toBe(true);
+    expect(isAdmin(".btn, :root:has([data-admin-theme]) a")).toBe(false);
+    expect(isAdmin(".card :is(a, b)")).toBe(false);
   });
 
   it("the class pattern catches the forms it is meant to", () => {
