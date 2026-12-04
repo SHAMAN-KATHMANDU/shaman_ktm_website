@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { ProductDetail, ProductImageRef } from "@/lib/api/types";
 import { ProductGallery } from "./product-gallery";
 import { ProductInfo } from "./product-info";
@@ -11,14 +11,18 @@ interface Props {
   showPrices?: boolean;
   cartEnabled?: boolean;
   enquireLabel?: string;
+  /** Description and details list, rendered on the server. Sits under the gallery. */
+  children?: ReactNode;
 }
 
 /**
- * Client wrapper that lifts the active gallery image so selecting a variant in
- * ProductInfo swaps the photos in ProductGallery.
+ * D-60 layout. One grid with three children so the phone order (gallery, buy
+ * box, description) and the desktop order (gallery and text on the left, a
+ * sticky buy box on the right) come from the same markup.
  *
- * A variation with photos of its own takes over the gallery list; a variation
- * with none leaves the product gallery exactly as it was.
+ * Client wrapper that lifts the photo list so selecting a variant in
+ * ProductInfo swaps the photos in ProductGallery: a variation with photos of
+ * its own takes over the gallery list; one with none leaves it as it was.
  */
 export function ProductDetailView({
   product,
@@ -26,6 +30,7 @@ export function ProductDetailView({
   showPrices,
   cartEnabled,
   enquireLabel,
+  children,
 }: Props) {
   // The product-level gallery carries no alt text of its own — `ProductDetail`
   // has always exposed its images as bare URLs — so each falls back to the
@@ -35,34 +40,32 @@ export function ProductDetailView({
     [images],
   );
   const [variantImages, setVariantImages] = useState<ProductImageRef[]>([]);
-  const [activeImage, setActiveImage] = useState<string>(images[0]);
 
   const handleVariantImages = useCallback((next: ProductImageRef[]) => {
     setVariantImages(next);
-    // Only a variation that HAS a photo moves the main image. Deselecting does
-    // not restore the previous one — matching the single-URL behaviour this
-    // replaces, which likewise only ever fired on a non-null image.
-    if (next.length > 0) setActiveImage(next[0].url);
   }, []);
 
-  const galleryImages =
-    variantImages.length > 0 ? variantImages : productImages;
+  const galleryImages = variantImages.length > 0 ? variantImages : productImages;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 py-8">
+    <div className="grid grid-cols-1 gap-x-10 gap-y-8 py-8 md:grid-cols-2 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-16">
       <ProductGallery
         images={galleryImages}
         alt={product.name}
-        activeImage={activeImage}
-        onSelectImage={setActiveImage}
+        className="md:col-start-1 md:row-start-1"
       />
-      <ProductInfo
-        product={product}
-        showPrices={showPrices}
-        cartEnabled={cartEnabled}
-        enquireLabel={enquireLabel}
-        onVariantImagesChange={handleVariantImages}
-      />
+      {/* self-start: a stretched grid item never sticks. Name, price, options
+          and actions only; the long text lives in the left column. */}
+      <div className="md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start">
+        <ProductInfo
+          product={product}
+          showPrices={showPrices}
+          cartEnabled={cartEnabled}
+          enquireLabel={enquireLabel}
+          onVariantImagesChange={handleVariantImages}
+        />
+      </div>
+      {children && <div className="md:col-start-1 md:row-start-2">{children}</div>}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 // The product details block (D-75, D-97, D-105): Material, Dimensions,
 // Element, Care, Finish. Shared by the Zod schema, the page and the tests.
 
+import type { Dimensions } from "@/lib/api/types";
+
 export const FINISHES = [
   "oiled",
   "polished",
@@ -45,4 +47,31 @@ export function extractDetailLines(description: string): {
   // Removing lines can leave runs of blank lines behind.
   const text = kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   return { text, lines };
+}
+
+export interface DimensionLabels {
+  dimLength: string;
+  dimWidth: string;
+  dimHeight: string;
+  dimDiameter: string;
+  dimWeight: string;
+}
+
+/** "Height 12 cm · Diameter 14 cm · Weight 620 g", plus the free note on a new line. */
+export function dimensionsText(
+  d: Dimensions | null | undefined,
+  labels: DimensionLabels,
+): string {
+  if (!d) return "";
+  const parts: string[] = [];
+  const push = (label: string, val: number | null | undefined, unit: string) => {
+    if (val != null) parts.push(`${label} ${val} ${unit}`);
+  };
+  push(labels.dimLength, d.length, d.unit);
+  push(labels.dimWidth, d.width, d.unit);
+  push(labels.dimHeight, d.height, d.unit);
+  push(labels.dimDiameter, d.diameter, d.unit);
+  push(labels.dimWeight, d.weight, d.weightUnit);
+  const note = d.note?.trim();
+  return [parts.join(" · "), note].filter(Boolean).join("\n");
 }

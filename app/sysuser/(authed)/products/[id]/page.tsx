@@ -26,6 +26,7 @@ import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
+import { ProductDetailsFields, detailsFromApi, detailsToPayload, type DetailsState } from "@/components/sysuser/rebuild/product-details-fields";
 import type { ElementSlug } from "@/lib/api/types";
 
 interface ProductImageState {
@@ -164,6 +165,7 @@ interface Editing {
   currency: string;
   stockQuantity: number | null;
   dimensions: DimensionsState;
+  details?: DetailsState; // unset until loaded; see product-details-fields
   thumbnailUrl: string;
   audioUrl: string;
   vendorId: string;
@@ -294,6 +296,7 @@ export default function ProductEditorPage({
           currency: p.currency ?? "NPR",
           stockQuantity: p.stockQuantity ?? null,
           dimensions: dimensionsFromApi(p.dimensions),
+          details: detailsFromApi(p),
           thumbnailUrl: p.thumbnailUrl ?? "",
           audioUrl: p.audioUrl ?? "",
           vendorId: p.vendorId ?? "",
@@ -404,6 +407,7 @@ export default function ProductEditorPage({
         ? { stockQuantityBase: (JSON.parse(snap) as Editing).stockQuantity }
         : {}),
       dimensions,
+      ...detailsToPayload(state.details),
       thumbnailUrl: state.thumbnailUrl || null,
       audioUrl: state.audioUrl || null,
       vendorId: state.vendorId || null,
@@ -991,6 +995,8 @@ export default function ProductEditorPage({
                   </Field>
                 </FieldGrid>
               </Card>
+
+              <ProductDetailsFields value={state.details} onChange={(details) => setState((s) => ({ ...s, details }))} />
 
               <Card
                 title="Dimensions"

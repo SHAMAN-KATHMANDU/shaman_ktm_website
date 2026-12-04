@@ -66,6 +66,8 @@ export interface Messages {
     viewerNext: string;
     viewerCount: string;
     optionN: string;
+    wishlistAdd: string;
+    wishlistRemove: string;
   };
   account: {
     login: {
