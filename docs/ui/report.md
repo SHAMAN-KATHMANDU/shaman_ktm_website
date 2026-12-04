@@ -77,7 +77,7 @@ On the final branch: `pnpm typecheck` passes; `pnpm lint` 0 errors (39 warnings,
 - **Phone, one extra tap to Online orders and Leads** (see notes above): a five-slot bottom bar; changing it is a navigation design choice for the owner.
 - **Merges proposed, not made** (no page is removed without the owner): Leads + Member sign-ups; Staff + Team logins; Homepage + the Brand & SEO home copy; Deliveries as a tab of Online orders; Categories + Collections + Elements as tabs; Announcement bar into Homepage or Brand & SEO.
 - **Staff approving their own AI connection:** the approval screen is still owner-only; it opens to staff when the MCP role work (storefront rebuild WP-13) lands, because the server only accepts the staff role from that branch on.
-- **Manual product order (owner decision D-96)** needs a drag-to-sort control on the Products list; it belongs with the storefront's WP-03, which reads that order.
+- **Manual shop order (D-96) is built** (Products > Arrange order, `PUT /api/sysuser/products/order`, MCP `reorder_products`); the storefront's default order (WP-03, another branch) still has to read `Product.position`. Until the owner arranges it, every position is 0 and the order falls back to name.
 - **Jhamsikhel** can be marked closed once this branch is deployed (the setting now exists); no live data was changed.
 - **Cosmetic:** the command palette and colour picker keep small uppercase labels; a few bordered boxes inside editors are still square.
 - **Checkout and the public pages** get the same component rules in the storefront rebuild (WP-01 to WP-12, spec `docs/SHAMAN-LUXURY-REBUILD-SPEC.md`), which is under way as a separate pass.

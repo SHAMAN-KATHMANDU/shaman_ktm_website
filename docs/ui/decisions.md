@@ -72,3 +72,14 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 - A panel (`data-panel`) lets an open popover escape its clipped corners (`:has([data-popover])`), so cards can hold selects and menus.
 - Showrooms have an optional `active` (admin and MCP; omitted = unchanged). Jhamsikhel's closing is an owner action in the admin, not a data change made here.
 - Brand & SEO no longer shows the brand colours (D-98); stored colours and theme tokens round-trip untouched.
+
+## Manual shop order (2026-12-05, owner decision D-96)
+
+- **Where:** a second tab on the Products area, "Arrange order" (`/sysuser/products/arrange`), next to "All products" (`TabLinks`, the Blog pattern). Not a new sidebar item and not a column on the list: the list pages, filters and bulk actions stay as they were. The tab and the page are editor and above, like the API.
+- **What it shows:** published products by `Product.position` ascending, ties by name, with a category filter (counts are published products). A Save writes only the products on screen, so arranging one category never moves the rest. The category filter is locked while there are unsaved changes ("Save or discard to switch").
+- **How to move a row:** drag the handle (native pointer events, mouse and touch, the page scrolls at the screen edge; no new dependency), or the row's Move menu (Move to top, Move up, Move down) for keyboard and screen readers. A polite live region announces the new place. Unsaved changes use the sticky save bar (Cmd+S) and the unsaved guard; the toast says how many products moved.
+- **API:** `PUT /api/sysuser/products/order` `{ids}` (editor and above). In one transaction the position values already held by exactly those ids are sorted ascending and dealt to the ids in the new order. Unknown ids answer 400 with the ids, duplicates are refused. Rewriting a position does not touch `updatedAt` (it is not an edit of the product). One audit entry per save; the product and homepage caches are bumped.
+- **Ties:** new products all start at position 0, so a fresh catalogue holds no order to re-deal. When the held values are not all different, the ids get consecutive positions from the lowest held value (the spec's "all share one value" case, widened so a partly tied set cannot lose its order). Those numbers can tie with a product outside the set; ties fall back to name. Arranging the whole catalogue first, then single categories, avoids this.
+- **AI parity (D-101):** MCP `reorder_products({ids})` in the products tool module, editor role, the same lib function (`lib/cms/product-order.ts`); `list_products` now also returns `position`. The MCP instructions mention it.
+- **Additive reads:** `GET /api/sysuser/products?light=1` also returns `categoryId`, `position` and `priceOnEnquiry`. No change to pricing, stock, orders or the storefront; the storefront rebuild reads `Product.position` for its default order.
+

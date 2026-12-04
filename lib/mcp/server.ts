@@ -53,6 +53,7 @@ Protocol:
 - Orders: created by storefront checkout only — MCP exposes list_orders / get_order / update_order_status (pending → confirmed → shipped → delivered, cancellable until shipped; cancelling restores stock and every change emails the customer). Customers are read-only (list_customers / get_customer).
 - Member Circle leads: homepage join-form submissions — list_member_leads / update_member_lead_status (new → contacted → activated | rejected); created by the storefront only.
 - When asked to list/add new products (especially from photos), call get_product_listing_workflow first and follow that SOP exactly.
+- Shop order: the storefront's default product order is the owner's manual order (Product.position, ascending, ties by name). list_products shows each product's position; reorder_products({ids}) sets the order of exactly those ids (editor and above) and leaves every other product where it is.
 
 Reporting system (read-only vault contract — all thirteen tools):
 - CRM leads: list_crm_leads / get_crm_lead. A period's figures (e.g. "new 10, warm 3") come back as derived counts — never ask a human for a tally. Status history is append-only and dated, so get_crm_lead shows exactly how a lead moved and who moved it. A lead's interest (retail | wholesale_b2b | custom_order) is separate from its source (SMS, WhatsApp, Instagram DM, Walk-in, …).

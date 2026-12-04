@@ -49,6 +49,7 @@ Every field sits in a `Field` with a visible label. Required fields are marked. 
 | Views of one record or one list | `Tabs` (status views, record sections such as Details / Stock / History) | Sidebar entries |
 | Top-level sections | The sidebar in `AdminShell`; on phone the bottom bar plus the Menu sheet | `Tabs` |
 | Reorder | `ReorderControls` (`components/sysuser/reorder-row.tsx`) or drag handle with up/down buttons for keyboard | Typing sort numbers when the list is short |
+| Reorder a long list (the shop order, hundreds of rows) | Drag handle plus a Move `Menu` (to top, up, down) on each row, a live-region announcement, the sticky save bar (`products/arrange`) | Typing sort numbers; saving on every drop |
 
 ## 3. Actions and feedback
 

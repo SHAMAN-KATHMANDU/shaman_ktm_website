@@ -60,6 +60,9 @@ export async function GET(req: Request) {
         elementSlugs: true,
         tags: true,
         status: true,
+        categoryId: true,
+        position: true,
+        priceOnEnquiry: true,
       },
     });
     return NextResponse.json({ message: "ok", products: rows });

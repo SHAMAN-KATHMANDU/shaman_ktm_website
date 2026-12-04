@@ -19,6 +19,7 @@ import { Select } from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { ProductTabs } from "./product-tabs";
 
 interface ProductRow {
   id: string;
@@ -234,6 +235,7 @@ export default function ProductsListPage() {
           </>
         }
       />
+      <ProductTabs />
 
       <ListToolbar
         search={
