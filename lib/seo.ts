@@ -134,3 +134,39 @@ export function fillSeo(copy: SeoCopy, name: string): SeoCopy {
 
 export const SITE_NAME = "Shaman Kathmandu";
 export const siteUrl = SITE_URL;
+
+const SEO_TITLE_MAX = 60;
+const SEO_DESCRIPTION_MAX = 155;
+
+/** Product title per brand voice 9.11: "Name | Shaman Kathmandu", 60 characters at most (a long name is cut at a word). */
+export function productSeoTitle(name: string): string {
+  const suffix = ` | ${SITE_NAME}`;
+  const room = SEO_TITLE_MAX - suffix.length;
+  const clean = name.replace(/\s+/g, " ").trim();
+  if (clean.length <= room) return `${clean}${suffix}`;
+  const cut = clean.slice(0, room);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > room * 0.5 ? cut.slice(0, space) : cut).replace(/[\s,.;:—|-]+$/, "")}${suffix}`;
+}
+
+/**
+ * Product description per 9.11: the opening line, then the material and
+ * Kathmandu, 155 characters at most. Without a material it is the opening
+ * line alone. Nothing here is invented: every word comes from the listing.
+ */
+export function productSeoDescription(
+  description: string | null | undefined,
+  material?: string | null,
+): string {
+  const flat = metaDescription(description, 1000).replace(/…$/, "");
+  const opening = (flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? flat).trim();
+  const mat = material?.replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
+  if (!mat) return metaDescription(opening, SEO_DESCRIPTION_MAX);
+  const tail = ` ${mat}, ${KATHMANDU}.`;
+  if (opening.length + tail.length <= SEO_DESCRIPTION_MAX) return `${opening}${tail}`;
+  const room = SEO_DESCRIPTION_MAX - tail.length;
+  // metaDescription cuts at a word and adds an ellipsis; keep the tail whole.
+  return room >= 40 ? `${metaDescription(opening, room)}${tail}` : metaDescription(opening, SEO_DESCRIPTION_MAX);
+}
+
+const KATHMANDU = "Kathmandu";

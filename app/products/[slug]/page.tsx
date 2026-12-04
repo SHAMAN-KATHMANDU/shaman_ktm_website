@@ -8,8 +8,9 @@ import { prisma } from "@/lib/db";
 import {
   ONLINE_STOCK_LEVEL_SELECT,
 } from "@/lib/stock/constants";
-import { SITE_NAME, buildMetadata, metaDescription, siteUrl } from "@/lib/seo";
-import { ORGANIZATION_ID } from "@/lib/structured-data";
+import { buildMetadata, productSeoDescription, productSeoTitle, siteUrl } from "@/lib/seo";
+import { productJsonLd as productJsonLdOf } from "@/lib/structured-data";
+import { META_AVAILABILITY, availabilityOf, productUnits } from "@/lib/stock/availability";
 import { catalogItemId } from "@/lib/catalog-id";
 import { formatMetaPrice } from "@/lib/meta-format";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
@@ -41,6 +42,8 @@ export async function generateMetadata({ params }: Props) {
         description: true,
         descriptionNe: true,
         thumbnailUrl: true,
+        material: true,
+        materialNe: true,
         price: true,
         currency: true,
         priceOnEnquiry: true,
@@ -70,8 +73,8 @@ export async function generateMetadata({ params }: Props) {
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: `${name} — Shaman Kathmandu`,
-    fallbackDescription: metaDescription(description),
+    fallbackTitle: productSeoTitle(name),
+    fallbackDescription: productSeoDescription(description, pick(row.material, row.materialNe)),
     fallbackImage: row.thumbnailUrl,
     path: locale === "ne" ? `/ne/products/${slug}` : `/products/${slug}`,
     // The page component renders og:type=product + product:* microdata as
@@ -84,12 +87,10 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
   const t = await (await import("@/lib/i18n/getDictionary")).getDictionary(locale);
-  let product;
-  try {
-    product = await getProduct(slug, locale);
-  } catch {
-    notFound();
-  }
+  // getProduct answers null for an unknown or unpublished piece (it used to be
+  // read as a product, crash and show the error page with a 200).
+  const product = await getProduct(slug, locale).catch(() => null);
+  if (!product) notFound();
 
   const primaryElement = product.elementSlugs?.[0] as ElementSlug | undefined;
   const [modules, showrooms, uniqueSkus] = await Promise.all([
@@ -128,12 +129,11 @@ export default async function ProductPage({ params }: Props) {
 
   // The public DTO maps variation.stock from the Online pool, so this value is
   // exactly what checkout can honour (physical showroom stock is excluded).
-  // variation-less products fall back to product-level stockQuantity (null =
-  // untracked → available).
-  const inStock =
-    product.variations.length > 0
-      ? product.variations.reduce((sum, v) => sum + v.stock, 0) > 0
-      : product.stockQuantity == null || product.stockQuantity > 0;
+  // null = untracked: the page offers Reserve only (D-85), so it is not "in stock".
+  const units = productUnits(
+    product.stockQuantity,
+    product.variations.map((v) => v.stock),
+  );
 
   // schema.org dimension fields (QuantitativeValue), included only when present.
   const d = product.dimensions;
@@ -161,43 +161,25 @@ export default async function ProductPage({ params }: Props) {
     .catch(() => null);
   const reviewCount = ratings?._count._all ?? 0;
 
-  const productUrl = `${siteUrl}/products/${product.slug}`;
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${productUrl}#product`,
+  const productUrl = `${siteUrl}${locale === "ne" ? "/ne" : ""}/products/${product.slug}`;
+  const productJsonLd = productJsonLdOf({
     url: productUrl,
     name: product.name,
-    description: metaDescription(product.description, 500),
-    image: product.images.length ? product.images : [product.thumbnailUrl],
-    // sku stays: Merchant listings read it; it is machine data, never shown on the page.
+    description: product.description,
+    images: product.images.length ? product.images : [product.thumbnailUrl],
     sku: product.variations[0]?.sku,
-    material: product.material || undefined,
-    brand: { "@type": "Brand", name: SITE_NAME },
-    category: product.category?.name,
-    ...dimensionLd,
-    aggregateRating:
+    material: product.material,
+    categoryName: product.category?.name,
+    price: product.price,
+    currency: product.currency,
+    priceOnEnquiry: !!product.priceOnEnquiry,
+    units,
+    dimensions: dimensionLd,
+    rating:
       reviewCount > 0 && ratings?._avg.rating != null
-        ? {
-            "@type": "AggregateRating",
-            ratingValue: Math.round(ratings._avg.rating * 10) / 10,
-            reviewCount,
-          }
-        : undefined,
-    offers: product.priceOnEnquiry
-      ? undefined
-      : {
-          "@type": "Offer",
-          priceCurrency: product.currency,
-          price: product.price,
-          itemCondition: "https://schema.org/NewCondition",
-          availability: inStock
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-          url: productUrl,
-          seller: { "@id": ORGANIZATION_ID },
-        },
-  };
+        ? { value: ratings._avg.rating, count: reviewCount }
+        : null,
+  });
   const breadcrumbJsonLd = buildBreadcrumbList([
     { name: t.breadcrumbs.home, url: `${siteUrl}/` },
     { name: t.breadcrumbs.ourProducts, url: `${siteUrl}/products` },
@@ -227,7 +209,7 @@ export default async function ProductPage({ params }: Props) {
       <meta property="product:brand" content="Shaman Kathmandu" />
       <meta
         property="product:availability"
-        content={inStock ? "in stock" : "out of stock"}
+        content={META_AVAILABILITY[availabilityOf(units)]}
       />
       {!product.priceOnEnquiry && (
         <>
