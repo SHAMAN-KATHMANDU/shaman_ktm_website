@@ -36,14 +36,17 @@ interface SaleRow {
   _count: { lines: number };
 }
 
-const PAGE_SIZE = 25;
-const DEFAULTS = { q: "", status: "all", channel: "", showroomKey: "", period: "all", page: "1" };
+const PAGE_SIZES = [10, 25, 50, 100];
+const DEFAULTS = { q: "", status: "all", channel: "", showroomKey: "", period: "all", page: "1", limit: "50" };
 
 function SalesList() {
   const router = useRouter();
   const params = useSearchParams();
-  const { state, set, clear, isFiltered } = useListState(DEFAULTS);
+  const { state, set, clear } = useListState(DEFAULTS);
   const page = Math.max(1, Number(state.page) || 1);
+  const pageSize = PAGE_SIZES.includes(Number(state.limit)) ? Number(state.limit) : 50;
+  // The page size is a view setting, not a filter.
+  const isFiltered = !!(state.q || state.channel || state.showroomKey || state.status !== "all" || state.period !== "all");
 
   const [rows, setRows] = useState<SaleRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -65,7 +68,7 @@ function SalesList() {
     async (signal?: AbortSignal) => {
       setLoading(true);
       setFailed(false);
-      const qs = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      const qs = new URLSearchParams({ page: String(page), limit: String(pageSize) });
       if (status !== "all") qs.set("status", status);
       if (channel) qs.set("channel", channel);
       if (showroomKey) qs.set("showroomKey", showroomKey);
@@ -86,7 +89,7 @@ function SalesList() {
         setLoading(false);
       }
     },
-    [status, channel, showroomKey, q, period, page],
+    [status, channel, showroomKey, q, period, page, pageSize],
   );
 
   useEffect(() => {
@@ -99,11 +102,32 @@ function SalesList() {
   useEffect(() => {
     fetch("/api/sysuser/showrooms")
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setShowrooms((j?.showrooms ?? []).filter((s: { active?: boolean }) => s.active !== false)))
+      // Inactive outlets stay: a retired outlet's past sales can still be filtered.
+      .then((j) => setShowrooms(j?.showrooms ?? []))
       .catch(() => setShowrooms([]));
   }, []);
 
   useScrollRestore(!loading && !failed);
+
+  // The shared scroll restore loses the position when a record opens (Next
+  // scrolls to the top first), so the list keeps its own copy per view.
+  const scrollKey = `sk-sales-back:${query}`;
+  const rememberScroll = (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    try {
+      sessionStorage.setItem(scrollKey, String(window.scrollY));
+    } catch {}
+  };
+  const ready = !loading && !failed;
+  useEffect(() => {
+    if (!ready) return;
+    let y = 0;
+    try {
+      y = Number(sessionStorage.getItem(scrollKey) ?? 0);
+      sessionStorage.removeItem(scrollKey);
+    } catch {}
+    if (y > 0) window.requestAnimationFrame(() => window.scrollTo(0, y));
+  }, [ready, scrollKey]);
 
   const outletOptions = [{ value: "", label: "All outlets" }, ...showrooms.map((s) => ({ value: s.key, label: s.name }))];
 
@@ -183,7 +207,7 @@ function SalesList() {
           <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Net revenue, drafts excluded</div>
           <div className="font-display text-2xl tabular-nums">{loading && rows.length === 0 ? "…" : formatNpr(netRevenue)}</div>
         </div>
-        <p className="text-xs text-ink-soft">Follows the filters below. A void keeps its month; its reversal subtracts it today.</p>
+        <p className="text-xs text-ink-soft">Follows period, channel, outlet and search. A void keeps its month; its reversal subtracts it today.</p>
       </div>
 
       <Tabs defaultValue="all" value={status} onValueChange={(v) => set({ status: v })}>
@@ -221,7 +245,7 @@ function SalesList() {
               </FilterField>
             </>
           }
-          count={failed ? undefined : `${total} sale${total === 1 ? "" : "s"}`}
+          count={failed || (loading && rows.length === 0) ? undefined : `${total} sale${total === 1 ? "" : "s"}`}
           onClear={isFiltered ? clear : null}
         />
       </div>
@@ -229,7 +253,7 @@ function SalesList() {
       {failed ? (
         <ErrorState title="Could not load sales" description="Check your connection and try again." onRetry={() => load()} />
       ) : (
-        <>
+        <div onClickCapture={rememberScroll}>
           <DataTable
             label="Sales"
             columns={columns}
@@ -254,9 +278,16 @@ function SalesList() {
             }
           />
           {rows.length > 0 && (
-            <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={(n) => set({ page: String(n) }, { resetPage: false })} />
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              pageSizes={PAGE_SIZES}
+              total={total}
+              onPageChange={(n) => set({ page: String(n) }, { resetPage: false })}
+              onPageSizeChange={(n) => set({ limit: String(n) })}
+            />
           )}
-        </>
+        </div>
       )}
     </div>
   );

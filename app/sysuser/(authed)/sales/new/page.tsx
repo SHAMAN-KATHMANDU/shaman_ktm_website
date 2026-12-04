@@ -116,6 +116,7 @@ export default function NewSalePage() {
   const draftRef = useRef<{ id: string; key: string } | null>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
+  const [listQuery, setListQuery] = useState("");
 
   const loadAll = useCallback(() => {
     setLoading(true);
@@ -142,8 +143,15 @@ export default function NewSalePage() {
   }, [loadAll]);
 
   useEffect(() => {
+    try {
+      setListQuery(sessionStorage.getItem("sk-list:sales") ?? "");
+    } catch {}
+  }, []);
+
+  useEffect(() => {
     if (channel !== "wholesale_b2b" || accounts) return;
     let live = true;
+    // shortcut: only the newest 200 accounts load, upgrade to a server-side search when there are more
     getJson<{ accounts: { id: string; companyName: string }[] }>("/api/sysuser/b2b/accounts?limit=200")
       .then((j) => live && setAccounts(j.accounts ?? []))
       .catch(() => live && setAccountsFailed(true));
@@ -155,6 +163,7 @@ export default function NewSalePage() {
   useEffect(() => {
     if (!moreOpen || leads) return;
     let live = true;
+    // shortcut: only the newest 200 leads load, upgrade to a server-side search when there are more
     getJson<{ leads: { id: string; name: string; status: string }[] }>("/api/sysuser/crm?limit=200")
       .then((j) => live && setLeads(j.leads ?? []))
       .catch(() => live && setLeads([]));
@@ -193,10 +202,10 @@ export default function NewSalePage() {
   }, [products]);
 
   useEffect(() => {
-    if (loading || focused.current) return;
+    if (loading || done || focused.current) return;
     focused.current = true;
     document.getElementById("sale-product")?.focus();
-  }, [loading]);
+  }, [loading, done]);
 
   const defaultOutlet =
     me?.staff?.defaultShowroomKey && showrooms.some((s) => s.key === me.staff!.defaultShowroomKey)
@@ -260,7 +269,7 @@ export default function NewSalePage() {
     }
     if ((confirmNow || channel === "showroom") && !outlet) e.outlet = "Pick the outlet the stock leaves from.";
     if (confirmNow && channel === "wholesale_b2b" && !accountId) e.account = "Pick the trade account this is invoiced to.";
-    if ((discount ?? 0) > subtotal) e.discount = "More than the items add up to.";
+    if (!e.lines && (discount ?? 0) > subtotal) e.discount = "More than the items add up to.";
     return e;
   };
 
@@ -348,7 +357,7 @@ export default function NewSalePage() {
     window.scrollTo(0, 0);
   };
 
-  const back = { href: "/sysuser/sales", label: "Sales" };
+  const back = { href: `/sysuser/sales${listQuery ? `?${listQuery}` : ""}`, label: "Sales" };
 
   if (loading) {
     return (
@@ -534,7 +543,7 @@ export default function NewSalePage() {
               <MoneyInput value={delivery} onChange={setDelivery} />
             </Field>
             <Field label="Sold by">
-              <Choice value={soldBy} onChange={setSoldByChoice} options={staffOptions} label="Sold by" placeholder="Select staff…" />
+              <Select value={soldBy} onChange={setSoldByChoice} options={staffOptions} aria-label="Sold by" placeholder="Select staff…" />
             </Field>
           </div>
         </Section>
