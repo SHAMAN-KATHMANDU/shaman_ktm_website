@@ -1,6 +1,6 @@
 # Every interactive control, before the restructure
 
-Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54 screens and shared editors, grouped by screen, most-used screens first. Columns: what the person chooses or enters, how many options, whether they are static, loaded or free text, how often the field is touched, and whether the control fits the rules (`component-fit.md` has the reasons and the replacements).
+Generated from the audit of `main` at `6611e25` (2026-12-04): 707 controls on 54 screens and shared editors, grouped by screen, most-used screens first. Columns: what the person chooses or enters, how many options, whether they are static, loaded or free text, how often the field is touched, and whether the control fits the rules (`component-fit.md` has the reasons and the replacements).
 
 ## (shell) (daily)
 
@@ -32,7 +32,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `crm/page.tsx:272` | ui/TextInput + Find button (Enter or click to search) | lead name or phone to find | free text | free | every visit | **wrong fit** |
 | `crm/page.tsx:298` | ui/Select | interest filter | 4 (Any + retail, wholesale/B2B, custom order) | static | occasional | **wrong fit** |
 | `crm/page.tsx:310` | ui/Select | lead source filter | 9 (Any + seeded 8 sources) | loaded | occasional | ok |
-| `crm/page.tsx:336` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | **wrong fit** |
+| `crm/page.tsx:336` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | ok |
 | `crm/page.tsx:357` | dialog footer: Cancel / Save lead (ui/Button) | save or discard the new lead | 2 | static | per record | ok |
 | `crm/page.tsx:368` | ui/TextInput | lead name | free text | free | per record | ok |
 | `crm/page.tsx:375` | ui/TextInput x2 (Phone line 375, Alt phone line 382; no type/inputMode) | lead phone numbers | free text | free | per record | **wrong fit** |
@@ -41,7 +41,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `crm/page.tsx:405` | ui/Select | what the lead wants to buy (interest) | 3 (retail, wholesale/B2B, custom order) | static | per record | **wrong fit** |
 | `crm/page.tsx:414` | ui/Select | starting status | 6 (new, hot, warm, cold, purchased, do not contact) | static | per record | ok |
 | `crm/page.tsx:424` | ui/Select | showroom the lead belongs to | 4 (None + seeded 3 showrooms) | loaded | per record | **wrong fit** |
-| `crm/page.tsx:435` | ui/Select | staff member to assign | Unassigned + active staff (loaded, count unknown) | loaded | per record | ok |
+| `crm/page.tsx:435` | ui/Select | staff member to assign | Unassigned + active staff (loaded, count unknown) | loaded | per record | **wrong fit** |
 | `crm/page.tsx:445` | ui/Switch size=sm (inside a submitted dialog) | lead asked for the shop location (yes/no) | 2 | static | per record | **wrong fit** |
 | `crm/page.tsx:451` | ui/Switch size=sm (inside a submitted dialog) | lead says they will visit (yes/no) | 2 | static | per record | **wrong fit** |
 | `crm/page.tsx:459` | ui/Textarea | lead notes | free text | free | per record | ok |
@@ -96,7 +96,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `member-leads/page.tsx:117` | header button: Export CSV (ui/Button) | download the current tab as CSV | 1 | static | rare | ok |
 | `member-leads/page.tsx:128` | ui/Tabs (5 Tab) | which lead status to list | 5 (new, contacted, activated, rejected, all) | static | every visit | ok |
 | `member-leads/page.tsx:178` | ui/Textarea (saves on blur) | admin note on the lead | free text | free | per record | ok |
-| `member-leads/page.tsx:196` | button stack: 'Mark <status>' x3 (ui/Button) | lead status | 3 (the 4 statuses minus the current one) | static | per record (daily) | **wrong fit** |
+| `member-leads/page.tsx:196` | button stack: 'Mark <status>' x3 (ui/Button) | lead status | 3 (the 4 statuses minus the current one) | static | per record (daily) | ok |
 | `member-leads/page.tsx:205` | ui/Button ghost: Promote to CRM | copy this lead into the CRM pipeline | 1 | static | occasional | **wrong fit** |
 
 ## /sysuser/orders (daily)
@@ -106,7 +106,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `orders/page.tsx:93` | row link (order number); the status column (line 116) is a read-only Badge | which order to open or move on | per row | loaded | every visit | **wrong fit** |
 | `orders/page.tsx:184` | native <input> search (debounced 200ms, not ui/TextInput) | order number, customer name or email to find | free text | free | every visit | ok |
 | `orders/page.tsx:191` | ui/RadioGroup segmented | which order status to list | 6 (All + 5 statuses) | static | every visit | **wrong fit** |
-| `orders/page.tsx:217` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | **wrong fit** |
+| `orders/page.tsx:217` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | ok |
 
 ## /sysuser/orders/[id] (daily)
 
@@ -134,7 +134,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `sales/page.tsx:356` | ui/Tabs (4 Tab) | which sale status to list | 4 (All, Drafts, Confirmed, Void) | static | every visit | ok |
 | `sales/page.tsx:375` | ui/Select | channel filter | 5 (All + showroom, online, wholesale/B2B, event) | static | occasional | **wrong fit** |
 | `sales/page.tsx:387` | ui/Select | showroom filter | 4 (All + seeded 3 showrooms) | loaded | occasional | **wrong fit** |
-| `sales/page.tsx:413` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | **wrong fit** |
+| `sales/page.tsx:413` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | ok |
 | `sales/page.tsx:435` | dialog footer: Cancel / Save draft (ui/Button) | save the sale (always as a draft) | 2 | static | per record (daily) | **wrong fit** |
 | `sales/page.tsx:447` | ui/Select | sale channel | 4 (showroom, online, wholesale/B2B, event) | static | per record | **wrong fit** |
 | `sales/page.tsx:457` | ui/Select | stock pool (showroom) the sale draws from | 4 (My default + seeded 3 showrooms) | loaded | per record | **wrong fit** |
@@ -147,7 +147,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `sales/page.tsx:569` | ui/TextInput x2 (Sale discount line 569, Delivery fee line 578; strings, no inputMode) | sale-level discount and delivery fee (NPR) | number (NPR) | free | occasional | **wrong fit** |
 | `sales/page.tsx:593` | ui/Select | payment method | 10 (Not recorded yet + seeded 9 methods) | loaded | per record | ok |
 | `sales/page.tsx:603` | ui/TextInput | payment reference (receipt / transaction no.) | free text | free | occasional | ok |
-| `sales/page.tsx:612` | ui/Select | who sold it | Just me + active staff (loaded, count unknown) | loaded | per record | ok |
+| `sales/page.tsx:612` | ui/Select | who sold it | Just me + active staff (loaded, count unknown) | loaded | per record | **wrong fit** |
 | `sales/page.tsx:623` | ui/Textarea | sale notes | free text | free | occasional | ok |
 
 ## /sysuser/sales/[id] (daily)
@@ -203,7 +203,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `b2b/page.tsx:300` | ui/TextInput + Find button (Enter or click to search) | company, contact or phone to find | free text | free | every visit | **wrong fit** |
 | `b2b/page.tsx:326` | ui/Select | account type filter | 7 (Any + 6 types) | static | occasional | ok |
 | `b2b/page.tsx:338` | ui/Select | trade tier filter | 4 (Any + seeded 3 tiers) | loaded | occasional | **wrong fit** |
-| `b2b/page.tsx:367` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | rare | **wrong fit** |
+| `b2b/page.tsx:367` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | rare | ok |
 | `b2b/page.tsx:388` | dialog footer: Cancel / Save account (ui/Button) | save or discard the new account | 2 | static | per record | ok |
 | `b2b/page.tsx:399` | ui/TextInput | company name | free text | free | per record | ok |
 | `b2b/page.tsx:406` | ui/TextInput | contact person | free text | free | per record | ok |
@@ -214,7 +214,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `b2b/page.tsx:442` | ui/Select | account type | 6 (hotel, spa, interior, retailer, exporter, other) | static | per record | ok |
 | `b2b/page.tsx:449` | ui/Select | trade tier | 4 (Unset + seeded 3 tiers) | loaded | per record | **wrong fit** |
 | `b2b/page.tsx:462` | ui/Select | account status | 4 (prospect, active, dormant, lost) | static | per record | **wrong fit** |
-| `b2b/page.tsx:470` | ui/Select | account owner (staff) | Unassigned + active staff (loaded, count unknown) | loaded | per record | ok |
+| `b2b/page.tsx:470` | ui/Select | account owner (staff) | Unassigned + active staff (loaded, count unknown) | loaded | per record | **wrong fit** |
 | `b2b/page.tsx:480` | ui/Textarea | account notes | free text | free | per record | ok |
 
 ## /sysuser/b2b/[id] (weekly)
@@ -223,6 +223,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 |---|---|---|---|---|---|---|
 | `b2b/[id]/page.tsx:308` | header button row: Record payment / New deal (ui/Button) | which action to start | 2 | static | per record | ok |
 | `b2b/[id]/page.tsx:447` | per-deal ui/Button: Move stage (or Reopen) | open the stage dialog for a deal | 1 | static | per record | ok |
+| `b2b/[id]/page.tsx:619` | dialog footers (ui/Button): Cancel / Open deal (619-622), Cancel / Save (659-662), Cancel / Record (717-720) | save or discard a new deal, a stage move or a payment | 2 | static | per record | ok |
 | `b2b/[id]/page.tsx:630` | ui/TextInput | deal name | free text | free | occasional | ok |
 | `b2b/[id]/page.tsx:637` | ui/Textarea | deal notes | free text | free | occasional | ok |
 | `b2b/[id]/page.tsx:670` | ui/Select inside ui/Dialog | new deal stage | 7 (8 stages minus current; 6 open stages when reopening) | static | per record | **wrong fit** |
@@ -268,7 +269,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `blog/[id]/page.tsx:263` | button row: Open on site, Delete | open the live story or delete the post | 2 actions | static | occasional | ok |
 | `blog/[id]/page.tsx:289` | ui/Tabs (5: Story, Hero & Video, Meta, Visibility, SEO) | which group of fields to see | 5 | static | every visit | ok |
 | `blog/[id]/page.tsx:302` | sysuser/BilingualField | post title (EN + Nepali) | free text | free | per record | ok |
-| `blog/[id]/page.tsx:312` | ui/SlugInput | URL slug | free text | free | rare | ok |
+| `blog/[id]/page.tsx:312` | ui/SlugInput | URL slug | free text | free | rare | **wrong fit** |
 | `blog/[id]/page.tsx:319` | sysuser/BilingualField multiline | excerpt (EN + Nepali) | free text | free | per record | ok |
 | `blog/[id]/page.tsx:336` | sysuser/MarkdownEditor (inner controls D-post-22..27) | story body in English | free text | free | per record | ok |
 | `blog/[id]/page.tsx:342` | ui/Textarea (plain, 8 rows) | story body in Nepali | free text | free | per record | **wrong fit** |
@@ -281,7 +282,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `blog/[id]/page.tsx:462` | ui/TagInput (no suggestions passed) | tags | free text (existing tags are loaded data on /sysuser/blog/tags) | free | per record | **wrong fit** |
 | `blog/[id]/page.tsx:474` | ui/RadioGroup card (2 options) | publish state (draft / published) | 2 | static | per record | **wrong fit** |
 | `blog/[id]/page.tsx:495` | ui/DateTimeInput (datetime-local + Now/Clear) | published date and time | date-time | free | rare | ok |
-| `blog/[id]/page.tsx:506` | ui/Switch (saved with the form) | featured on homepage | 2 | static | occasional | ok |
+| `blog/[id]/page.tsx:506` | ui/Switch (saved with the form) | featured on homepage | 2 | static | occasional | **wrong fit** |
 | `blog/[id]/page.tsx:517` | sysuser/SeoPanel (inner controls D-post-28..34) | search and social settings | group | free | occasional | ok |
 | `blog/[id]/page.tsx:573` | ui/StickySaveBar (Save / Discard) + Cmd/Ctrl+S | save or discard edits | 2 actions | static | every visit | ok |
 
@@ -290,14 +291,14 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | File:line | Component | Choosing or entering | Options | Source | Used | Fit |
 |---|---|---|---|---|---|---|
 | `customers/page.tsx:113` | native <input> search (debounced 200ms, not ui/TextInput) | customer name or email to find | free text | free | every visit | ok |
-| `customers/page.tsx:139` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | **wrong fit** |
+| `customers/page.tsx:139` | ui/Pagination (page-size ui/Select + prev/next buttons) | page and rows per page | 4 page sizes (10/25/50/100) | static | occasional | ok |
 
 ## /sysuser/homepage (weekly)
 
 | File:line | Component | Choosing or entering | Options | Source | Used | Fit |
 |---|---|---|---|---|---|---|
-| `homepage/page.tsx:323` | sysuser/form Button (Save, top of page only) | save all homepage curation | 1 action | static | every visit | ok |
-| `homepage/page.tsx:337` | sysuser/form TextInput | hero image URL | free text | free | occasional | ok |
+| `homepage/page.tsx:323` | sysuser/form Button (Save, top of page only) | save all homepage curation | 1 action | static | every visit | **wrong fit** |
+| `homepage/page.tsx:337` | sysuser/form TextInput | hero image URL | free text | free | occasional | **wrong fit** |
 | `homepage/page.tsx:343` | sysuser/ImageUploader | hero image file | loaded (media library) | loaded | occasional | ok |
 | `homepage/page.tsx:349` | sysuser/form TextInput | hero video URL (YouTube/Vimeo) | free text | free | rare | ok |
 | `homepage/page.tsx:387` | button row per tile (sysuser/form Button): up, down, Clear (x4 tiles) | move or empty an art-wall tile | 3 actions | static | occasional | ok |
@@ -316,7 +317,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `homepage/page.tsx:598` | sysuser/form TextInput | offer blurb (English only) | free text | free | occasional | ok |
 | `homepage/page.tsx:611` | sysuser/form TextInput | offer button label (English only) | free text | free | occasional | ok |
 | `homepage/page.tsx:624` | sysuser/form TextInput | offer button link (path or #anchor) | free text (site path) | free | occasional | **wrong fit** |
-| `homepage/page.tsx:638` | sysuser/form TextInput | offer image override URL | free text | free | rare | ok |
+| `homepage/page.tsx:638` | sysuser/form TextInput | offer image override URL | free text | free | rare | **wrong fit** |
 | `homepage/page.tsx:649` | sysuser/ImageUploader | offer image file | loaded (media library) | loaded | rare | ok |
 | `homepage/page.tsx:664` | sysuser/form Button (+ Add offer card) | add an offer card | 1 action | static | occasional | ok |
 | `homepage/page.tsx:686` | native <input type=checkbox> | turn the campaign rail on (configure) | 2 | static | occasional | ok |
@@ -365,7 +366,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 |---|---|---|---|---|---|---|
 | `media/page.tsx:87` | ui/confirm (danger) | confirm orphan cleanup | 2 | static | rare | ok |
 | `media/page.tsx:115` | ui/confirm (danger) | confirm file delete | 2 | static | occasional | ok |
-| `media/page.tsx:152` | hand-rolled button (Clean up orphans) | run orphan cleanup | 1 action | static | rare | **wrong fit** |
+| `media/page.tsx:152` | hand-rolled button (Clean up orphans) | run orphan cleanup | 1 action | static | rare | ok |
 | `media/page.tsx:162` | sysuser/ImageUploader (header: Upload, Pick from library, drop zone) | upload new files | files | free | every visit | **wrong fit** |
 | `media/page.tsx:178` | raw <input> search + clear X (:185) | search by filename, URL or alt | free text | free | every visit | ok |
 | `media/page.tsx:196` | hand-rolled button group (no aria-pressed or role) | type filter: All, Images, Videos | 3 | static | occasional | **wrong fit** |
@@ -410,13 +411,13 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `components/sysuser/markdown-editor.tsx:114` | toolbar button row (B, I, H1, H2, H3, List, Quote, Link) | Markdown formatting to wrap around the selection | 8 actions | static | occasional | ok |
 | `components/sysuser/seo-panel.tsx:115` | ui/RadioGroup segmented | Twitter card: Summary or Large image | 2 | static | rare | ok |
 | `components/sysuser/seo-panel.tsx:130` | ui/field TextInput | canonical URL | free text | free | rare | ok |
-| `components/sysuser/seo-panel.tsx:138` | ui/Switch | hide from search engines (noindex) | 2 | static | rare | ok |
+| `components/sysuser/seo-panel.tsx:138` | ui/Switch | hide from search engines (noindex) | 2 | static | rare | **wrong fit** |
 | `components/sysuser/markdown-editor.tsx:158` | toolbar button -> ui/prompt x2 (image URL, then alt) at :74-88 | image to insert into the description | free text URL | free | occasional | **wrong fit** |
 | `components/sysuser/markdown-editor.tsx:159` | toolbar button -> ui/prompt (YouTube/Vimeo URL) at :65-72 | video to embed in the description | free text URL | free | rare | ok |
 | `components/sysuser/markdown-editor.tsx:161` | hand-rolled segmented buttons (no aria-pressed) | editor view: Edit, Split, Preview | 3 | static | occasional | ok |
 | `products/[id]/page.tsx:491` | ui/confirm (danger) | confirm product delete | 2 | static | rare | ok |
 | `products/[id]/page.tsx:598` | button row (ui/Button: Open on site, Delete) | header actions | 2 actions | static | occasional | ok |
-| `products/[id]/page.tsx:623` | ui/Tabs (6 tabs) | which part of the product form to show: Overview, Media, Description, Pricing & Variants, Visibility, SEO | 6 | static | per record | **wrong fit** |
+| `products/[id]/page.tsx:623` | ui/Tabs (6 tabs) | which part of the product form to show: Overview, Media, Description, Pricing & Variants, Visibility, SEO | 6 | static | per record | ok |
 | `products/[id]/page.tsx:636` | sysuser/BilingualField | product name EN + Nepali | free text | free | per record | ok |
 | `products/[id]/page.tsx:645` | ui/SlugInput (icon link toggle + input) | URL slug, linked to the name or manual | free text + 2-state link toggle | free | rare | **wrong fit** |
 | `products/[id]/page.tsx:655` | ui/field TextInput | product-level SKU | free text | free | rare | ok |
@@ -431,12 +432,12 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `products/[id]/page.tsx:829` | sysuser/ImageUploader multiple (see C-upl-*) | add gallery photos (upload, drop, or pick from library) | files / library (loaded) | loaded | per record | ok |
 | `products/[id]/page.tsx:858` | sysuser/ImageUploader accept=audio + remove icon (:848) | sound sample MP3/M4A | file / library | loaded | rare | ok |
 | `products/[id]/page.tsx:873` | sysuser/MarkdownEditor | English description (Markdown) | free text | free | per record | ok |
-| `products/[id]/page.tsx:878` | raw <textarea> | Nepali description (Markdown) | free text | free | occasional | ok |
-| `products/[id]/page.tsx:895` | ui/Switch (inverted: on = priceOnEnquiry false) | show the price publicly or 'Price on enquiry' | 2 | static | rare | ok |
+| `products/[id]/page.tsx:878` | raw <textarea> | Nepali description (Markdown) | free text | free | occasional | **wrong fit** |
+| `products/[id]/page.tsx:895` | ui/Switch (inverted: on = priceOnEnquiry false) | show the price publicly or 'Price on enquiry' | 2 | static | rare | **wrong fit** |
 | `products/[id]/page.tsx:906` | ui/MoneyInput | retail price | number | free | per record | ok |
 | `products/[id]/page.tsx:918` | ui/MoneyInput | compare-at (struck-through) price | number | free | occasional | ok |
 | `products/[id]/page.tsx:927` | ui/Select | currency: NPR, USD, EUR | 3 | static | rare | **wrong fit** |
-| `products/[id]/page.tsx:945` | ui/Switch | list in the wholesale catalogue | 2 | static | rare | ok |
+| `products/[id]/page.tsx:945` | ui/Switch | list in the wholesale catalogue | 2 | static | rare | **wrong fit** |
 | `products/[id]/page.tsx:959` | ui/MoneyInput | base wholesale price | number | free | rare | ok |
 | `products/[id]/page.tsx:969` | ui/NumberInput (stepper, min 1) | minimum order quantity | number (small) | free | rare | ok |
 | `products/[id]/page.tsx:985` | ui/NumberInput (stepper, min 0) | product-level stock (blank = untracked) | number | free | occasional | ok |
@@ -457,8 +458,8 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `products/[id]/page.tsx:1176` | ui/Checkbox | variant active | 2 | static | rare | ok |
 | `products/[id]/page.tsx:1191` | ui/Button + ui/field TextInput key/value rows (:1217, :1230) + Remove (:1243) | variant attributes as key/value pairs | free text | free | rare | ok |
 | `products/[id]/page.tsx:1269` | ui/RadioGroup card (on the 5th tab) | publish state: Draft, Published, Archived | 3 | static | per record | **wrong fit** |
-| `products/[id]/page.tsx:1297` | ui/Switch | featured on homepage | 2 | static | occasional | ok |
-| `products/[id]/page.tsx:1305` | ui/Switch | new release badge | 2 | static | occasional | ok |
+| `products/[id]/page.tsx:1297` | ui/Switch | featured on homepage | 2 | static | occasional | **wrong fit** |
+| `products/[id]/page.tsx:1305` | ui/Switch | new release badge | 2 | static | occasional | **wrong fit** |
 | `products/[id]/page.tsx:1380` | ui/StickySaveBar (Save, Discard) + Cmd/Ctrl-S | save or discard all edits | 2 actions | static | per record | ok |
 
 ## /sysuser/reviews (weekly)
@@ -507,7 +508,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `announcement/page.tsx:116` | ui/TextInput (free-text path) | Where the bar links to | free text (in practice a site page, product, bundle or collection) | free | occasional | **wrong fit** |
 | `announcement/page.tsx:128` | ui/ColorPicker | Background colour | colour (presets + custom) | free | occasional | ok |
 | `announcement/page.tsx:134` | ui/ColorPicker | Text colour | colour (presets + custom) | free | occasional | ok |
-| `announcement/page.tsx:143` | ui/Switch (applied on Save) | Visitors may dismiss the bar | 2 | static | rare | ok |
+| `announcement/page.tsx:143` | ui/Switch (applied on Save) | Visitors may dismiss the bar | 2 | static | rare | **wrong fit** |
 | `announcement/page.tsx:150` | ui/Switch (applied on Save, last control on the page) | Whether the bar is live | 2 | static | occasional | **wrong fit** |
 
 ## /sysuser/bundles (monthly)
@@ -574,8 +575,8 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `faqs/page.tsx:292` | ui/Select | topic (FAQ page section) | 7 | static | per record | ok |
 | `faqs/page.tsx:299` | ui/Select searchable | where it shows (FAQ page or a product category) | loaded (FAQ page + product categories) | loaded | occasional | ok |
 | `faqs/page.tsx:312` | ui/TextInput type=number | sort position | number | free | occasional | **wrong fit** |
-| `faqs/page.tsx:320` | ui/Switch (saved with the form) | show on home page | 2 | static | occasional | ok |
-| `faqs/page.tsx:328` | ui/Switch (saved with the form) | published | 2 | static | occasional | ok |
+| `faqs/page.tsx:320` | ui/Switch (saved with the form) | show on home page | 2 | static | occasional | **wrong fit** |
+| `faqs/page.tsx:328` | ui/Switch (saved with the form) | published | 2 | static | occasional | **wrong fit** |
 
 ## /sysuser/pages/[slug] (monthly)
 
@@ -597,7 +598,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `services/page.tsx:216` | ui/confirm (danger) | confirm deleting a service | 2 | static | rare | ok |
 | `services/page.tsx:238` | sysuser/form Button (+ New service) | start a new service | 1 action | static | rare | ok |
 | `services/page.tsx:244` | native <input> search box | search services | free text | free | occasional | ok |
-| `services/page.tsx:279` | sysuser/ReorderControls (up/down per table row, saves at once) | service order | 2 actions per row | static | occasional | ok |
+| `services/page.tsx:279` | sysuser/ReorderControls (up/down per table row, saves at once) | service order | 2 actions per row | static | occasional | **wrong fit** |
 | `services/page.tsx:302` | row actions: name link + sysuser/form Button danger (Delete) | open or delete a service | 2 actions | static | rare | ok |
 | `services/page.tsx:317` | ui/Pagination (prev/next + page-size ui/Select) | page, and rows per page | 4 page sizes | static | rare | ok |
 | `services/page.tsx:326` | ui/Accordion (collapsed) holding a second reorder list with sysuser/ReorderControls (345) | service order (compact list) | 2 actions per row | static | occasional | ok |
@@ -658,7 +659,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `components/sysuser/nav-editor.tsx:536` | icon button Remove (aria-label Remove) | remove a link | 1 action | static | rare | ok |
 | `site/page.tsx:550` | ui/TextInput | favicon URL | free text | free | rare | ok |
 | `site/page.tsx:562` | sysuser/ImageUploader (accept image/*) | favicon file | loaded (media library) | loaded | rare | ok |
-| `site/page.tsx:589` | ui/ColorPicker x3 (primary, secondary, accent) | brand colours | colour (HSL + hex + presets) | free | rare | ok |
+| `site/page.tsx:589` | ui/ColorPicker x3 (primary, secondary, accent) | brand colours | colour (HSL + hex + presets) | free | rare | **wrong fit** |
 | `site/page.tsx:614` | sysuser/BilingualField | home copy: Eyebrow (EN + Nepali) | free text | free | rare | ok |
 | `site/page.tsx:623` | sysuser/BilingualField | home copy: CTA label (EN + Nepali) | free text | free | rare | **wrong fit** |
 | `site/page.tsx:633` | sysuser/BilingualField | home copy: Title (EN + Nepali) | free text | free | rare | ok |
@@ -760,8 +761,8 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `site/page.tsx:1659` | ui/TextInput (plain text, no inputMode=tel) | contact phone | free text (phone) | free | rare | ok |
 | `site/page.tsx:1672` | ui/Textarea | contact address | free text | free | rare | ok |
 | `site/page.tsx:1688` | ui/TextInput per existing social key (Object.entries) | social handles for structured data | free text | free | rare | **wrong fit** |
-| `site/page.tsx:1702` | ui/TextInput | default SEO title | free text | free | rare | ok |
-| `site/page.tsx:1714` | ui/Textarea | default SEO description | free text | free | rare | ok |
+| `site/page.tsx:1702` | ui/TextInput | default SEO title | free text | free | rare | **wrong fit** |
+| `site/page.tsx:1714` | ui/Textarea | default SEO description | free text | free | rare | **wrong fit** |
 | `site/page.tsx:1729` | ui/TextInput | default OG image URL | free text | free | rare | ok |
 | `site/page.tsx:1738` | sysuser/ImageUploader | default OG image file | loaded (media library) | loaded | rare | ok |
 | `site/page.tsx:1757` | ui/TextInput | currency code | free text | free | rare | **wrong fit** |
@@ -780,7 +781,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `staff/page.tsx:233` | ui/TextInput (text, no type=tel) | Phone number | free text (phone) | free | occasional | **wrong fit** |
 | `staff/page.tsx:243` | ui/TextInput (text, no inputMode) | Telegram numeric user ID | free text (digits) | free | occasional | **wrong fit** |
 | `staff/page.tsx:255` | ui/Select (placeholder '- Floater -', no empty option) | Default showroom, or none for a floater | loaded (~3 showrooms; 'Floater' exists only as placeholder) | loaded | occasional | **wrong fit** |
-| `staff/page.tsx:262` | ui/Switch (submitted with the form) | Active or inactive | 2 | static | rare | ok |
+| `staff/page.tsx:262` | ui/Switch (submitted with the form) | Active or inactive | 2 | static | rare | **wrong fit** |
 
 ## (shared) ReorderControls: used by /sysuser/categories, /sysuser/elements, showrooms, services (rare)
 
@@ -808,7 +809,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `blog/categories/page.tsx:197` | ui/Pagination (prev/next + page-size ui/Select) | page, and rows per page | 4 page sizes | static | rare | ok |
 | `blog/categories/page.tsx:214` | drawer footer: ui/Button Cancel, Save | cancel or save the drawer | 2 actions | static | per record | ok |
 | `blog/categories/page.tsx:227` | sysuser/BilingualField | category name (EN + Nepali) | free text | free | per record | ok |
-| `blog/categories/page.tsx:246` | ui/SlugInput | category slug | free text | free | per record | ok |
+| `blog/categories/page.tsx:246` | ui/SlugInput | category slug | free text | free | per record | **wrong fit** |
 | `blog/categories/page.tsx:256` | ui/Textarea | description in English | free text | free | per record | ok |
 | `blog/categories/page.tsx:268` | ui/Textarea | description in Nepali | free text | free | per record | ok |
 
@@ -908,7 +909,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `practitioners/page.tsx:281` | ui/Button secondary (Remove photo) | clear the photo | 1 action | static | rare | ok |
 | `practitioners/page.tsx:290` | ui/Checkbox list | services this person leads (multi-select) | loaded (services, few) | loaded | per record | ok |
 | `practitioners/page.tsx:304` | ui/TextInput type=number | sort position | number | free | rare | **wrong fit** |
-| `practitioners/page.tsx:312` | ui/Switch (saved with the form) | published | 2 | static | occasional | ok |
+| `practitioners/page.tsx:312` | ui/Switch (saved with the form) | published | 2 | static | occasional | **wrong fit** |
 
 ## /sysuser/redirects (rare)
 
@@ -924,7 +925,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `redirects/page.tsx:230` | ui/TextInput | Old path | free text | free | rare | ok |
 | `redirects/page.tsx:242` | ui/TextInput (free-text path) | New destination path | free text (in practice an existing page or product) | free | rare | **wrong fit** |
 | `redirects/page.tsx:255` | ui/Select | HTTP status code | 4 (308, 301, 307, 302) | static | rare | **wrong fit** |
-| `redirects/page.tsx:273` | ui/Switch (submitted with the drawer form) | Enabled | 2 | static | rare | ok |
+| `redirects/page.tsx:273` | ui/Switch (submitted with the drawer form) | Enabled | 2 | static | rare | **wrong fit** |
 | `redirects/page.tsx:286` | ui/TextInput | Internal note | free text | free | rare | ok |
 
 ## /sysuser/reset (rare)
@@ -945,7 +946,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 | `showrooms/page.tsx:109` | ui/confirm (danger) | confirm deleting a showroom | 2 | static | rare | ok |
 | `showrooms/page.tsx:157` | sysuser/form Button (+ New) | start a new showroom | 1 action | static | rare | ok |
 | `showrooms/page.tsx:163` | native <input> search box | search showrooms | free text | free | rare | ok |
-| `showrooms/page.tsx:183` | sysuser/ReorderControls (per card, saves at once) | showroom order | 2 actions per card | static | rare | ok |
+| `showrooms/page.tsx:183` | sysuser/ReorderControls (per card, saves at once) | showroom order | 2 actions per card | static | rare | **wrong fit** |
 | `showrooms/page.tsx:193` | sysuser/form TextInput readOnly | showroom key (display only) | - | static | rare | ok |
 | `showrooms/page.tsx:196` | sysuser/form TextInput | showroom name (English only) | free text | free | rare | ok |
 | `showrooms/page.tsx:207` | sysuser/form Textarea | address (English only) | free text | free | rare | ok |
@@ -961,7 +962,7 @@ Generated from the audit of `main` at `6611e25` (2026-12-04): 706 controls on 54
 |---|---|---|---|---|---|---|
 | `users/users-client.tsx:152` | ui/confirm (danger) | Confirm deleting a login | 2 | static | rare | ok |
 | `users/users-client.tsx:179` | ui/Button (header, 'Invite user') | Open the new-login drawer | 1 action | static | rare | ok |
-| `users/users-client.tsx:249` | ui/Select inline per row (applies instantly) | A user's role | 4 | static | rare | ok |
+| `users/users-client.tsx:249` | ui/Select inline per row (applies instantly) | A user's role | 4 | static | rare | **wrong fit** |
 | `users/users-client.tsx:254` | button row per user (Reset password, Delete) | Reset a password or delete a login | 2 actions | static | rare | ok |
 | `users/users-client.tsx:283` | drawer footer button row (Cancel, Create) | Create or cancel | 2 actions | static | rare | ok |
 | `users/users-client.tsx:296` | ui/TextInput type=email | Email | free text | free | rare | ok |
