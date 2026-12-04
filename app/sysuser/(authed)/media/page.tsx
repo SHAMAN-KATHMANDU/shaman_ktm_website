@@ -113,6 +113,13 @@ function MediaLibrary() {
 
   useScrollRestore(!loading);
 
+  // An empty page past the end (last file deleted, stale link): go to the last page.
+  useEffect(() => {
+    if (!loading && !failed && rows.length === 0 && page > 1) {
+      set({ page: String(Math.max(1, Math.ceil(total / PAGE_SIZE))) }, { resetPage: false });
+    }
+  }, [loading, failed, rows.length, page, total, set]);
+
   const reload = useCallback(() => setReloadKey((n) => n + 1), []);
 
   // One toast per batch, not one per file.
