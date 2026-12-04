@@ -42,14 +42,30 @@ export const MATERIAL_FAMILIES = [
 ] as const;
 export type MaterialFamily = (typeof MATERIAL_FAMILIES)[number];
 
+/** Dictionary key of a family under `filters.materials` and `filters.materialLines`. */
+export const MATERIAL_KEY = {
+  wood: "wood",
+  "brass-metal": "brassMetal",
+  "shell-pearl": "shellPearl",
+  "stone-crystal": "stoneCrystal",
+  "bamboo-rope": "bambooRope",
+  textile: "textile",
+  clay: "clay",
+} as const satisfies Record<MaterialFamily, string>;
+
+// Words are matched in the Material text only, never in names or tags. Compound
+// words count ("hardwood", "driftwood", "gemstone", "moonstone"). Colour words
+// (gold, silver-tone, turquoise glass) are the proposal's job to leave out of
+// the Material text; "polymer clay" and "coconut shell" are not clay or shell.
 const FAMILY_WORDS: Record<MaterialFamily, RegExp> = {
-  wood: /\b(wood|wooden|saur|sal|teak|rosewood|sheesham|walnut|mango|timber)\b/i,
-  "brass-metal": /\b(brass|bronze|copper|metal|silver|steel|iron|gold|plated|alloy)\b/i,
-  "shell-pearl": /\b(shell|shells|cowrie|conch|pearl|pearls|seashell)\b/i,
-  "stone-crystal": /\b(stone|crystal|quartz|jade|agate|howlite|aventurine|carnelian|turquoise|onyx|jasper|marble|prehnite|sunstone|amethyst|gem)\b/i,
-  "bamboo-rope": /\b(bamboo|rattan|rope|jute|cane|hemp|cord|thread)\b/i,
+  wood: /\b(\w*wood\w*|saur|teak\w*|rosewood|sheesham|walnut|mango|timber|acacia)\b/i,
+  "brass-metal": /\b(brass|bronze|copper|metal|silver|steel|iron|alloy|plated|plating|wire)\b/i,
+  "shell-pearl": /(?<!coconut[ -])\b(?!eggshell)(\w*shell\w*|cowrie|conch|pearls?|capiz|abalone|nacre)\b/i,
+  "stone-crystal":
+    /\b(?!rhinestone)(\w*stones?|gem\w*|crystals?|quartz|agate|jade|onyx|jasper|obsidian|turquoise|lapis|carnelian|citrine|amethyst|aventurine|howlite|prehnite|chalcedony|sodalite|topaz|spinel|garnet|ruby|sapphire|emerald|aquamarine|fluorite|flourite|diopside|hematite|opal|tourmaline|labradorite|malachite|marble|granite|slate|tiger'?s'? eye)\b/i,
+  "bamboo-rope": /\b(bamboo|rattan|cane|wicker|rope|jute|raffia|hemp|sisal|seagrass|hyacinth)\b/i,
   textile: /\b(cotton|silk|wool|cloth|textile|felt|fabric|yak|linen)\b/i,
-  clay: /\b(clay|terracotta|ceramic|pottery)\b/i,
+  clay: /(?<!polymer[ -])\b(clay|terracotta|ceramic|pottery|porcelain)\b/i,
 };
 
 /** Families a free-text Material value belongs to (a piece can span several). */
@@ -160,6 +176,8 @@ export interface CatalogueRow {
   elementSlugs: string[];
   categorySlug: string;
   materials: MaterialFamily[];
+  /** Families of the first-named material, the piece's main one (brand voice: most important first). */
+  leadMaterials: MaterialFamily[];
   /** Lower-cased names and tags, for `?search=`. */
   haystack: string;
 }
@@ -187,6 +205,8 @@ export function sortRows(
   rows: CatalogueRow[],
   sort: CatalogueSort,
   collection = false,
+  /** Active material filter: in the default order, pieces made mainly of it come first. */
+  lead?: MaterialFamily,
 ): CatalogueRow[] {
   const byNewest = (a: CatalogueRow, b: CatalogueRow) => b.createdAt - a.createdAt;
   const byId = (a: CatalogueRow, b: CatalogueRow) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -209,6 +229,7 @@ export function sortRows(
     // drag-to-sort ships (D-96) and every piece has a deliberate position,
     // move position back in front of the category rank.
     return (
+      (lead ? Number(!a.leadMaterials.includes(lead)) - Number(!b.leadMaterials.includes(lead)) : 0) ||
       categoryRank(a.categorySlug) - categoryRank(b.categorySlug) ||
       a.position - b.position ||
       byNewest(a, b) ||

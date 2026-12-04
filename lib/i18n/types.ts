@@ -340,6 +340,25 @@ export interface Messages {
       textile: string;
       clay: string;
     };
+    /** One plain line under the family name when a material filter is on (WP-08). */
+    materialLines: {
+      wood: string;
+      brassMetal: string;
+      shellPearl: string;
+      stoneCrystal: string;
+      bambooRope: string;
+      textile: string;
+      clay: string;
+    };
+    /** Link to the /nature explainer, next to the Element filter. */
+    aboutElements: string;
+  };
+  /** The /nature explainer page (D-47). */
+  nature: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    seoDescription: string;
   };
   pagination: {
     previous: string;

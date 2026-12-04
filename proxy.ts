@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { ELEMENT_SLUGS } from "@/data/mock/elements";
+import { guardedSlug, slugExists } from "@/lib/slug-guard";
 
 const SESSION_COOKIE = "sk_sysuser";
 const CUSTOMER_SESSION_COOKIE = "sk_customer";
@@ -82,7 +83,7 @@ function withLocale(req: NextRequest): NextResponse {
   return NextResponse.next({ request: { headers } });
 }
 
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Public data API — CSRF + optional bearer key.
@@ -196,10 +197,22 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Legacy /nature URLs → the products listing (element chips). Redirect at
-  // the edge so crawlers get a real 308 — the app router streams the shell
-  // with a 200 before a page-level redirect can set the status.
-  if (normalized === "/nature" || normalized.startsWith("/nature/")) {
+  // Unknown collection or category slug → a real 404. A page-level notFound()
+  // would stream the shell with a 200 first (see lib/slug-guard.ts).
+  const guarded = guardedSlug(normalized);
+  if (guarded && !(await slugExists(guarded.kind, guarded.slug))) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/not-found-guard";
+    const headers = new Headers(req.headers);
+    headers.set("x-locale", isNe ? "ne" : "en");
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
+
+  // Legacy /nature/<element> URLs → the products listing filtered by element
+  // (D-47). Redirect at the edge so crawlers get a real 308 — the app router
+  // streams the shell with a 200 before a page-level redirect can set the
+  // status. Bare /nature is the explainer page and passes through.
+  if (normalized.startsWith("/nature/")) {
     const slug = normalized.split("/")[2];
     const url = req.nextUrl.clone();
     url.pathname = isNe ? "/ne/products" : "/products";

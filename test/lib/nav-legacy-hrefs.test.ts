@@ -10,8 +10,8 @@ vi.mock("next/cache", () => ({
 import { repointLegacyNatureHrefs } from "@/lib/site-content";
 
 describe("repointLegacyNatureHrefs", () => {
-  it("rewrites the bare /nature href to /products", () => {
-    expect(repointLegacyNatureHrefs("/nature")).toBe("/products");
+  it("keeps the bare /nature href: it is the explainer page (D-47)", () => {
+    expect(repointLegacyNatureHrefs("/nature")).toBe("/nature");
   });
 
   it("rewrites element hrefs onto the chip filter", () => {
@@ -46,10 +46,10 @@ describe("repointLegacyNatureHrefs", () => {
       ],
     };
     expect(repointLegacyNatureHrefs(stored)).toEqual({
-      heroPrimaryCta: { label: "Explore Nature", href: "/products" },
+      heroPrimaryCta: { label: "Explore Nature", href: "/nature" },
       headerLinks: [
         { label: "Home", href: "/" },
-        { label: "Nature", href: "/products" },
+        { label: "Nature", href: "/nature" },
       ],
       footerColumns: [
         {

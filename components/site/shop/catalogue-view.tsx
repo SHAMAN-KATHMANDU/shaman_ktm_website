@@ -6,10 +6,10 @@ import type { Category, ElementMeta } from "@/lib/api/types";
 import type { CatalogueResult } from "@/lib/api/server/catalogue";
 import {
   MATERIAL_FAMILIES,
+  MATERIAL_KEY,
   PRICE_BANDS,
   catalogueHref,
   type CatalogueQuery,
-  type MaterialFamily,
   type PriceBandKey,
 } from "@/lib/catalogue/filters";
 import { localizeHref, pickLocalized, type Locale } from "@/lib/i18n/locale";
@@ -26,16 +26,6 @@ const BAND_LABEL: Record<PriceBandKey, keyof T["filters"]["priceBands"]> = {
   "30000-plus": "from30000",
   enquiry: "enquiry",
 };
-const MATERIAL_LABEL: Record<MaterialFamily, keyof T["filters"]["materials"]> = {
-  wood: "wood",
-  "brass-metal": "brassMetal",
-  "shell-pearl": "shellPearl",
-  "stone-crystal": "stoneCrystal",
-  "bamboo-rope": "bambooRope",
-  textile: "textile",
-  clay: "clay",
-};
-
 interface Props {
   /** Unlocalised path of the page, e.g. "/products". */
   basePath: string;
@@ -87,7 +77,7 @@ export function CatalogueView({
   if (q.maxPrice)
     chips.push({ label: `≤ ${formatNpr(q.maxPrice)}`, href: href({ maxPrice: undefined }) });
   if (q.material)
-    chips.push({ label: f.materials[MATERIAL_LABEL[q.material]], href: href({ material: undefined }) });
+    chips.push({ label: f.materials[MATERIAL_KEY[q.material]], href: href({ material: undefined }) });
   if (q.ready) chips.push({ label: f.readyToShip, href: href({ ready: false }) });
   const clearAll = href({
     search: undefined,
@@ -136,6 +126,14 @@ export function CatalogueView({
             {pickLocalized(el, "name", locale)}
           </Option>
         ))}
+        <li className="pt-1">
+          <LocaleLink
+            href="/nature"
+            className="inline-flex min-h-11 items-center text-small text-mute underline underline-offset-4 hover:text-ink"
+          >
+            {f.aboutElements}
+          </LocaleLink>
+        </li>
       </Group>
       <Group title={f.price}>
         {PRICE_BANDS.map((b) => (
@@ -158,7 +156,7 @@ export function CatalogueView({
               active={q.material === m}
               count={facets.material[m] ?? 0}
             >
-              {f.materials[MATERIAL_LABEL[m]]}
+              {f.materials[MATERIAL_KEY[m]]}
             </Option>
           ))}
         </Group>

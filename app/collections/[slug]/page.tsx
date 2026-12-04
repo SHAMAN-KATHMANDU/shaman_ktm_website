@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
-import { getCollection, listCategories } from "@/lib/api";
+import { listCategories } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
-import { prisma } from "@/lib/db";
 import { buildMetadata, siteUrl } from "@/lib/seo";
 import { productListJsonLd } from "@/lib/structured-data";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
-import { SectionHeading } from "@/components/site/shared/section-heading";
+import { ListingHeader } from "@/components/site/shop/listing-header";
+import { getCollectionHead } from "@/lib/api/server/collections";
 import { getSiteModules } from "@/lib/site-modules";
 import { CatalogueView } from "@/components/site/shop/catalogue-view";
 import { listElementsLive } from "@/lib/api/server/elements";
@@ -25,33 +25,13 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const { slug } = await params;
   const { page } = parseCatalogueQuery(await searchParams);
   const locale = await getLocale();
-  const row = await prisma.collection
-    .findUnique({
-      where: { slug },
-      select: {
-        title: true,
-        subtitle: true,
-        heroImageUrl: true,
-        seoTitle: true,
-        seoDescription: true,
-        ogImageUrl: true,
-        canonicalUrl: true,
-        noindex: true,
-        twitterCard: true,
-      },
-    })
-    .catch(() => null);
-  if (!row) return {};
+  const head = await getCollectionHead(slug, locale).catch(() => null);
+  if (!head) return {};
   return buildMetadata({
-    seoTitle: row.seoTitle,
-    seoDescription: row.seoDescription,
-    ogImageUrl: row.ogImageUrl,
-    canonicalUrl: row.canonicalUrl,
-    noindex: row.noindex,
-    twitterCard: row.twitterCard,
-    fallbackTitle: `${row.title} — Shaman Kathmandu`,
-    fallbackDescription: row.subtitle,
-    fallbackImage: row.heroImageUrl,
+    ...head.seo,
+    fallbackTitle: `${head.title} — Shaman Kathmandu`,
+    fallbackDescription: head.subtitle,
+    fallbackImage: head.heroImageUrl,
     // Only pagination is self-canonical, as on /products.
     path: `${locale === "ne" ? "/ne" : ""}/collections/${slug}${page > 1 ? `?page=${page}` : ""}`,
   });
@@ -63,13 +43,9 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const query = parseCatalogueQuery(await searchParams);
   const locale = await getLocale();
   const t = await getDictionary(locale);
-  let collection;
-  try {
-    // Title and subtitle only; the products on the page come from listCatalogue.
-    collection = await getCollection(slug, locale);
-  } catch {
-    notFound();
-  }
+  // Title, subtitle and cover only; the products on the page come from listCatalogue.
+  const collection = await getCollectionHead(slug, locale);
+  if (!collection) notFound();
   const [result, categories, elements] = await Promise.all([
     listCatalogue({ collection: slug }, query, locale),
     listCategories(locale),
@@ -100,14 +76,12 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             ]}
           />
         </section>
-        <section className="px-6 md:px-10 mx-auto max-w-[1400px]">
-          <SectionHeading
-            eyebrow={t.collections.eyebrow}
-            title={collection.title}
-            subtitle={collection.subtitle ?? undefined}
-            as="h1"
-          />
-        </section>
+        <ListingHeader
+          eyebrow={t.collections.eyebrow}
+          title={collection.title}
+          subtitle={collection.subtitle}
+          coverUrl={collection.heroImageUrl}
+        />
         <CatalogueView
           basePath={`/collections/${slug}`}
           query={query}

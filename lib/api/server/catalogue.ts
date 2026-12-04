@@ -99,6 +99,7 @@ export async function listCatalogue(
       elementSlugs: r.elementSlugs,
       categorySlug: r.category?.slug ?? "",
       materials: materialFamiliesOf(r.material),
+      leadMaterials: materialFamiliesOf((r.material ?? "").split(/[,;]/)[0]),
       haystack: [r.name, r.nameNe ?? "", ...r.tags].join(" ").toLowerCase(),
     };
   });
@@ -107,6 +108,7 @@ export async function listCatalogue(
     rows.filter((r) => matches(r, q)),
     q.sort,
     collection !== null,
+    q.material,
   );
   const { items, page, pageCount } = paginate(ordered, q.page);
 
