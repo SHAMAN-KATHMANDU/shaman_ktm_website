@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Truck } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,7 @@ import {
   isDeliveryEvent,
   type DeliveryEventName,
 } from "@/lib/fulfilment/constants";
+import { DELIVERY_EVENT_TONE } from "@/components/sysuser/orders/order-status";
 import { deliveryRange, type DeliveryPeriod } from "@/components/sysuser/orders/delivery-range";
 
 // The delivery report. Read-only by design: events are recorded against an
@@ -41,16 +43,6 @@ interface EventRow {
   courier: { id: string; label: string } | null;
   staff: { id: string; name: string } | null;
 }
-
-const TONE: Record<DeliveryEventName, "neutral" | "gold" | "success" | "danger"> = {
-  packed: "neutral",
-  dispatched: "gold",
-  out_for_delivery: "gold",
-  failed_attempt: "danger",
-  delivered: "success",
-  returned: "danger",
-  exchanged: "neutral",
-};
 
 const PERIODS: { value: DeliveryPeriod; label: string }[] = [
   { value: "today", label: "Today" },
@@ -74,6 +66,7 @@ export default function DeliveryLogPage() {
 
 function DeliveryLog() {
   const { state, set, clear, isFiltered } = useListState(DEFAULTS);
+  const query = useSearchParams().toString();
   const period = (PERIODS.some((p) => p.value === state.period) ? state.period : "today") as DeliveryPeriod;
   const event = isDeliveryEvent(state.event) ? state.event : "all";
   const page = Math.max(1, Number(state.page) || 1);
@@ -141,7 +134,7 @@ function DeliveryLog() {
       key: "event",
       header: "Event",
       mobile: "badge",
-      render: (r) => <Badge tone={TONE[r.event]}>{DELIVERY_EVENT_LABELS[r.event] ?? r.event}</Badge>,
+      render: (r) => <Badge tone={DELIVERY_EVENT_TONE[r.event]}>{DELIVERY_EVENT_LABELS[r.event] ?? r.event}</Badge>,
     },
     { key: "zone", header: "Zone", mobile: "hide", render: (r) => <span className="capitalize">{r.order.deliveryZone}</span> },
     { key: "courier", header: "Courier", render: (r) => r.courier?.label ?? "—" },
@@ -244,7 +237,7 @@ function DeliveryLog() {
             columns={columns}
             rows={rows}
             rowKey={(r) => r.id}
-            rowHref={(r) => `/sysuser/orders/${r.orderId}`}
+            rowHref={(r) => `/sysuser/orders/${r.orderId}?from=${encodeURIComponent(`/sysuser/delivery${query ? `?${query}` : ""}`)}`}
             loading={loading}
             empty={
               <EmptyState
