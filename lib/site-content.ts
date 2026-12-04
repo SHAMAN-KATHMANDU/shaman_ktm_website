@@ -140,7 +140,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = {
     },
     {
       title: "Sourced Globally. Served Globally.",
-      body: "Four showrooms in Kathmandu. WhatsApp delivery anywhere a parcel can travel.",
+      body: "Three showrooms in Kathmandu. WhatsApp delivery anywhere a parcel can travel.",
     },
     {
       title: "Rooted in Respect",
@@ -233,7 +233,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = {
   servicesSubheading:
     "Sound healing, breath work, and slow guided practice — at our showrooms or above the city in the pine.",
   footerTagline:
-    "Curated in Kathmandu. From the world. For the world. Four showrooms across the valley.",
+    "Curated in Kathmandu. From the world. For the world. Three showrooms across the valley.",
   footerCopyright: "Shaman Kathmandu",
   newsletterHeading: "Stay in touch",
   newsletterDescription:

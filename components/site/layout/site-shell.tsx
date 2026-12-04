@@ -5,7 +5,13 @@ import { WhatsAppFloat } from "./whatsapp-float";
 import { AnnouncementBar } from "./announcement-bar";
 import { getNavConfig, getHomeCopy } from "@/lib/site-content";
 import { getSiteModules } from "@/lib/site-modules";
-import { listShowrooms } from "@/lib/api";
+import {
+  listBundles,
+  listCategories,
+  listCollections,
+  listShowrooms,
+} from "@/lib/api";
+import type { ChromeData } from "@/lib/site-nav";
 import { prisma } from "@/lib/db";
 import type { Showroom } from "@/lib/api/types";
 import { getLocale } from "@/lib/i18n/server";
@@ -21,13 +27,34 @@ async function loadAnnouncement() {
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   const locale = await getLocale();
-  const [nav, homeCopy, modules, showrooms, announcement] = await Promise.all([
+  const [
+    nav,
+    homeCopy,
+    modules,
+    showrooms,
+    announcement,
+    collections,
+    categories,
+    bundles,
+  ] = await Promise.all([
     getNavConfig(),
     getHomeCopy(),
     getSiteModules(),
     listShowrooms(locale).catch((): Showroom[] => []),
     loadAnnouncement(),
+    // The Shop panel and the Bundles footer link read the catalogue. All three
+    // loaders are cached (tag-revalidated); a failure leaves that part empty.
+    listCollections(locale).catch(() => []),
+    listCategories(locale).catch(() => []),
+    listBundles(locale).catch(() => []),
   ]);
+  const chrome: ChromeData = {
+    collections: collections.map((c) => ({ slug: c.slug, title: c.title })),
+    categories: categories
+      .filter((c) => c.productCount > 0)
+      .map((c) => ({ slug: c.slug, name: c.name })),
+    hasBundles: bundles.length > 0,
+  };
   const announcementMessage =
     (locale === "ne" ? announcement?.messageNe : null) ??
     announcement?.message ??
@@ -51,7 +78,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           dismissable: announcement?.dismissable ?? true,
         }}
       />
-      <Header nav={nav} />
+      <Header nav={nav} chrome={chrome} />
       <main className="flex-1">{children}</main>
       <Footer
         nav={nav}
@@ -59,6 +86,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         homeCopy={homeCopy}
         locale={locale}
         wholesaleEnabled={modules.wholesale}
+        hasBundles={chrome.hasBundles}
       />
       {modules.whatsappFloat && (
         <WhatsAppFloat label={pickLocalized(nav, "ctaWhatsappFloatLabel", locale)} />

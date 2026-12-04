@@ -332,7 +332,32 @@
     "cart": "Cart",
     "account": "Account",
     "openMenu": "Open menu",
-    "close": "Close"
+    "close": "Close",
+    "shop": "Shop",
+    "sessions": "Sessions",
+    "stories": "Stories",
+    "showrooms": "Showrooms",
+    "shopAll": "Shop everything",
+    "collections": "Collections",
+    "categories": "Categories",
+    "byMaterial": "By material",
+    "materials": {
+      "wood": "Wood",
+      "brass-metal": "Brass and metal",
+      "shell-pearl": "Shell and pearl",
+      "stone-crystal": "Stone and crystal",
+      "bamboo-rope": "Bamboo and rope",
+      "textile": "Textile",
+      "clay": "Clay"
+    },
+    "primary": "Main",
+    "menu": "Menu",
+    "home": "Shaman Kathmandu, home",
+    "myAccount": "My account",
+    "signOut": "Sign out",
+    "switchToEnglish": "Switch to English",
+    "switchToNepali": "Switch to Nepali",
+    "language": "Language"
   },
   "whatsapp": {
     "enquire": "Enquire",
@@ -382,7 +407,21 @@
     "formError": "Something went wrong — please try again."
   },
   "footer": {
-    "showrooms": "Showrooms"
+    "showrooms": "Showrooms",
+    "explore": "Explore",
+    "support": "Help",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "exchange": "Exchange Policy",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "bundles": "Bundles",
+    "wholesale": "Wholesale",
+    "whatsapp": "WhatsApp",
+    "whatsappShowroom": "WhatsApp {name}",
+    "social": "Social media",
+    "legal": "Legal"
   },
   "homeFaq": {
     "eyebrow": "Questions",
@@ -430,7 +469,7 @@
     },
     "faq": {
       "title": "FAQ — Ordering, Delivery, Showrooms & Singing Bowls | Shaman Kathmandu",
-      "description": "Answers on ordering online, cash on delivery, delivery in Kathmandu and across Nepal, international shipping, exchanges, our four showrooms, singing bowls and sound healing."
+      "description": "Answers on ordering online, cash on delivery, delivery in Kathmandu and across Nepal, international shipping, exchanges, our three showrooms, singing bowls and sound healing."
     }
   },
   "faqPage": {

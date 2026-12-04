@@ -174,6 +174,15 @@ export interface Collection {
   products: ProductSummary[];
 }
 
+/** Collection list row (Shop panel, collection pages): no products inline. */
+export interface CollectionSummary {
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  heroImageUrl: string | null;
+  productCount: number;
+}
+
 // === API: /bundles ===
 export interface BundleItem {
   productId: string;

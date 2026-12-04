@@ -352,6 +352,22 @@ export interface Messages {
   };
   footer: {
     showrooms: string;
+    explore: string;
+    support: string;
+    about: string;
+    faq: string;
+    contact: string;
+    exchange: string;
+    privacy: string;
+    terms: string;
+    bundles: string;
+    wholesale: string;
+    email: string;
+    whatsapp: string;
+    /** "WhatsApp {name}" — accessible name of a showroom's WhatsApp link. */
+    whatsappShowroom: string;
+    social: string;
+    legal: string;
   };
   contact: {
     email: string;
@@ -369,6 +385,34 @@ export interface Messages {
     account: string;
     openMenu: string;
     close: string;
+    /** Main navigation (WP-02, D-83). */
+    shop: string;
+    sessions: string;
+    stories: string;
+    showrooms: string;
+    shopAll: string;
+    collections: string;
+    categories: string;
+    byMaterial: string;
+    /** D-106 families, keyed by the slug used in /products?material=. */
+    materials: {
+      wood: string;
+      "brass-metal": string;
+      "shell-pearl": string;
+      "stone-crystal": string;
+      "bamboo-rope": string;
+      textile: string;
+      clay: string;
+    };
+    primary: string;
+    menu: string;
+    home: string;
+    myAccount: string;
+    signOut: string;
+    switchToEnglish: string;
+    switchToNepali: string;
+    language: string;
+    more: string;
   };
   whatsapp: {
     enquire: string;

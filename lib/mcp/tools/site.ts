@@ -44,7 +44,7 @@ export function registerSiteConfigTools(server: McpServer, ctx: McpContext) {
     {
       title: "Update site config",
       description:
-        "Update the singleton site configuration. WARNING: this is a site-wide setting — fetch with get_site_config first, modify the fields you need, and send back the FULL object. Includes branding (logo, colors), contact info, SEO defaults, nav config, locale settings, and WhatsApp templates.",
+        "Update the singleton site configuration. WARNING: this is a site-wide setting — fetch with get_site_config first, modify the fields you need, and send back the FULL object. Includes branding (logo, colors), contact info, SEO defaults, nav config (the header menu and the footer link columns and legal links are fixed in code and ignore it), locale settings, and WhatsApp templates.",
       inputSchema: SiteConfigSchema.shape,
     },
     async (args) => {
