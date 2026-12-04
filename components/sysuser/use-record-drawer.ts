@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { confirm } from "@/components/ui/confirm";
 
@@ -27,7 +27,13 @@ export function useRecordDrawer<T, F>({
   const record = !isNew && editId ? rows.find((r) => idOf(r) === editId) : undefined;
   const base = isNew ? blank() : record ? toForm(record) : null;
   const [draft, setDraft] = useState<{ key: string; form: F } | null>(null);
-  const form = openKey && base ? (draft?.key === openKey ? draft.form : base) : null;
+  // Drawer portals into document.body, which the server render lacks: open only after mount (avoids hydration error #418 on ?new=1 / ?edit=).
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const form = mounted && openKey && base ? (draft?.key === openKey ? draft.form : base) : null;
   const dirty = !!form && JSON.stringify(form) !== JSON.stringify(base);
 
   const href = (patch: Record<string, string>) => {

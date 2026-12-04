@@ -201,7 +201,13 @@ function Showrooms() {
     const wasNew = d.isNew;
     d.closeNow();
     await load();
-    toast.success(wasNew ? `Added ${form.name.trim()}` : "Saved");
+    if (wasNew) {
+      toast.toast({
+        title: `Added ${form.name.trim()}`,
+        variant: "success",
+        action: { label: "Add another", onClick: d.openNew },
+      });
+    } else toast.success("Saved");
   };
 
   const remove = async () => {
