@@ -1,21 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Search,
-  X,
-  Trash2,
-  Copy,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, Copy, Film, ImageIcon, Music, Sparkles } from "lucide-react";
 import { ImageUploader } from "@/components/sysuser/image-uploader";
-import { Drawer } from "@/components/ui/drawer";
-import { useDebounce } from "@/components/ui/use-debounce";
-import { useToast } from "@/components/ui/toast";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/ui/confirm";
+import { Drawer } from "@/components/ui/drawer";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { Field, Textarea, TextInput } from "@/components/ui/field";
+import { ListToolbar } from "@/components/ui/list-toolbar";
+import { Menu } from "@/components/ui/menu";
+import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 
 interface Row {
   id: string;
@@ -29,11 +32,15 @@ interface Row {
   createdAt: string;
 }
 
-const MIME_FILTERS = [
+const TYPES = [
   { value: "", label: "All" },
   { value: "image", label: "Images" },
   { value: "video", label: "Videos" },
+  { value: "audio", label: "Audio" },
 ] as const;
+
+// Photos, videos and the MP3/M4A sound samples products use.
+const UPLOAD_ACCEPT = "image/*,video/*,audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 
 const PAGE_SIZE = 60;
 
@@ -43,51 +50,91 @@ function formatBytes(n: number): string {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const fileName = (key: string) => key.split("/").pop() ?? key;
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function MediaPage() {
+  return (
+    <Suspense fallback={null}>
+      <MediaLibrary />
+    </Suspense>
+  );
+}
+
+function MediaLibrary() {
   const toast = useToast();
+  const { state, set, clear, isFiltered } = useListState({ q: "", type: "", page: "1" });
+  const page = Math.max(1, Number(state.page) || 1);
+
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 250);
-  const [mime, setMime] = useState<string>("");
-  const [page, setPage] = useState(1);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [selected, setSelected] = useState<Row | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cleaning, setCleaning] = useState(false);
 
-  const reload = useCallback(async () => {
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    try {
-      const params = new URLSearchParams({
-        page: String(page),
-        pageSize: String(PAGE_SIZE),
+    setFailed(false);
+    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
+    if (state.q) params.set("q", state.q);
+    if (state.type) params.set("mime", state.type);
+    fetch(`/api/sysuser/media?${params.toString()}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .then((j) => {
+        if (cancelled) return;
+        setRows(j.media ?? []);
+        setTotal(j.meta?.total ?? 0);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
-      if (debouncedSearch) params.set("q", debouncedSearch);
-      if (mime) params.set("mime", mime);
-      const res = await fetch(`/api/sysuser/media?${params.toString()}`);
-      const j = await res.json();
-      setRows(j.media ?? []);
-      setTotal(j.meta?.total ?? 0);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, debouncedSearch, mime]);
+    return () => {
+      cancelled = true;
+    };
+  }, [page, state.q, state.type, reloadKey]);
 
-  useEffect(() => {
-    reload();
-  }, [reload]);
+  useScrollRestore(!loading);
 
-  // Reset to page 1 whenever filters change.
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, mime]);
+  const reload = useCallback(() => setReloadKey((n) => n + 1), []);
+
+  // One toast per batch, not one per file.
+  const uploadedCount = useRef(0);
+  const uploadedTimer = useRef<number | null>(null);
+  const onUploaded = () => {
+    uploadedCount.current += 1;
+    if (uploadedTimer.current) window.clearTimeout(uploadedTimer.current);
+    uploadedTimer.current = window.setTimeout(() => {
+      const n = uploadedCount.current;
+      uploadedCount.current = 0;
+      toast.success(n === 1 ? "File uploaded" : `${n} files uploaded`);
+      if (page !== 1) set({ page: "1" });
+      reload();
+    }, 500);
+  };
 
   const cleanupOrphans = async () => {
     const ok = await confirm({
-      title: "Clean up orphaned media?",
+      title: "Clean up broken files?",
       description:
-        'Scans the library and deletes rows whose files aren\'t actually in storage. (Fixes broken "?" thumbnails left by failed uploads.)',
+        "Checks the newest 500 files and deletes the library entries whose file is missing from storage (they show as broken thumbnails after a failed upload).",
       variant: "danger",
       confirmLabel: "Clean up",
     });
@@ -95,15 +142,15 @@ export default function MediaPage() {
     setCleaning(true);
     try {
       const res = await fetch("/api/sysuser/media/cleanup", { method: "POST" });
-      const j = (await res.json()) as { removed?: number; scanned?: number };
+      const j = (await res.json().catch(() => ({}))) as { removed?: number; scanned?: number };
       if (!res.ok) {
-        toast.error("Cleanup failed");
+        toast.error("Clean up failed", "Nothing was removed. Try again.");
         return;
       }
       toast.success(
         j.removed
-          ? `Removed ${j.removed} orphan row${j.removed === 1 ? "" : "s"}`
-          : `All ${j.scanned ?? 0} rows look clean`,
+          ? `Removed ${j.removed} broken ${j.removed === 1 ? "entry" : "entries"}`
+          : `Checked the newest ${j.scanned ?? 0} files: all look fine`,
       );
       reload();
     } finally {
@@ -111,242 +158,210 @@ export default function MediaPage() {
     }
   };
 
-  const remove = async (id: string) => {
+  const remove = async (row: Row) => {
+    const inUploads = row.key.startsWith("uploads/");
     const ok = await confirm({
-      title: "Delete this file?",
-      description:
-        "Removes it from storage permanently. Anything still using this image will show a broken link.",
+      title: `Delete ${fileName(row.key)}?`,
+      description: inUploads
+        ? "Removes the file from storage for good. Anything still using it will show a broken image."
+        : "Removes it from this library. The file itself stays in shared storage, so a page that links to it keeps working.",
       variant: "danger",
-      confirmLabel: "Delete",
+      confirmLabel: `Delete ${fileName(row.key)}`,
     });
     if (!ok) return;
-    const res = await fetch(`/api/sysuser/media/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/sysuser/media/${row.id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error("Delete failed");
+      toast.error(`Could not delete ${fileName(row.key)}`, "Nothing was removed. Try again.");
       return;
     }
-    toast.success("Deleted");
-    if (selected?.id === id) setSelected(null);
+    toast.success(`Deleted ${fileName(row.key)}`);
+    if (selected?.id === row.id) setSelected(null);
     reload();
   };
 
   const copyUrl = async (row: Row) => {
-    await navigator.clipboard.writeText(row.url);
+    if (!(await copyText(row.url))) {
+      toast.error("Could not copy", "Select the address in the file panel and copy it by hand.");
+      return;
+    }
     setCopiedId(row.id);
     setTimeout(() => setCopiedId((c) => (c === row.id ? null : c)), 1200);
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const uploader = (
+    <ImageUploader
+      primary
+      compact
+      library={false}
+      dropAnywhere
+      accept={UPLOAD_ACCEPT}
+      label="Upload files"
+      multiple
+      onUploaded={onUploaded}
+    />
+  );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl">Media library</h1>
-          <p className="text-xs text-ink-soft">
-            {total} file{total === 1 ? "" : "s"} · uploads go to R2 and are
-            available everywhere via &ldquo;Pick from library&rdquo;.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={cleanupOrphans}
-            disabled={cleaning}
-            className="inline-flex items-center gap-1.5 border border-line px-3 py-2 text-xs text-ink hover:bg-surface disabled:opacity-40"
-            title="Delete rows whose files aren't actually in storage"
-          >
-            <Sparkles size={12} />
-            {cleaning ? "Cleaning…" : "Clean up orphans"}
-          </button>
-          <ImageUploader
-            accept="image/*,video/*"
-            label="+ Upload"
-            multiple
-            onUploaded={() => {
-              toast.success("Uploaded");
-              setPage(1);
-              reload();
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-1 items-center gap-2 border border-line bg-bone px-3 py-2 focus-within:border-metal">
-          <Search size={14} className="text-ink-soft" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by filename, URL, or alt text…"
-            className="flex-1 bg-transparent text-sm text-ink focus:outline-none"
-          />
-          {search && (
-            <button
-              onClick={() => setSearch("")}
-              className="text-ink-soft hover:text-ink"
-              aria-label="Clear search"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-        <div className="flex gap-1">
-          {MIME_FILTERS.map((f) => (
-            <button
-              key={f.value}
-              onClick={() => setMime(f.value)}
-              className={`border px-3 py-2 text-xs transition ${
-                mime === f.value
-                  ? "border-metal bg-metal-tint text-metal-ink"
-                  : "border-line text-ink-soft hover:text-ink"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div
-              key={i}
-              className="aspect-square animate-pulse border border-line bg-surface"
+    <div>
+      <PageHeader
+        title="Photos & files"
+        actions={
+          <>
+            <Menu
+              items={[
+                {
+                  label: cleaning ? "Cleaning up…" : "Clean up broken files",
+                  icon: <Sparkles size={14} />,
+                  disabled: cleaning,
+                  onSelect: () => void cleanupOrphans(),
+                },
+              ]}
             />
+            {uploader}
+          </>
+        }
+      />
+
+      <ListToolbar
+        search={
+          <SearchInput
+            value={state.q}
+            onChange={(q) => set({ q })}
+            placeholder="Search by file name or alt text…"
+          />
+        }
+        end={
+          <SegmentedControl
+            aria-label="File type"
+            value={state.type}
+            onChange={(type) => set({ type })}
+            options={TYPES.map((t) => ({ value: t.value, label: t.label }))}
+          />
+        }
+        count={loading || (total === 0 && !isFiltered) ? undefined : `${total} ${total === 1 ? "file" : "files"}`}
+        onClear={isFiltered ? clear : null}
+      />
+
+      {failed ? (
+        <ErrorState title="Could not load the files" onRetry={reload} />
+      ) : loading && rows.length === 0 ? (
+        <div
+          role="status"
+          aria-label="Loading files"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <Skeleton key={i} className="aspect-square border border-line" />
           ))}
         </div>
       ) : rows.length === 0 ? (
-        debouncedSearch || mime ? (
-          <div className="border border-dashed border-line bg-cream/50 p-12 text-center text-sm text-ink-soft">
-            No files match those filters.
-          </div>
+        isFiltered ? (
+          <EmptyState
+            icon={<ImageIcon size={20} />}
+            title="No files match"
+            description="Try another word or file type, or use Clear filters above."
+          />
         ) : (
-          <div className="space-y-4 border border-dashed border-line bg-cream/50 p-6 text-center">
-            <p className="text-sm text-ink-soft">
-              No files uploaded yet. Drop files here or use upload.
-            </p>
-            <div className="mx-auto max-w-xl">
+          <EmptyState
+            icon={<ImageIcon size={20} />}
+            title="No files yet"
+            description="Photos, videos and sound samples you upload appear here, and in every Pick from library."
+            action={
               <ImageUploader
-                accept="image/*,video/*"
-                label="+ Upload files"
+                compact
+                library={false}
+                accept={UPLOAD_ACCEPT}
+                label="Upload the first files"
                 multiple
-                onUploaded={() => {
-                  toast.success("Uploaded");
-                  setPage(1);
-                  reload();
-                }}
+                onUploaded={onUploaded}
               />
-            </div>
-          </div>
+            }
+          />
         )
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {rows.map((m) => (
-            <div
-              key={m.id}
-              className="group overflow-hidden border border-line bg-bone transition hover:border-metal"
-            >
-              <button
-                type="button"
-                onClick={() => setSelected(m)}
-                className="block w-full"
-                title={m.alt ?? m.key}
-              >
-                {m.mime.startsWith("image/") ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={m.url}
-                    alt={m.alt ?? ""}
-                    className="aspect-square w-full object-cover"
-                  />
-                ) : m.mime.startsWith("video/") ? (
-                  <video
-                    src={m.url}
-                    className="aspect-square w-full object-cover"
-                    muted
-                    playsInline
-                  />
-                ) : (
-                  <div className="flex aspect-square w-full items-center justify-center bg-surface p-3 text-xs text-ink-soft">
-                    {m.mime}
-                  </div>
-                )}
-              </button>
-              <div className="p-2 text-[11px]">
-                <div className="truncate text-ink" title={m.key}>
-                  {m.key.split("/").pop()}
-                </div>
-                <div className="flex items-center justify-between tabular-nums text-ink-soft">
-                  <span>{formatBytes(m.bytes)}</span>
-                  {m.width && m.height && (
-                    <span>
-                      {m.width}×{m.height}
-                    </span>
+        <>
+          <ul
+            aria-label="Files"
+            aria-busy={loading || undefined}
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+          >
+            {rows.map((m) => (
+              <li key={m.id} className="overflow-hidden border border-line bg-bone transition hover:border-metal">
+                <button
+                  type="button"
+                  onClick={() => setSelected(m)}
+                  className="block w-full text-left"
+                  aria-label={`Open ${fileName(m.key)}`}
+                >
+                  {m.mime.startsWith("image/") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.url} alt={m.alt ?? ""} loading="lazy" className="aspect-square w-full object-cover" />
+                  ) : m.mime.startsWith("video/") ? (
+                    <div className="relative">
+                      <video src={m.url} className="aspect-square w-full object-cover" muted playsInline preload="metadata" />
+                      <Film size={16} aria-hidden className="absolute bottom-1.5 left-1.5 text-bone drop-shadow" />
+                    </div>
+                  ) : (
+                    <div className="flex aspect-square w-full flex-col items-center justify-center gap-1 bg-surface p-3 text-xs text-ink-soft">
+                      <Music size={18} aria-hidden />
+                      {m.mime}
+                    </div>
                   )}
-                </div>
-                <div className="mt-1.5 flex items-center justify-between">
-                  <button
-                    className="inline-flex items-center gap-1 text-metal-text hover:opacity-80"
-                    onClick={() => copyUrl(m)}
-                    title="Copy URL"
+                  <div className="px-2 pt-2 text-[11px]">
+                    <div className="truncate text-ink">{fileName(m.key)}</div>
+                    <div className="flex items-center justify-between tabular-nums text-ink-soft">
+                      <span>{formatBytes(m.bytes)}</span>
+                      {m.width && m.height ? (
+                        <span>
+                          {m.width}×{m.height}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </button>
+                <div className="p-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void copyUrl(m)}
+                    icon={copiedId === m.id ? <Check size={12} /> : <Copy size={12} />}
+                    className="w-full justify-start text-metal-text"
                   >
-                    {copiedId === m.id ? <Check size={11} /> : <Copy size={11} />}
-                    {copiedId === m.id ? "Copied" : "Copy URL"}
-                  </button>
-                  <button
-                    className="text-rakta hover:text-rakta-deep"
-                    onClick={() => remove(m.id)}
-                    aria-label="Delete"
-                  >
-                    <Trash2 size={12} />
-                  </button>
+                    {copiedId === m.id ? "Copied" : "Copy address"}
+                  </Button>
                 </div>
-              </div>
+              </li>
+            ))}
+          </ul>
+          {total > PAGE_SIZE && (
+            <div className="mt-4">
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={total}
+                onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              />
             </div>
-          ))}
-        </div>
-      )}
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 border border-line px-3 py-1.5 text-xs text-ink disabled:opacity-30 hover:enabled:bg-surface"
-          >
-            <ChevronLeft size={12} /> Prev
-          </button>
-          <span className="text-xs tabular-nums text-ink-soft">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex items-center gap-1 border border-line px-3 py-1.5 text-xs text-ink disabled:opacity-30 hover:enabled:bg-surface"
-          >
-            Next <ChevronRight size={12} />
-          </button>
-        </div>
+          )}
+        </>
       )}
 
       {selected && (
-        <DetailPanel
+        <DetailDrawer
           row={selected}
           onClose={() => setSelected(null)}
           onSaved={(next) => {
             setRows((rs) => rs.map((r) => (r.id === next.id ? next : r)));
             setSelected(next);
           }}
-          onDelete={() => remove(selected.id)}
+          onDelete={() => void remove(selected)}
         />
       )}
     </div>
   );
 }
 
-function DetailPanel({
+function DetailDrawer({
   row,
   onClose,
   onSaved,
@@ -360,29 +375,31 @@ function DetailPanel({
   const toast = useToast();
   const [alt, setAlt] = useState(row.alt ?? "");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Whenever a different row is selected, re-sync the local alt buffer.
   useEffect(() => {
     setAlt(row.alt ?? "");
   }, [row.id, row.alt]);
 
   const dirty = useMemo(() => alt !== (row.alt ?? ""), [alt, row.alt]);
+  useUnsavedGuard(dirty);
 
   const save = async () => {
     setSaving(true);
+    setError(null);
     try {
       const res = await fetch(`/api/sysuser/media/${row.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ alt: alt || null }),
+        body: JSON.stringify({ alt: alt.trim() || null }),
       });
       if (!res.ok) {
-        toast.error("Save failed");
+        setError("The description was not saved. Try again.");
         return;
       }
       const j = (await res.json()) as { media: Row };
-      toast.success("Saved");
+      toast.success("Saved", fileName(row.key));
       onSaved(j.media);
     } finally {
       setSaving(false);
@@ -390,129 +407,99 @@ function DetailPanel({
   };
 
   const copyUrl = async () => {
-    await navigator.clipboard.writeText(row.url);
+    if (!(await copyText(row.url))) {
+      setError("Could not copy. Select the address and copy it by hand.");
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1200);
   };
 
   return (
     <Drawer
-      open={true}
+      open
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={row.key.split("/").pop() ?? "File"}
+      title={fileName(row.key)}
       description={row.mime}
       width="xl"
       footer={
-        <div className="flex items-center justify-between gap-3">
-          <button
-            onClick={onDelete}
-            className="inline-flex items-center gap-1.5 border border-rakta/40 bg-rakta-tint px-3 py-1.5 text-xs text-rakta hover:bg-rakta hover:text-bone"
-          >
-            <Trash2 size={12} /> Delete
-          </button>
-          <button
-            onClick={save}
-            disabled={!dirty || saving}
-            className="bg-metal-ink px-4 py-1.5 text-xs font-medium text-bone hover:brightness-95 disabled:opacity-40"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </div>
+        <>
+          <Button variant="danger" onClick={onDelete} className="mr-auto">
+            Delete
+          </Button>
+          <Button onClick={() => void save()} loading={saving} disabled={!dirty}>
+            Save
+          </Button>
+        </>
       }
     >
       <div className="space-y-5">
+        {error && (
+          <div role="alert" className="border border-rakta/40 bg-rakta-tint p-3 text-sm text-rakta-deep">
+            {error}
+          </div>
+        )}
         <div className="overflow-hidden border border-line bg-surface">
           {row.mime.startsWith("image/") ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={row.url}
-              alt={alt}
-              className="max-h-[50vh] w-full object-contain"
-            />
+            <img src={row.url} alt={alt} className="max-h-[50vh] w-full object-contain" />
           ) : row.mime.startsWith("video/") ? (
-            <video
-              src={row.url}
-              controls
-              className="max-h-[50vh] w-full"
-            />
+            <video src={row.url} controls className="max-h-[50vh] w-full" />
+          ) : row.mime.startsWith("audio/") ? (
+            <audio src={row.url} controls className="w-full p-3" />
           ) : (
-            <div className="p-12 text-center text-xs text-ink-soft">
-              No preview for {row.mime}
-            </div>
+            <div className="p-12 text-center text-xs text-ink-soft">No preview for {row.mime}</div>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <Stat label="Size" value={formatBytes(row.bytes)} />
-          <Stat
-            label="Dimensions"
-            value={
-              row.width && row.height ? `${row.width} × ${row.height}` : "—"
-            }
-          />
-          <Stat label="Type" value={row.mime} />
-          <Stat
-            label="Uploaded"
-            value={new Date(row.createdAt).toLocaleString()}
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs uppercase tracking-wider text-ink-soft">
-            URL
-          </label>
-          <div className="flex items-center gap-2">
-            <input
-              readOnly
-              value={row.url}
-              onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 border border-line bg-bone px-3 py-2 font-mono text-xs text-ink"
-            />
-            <button
-              onClick={copyUrl}
-              className="inline-flex items-center gap-1 border border-line px-3 py-2 text-xs text-ink hover:bg-surface"
-            >
-              {copied ? <Check size={12} /> : <Copy size={12} />}
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs uppercase tracking-wider text-ink-soft">
-            Storage key
-          </label>
-          <code className="block break-all border border-line bg-surface px-3 py-2 font-mono text-xs text-ink-soft">
-            {row.key}
-          </code>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs uppercase tracking-wider text-ink-soft">
-            Alt text
-          </label>
-          <textarea
+        <Field label="Alt text" hint="Describe the picture for screen readers and search engines.">
+          <Textarea
             rows={2}
             value={alt}
             onChange={(e) => setAlt(e.target.value)}
-            placeholder="Describe the image for screen readers and SEO."
-            className="w-full border border-line bg-bone px-3 py-2 text-sm text-ink focus:border-metal focus:outline-none"
+            placeholder="e.g. Hand-hammered singing bowl on a wooden stand"
           />
-        </div>
+        </Field>
+
+        <Field label="Address">
+          <div className="flex items-center gap-2">
+            <TextInput
+              readOnly
+              value={row.url}
+              onFocus={(e) => e.currentTarget.select()}
+              className="font-mono text-xs"
+            />
+            <Button
+              variant="secondary"
+              onClick={() => void copyUrl()}
+              icon={copied ? <Check size={12} /> : <Copy size={12} />}
+            >
+              {copied ? "Copied" : "Copy"}
+            </Button>
+          </div>
+        </Field>
+
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+          <Stat label="Size" value={formatBytes(row.bytes)} />
+          <Stat label="Dimensions" value={row.width && row.height ? `${row.width} × ${row.height}` : "—"} />
+          <Stat label="Type" value={row.mime} />
+          <Stat label="Uploaded" value={new Date(row.createdAt).toLocaleString()} />
+          <div className="col-span-2">
+            <Stat label="Storage key" value={row.key} mono />
+          </div>
+        </dl>
       </div>
     </Drawer>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="border border-line bg-surface p-2.5">
-      <div className="text-[10px] uppercase tracking-wider text-ink-soft">
-        {label}
-      </div>
-      <div className="mt-0.5 break-all text-ink">{value}</div>
+    <div>
+      <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">{label}</dt>
+      <dd className={`mt-0.5 break-all text-ink ${mono ? "font-mono" : ""}`}>{value}</dd>
     </div>
   );
 }
