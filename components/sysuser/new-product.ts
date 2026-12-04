@@ -8,6 +8,9 @@ import { slugifyLite } from "@/components/ui/slug-input";
 export async function createProductDraft(
   onError: (title: string, description?: string) => void,
 ): Promise<string | null> {
+  // The prompt hands focus back to its opener when it closes; Enter in the name
+  // box would then press that button again and open a second prompt.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   const name = await prompt({
     title: "New product",
     label: "Name",

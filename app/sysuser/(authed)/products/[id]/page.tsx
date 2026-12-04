@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Star, Trash2, X } from "lucide-react";
@@ -101,7 +101,8 @@ function DecimalInput({
         inputMode="decimal"
         value={draft}
         onChange={(e) => {
-          const raw = e.target.value.replace(/[^0-9.]/g, "");
+          const [whole, ...frac] = e.target.value.replace(/[^0-9.]/g, "").split(".");
+          const raw = frac.length ? `${whole}.${frac.join("")}` : whole;
           setDraft(raw);
           const n = raw === "" ? null : Number(raw);
           onChange(n === null || Number.isFinite(n) ? n : value);
@@ -113,6 +114,40 @@ function DecimalInput({
           {suffix}
         </span>
       )}
+    </div>
+  );
+}
+
+// An English field and its Nepali twin in one frame with the same "NE missing"
+// badge as BilingualField, for the Markdown and SEO pairs it cannot hold.
+function NepaliPair({
+  label,
+  hasNe,
+  children,
+}: {
+  label: string;
+  hasNe: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden border border-line">
+      <div className="flex items-center justify-between gap-2 bg-surface px-3.5 py-2">
+        <span className="text-[10.5px] font-bold uppercase tracking-wider text-ink-soft">
+          {label}
+          <span className="mx-1 font-normal">·</span>EN /{" "}
+          <span className="font-devanagari normal-case tracking-normal">नेपाली</span>
+        </span>
+        {hasNe ? (
+          <span className="inline-flex items-center bg-accent-tint px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-deep">
+            NE ✓
+          </span>
+        ) : (
+          <span className="inline-flex items-center bg-rakta-tint px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rakta-deep">
+            NE missing
+          </span>
+        )}
+      </div>
+      <div className="space-y-4 p-3.5">{children}</div>
     </div>
   );
 }
@@ -140,6 +175,10 @@ export default function ProductEditorPage({
   const [justCreated, setJustCreated] = useState(false);
   const [tab, setTab] = useState("basics");
   const [listHref, setListHref] = useState("/sysuser/products");
+  // Once a product is live its address stays put when renamed. The name it
+  // had when first seen as published is kept here, so a save cannot move it.
+  const [slugFrozen, setSlugFrozen] = useState<{ id: string; name: string } | null>(null);
+  const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
 
   const dirty = !!state && !!base && JSON.stringify(state) !== JSON.stringify(base);
   useUnsavedGuard(dirty);
@@ -154,10 +193,11 @@ export default function ProductEditorPage({
 
   const load = useCallback(async () => {
     try {
-      const [pr, cr, er] = await Promise.all([
+      const [pr, cr, er, tr] = await Promise.all([
         fetch(`/api/sysuser/products/${id}`),
         fetch("/api/sysuser/categories"),
         fetch("/api/sysuser/elements").catch(() => null),
+        fetch("/api/sysuser/products?light=1").catch(() => null),
       ]);
       if (pr.status === 404) {
         setLoadError("missing");
@@ -178,6 +218,16 @@ export default function ProductEditorPage({
         setElements(next);
       }
       const next = editingFromApi(prod.product);
+      if (tr && tr.ok) {
+        // The catalogue's most used tags, offered as one-tap chips.
+        const all = (await tr.json()) as { products?: { tags?: string[] }[] };
+        const count = new Map<string, number>();
+        for (const p of all.products ?? []) for (const t of p.tags ?? []) count.set(t, (count.get(t) ?? 0) + 1);
+        setTagSuggestions([...count].sort((a, b) => b[1] - a[1]).map(([t]) => t));
+      }
+      setSlugFrozen((prev) =>
+        prev && prev.id === id ? prev : next.status !== "draft" ? { id, name: next.name } : null,
+      );
       setState(next);
       setBase(next);
       setCategories(cats.categories ?? []);
@@ -194,32 +244,37 @@ export default function ProductEditorPage({
 
   if (loadError === "missing") {
     return (
-      <ErrorState
-        title="Product not found"
-        description="It may have been deleted. Go back to the product list."
-        action={
-          <Link
-            href={listHref}
-            className="inline-flex h-9 items-center border border-line bg-bone px-4 text-sm text-ink hover:border-ink pointer-coarse:h-11"
-          >
-            Products
-          </Link>
-        }
-      />
+      <div>
+        <PageHeader back={{ href: listHref, label: "Products" }} title="Product not found" />
+        <ErrorState
+          title="Product not found"
+          description="It may have been deleted. Go back to the product list."
+        />
+      </div>
     );
   }
   if (loadError === "failed") {
     return (
-      <ErrorState
-        title="Could not load this product"
-        onRetry={() => {
-          setLoadError(null);
-          void load();
-        }}
-      />
+      <div>
+        <PageHeader back={{ href: listHref, label: "Products" }} title="Product" />
+        <ErrorState
+          title="Could not load this product"
+          onRetry={() => {
+            setLoadError(null);
+            void load();
+          }}
+        />
+      </div>
     );
   }
-  if (!state || !base) return <SkeletonRows rows={6} label="Loading product" />;
+  if (!state || !base) {
+    return (
+      <div>
+        <PageHeader back={{ href: listHref, label: "Products" }} title="Product" />
+        <SkeletonRows rows={6} label="Loading product" />
+      </div>
+    );
+  }
 
   const set = (patch: Partial<Editing>) => setState((s) => (s ? { ...s, ...patch } : s));
   const setDim = (patch: Partial<DimensionsState>) =>
@@ -227,7 +282,8 @@ export default function ProductEditorPage({
 
   // A product that is already live keeps its address when it is renamed; a
   // draft's address follows its name until it is first published.
-  const slugSource = base.status === "draft" ? state.name : base.name;
+  const slugSource =
+    slugFrozen?.id === id ? slugFrozen.name : base.status === "draft" ? state.name : base.name;
 
   const save = async () => {
     if (!state.name.trim()) {
@@ -426,13 +482,20 @@ export default function ProductEditorPage({
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <Tabs defaultValue="basics" value={tab} onValueChange={setTab}>
-            <TabList>
-              <Tab value="basics">Basics</Tab>
-              <Tab value="stock">Stock &amp; variants</Tab>
-              <Tab value="description">Description</Tab>
-              <Tab value="website">Website</Tab>
-              <Tab value="more">More</Tab>
-            </TabList>
+            {/* On phones the strip scrolls; the fade shows there are more tabs. */}
+            <div className="relative">
+              <TabList>
+                <Tab value="basics">Basics</Tab>
+                <Tab value="stock">Stock &amp; variants</Tab>
+                <Tab value="description">Description</Tab>
+                <Tab value="website">Website</Tab>
+                <Tab value="more">More</Tab>
+              </TabList>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-bone to-transparent sm:hidden"
+              />
+            </div>
 
             <TabPanel value="basics">
               <Card>
@@ -594,7 +657,7 @@ export default function ProductEditorPage({
                   </Field>
 
                   <Field label="Tags" hint="Used by search and filters.">
-                    <TagInput value={state.tags} onChange={(v) => set({ tags: v })} />
+                    <TagInput value={state.tags} onChange={(v) => set({ tags: v })} suggestions={tagSuggestions} />
                   </Field>
 
                   <Field
@@ -605,7 +668,7 @@ export default function ProductEditorPage({
                         : "The web address. Changing it breaks links people already have."
                     }
                   >
-                    <SlugInput value={state.slug} source={slugSource} onChange={(v) => set({ slug: v })} />
+                    <SlugInput key={id} value={state.slug} source={slugSource} onChange={(v) => set({ slug: v })} />
                   </Field>
                 </div>
               </Card>
@@ -750,6 +813,7 @@ export default function ProductEditorPage({
                 )}
               </Card>
 
+              {state.variations.length === 0 && (
               <Card
                 title="Stock without variants"
                 description="For a product with no variants. Leave blank to not track stock (always available). Products with variants track stock per variant."
@@ -765,6 +829,7 @@ export default function ProductEditorPage({
                   </Field>
                 </FieldGrid>
               </Card>
+              )}
             </TabPanel>
 
             <TabPanel value="description">
@@ -772,17 +837,19 @@ export default function ProductEditorPage({
                 title="Description"
                 description="Markdown. Use ## How to Use, ## Element Story and ## Care Instructions to fill the product page tabs."
               >
-                <div className="space-y-6">
-                  <MarkdownEditor value={state.description} onChange={(v) => set({ description: v })} />
-                  <Field label="नेपाली (Nepali)">
-                    <Textarea
-                      rows={8}
+                <NepaliPair label="Description" hasNe={!!state.descriptionNe?.trim()}>
+                  <Field label="English">
+                    <MarkdownEditor value={state.description} onChange={(v) => set({ description: v })} />
+                  </Field>
+                  <Field label="नेपाली (Nepali)" hint="Optional. Blank shows the English text.">
+                    <MarkdownEditor
+                      rows={10}
                       value={state.descriptionNe ?? ""}
-                      onChange={(e) => set({ descriptionNe: e.target.value || null })}
-                      placeholder="Description in Nepali (Markdown, optional)"
+                      onChange={(v) => set({ descriptionNe: v || null })}
+                      placeholder="Description in Nepali (Markdown)"
                     />
                   </Field>
-                </div>
+                </NepaliPair>
               </Card>
             </TabPanel>
 
@@ -812,22 +879,29 @@ export default function ProductEditorPage({
                   fallbackTitle={state.name}
                   fallbackDescription={state.description.slice(0, 160)}
                 />
-              </Card>
-              <Card title="Search and social (Nepali)" description="Optional. Blank falls back to the English text.">
-                <div className="space-y-4">
-                  <Field label="SEO title (नेपाली)">
-                    <TextInput
-                      value={state.seoTitleNe ?? ""}
-                      onChange={(e) => set({ seoTitleNe: e.target.value || null })}
-                    />
-                  </Field>
-                  <Field label="SEO description (नेपाली)">
-                    <Textarea
-                      rows={3}
-                      value={state.seoDescriptionNe ?? ""}
-                      onChange={(e) => set({ seoDescriptionNe: e.target.value || null })}
-                    />
-                  </Field>
+                <div className="mt-6">
+                  <NepaliPair
+                    label="SEO title and description"
+                    hasNe={!!(state.seoTitleNe?.trim() && state.seoDescriptionNe?.trim())}
+                  >
+                    <div className="text-xs text-ink-soft">
+                      The Nepali twins of the English SEO title and description above. Blank falls back to the English
+                      text.
+                    </div>
+                    <Field label="SEO title (नेपाली)">
+                      <TextInput
+                        value={state.seoTitleNe ?? ""}
+                        onChange={(e) => set({ seoTitleNe: e.target.value || null })}
+                      />
+                    </Field>
+                    <Field label="SEO description (नेपाली)">
+                      <Textarea
+                        rows={3}
+                        value={state.seoDescriptionNe ?? ""}
+                        onChange={(e) => set({ seoDescriptionNe: e.target.value || null })}
+                      />
+                    </Field>
+                  </NepaliPair>
                 </div>
               </Card>
             </TabPanel>
