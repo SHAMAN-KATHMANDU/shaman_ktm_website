@@ -22,7 +22,9 @@ import { Tabs, TabList, Tab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { ONLINE_POOL_KEY } from "@/lib/stock/constants";
+import { ItemPicker } from "./item-picker";
 import { PoolPicker, type Pool } from "./pool-picker";
 
 interface VariationRef {
@@ -107,6 +109,7 @@ function StockScreen() {
   const limit = Number(state.limit) || 50;
 
   const [pools, setPools] = useState<Pool[]>([]);
+  const [poolsFailed, setPoolsFailed] = useState(false);
   const [variations, setVariations] = useState<VariationOption[]>([]);
   const [variationsFailed, setVariationsFailed] = useState(false);
   const [movements, setMovements] = useState<MovementRow[]>([]);
@@ -119,6 +122,8 @@ function StockScreen() {
 
   const role = me?.user?.role;
   const canCount = role === "editor" || role === "owner";
+  // A viewer is read-only: the server would answer 403, so the buttons are not offered.
+  const canMove = role !== "viewer";
   const poolName = (key: string) => pools.find((p) => p.key === key)?.name ?? key;
 
   const fetchId = useRef(0);
@@ -151,13 +156,17 @@ function StockScreen() {
 
   useScrollRestore(!loading && !error);
 
-  useEffect(() => {
+  const loadPools = useCallback(() => {
+    setPoolsFailed(false);
     // Inventory operations include the non-public Online warehouse pool.
     fetch("/api/sysuser/stock/pools")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) => setPools(j?.pools ?? []))
-      .catch(() => setPools([]));
+      .catch(() => setPoolsFailed(true));
   }, []);
+  useEffect(() => {
+    loadPools();
+  }, [loadPools]);
 
   const loadVariations = useCallback(() => {
     setVariationsFailed(false);
@@ -187,14 +196,14 @@ function StockScreen() {
     next.delete("count");
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    if (wantMove) setMoveOpen(true);
+    if (wantMove) setMoveOpen(canMove);
     else if (canCount) setCountOpen(true);
-  }, [wantMove, wantCount, me, pools.length, canCount, params, pathname, router]);
+  }, [wantMove, wantCount, me, pools.length, canCount, canMove, params, pathname, router]);
 
   // Where a new move or count most likely happens: the page's pool, else the person's own outlet.
   const preferredPool = state.showroomKey || me?.staff?.defaultShowroomKey || "";
 
-  const filtered = !!(state.showroomKey || state.reason || state.q);
+  const filtered = !!(state.showroomKey || (view === "movements" && state.reason) || state.q);
   const clearFilters = () => set({ showroomKey: "", reason: "", q: "" });
 
   const variationCell = (v: VariationRef) => (
@@ -283,11 +292,11 @@ function StockScreen() {
   const rows = view === "movements" ? movements : levels;
   const noun = view === "movements" ? "movement" : "level";
 
-  const moveButton = (
+  const moveButton = canMove ? (
     <Button variant="secondary" icon={<ArrowRightLeft size={14} />} onClick={() => setMoveOpen(true)}>
       Move stock
     </Button>
-  );
+  ) : undefined;
 
   return (
     <div className="space-y-6">
@@ -300,9 +309,11 @@ function StockScreen() {
                 Correct a count
               </Button>
             )}
-            <Button icon={<ArrowRightLeft size={14} />} onClick={() => setMoveOpen(true)}>
-              Move stock
-            </Button>
+            {canMove && (
+              <Button icon={<ArrowRightLeft size={14} />} onClick={() => setMoveOpen(true)}>
+                Move stock
+              </Button>
+            )}
           </>
         }
       />
@@ -399,6 +410,8 @@ function StockScreen() {
       {moveOpen && (
         <MoveDrawer
           pools={pools}
+          poolsFailed={poolsFailed}
+          onRetryPools={loadPools}
           variations={variations}
           variationsFailed={variationsFailed}
           onRetryVariations={loadVariations}
@@ -410,6 +423,8 @@ function StockScreen() {
       {countOpen && canCount && (
         <CountDrawer
           pools={pools}
+          poolsFailed={poolsFailed}
+          onRetryPools={loadPools}
           variations={variations}
           variationsFailed={variationsFailed}
           onRetryVariations={loadVariations}
@@ -424,6 +439,8 @@ function StockScreen() {
 
 interface DrawerProps {
   pools: Pool[];
+  poolsFailed: boolean;
+  onRetryPools: () => void;
   variations: VariationOption[];
   variationsFailed: boolean;
   onRetryVariations: () => void;
@@ -435,6 +452,7 @@ interface DrawerProps {
 function ItemField({
   value,
   onChange,
+  onPicked,
   variations,
   failed,
   onRetry,
@@ -442,6 +460,7 @@ function ItemField({
 }: {
   value: string;
   onChange: (id: string) => void;
+  onPicked: () => void;
   variations: VariationOption[];
   failed: boolean;
   onRetry: () => void;
@@ -461,20 +480,35 @@ function ItemField({
         />
       )}
       <Field label="Item" required error={error}>
-        <Select
-          value={value}
-          onChange={onChange}
-          searchable
-          options={variations.map((v) => ({ value: v.id, label: v.label }))}
-          placeholder="Search product, variation or SKU…"
-        />
+        <ItemPicker options={variations} value={value} onChange={onChange} onPicked={onPicked} />
       </Field>
     </>
   );
 }
 
+function PoolsBanner({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  if (!failed) return null;
+  return (
+    <Banner
+      tone="error"
+      title="Could not load the outlets"
+      action={
+        <Button size="sm" variant="secondary" onClick={onRetry}>
+          Try again
+        </Button>
+      }
+    />
+  );
+}
+
+// After an item is picked the next thing to type is the number, so move there.
+const focusNumber = (root: HTMLElement | null) =>
+  root?.querySelector<HTMLInputElement>('input[type="number"]')?.focus();
+
 function MoveDrawer({
   pools,
+  poolsFailed,
+  onRetryPools,
   variations,
   variationsFailed,
   onRetryVariations,
@@ -483,8 +517,8 @@ function MoveDrawer({
   onClose,
 }: DrawerProps) {
   const toast = useToast();
+  const bodyRef = useRef<HTMLDivElement>(null);
   const physical = pools.filter((p) => p.type === "showroom");
-  const from0 = pools.some((p) => p.key === ONLINE_POOL_KEY) ? ONLINE_POOL_KEY : (pools[0]?.key ?? "");
   const pickTo = (from: string, want: string) =>
     pools.find((p) => p.key === want && p.key !== from)?.key ??
     physical.find((p) => p.key !== from)?.key ??
@@ -492,23 +526,39 @@ function MoveDrawer({
     "";
 
   const [variationId, setVariationId] = useState("");
-  const [from, setFrom] = useState(from0);
-  const [to, setTo] = useState(() => pickTo(from0, preferredPool));
+  // What the person picked, or null. The shown value is derived, so outlets and
+  // the staff default that arrive after the drawer opened still preselect.
+  const [fromChoice, setFromChoice] = useState<string | null>(null);
+  const [toChoice, setToChoice] = useState<string | null>(null);
   const [qty, setQty] = useState<number | null>(1);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{ item?: string; qty?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ item?: string; qty?: string; pool?: string }>({});
+
+  const from =
+    fromChoice !== null && pools.some((p) => p.key === fromChoice)
+      ? fromChoice
+      : pools.some((p) => p.key === ONLINE_POOL_KEY)
+        ? ONLINE_POOL_KEY
+        : (pools[0]?.key ?? "");
+  const to =
+    toChoice !== null && toChoice !== from && pools.some((p) => p.key === toChoice)
+      ? toChoice
+      : pickTo(from, preferredPool);
+
+  useUnsavedGuard((!!variationId || !!note.trim() || qty !== 1) && !saving);
 
   const name = (k: string) => pools.find((p) => p.key === k)?.name ?? k;
 
   const submit = async () => {
-    const errs: { item?: string; qty?: string } = {};
+    const errs: { item?: string; qty?: string; pool?: string } = {};
     if (!variationId) errs.item = "Pick the item to move.";
     if (qty === null || !Number.isInteger(qty) || qty < 1) errs.qty = "Enter 1 or more.";
+    if (!from || !to) errs.pool = "Pick where it moves from and to.";
     setFieldErrors(errs);
-    if (errs.item || errs.qty || qty === null) return;
+    if (errs.item || errs.qty || errs.pool || qty === null) return;
     setSaving(true);
     setError(null);
     setDone(null);
@@ -548,7 +598,7 @@ function MoveDrawer({
       open
       onOpenChange={(o) => !o && onClose()}
       title="Move stock"
-      description="Goods change pool; total stock stays the same."
+      description="Moves goods between outlets and Online; total stock stays the same."
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -560,9 +610,10 @@ function MoveDrawer({
         </>
       }
     >
-      <div className="space-y-4">
+      <div ref={bodyRef} className="space-y-4">
         {done && <Banner tone="success" title={done}>Pick the next item to move another, or press Done.</Banner>}
         {error && <Banner tone="error" title="Could not move the stock">{error}</Banner>}
+        <PoolsBanner failed={poolsFailed} onRetry={onRetryPools} />
         <ItemField
           value={variationId}
           onChange={(v) => {
@@ -570,24 +621,17 @@ function MoveDrawer({
             setDone(null);
             setFieldErrors((e) => ({ ...e, item: undefined }));
           }}
+          onPicked={() => focusNumber(bodyRef.current)}
           variations={variations}
           failed={variationsFailed}
           onRetry={onRetryVariations}
           error={fieldErrors.item}
         />
-        <Field label="From">
-          <PoolPicker
-            label="From"
-            value={from}
-            pools={pools}
-            onChange={(k) => {
-              setFrom(k);
-              setTo((t) => pickTo(k, t));
-            }}
-          />
+        <Field label="From" error={fieldErrors.pool}>
+          <PoolPicker label="From" value={from} pools={pools} onChange={setFromChoice} />
         </Field>
-        <Field label="To outlet">
-          <PoolPicker label="To" value={to} pools={pools.filter((p) => p.key !== from)} onChange={setTo} />
+        <Field label="To">
+          <PoolPicker label="To" value={to} pools={pools.filter((p) => p.key !== from)} onChange={setToChoice} />
         </Field>
         <Field label="Quantity" required error={fieldErrors.qty}>
           <NumberInput value={qty} onChange={setQty} min={1} />
@@ -607,6 +651,8 @@ function MoveDrawer({
 
 function CountDrawer({
   pools,
+  poolsFailed,
+  onRetryPools,
   variations,
   variationsFailed,
   onRetryVariations,
@@ -615,14 +661,23 @@ function CountDrawer({
   onClose,
 }: DrawerProps) {
   const toast = useToast();
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [variationId, setVariationId] = useState("");
-  const [pool, setPool] = useState(() => pools.find((p) => p.key === preferredPool)?.key ?? "");
+  const [poolChoice, setPoolChoice] = useState<string | null>(null);
   const [counted, setCounted] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ item?: string; pool?: string; count?: string }>({});
+
+  const pool =
+    poolChoice !== null && pools.some((p) => p.key === poolChoice)
+      ? poolChoice
+      : (pools.find((p) => p.key === preferredPool)?.key ?? "");
+
+  useUnsavedGuard((!!variationId || counted !== null || !!note.trim()) && !saving);
 
   const name = (k: string) => pools.find((p) => p.key === k)?.name ?? k;
 
@@ -635,6 +690,7 @@ function CountDrawer({
     if (errs.item || errs.pool || errs.count || counted === null) return;
     setSaving(true);
     setError(null);
+    setInfo(null);
     setDone(null);
     try {
       const res = await fetch("/api/sysuser/stock/movements", {
@@ -643,13 +699,16 @@ function CountDrawer({
         body: JSON.stringify({ variationId, showroomKey: pool, countedQty: counted, note: note.trim() || null }),
       });
       if (!res.ok) {
-        setError(await errorMessage(res, "The count could not be saved."));
+        const msg = await errorMessage(res, "The count could not be saved.");
+        // A count equal to the recorded balance needs no correction: news, not a failure.
+        if (res.status === 409 && msg.startsWith("Count matches")) setInfo(msg);
+        else setError(msg);
         return;
       }
       const j = await res.json().catch(() => null);
       const delta: number | undefined = j?.movement?.delta;
       const item = variations.find((v) => v.id === variationId)?.label ?? "item";
-      const change = delta === undefined ? "" : delta === 0 ? " (no change)" : ` (${delta > 0 ? "+" : ""}${delta})`;
+      const change = delta === undefined ? "" : ` (${delta > 0 ? "+" : ""}${delta})`;
       const msg = `${item}: ${counted} at ${name(pool)}${change}.`;
       setDone(msg);
       toast.success("Count saved", msg);
@@ -681,23 +740,27 @@ function CountDrawer({
         </>
       }
     >
-      <div className="space-y-4">
+      <div ref={bodyRef} className="space-y-4">
         {done && <Banner tone="success" title={`Count saved: ${done}`}>Pick the next item to count another, or press Done.</Banner>}
+        {info && <Banner tone="info" title="Already correct">{info}</Banner>}
         {error && <Banner tone="error" title="Could not save the count">{error}</Banner>}
+        <PoolsBanner failed={poolsFailed} onRetry={onRetryPools} />
         <ItemField
           value={variationId}
           onChange={(v) => {
             setVariationId(v);
             setDone(null);
+            setInfo(null);
             setFieldErrors((e) => ({ ...e, item: undefined }));
           }}
+          onPicked={() => focusNumber(bodyRef.current)}
           variations={variations}
           failed={variationsFailed}
           onRetry={onRetryVariations}
           error={fieldErrors.item}
         />
         <Field label="Counted at" required error={fieldErrors.pool}>
-          <PoolPicker label="Counted at" value={pool} pools={pools} onChange={setPool} />
+          <PoolPicker label="Counted at" value={pool} pools={pools} onChange={setPoolChoice} />
         </Field>
         <Field label="Counted quantity" required error={fieldErrors.count}>
           <NumberInput
@@ -707,7 +770,6 @@ function CountDrawer({
               setFieldErrors((e) => ({ ...e, count: undefined }));
             }}
             min={0}
-            placeholder="0"
           />
         </Field>
         <Field label="Note">
