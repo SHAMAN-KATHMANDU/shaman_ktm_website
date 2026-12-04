@@ -12,7 +12,7 @@ import { Markdown } from "@/components/site/blog/markdown";
 import { PostMeta } from "@/components/site/blog/post-meta";
 import { StoryCard } from "@/components/site/cards/story-card";
 import { getSiteModules } from "@/lib/site-modules";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { ProductGrid } from "@/components/site/shared/product-grid";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
@@ -155,11 +155,11 @@ export default async function StoryPage({ params }: Props) {
                 {t.pages.objectsFrom}{" "}
                 <em className="text-accent not-italic">{post.title}</em>
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-                {featuredProducts.slice(0, 4).map((p) => (
-                  <ProductCard key={p.id} product={p} showPrice={showPrices} />
-                ))}
-              </div>
+              <ProductGrid
+                products={featuredProducts.slice(0, 4)}
+                showPrice={showPrices}
+                className="grid-cols-2 md:grid-cols-4"
+              />
             </section>
           )}
 

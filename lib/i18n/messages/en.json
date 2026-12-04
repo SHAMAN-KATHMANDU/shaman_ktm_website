@@ -33,7 +33,8 @@
     "dimHeight": "Height",
     "dimDiameter": "Diameter",
     "dimWeight": "Weight",
-    "members": "Members"
+    "members": "Members",
+    "approxUsd": "approx. USD {n}"
   },
   "search": {
     "title": "Search",
@@ -76,13 +77,43 @@
     "anyPrice": "Any price",
     "sortNewest": "Newest",
     "sortPriceAsc": "Price · Low to High",
-    "sortPriceDesc": "Price · High to Low"
+    "sortPriceDesc": "Price · High to Low",
+    "filters": "Filters",
+    "sortBy": "Sort",
+    "sortDefault": "Our order",
+    "category": "Category",
+    "element": "Element",
+    "price": "Price",
+    "material": "Material",
+    "availability": "Availability",
+    "readyToShip": "Ready to ship",
+    "clearAll": "Clear all",
+    "removeFilter": "Remove filter",
+    "searchFor": "Search",
+    "priceBands": {
+      "under1000": "Under NPR 1,000",
+      "from1000": "NPR 1,000 to 3,000",
+      "from3000": "NPR 3,000 to 10,000",
+      "from10000": "NPR 10,000 to 30,000",
+      "from30000": "NPR 30,000 and above",
+      "enquiry": "Price on enquiry"
+    },
+    "materials": {
+      "wood": "Wood",
+      "brassMetal": "Brass and metal",
+      "shellPearl": "Shell and pearl",
+      "stoneCrystal": "Stone and crystal",
+      "bambooRope": "Bamboo and rope",
+      "textile": "Textile",
+      "clay": "Clay"
+    }
   },
   "pagination": {
     "previous": "← Previous",
     "page": "Page",
     "of": "of",
-    "next": "Next →"
+    "next": "Next →",
+    "label": "Pages"
   },
   "services": {
     "perSession": "Per Session",

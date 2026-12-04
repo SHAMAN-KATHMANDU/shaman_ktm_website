@@ -33,7 +33,8 @@
     "dimHeight": "उचाइ",
     "dimDiameter": "व्यास",
     "dimWeight": "तौल",
-    "members": "सदस्यहरूलाई"
+    "members": "सदस्यहरूलाई",
+    "approxUsd": "लगभग USD {n}"
   },
   "search": {
     "title": "खोज्नुहोस्",
@@ -76,13 +77,43 @@
     "anyPrice": "कुनै पनि मूल्य",
     "sortNewest": "नयाँ",
     "sortPriceAsc": "मूल्य · कम देखि उच्च",
-    "sortPriceDesc": "मूल्य · उच्च देखि कम"
+    "sortPriceDesc": "मूल्य · उच्च देखि कम",
+    "filters": "फिल्टर",
+    "sortBy": "क्रम",
+    "sortDefault": "हाम्रो क्रम",
+    "category": "श्रेणी",
+    "element": "तत्व",
+    "price": "मूल्य",
+    "material": "सामग्री",
+    "availability": "उपलब्धता",
+    "readyToShip": "पठाउन तयार",
+    "clearAll": "सबै हटाउनुहोस्",
+    "removeFilter": "फिल्टर हटाउनुहोस्",
+    "searchFor": "खोज",
+    "priceBands": {
+      "under1000": "NPR 1,000 भन्दा कम",
+      "from1000": "NPR 1,000 देखि 3,000",
+      "from3000": "NPR 3,000 देखि 10,000",
+      "from10000": "NPR 10,000 देखि 30,000",
+      "from30000": "NPR 30,000 र माथि",
+      "enquiry": "सोधपुछमा मूल्य"
+    },
+    "materials": {
+      "wood": "काठ",
+      "brassMetal": "पित्तल र धातु",
+      "shellPearl": "सिपी र मोती",
+      "stoneCrystal": "ढुङ्गा र क्रिस्टल",
+      "bambooRope": "बाँस र डोरी",
+      "textile": "कपडा",
+      "clay": "माटो"
+    }
   },
   "pagination": {
     "previous": "← अघिल्लो",
     "page": "पृष्ठ",
     "of": "को",
-    "next": "अगलो →"
+    "next": "अगलो →",
+    "label": "पृष्ठहरू"
   },
   "services": {
     "perSession": "प्रति सत्र",

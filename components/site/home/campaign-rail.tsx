@@ -71,14 +71,6 @@ export async function CampaignRail({
               product={p}
               className="w-[240px] md:w-[280px] flex-shrink-0 snap-start"
               showPrice={modules.showPrices}
-              memberDiscountPercent={rail.memberDiscountPercent}
-              memberPricePrefix={pickLocalized(
-                homeCopy,
-                "campaignMemberPricePrefix",
-                locale,
-              )}
-              badgeLabel={rail.badgeLabel}
-              badgeColor={accentColor("clay")}
             />
           ))}
         </div>

@@ -241,6 +241,14 @@
   line-height: 1.75;
 }
 
+/* D-54 photo grade: one mild saturation and contrast normalisation so the
+   three photo styles sit closer together. PREPARED, NOT APPLIED: nothing
+   carries this class until the owner approves the before/after sheets. To
+   switch it on, add `photo-grade` to the card photo in product-card.tsx. */
+.photo-grade {
+  filter: saturate(0.94) contrast(1.05);
+}
+
 /* Quiet by default: no motion for visitors who ask for none. */
 @media (prefers-reduced-motion: reduce) {
   :root:has([data-storefront]),

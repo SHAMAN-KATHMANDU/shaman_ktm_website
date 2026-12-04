@@ -1,11 +1,10 @@
 "use client";
 
-import { LocaleLink } from "@/components/site/locale-link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { LocaleLink } from "@/components/site/locale-link";
+import { PriceDual } from "@/components/site/shared/price-dual";
 import type { ProductSummary } from "@/lib/api/types";
-import { Badge } from "@/components/site/shared/badge";
-import { WishlistButton } from "@/components/site/product/wishlist-button";
 import { splitLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { formatNpr } from "@/lib/format";
@@ -13,53 +12,24 @@ import { formatNpr } from "@/lib/format";
 interface Props {
   product: ProductSummary;
   className?: string;
-  ctaLabel?: string;
-  /** Render the price block (pass the showPrices module flag). */
+  /** Render the price (the showPrices module flag). */
   showPrice?: boolean;
-  /**
-   * Extra % off the offer price rendered as a "Members NPR X" line.
-   * 0 / undefined hides the member line.
-   */
-  memberDiscountPercent?: number;
-  /** Copy before the computed member price (homeCopy.campaignMemberPricePrefix). */
-  memberPricePrefix?: string;
-  /** Campaign/clearance badge rendered over the image (e.g. "−10% Shrawan"). */
-  badgeLabel?: string;
-  badgeTone?: "offer" | "final" | "member" | "new";
-  /** Explicit badge colour (e.g. the section accent); overrides badgeTone. */
-  badgeColor?: string;
+  /** Today's rate is WP-07's; until it passes a figure only NPR shows. */
+  usd?: number | null;
 }
 
-export function ProductCard({
-  product,
-  className = "",
-  ctaLabel,
-  showPrice = false,
-  memberDiscountPercent = 0,
-  memberPricePrefix,
-  badgeLabel,
-  badgeTone = "offer",
-  badgeColor,
-}: Props) {
-  const pathname = usePathname();
-  const { locale } = splitLocale(pathname);
+/** D-50 to D-52: a 4:5 tile with the photo, then name and price. Nothing else. */
+export function ProductCard({ product, className = "", showPrice = false, usd }: Props) {
+  const { locale } = splitLocale(usePathname());
   const t = getDictionary(locale);
-  const elements = product.elementSlugs ?? [];
-  const isNew = product.tags?.includes("new");
-  const onSale =
-    product.compareAtPrice != null && product.compareAtPrice > product.price;
-  const memberPrice =
-    memberDiscountPercent > 0
-      ? Math.floor(product.price * (1 - memberDiscountPercent / 100))
-      : null;
+  const onSale = product.compareAtPrice != null && product.compareAtPrice > product.price;
   return (
     <LocaleLink
       href={`/products/${product.slug}`}
-      data-element={elements[0]}
-      className={`group block bg-surface border border-line hover:border-mute hover:shadow-lift transition-[border-color,box-shadow,transform] duration-500 ease-lux hover:-translate-y-1 ${className}`}
+      data-product-tile
+      className={`group block ${className}`}
     >
-      {/* Bone mat + hairline inner rule: the photo sits mounted in the frame. */}
-      <div className="relative m-2 mb-0 aspect-[3/4] overflow-hidden bg-cream outline outline-1 -outline-offset-1 outline-line/70">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         {product.thumbnailUrl && (
           <Image
             src={product.thumbnailUrl}
@@ -67,72 +37,29 @@ export function ProductCard({
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px"
             loading="lazy"
-            className="object-cover transition-transform duration-[900ms] ease-lux group-hover:scale-[1.04]"
+            className="object-cover object-center motion-safe:transition-transform motion-safe:duration-[600ms] motion-safe:ease-lux motion-safe:group-hover:scale-[1.03]"
           />
         )}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-          {badgeLabel && (
-            <Badge
-              tone={badgeTone}
-              color={badgeColor}
-              className="bg-surface"
-            >
-              {badgeLabel}
-            </Badge>
+      </div>
+      <h3 className="mt-4 font-display text-body leading-snug text-ink line-clamp-2">
+        {product.name}
+      </h3>
+      {showPrice && (
+        <p className="mt-1 text-small text-ink">
+          {product.priceOnEnquiry ? (
+            <span className="text-mute">{t.product.priceOnEnquiry}</span>
+          ) : (
+            <>
+              {onSale && (
+                <span className="mr-2 text-mute line-through tabular-nums">
+                  {formatNpr(product.compareAtPrice!)}
+                </span>
+              )}
+              <PriceDual npr={product.price} usd={usd} />
+            </>
           )}
-          {elements.map((el) => (
-            <Badge key={el} tone="element" element={el}>
-              {el}
-            </Badge>
-          ))}
-          {isNew && <Badge tone="new">{t.common.new}</Badge>}
-        </div>
-        <div className="absolute top-2 right-2">
-          <WishlistButton
-            product={{
-              productId: product.id,
-              slug: product.slug,
-              name: product.name,
-              thumbnailUrl: product.thumbnailUrl,
-            }}
-          />
-        </div>
-      </div>
-      <div className="p-4">
-        <h3 className="font-display text-lg leading-tight text-ink mb-2 line-clamp-2">
-          {product.name}
-        </h3>
-        {showPrice && (
-          <div className="mb-2">
-            {product.priceOnEnquiry ? (
-              <p className="text-sm text-ink-soft">
-                {t.product.priceOnEnquiry}
-              </p>
-            ) : (
-              <>
-                <div className="flex items-baseline gap-2 flex-wrap">
-                  {onSale && (
-                    <span className="text-xs text-ink-soft line-through tabular-nums">
-                      {formatNpr(product.compareAtPrice!)}
-                    </span>
-                  )}
-                  <span className="text-sm font-medium text-ink tabular-nums">
-                    {formatNpr(product.price)}
-                  </span>
-                </div>
-                {memberPrice !== null && (
-                  <p className="mt-1 label-nav text-[10px] text-ink-soft tabular-nums">
-                    {memberPricePrefix ?? t.product.members} {formatNpr(memberPrice)}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        )}
-        <span className="text-accent text-sm">
-          {ctaLabel ?? t.product.enquireOnWhatsapp}
-        </span>
-      </div>
+        </p>
+      )}
     </LocaleLink>
   );
 }

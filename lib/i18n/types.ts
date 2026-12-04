@@ -31,6 +31,8 @@ export interface Messages {
     priceOnEnquiry: string;
     /** Prefix before the computed member price on offer cards. */
     members: string;
+    /** "approx. USD {n}" — the dollar figure beside the NPR price. */
+    approxUsd: string;
     showroomOnlyNote: string;
     addToCart: string;
     aboutTab: string;
@@ -269,12 +271,42 @@ export interface Messages {
     sortNewest: string;
     sortPriceAsc: string;
     sortPriceDesc: string;
+    filters: string;
+    sortBy: string;
+    sortDefault: string;
+    category: string;
+    element: string;
+    price: string;
+    material: string;
+    availability: string;
+    readyToShip: string;
+    clearAll: string;
+    removeFilter: string;
+    searchFor: string;
+    priceBands: {
+      under1000: string;
+      from1000: string;
+      from3000: string;
+      from10000: string;
+      from30000: string;
+      enquiry: string;
+    };
+    materials: {
+      wood: string;
+      brassMetal: string;
+      shellPearl: string;
+      stoneCrystal: string;
+      bambooRope: string;
+      textile: string;
+      clay: string;
+    };
   };
   pagination: {
     previous: string;
     page: string;
     of: string;
     next: string;
+    label: string;
   };
   services: {
     perSession: string;

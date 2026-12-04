@@ -17,7 +17,7 @@ import { Button } from "@/components/site/shared/button";
 import { ServicePractitioners } from "@/components/site/service/practitioners";
 import { ReviewsSection } from "@/components/site/shared/reviews-section";
 import { getSiteModules } from "@/lib/site-modules";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { ProductGrid } from "@/components/site/shared/product-grid";
 import { Badge } from "@/components/site/shared/badge";
 import { buildEnquireUrl } from "@/lib/whatsapp";
 
@@ -221,11 +221,11 @@ export default async function ServiceDetailPage({ params }: Props) {
               <h2 className="font-display text-3xl text-ink mb-8">
                 {t.services.objectsYouMightLike}
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-                {related.map((p) => (
-                  <ProductCard key={p.id} product={p} showPrice={showPrices} />
-                ))}
-              </div>
+              <ProductGrid
+                products={related}
+                showPrice={showPrices}
+                className="grid-cols-2 md:grid-cols-4"
+              />
             </section>
           )}
           <ReviewsSection serviceSlug={service.slug} />

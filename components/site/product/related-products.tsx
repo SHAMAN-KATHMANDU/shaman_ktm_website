@@ -1,6 +1,6 @@
 import { getRelatedProducts } from "@/lib/api";
 import { getSiteModules } from "@/lib/site-modules";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { ProductGrid } from "@/components/site/shared/product-grid";
 import { SectionHeading } from "@/components/site/shared/section-heading";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -28,11 +28,11 @@ export async function RelatedProducts({ productSlug }: Props) {
         className="mb-10"
         align="left"
       />
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-        {summaries.map((p) => (
-          <ProductCard key={p.id} product={p} showPrice={showPrices} />
-        ))}
-      </div>
+      <ProductGrid
+        products={summaries}
+        showPrice={showPrices}
+        className="grid-cols-2 md:grid-cols-4"
+      />
     </section>
   );
 }

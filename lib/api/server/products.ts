@@ -15,7 +15,7 @@ import type {
 } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/locale";
 
-const SUMMARY_INCLUDE = {
+export const SUMMARY_INCLUDE = {
   variations: { include: { stockLevels: ONLINE_STOCK_LEVEL_SELECT } },
 } as const;
 
