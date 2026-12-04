@@ -139,6 +139,7 @@ const NAV: Group[] = [
     label: "Site",
     items: [
       { href: "/sysuser/site", label: "Brand & SEO", icon: <Palette size={14} /> },
+      { href: "/sysuser/brand-voice", label: "Brand voice", icon: <Newspaper size={14} /> },
       { href: "/sysuser/announcement", label: "Announcement", icon: <Megaphone size={14} /> },
       { href: "/sysuser/redirects", label: "Redirects", icon: <ArrowRightLeft size={14} /> },
       { href: "/sysuser/media", label: "Media", icon: <ImageIcon size={14} /> },
