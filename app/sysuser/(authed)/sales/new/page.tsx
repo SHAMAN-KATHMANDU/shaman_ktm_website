@@ -170,7 +170,10 @@ export default function NewSalePage() {
   useEffect(() => {
     if (loading || done || focused.current) return;
     focused.current = true;
-    document.getElementById("sale-product")?.focus();
+    const picker = document.getElementById("sale-product");
+    // On a touch screen focusing a button shows nothing, so open the search for the first item (saves a tap).
+    if (window.matchMedia("(pointer: coarse)").matches) picker?.click();
+    else picker?.focus();
   }, [loading, done]);
 
   const defaultOutlet =
