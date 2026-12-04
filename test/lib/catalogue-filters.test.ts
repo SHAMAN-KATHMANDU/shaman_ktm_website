@@ -24,6 +24,7 @@ const row = (id: string, over: Partial<CatalogueRow> = {}): CatalogueRow => ({
   elementSlugs: [],
   categorySlug: "statues",
   materials: [],
+  leadMaterials: [],
   haystack: id,
   ...over,
 });
@@ -69,6 +70,19 @@ describe("default order (D-44, D-96)", () => {
       "bowl",
       "ring",
     ]);
+  });
+
+  it("puts pieces made mainly of the chosen material first, then the usual order", () => {
+    const rows = [
+      row("statue-with-brass", { materials: ["wood", "brass-metal"], leadMaterials: ["wood"] }),
+      row("brass-ring", { categorySlug: "rings", materials: ["brass-metal"], leadMaterials: ["brass-metal"] }),
+    ];
+    expect(sortRows(rows, "default", false, "brass-metal").map((r) => r.id)).toEqual([
+      "brass-ring",
+      "statue-with-brass",
+    ]);
+    // No material filter: the usual order, statues first.
+    expect(sortRows(rows, "default").map((r) => r.id)).toEqual(["statue-with-brass", "brass-ring"]);
   });
 
   it("keeps a collection's curated order", () => {
@@ -158,6 +172,15 @@ describe("material families (D-106)", () => {
     expect(materialFamiliesOf("Cowrie shell")).toEqual(["shell-pearl"]);
     expect(materialFamiliesOf(["Bamboo"])).toEqual(["bamboo-rope"]);
     expect(materialFamiliesOf("clay")).toEqual(["clay"]);
+    // Compound words count; colour-like and look-alike words do not (WP-08).
+    expect(materialFamiliesOf("Seasoned hardwood")).toEqual(["wood"]);
+    expect(materialFamiliesOf("Driftwood, brass")).toEqual(["wood", "brass-metal"]);
+    expect(materialFamiliesOf("Moonstone, sterling silver")).toEqual(["brass-metal", "stone-crystal"]);
+    expect(materialFamiliesOf("Tiger's eye, freshwater pearl")).toEqual(["shell-pearl", "stone-crystal"]);
+    expect(materialFamiliesOf("Polymer clay, glass")).toEqual([]);
+    expect(materialFamiliesOf("Coconut shell")).toEqual([]);
+    expect(materialFamiliesOf("Natural shell, woven cord")).toEqual(["shell-pearl"]);
+    expect(materialFamiliesOf("Cotton, feathers")).toEqual(["textile"]);
     expect(materialFamiliesOf(null)).toEqual([]);
     expect(materialFamiliesOf("  ")).toEqual([]);
   });

@@ -1,0 +1,3507 @@
+[
+ {
+  "slug": "3-shell-rope-bracelet-1216",
+  "name": "3 Shell Rope Bracelet",
+  "material": "Shell",
+  "materialNe": "सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Three natural shells threaded on a woven cord. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "3-stone-rope-bracelet-1219",
+  "name": "3 Stone Rope Bracelet",
+  "material": "Stone",
+  "materialNe": "ढुङ्गा",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Three natural stone beads with gold-tone spacers on an adjustable braided cord. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "7-chakra-bracelet",
+  "name": "7 Chakra Bracelet",
+  "material": "Gemstones",
+  "materialNe": "रत्न",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "\"a full spectrum of natural gemstones\""
+ },
+ {
+  "slug": "amber-cowrie-shell-dreamcatcher",
+  "name": "Amber & Cowrie Shell Dreamcatcher",
+  "material": "Cowrie shell, feathers",
+  "materialNe": "कौडी, प्वाँख",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Cord-wrapped hoop, hand-knotted web, amber-toned stone, cowrie shell, feathers, beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "amber-tile-bead-ring",
+  "name": "Amber Tile Bead Ring",
+  "material": "Glass beads",
+  "materialNe": "काँचका मोती",
+  "family": [],
+  "basis": "Material line: \"Glass amber tile beads, turquoise square glass beads, gold seed beads\" (amber, turquoise and gold are colours)"
+ },
+ {
+  "slug": "anantavriksha-ganapati-hand-carved-wooden-ganesha-statue",
+  "name": "\"AnantaVriksha Ganapati\" Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "antique-white-gold-coconut-cut-out-candle-holder-bowl",
+  "name": "Antique White & Gold Coconut Cut-Out Candle Holder bowl",
+  "material": "Iron",
+  "materialNe": "फलाम",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Premium seasoned iron sheet with distressed lacquer and gold-foiled interior lining — curated in Kathmandu\""
+ },
+ {
+  "slug": "asymmetric-wrap-ring",
+  "name": "Asymmetric Wrap Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed finish\""
+ },
+ {
+  "slug": "bamboo-ladder-black-200cm",
+  "name": "Bamboo Ladder — Black, 200cm",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"handcrafted in dark-stained bamboo\""
+ },
+ {
+  "slug": "baroque-pearl-bracelet",
+  "name": "Baroque Pearl Bracelet",
+  "material": "Freshwater pearl",
+  "materialNe": "ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"large freshwater pearls strung\""
+ },
+ {
+  "slug": "beaded-band-ring-1231",
+  "name": "Beaded Band Ring",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: glass seed beads (gold, amber, turquoise, pink are colours)"
+ },
+ {
+  "slug": "beaded-cuff-bangle",
+  "name": "Cuff Bangle",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: \"Hand-beaded glass seed beads on memory wire, with shell, stone, or metal accents depending on the style\""
+ },
+ {
+  "slug": "beaded-cuff-bracelet-midnight-amber-shell-obsidian-carnival-garden",
+  "name": "Beaded Cuff Bracelet (Midnight · Amber Shell · Obsidian · Carnival · Garden)",
+  "material": "Seed beads, shell",
+  "materialNe": "सिड बिड्स (साना मोती), सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"hand-woven from hundreds of seed beads\"; \"iridescent shell tile\""
+ },
+ {
+  "slug": "beaded-pearl-ring-1676",
+  "name": "Beaded Pearl Ring",
+  "material": "Glass seed beads, freshwater pearl",
+  "materialNe": "काँचका साना मोती, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Clear glass seed beads with freshwater pearl, hand-woven on elastic — handmade in Kathmandu\""
+ },
+ {
+  "slug": "beaded-ring",
+  "name": "Beaded Ring",
+  "material": "Glass seed beads, freshwater pearl, stone",
+  "materialNe": "काँचका साना मोती, ताजा पानीको मोती, ढुङ्गा",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Glass seed beads, freshwater pearl or stone feature bead, stretch cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "beaded-rope-bracelet",
+  "name": "Beaded Rope Bracelet",
+  "material": "Cotton, glass beads",
+  "materialNe": "सुती, काँचका मोती",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Woven nylon/cotton cord with multicolour glass beads\""
+ },
+ {
+  "slug": "beaded-shell-bracelet-1216",
+  "name": "Beaded Shell Bracelet",
+  "material": "Shell, glass seed beads",
+  "materialNe": "सिपी, काँचका साना मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Natural sea shells and glass seed beads on an adjustable cream braided cord. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "beaded-star-medallion-teardrop-necklace",
+  "name": "Beaded Star Medallion Teardrop Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antique-style dark finish, snake-link chain\""
+ },
+ {
+  "slug": "beaded-tile-ring",
+  "name": "Beaded Tile Ring",
+  "material": "Glass, seed beads",
+  "materialNe": "काँच, सिड बिड्स (साना मोती)",
+  "family": [],
+  "basis": "Material line: \"Glass tile and seed beads (gold, turquoise, amber)\" (colours)"
+ },
+ {
+  "slug": "bee-filigree-ring",
+  "name": "Bee Filigree Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed finish\""
+ },
+ {
+  "slug": "big-beads-ring-1675",
+  "name": "Big Beaded Statement Ring",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: glass seed beads (gold, amber, turquoise, pink are colours)"
+ },
+ {
+  "slug": "big-evil-eye-dreamcatcher",
+  "name": "Big Evil Eye Dreamcatcher",
+  "material": "Cane, cotton, feathers",
+  "materialNe": "बेत, सुती, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Cane hoop, hand-crocheted evil eye centre, cotton cord, long white feathers, wooden beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "bird-shape-chopping-board",
+  "name": "Bird Shape Chopping Board",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "black-south-sea-pearl-bracelet",
+  "name": "Black South Sea Pearl Bracelet",
+  "material": "Freshwater pearl",
+  "materialNe": "ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"strung from genuine freshwater pearls\" (the name says South Sea; the text says freshwater)"
+ },
+ {
+  "slug": "black-tree-of-life-dreamcatcher",
+  "name": "Black Tree of Life Dreamcatcher",
+  "material": "Wire, feathers",
+  "materialNe": "तार, प्वाँख",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Wrapped wire hoop, wire tree-of-life centre ... cream feathers\""
+ },
+ {
+  "slug": "buddha-bamboo-wind-chime",
+  "name": "Buddha Bamboo Wind Chime",
+  "material": "Wood, bamboo",
+  "materialNe": "काठ, बाँस",
+  "family": [
+   "wood",
+   "bamboo-rope"
+  ],
+  "basis": "\"carved from wood ... a cluster of bamboo tubes\""
+ },
+ {
+  "slug": "buddha-folding-wooden-wall-panel-painting",
+  "name": "Buddha Folding Wooden Wall Panel Painting",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved and painted wood relief\"; \"Element: Wood\""
+ },
+ {
+  "slug": "buddha-japan-monk",
+  "name": "Buddha Japan Monk",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "buddha-jezu-statue",
+  "name": "Buddha Jezu Statue",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "buddha-mudra-statue",
+  "name": "Buddha Mudra Statue",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "buddha-panel-foldable-60x40cm",
+  "name": "Buddha Panel (Foldable) 60x40cm",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved and painted wood relief\"; \"Element: Wood\""
+ },
+ {
+  "slug": "buddha-panel-non-foldable-33x24cm",
+  "name": "Buddha Panel (Non-Foldable) 33x24cm",
+  "material": "Saur wood",
+  "materialNe": "साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"Element: Wood (Saur/Acacia wood — tropical hardwood)\""
+ },
+ {
+  "slug": "buddha-panel-non-folding-35cm",
+  "name": "Buddha Panel (Non-Folding) 35cm",
+  "material": "Saur wood",
+  "materialNe": "साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"Element: Wood (Saur/Acacia wood — tropical hardwood)\""
+ },
+ {
+  "slug": "buddha-panel-wall-art-4-panel-wood-multiple-colorways",
+  "name": "Buddha Panel Wall Art (4-Panel Wood, Multiple Colorways)",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved and painted wood relief\"; \"Element: Wood\""
+ },
+ {
+  "slug": "butterfly-metal-earrings",
+  "name": "Metal Butterfly Earrings",
+  "material": "Metal",
+  "materialNe": "धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Printed/coated metal butterfly pendant (1.25\"), gold-tone stainless steel hooks, made in Kathmandu\""
+ },
+ {
+  "slug": "canned-himalayan-oxygen",
+  "name": "Canned Himalayan Oxygen",
+  "material": "",
+  "materialNe": "",
+  "family": [],
+  "basis": "The listing does not name a material"
+ },
+ {
+  "slug": "capiz-mother-of-pearl-cascade-chandelier",
+  "name": "Capiz Mother of Pearl Cascade Chandelier",
+  "material": "Capiz shell, rope",
+  "materialNe": "क्यापिज सिपी, डोरी",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Natural capiz shell discs, woven rope frame, metal ceiling chain and canopy\""
+ },
+ {
+  "slug": "capiz-mother-of-pearl-chandelier-long",
+  "name": "Capiz Mother Of Pearl Chandelier – Long",
+  "material": "Capiz shell, bamboo, rattan",
+  "materialNe": "क्यापिज सिपी, बाँस, रतन",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Capiz shell rings, natural rattan bamboo frame, metal ceiling chain and canopy\""
+ },
+ {
+  "slug": "capiz-mother-of-pearl-chandelier-short",
+  "name": "Capiz Mother of Pearl Chandelier – Short",
+  "material": "Capiz shell, bamboo, rattan",
+  "materialNe": "क्यापिज सिपी, बाँस, रतन",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Capiz shell rings, natural rattan bamboo frame, metal ceiling chain and canopy\""
+ },
+ {
+  "slug": "capiz-shell-windchimes",
+  "name": "Capiz Shell Windchimes",
+  "material": "Capiz shell, bamboo",
+  "materialNe": "क्यापिज सिपी, बाँस",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "\"Dozens of capiz shells ... strung from a natural bamboo ring\""
+ },
+ {
+  "slug": "carnelian-pearl-bracelet",
+  "name": "Carnelian & Pearl Bracelet",
+  "material": "Carnelian, pearl",
+  "materialNe": "कार्नेलियन, मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Name; \"Paired with pearl on a gold paperclip chain\""
+ },
+ {
+  "slug": "carved-filigree-skull",
+  "name": "Carved Filigree Skull",
+  "material": "Resin",
+  "materialNe": "रेजिन",
+  "family": [],
+  "basis": "Material line: \"Carved resin with a stone-look finish (natural or black) — made in Kathmandu\""
+ },
+ {
+  "slug": "carved-wooden-buddha-cache-stand-large",
+  "name": "Carved Wooden Buddha Cache Stand — Large",
+  "material": "Hand-painted wood, black wooden stands",
+  "materialNe": "हातले रङ लगाइएको काठ, कालो काठको स्ट्यान्ड",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "carved-wooden-buddha-cache-stand-medium",
+  "name": "Carved Wooden Buddha Cache Stand — Medium",
+  "material": "Hand-painted wood, black wooden stands",
+  "materialNe": "हातले रङ लगाइएको काठ, कालो काठको स्ट्यान्ड",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "carved-wooden-buddha-cache-stand-small",
+  "name": "Carved Wooden Buddha Cache Stand — Small",
+  "material": "Hand-painted wood, black wooden stands",
+  "materialNe": "हातले रङ लगाइएको काठ, कालो काठको स्ट्यान्ड",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "carved-wooden-cat-wall-panel-large",
+  "name": "Carved Wooden Cat Panel — Half Relief, Large",
+  "material": "Hand-painted wood",
+  "materialNe": "हातले रङ लगाइएको काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "carved-wooden-cat-wall-panel-small",
+  "name": "Carved Wooden Cat Panel — Half Relief, Small",
+  "material": "Hand-painted wood; mirror inlay on the beige finish",
+  "materialNe": "हातले रङ लगाइएको काठ; बेज फिनिसमा ऐनाको जडान",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "cat-bamboo-wind-chime",
+  "name": "Cat Bamboo Wind Chime",
+  "material": "Wood, bamboo",
+  "materialNe": "काठ, बाँस",
+  "family": [
+   "wood",
+   "bamboo-rope"
+  ],
+  "basis": "\"a cat, made from wood, hanging above a cluster of bamboo tubes\""
+ },
+ {
+  "slug": "circle-motif-open-ring",
+  "name": "Circle Motif Open Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "citrine-chip-macrame-bracelet",
+  "name": "Citrine Chip Macramé Bracelet",
+  "material": "Citrine, seed beads",
+  "materialNe": "सिट्रिन, सिड बिड्स (साना मोती)",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Natural tumbled citrine chips, gold seed beads, pink micro-beads\""
+ },
+ {
+  "slug": "clover-stone-ring",
+  "name": "Clover Stone Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass with a set stone (type unconfirmed)\""
+ },
+ {
+  "slug": "coconut-candle-holders",
+  "name": "Coconut Candle Holders",
+  "material": "Coconut shell",
+  "materialNe": "नरिवलको खोल",
+  "family": [],
+  "basis": "\"Made from real coconut shells\""
+ },
+ {
+  "slug": "coconut-incense-holder",
+  "name": "Coconut Incense Holder",
+  "material": "Coconut shell",
+  "materialNe": "नरिवलको खोल",
+  "family": [],
+  "basis": "\"Made from real coconut shells\""
+ },
+ {
+  "slug": "coiled-snake-ring",
+  "name": "Coiled Snake Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "coiled-snake-ring-brushed-finish",
+  "name": "Coiled Snake Ring (brushed finish)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "coiled-snake-ring-slim",
+  "name": "Coiled Snake Ring (slim)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "coiled-wrap-ring",
+  "name": "Coiled Wrap Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, oxidized finish, with round cabochon stones (material unconfirmed)\""
+ },
+ {
+  "slug": "coral-pearl-bead-ring",
+  "name": "Coral Pearl Bead Ring",
+  "material": "Glass beads, freshwater pearl",
+  "materialNe": "काँचका मोती, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Round glass beads in pink and teal, freshwater pearl, elastic band, free size. Curated in Kathmandu\""
+ },
+ {
+  "slug": "cow-wooden-figurine",
+  "name": "Cow Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "cowrie-earrings",
+  "name": "Cowrie Earrings",
+  "material": "Cowrie shell",
+  "materialNe": "कौडी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Name \"Cowrie Earrings\" (no description)"
+ },
+ {
+  "slug": "cowrie-fringe-wall-medallion",
+  "name": "Cowrie Fringe Wall Medallion",
+  "material": "Cowrie shell, seed beads, raffia",
+  "materialNe": "कौडी, सिड बिड्स (साना मोती), राफिया",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "\"cowrie-and-seed-bead construction ... halo of dried raffia grass\""
+ },
+ {
+  "slug": "cowrie-owl-wall-art",
+  "name": "Cowrie Owl Wall Art",
+  "material": "Cowrie shell, rope, raffia",
+  "materialNe": "कौडी, डोरी, राफिया",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "\"Made entirely from cowrie shells, rope, and raffia\""
+ },
+ {
+  "slug": "cowrie-shell-cord-bracelet",
+  "name": "Cowrie Shell Cord Bracelet",
+  "material": "Cowrie shell",
+  "materialNe": "कौडी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Natural cowrie shell on woven cord with small accent beads. Adjustable fit. Made in Kathmandu\""
+ },
+ {
+  "slug": "cowrie-shell-ring-brushed-finish",
+  "name": "Cowrie Shell Ring (brushed finish)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed finish\""
+ },
+ {
+  "slug": "cowrie-shell-ring-polished-brass",
+  "name": "Cowrie Shell Ring (polished brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "cowrie-shell-wall-medallion",
+  "name": "Cowrie Shell Wall Medallion",
+  "material": "Cowrie shell, seed beads",
+  "materialNe": "कौडी, सिड बिड्स (साना मोती)",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"brown seed beads ... cowrie shells arranged in deliberate geometric formations\""
+ },
+ {
+  "slug": "cowrie-shell-wall-mirror",
+  "name": "Cowrie Shell Wall Mirror",
+  "material": "Cowrie shell",
+  "materialNe": "कौडी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"both use cowrie shells as the primary material\""
+ },
+ {
+  "slug": "crescent-moon-dreamcatcher",
+  "name": "Crescent Moon Dreamcatcher",
+  "material": "Metal, cotton, feathers",
+  "materialNe": "धातु, सुती, प्वाँख",
+  "family": [
+   "brass-metal",
+   "textile"
+  ],
+  "basis": "Material line: \"Wrapped metal hoop (white and rainbow thread), woven cotton web, green and wooden beads, white feathers, cotton hanging cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "crescent-moon-ring",
+  "name": "Crescent Moon Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "crescent-petal-pinwheel-pendant-necklace",
+  "name": "Crescent Petal Pinwheel Pendant Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, cable-link chain\""
+ },
+ {
+  "slug": "crystal-charm-bracelet-cowrie-turtle-om-tree-of-life",
+  "name": "Crystal Charm Bracelet (Cowrie · Turtle · Om · Tree of Life)",
+  "material": "Crystal",
+  "materialNe": "क्रिस्टल",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "\"faceted metallic crystal beads\""
+ },
+ {
+  "slug": "crystal-stone-bracelet-aqua-chalcedony-tiger-s-eye-citrine-sodalite",
+  "name": "Crystal Stone Bracelet (Aqua Chalcedony · Tiger's Eye · Citrine · Sodalite)",
+  "material": "Chalcedony, tiger's eye, citrine, sodalite",
+  "materialNe": "केल्सिडोनी, टाइगर्स आई, सिट्रिन, सोडालाइट",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Name; \"raw crystal chips\""
+ },
+ {
+  "slug": "cuff-bangle-1654-black-cream-silver",
+  "name": "Cuff Bangle (Black, Cream & Silver)",
+  "material": "Glass beads",
+  "materialNe": "काँचका मोती",
+  "family": [],
+  "basis": "Material line: \"Black, cream and silver-tone glass beads with a woven beadwork centre on a multi-row memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "cuff-bangle-1654-black-obsidian",
+  "name": "Cuff Bangle (Black Obsidian & Grey)",
+  "material": "Glass beads, obsidian, pearl",
+  "materialNe": "काँचका मोती, ओब्सिडियन, मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Black and gunmetal glass beads, snowflake obsidian, grey shell pearls on a memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "cuff-bangle-1654-ivory-shell",
+  "name": "Cuff Bangle (Ivory Shell)",
+  "material": "Glass seed beads, mother of pearl",
+  "materialNe": "काँचका साना मोती, मदर अफ पर्ल",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Cream glass seed beads, natural mother-of-pearl shell, wood accent beads on a memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "cuff-bangle-1654-red-silver",
+  "name": "Cuff Bangle (Red & Silver)",
+  "material": "Metal, glass seed beads",
+  "materialNe": "धातु, काँचका साना मोती",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Red-orange glass seed beads and silver-tone metal beads on a multi-row memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "cuff-bangle-1654-teal",
+  "name": "Cuff Bangle (Teal)",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: \"Teal glass seed beads woven on a memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "cuff-bangle-1654-turquoise-green",
+  "name": "Cuff Bangle (Turquoise Green)",
+  "material": "Glass",
+  "materialNe": "काँच",
+  "family": [],
+  "basis": "Material line: \"Turquoise and green glass seed and disc beads on a multi-row memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "cuff-bangle-1654-turquoise-silver-tile",
+  "name": "Cuff Bangle (Turquoise & Silver Tile)",
+  "material": "Glass seed beads, metal",
+  "materialNe": "काँचका साना मोती, धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Turquoise glass seed beads with a silver-tone metal tile panel on a memory-wire coil. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "daisy-bead-necklace",
+  "name": "Daisy Bead Necklace",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"glass seed beads arranged into a continuous daisy chain\""
+ },
+ {
+  "slug": "decoration-baby-buddha-3-217",
+  "name": "Decoration Baby Buddha – 22×7×22 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "decoration-baby-buddha-3-33",
+  "name": "Decoration Baby Buddha – 35×8×35 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "decoration-buddha-mudra-2-74",
+  "name": "Decoration Buddha Mudra – 45×34×45 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "decoration-buddha-mudra-3-216",
+  "name": "Decoration Buddha Mudra – 33×10×33 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "decoration-kwin-buddha",
+  "name": "Decoration Kwin Buddha",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "deity-face-signet-ring",
+  "name": "Deity Face Signet Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, oxidized finish\""
+ },
+ {
+  "slug": "divyamurti-ganesha-hand-carved-wooden-ganesha-statue",
+  "name": "“DivyaMurti Ganesha” Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "donkey-wooden-figurine",
+  "name": "Donkey Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "double-hoop-cane-dreamcatcher",
+  "name": "Double Hoop Cane Dreamcatcher",
+  "material": "Cane, cotton, feathers",
+  "materialNe": "बेत, सुती, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Natural cane hoops, hand-crocheted cotton centres, cotton feathers, wooden beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "double-hoop-dream-catcher",
+  "name": "Double Hoop Dream Catcher",
+  "material": "Jute, feathers",
+  "materialNe": "जुट, प्वाँख",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"large jute-wrapped hoop\"; \"Brown feathers\"; \"Element: ... (jute-wrapped rattan, cotton cord, feathers)\""
+ },
+ {
+  "slug": "double-leaf-statement-ring",
+  "name": "Double Leaf Statement Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "driftwood-brass-bee-hanging-sculpture",
+  "name": "Driftwood & Brass Bee Hanging Sculpture",
+  "material": "Driftwood, brass",
+  "materialNe": "ड्रिफ्टवुड, पित्तल",
+  "family": [
+   "wood",
+   "brass-metal"
+  ],
+  "basis": "Name; \"dark, porous driftwood ... brass-finished bee figurines\""
+ },
+ {
+  "slug": "driftwood-mushroom-sculpture-cluster-grove-trio",
+  "name": "Driftwood Mushroom Sculpture (Cluster · Grove · Trio)",
+  "material": "Wood, driftwood",
+  "materialNe": "काठ, ड्रिफ्टवुड",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wood mushrooms growing from a real driftwood base\""
+ },
+ {
+  "slug": "durian-style-wooden-bowl",
+  "name": "Durian-Style Wooden Bowl",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "elephant-deity-leaf-pendant-necklace",
+  "name": "Elephant Deity Leaf Pendant Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antique-style dark finish, cable-link chain\""
+ },
+ {
+  "slug": "elephant-head-ring",
+  "name": "Elephant Head Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed finish\""
+ },
+ {
+  "slug": "elephant-head-signet-ring",
+  "name": "Elephant Head Signet Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "engraved-cabochon-signet-ring",
+  "name": "Engraved Cabochon Signet Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antiqued finish, with a square-cut pale cabochon stone (material unconfirmed)\""
+ },
+ {
+  "slug": "evil-eye-beaded-bracelet",
+  "name": "Evil Eye Beaded Bracelet",
+  "material": "Glass, glass seed beads",
+  "materialNe": "काँच, काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: \"Glass evil eye bead, glass seed beads\""
+ },
+ {
+  "slug": "evil-eye-bracelet",
+  "name": "Evil Eye Bracelet",
+  "material": "Glass",
+  "materialNe": "काँच",
+  "family": [],
+  "basis": "Material line: \"Blue glass evil eye bead, seed beads or disc beads\""
+ },
+ {
+  "slug": "evil-eye-crystal-bracelet-rose-quartz-turquoise-obsidian-tiger-s-eye",
+  "name": "Evil Eye Crystal Bracelet (Rose Quartz · Turquoise · Obsidian · Tiger's Eye)",
+  "material": "Rose quartz, turquoise, obsidian, tiger's eye",
+  "materialNe": "रोज क्वार्ट्ज, फिरोजा, ओब्सिडियन, टाइगर्स आई",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Name; \"a full circle of raw crystal chips\""
+ },
+ {
+  "slug": "evil-eye-dream-catcher",
+  "name": "Evil Eye Dream Catcher",
+  "material": "Bamboo, feathers",
+  "materialNe": "बाँस, प्वाँख",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"terracotta-toned bamboo frame ... white feathers\""
+ },
+ {
+  "slug": "evil-eye-dreamcatcher",
+  "name": "Evil Eye Dreamcatcher",
+  "material": "Cotton, feathers",
+  "materialNe": "सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton crochet evil eye, wrapped hoop (blue or gold colorway), white feathers, wooden and turquoise beads, cotton hanging cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "evil-eye-tube-bracelet",
+  "name": "Evil Eye Tube Bracelet",
+  "material": "Polymer clay, glass",
+  "materialNe": "पोलिमर क्ले, काँच",
+  "family": [],
+  "basis": "Material line: \"Cream polymer clay tube beads, single handmade glass evil eye bead, gold-tone spacer beads, adjustable braided cord with sliding closure — made in Kathmandu\""
+ },
+ {
+  "slug": "feather-ring",
+  "name": "Feather Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed finish\""
+ },
+ {
+  "slug": "fish-chopping-board",
+  "name": "Fish Chopping Board",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "fish-eye-dreamcatcher",
+  "name": "Fish Eye Dreamcatcher",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"The bamboo frame is shaped into a pointed oval\""
+ },
+ {
+  "slug": "flower-of-life-locket-necklace-dark-brushed-finish",
+  "name": "Flower of Life Locket Necklace (dark brushed finish)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, dark brushed/oxidized finish, cable-link chain\""
+ },
+ {
+  "slug": "flower-of-life-locket-necklace-polished-brass",
+  "name": "Flower of Life Locket Necklace (polished brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, box-link chain\""
+ },
+ {
+  "slug": "ganesh-folding-panel",
+  "name": "Ganesh Folding Panel",
+  "material": "Saur wood",
+  "materialNe": "साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"Element: Wood (Saur/Acacia wood — tropical hardwood)\""
+ },
+ {
+  "slug": "ganesh-statue",
+  "name": "Hand-carved Wooden Ganesh Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "geometric-bamboo-dream-catcher-diamond-triangle-variants",
+  "name": "Geometric Bamboo Dream Catcher (Diamond + Triangle variants)",
+  "material": "Bamboo, rattan",
+  "materialNe": "बाँस, रतन",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"hand-cut bamboo frames\"; \"rattan-woven mandala\""
+ },
+ {
+  "slug": "geometric-open-ring",
+  "name": "Geometric Open Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "giraffe-wooden-figurine",
+  "name": "Giraffe Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "glass-bead-woven-bracelet",
+  "name": "Glass Bead Bracelet",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: \"Hand-woven glass seed beads (Miyuki-style), adjustable braided cord with sliding closure — handmade in Kathmandu\""
+ },
+ {
+  "slug": "gold-turtle-charm-bracelet",
+  "name": "Gold Turtle Charm Bracelet",
+  "material": "Hematite, agate, onyx",
+  "materialNe": "हेमाटाइट, एगेट, ओनिक्स",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Faceted gold hematite beads, green agate, amber agate, black onyx\""
+ },
+ {
+  "slug": "gomti-chakra-beaded-bracelet-1211",
+  "name": "Gomti Chakra Beaded Bracelet",
+  "material": "Glass seed beads, gomti chakra shell",
+  "materialNe": "काँचका साना मोती, गोमती चक्र सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Glass seed beads with a natural Gomti Chakra shell on an adjustable braided cord. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "gomti-chakra-rope-bracelet",
+  "name": "Gomti Chakra Rope Bracelet",
+  "material": "Gomti chakra shell, shiva eye shell",
+  "materialNe": "गोमती चक्र सिपी, शिव नेत्र सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Natural Gomti Chakra (Shiva eye) shell, braided and waxed cord, adjustable slide knots — handmade in Kathmandu\""
+ },
+ {
+  "slug": "green-aventurine-pearl-bracelet",
+  "name": "Green Aventurine & Pearl Bracelet",
+  "material": "Aventurine, freshwater pearl",
+  "materialNe": "एभेन्चुरिन, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Name; \"Freshwater pearl carries water's clarity\""
+ },
+ {
+  "slug": "hand-blown-molten-glass-on-natural-driftwood-vase",
+  "name": "Hand-Blown Molten Glass on Natural Driftwood Vase",
+  "material": "Teak wood, driftwood, glass",
+  "materialNe": "सागवान काठ, ड्रिफ्टवुड, काँच",
+  "family": [
+   "wood"
+  ],
+  "basis": "Material line: \"100% Hand-blown recycled glass nestled on sustainably sourced reclaimed teak driftwood/root — handcrafted, curated in Kathmandu\""
+ },
+ {
+  "slug": "hand-carved-grazing-wooden-rhinoceros-sculpture",
+  "name": "Hand-Carved Grazing Wooden Rhinoceros Sculpture",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "hand-carved-natural-grain-wooden-rhinoceros-sculpture",
+  "name": "Hand-Carved Natural Grain Wooden Rhinoceros Sculpture",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "hand-carved-trunk-up-natural-grain-wooden-elephant-sculpture",
+  "name": "Hand-Carved Trunk-Up Natural Grain Wooden Elephant Sculpture",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "hand-carved-vintage-distressed-three-wise-monks-sculpture",
+  "name": "Hand-Carved Vintage Distressed Three Wise Monks Sculpture",
+  "material": "Seasoned solid wood",
+  "materialNe": "राम्ररी सुकाइएको ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "hand-carved-wooden-ganesh-statue",
+  "name": "“ArdhaDarshana Vinayak” Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "hand-painted-dot-art-skull",
+  "name": "Hand-Painted Dot-Art Skull",
+  "material": "Resin",
+  "materialNe": "रेजिन",
+  "family": [],
+  "basis": "Material line: \"Hand-painted resin skull with fine dot-art detailing and a sealed finish — made in Kathmandu\""
+ },
+ {
+  "slug": "hand-painted-skull-large",
+  "name": "Hand-Painted Skull (Large)",
+  "material": "Ceramic",
+  "materialNe": "सिरेमिक",
+  "family": [
+   "clay"
+  ],
+  "basis": "Material line: \"Hand-painted glazed ceramic — painted in Kathmandu\""
+ },
+ {
+  "slug": "hand-turned-barrel-style-wooden-honey-pot-with-dipper-set",
+  "name": "Hand-Turned Barrel-Style Wooden Honey Pot with Dipper Set",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "hand-woven-leather-chair",
+  "name": "Hand-Woven Leather Chair",
+  "material": "Leather, solid wood",
+  "materialNe": "छाला, ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"Hand-woven from real leather over a solid wood frame\""
+ },
+ {
+  "slug": "handcrafted-mother-of-pearl-mosaic-dangle-earrings",
+  "name": "Handcrafted Mother of Pearl Mosaic Dangle Earrings",
+  "material": "Mother of pearl",
+  "materialNe": "मदर अफ पर्ल",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"genuine Mother of Pearl shells ... mosaic\""
+ },
+ {
+  "slug": "handcrafted-natural-shiva-eye-shell-dangle-earrings",
+  "name": "Handcrafted Natural Shiva Eye Shell Dangle Earrings",
+  "material": "Shiva eye shell",
+  "materialNe": "शिव नेत्र सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"genuine, natural Shiva Eye shells\""
+ },
+ {
+  "slug": "handcrafted-ritual-coconut-incense-holder",
+  "name": "Handcrafted Ritual Coconut Incense Holder",
+  "material": "Metal",
+  "materialNe": "धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Seasoned metal sheet with distressed antique lacquers and hand-embossed engravings — curated in Kathmandu\""
+ },
+ {
+  "slug": "handcrafted-slotted-wooden-tissue-box-holder",
+  "name": "Handcrafted Slotted Wooden Tissue Box Holder",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"seasoned sustainable hardwood\""
+ },
+ {
+  "slug": "handcrafted-south-sea-pearl-charm-hoop-earrings",
+  "name": "Handcrafted South Sea Pearl Charm Hoop Earrings",
+  "material": "Freshwater pearl",
+  "materialNe": "ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"genuine freshwater pearls suspended from polished hoops\" (name says South Sea)"
+ },
+ {
+  "slug": "handcrafted-tripod-coconut-floral-cut-out-candle-holder",
+  "name": "Handcrafted Tripod Coconut Floral Cut-Out Candle Holder",
+  "material": "Metal",
+  "materialNe": "धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Seasoned metal sheet with textured lacquers, three-foot tripod base, and reflective inner gold leaf — curated in Kathmandu\""
+ },
+ {
+  "slug": "handmade-aquamarine-amber-ring",
+  "name": "Handmade Aquamarine Amber Ring - 18.5ct",
+  "material": "Aquamarine, amber, sterling silver",
+  "materialNe": "एक्वामरिन, एम्बर, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "Name; \"in sterling silver\""
+ },
+ {
+  "slug": "handmade-bamboo-windchimes",
+  "name": "Handmade Bamboo Windchimes",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"hand-crafted bamboo windchime\""
+ },
+ {
+  "slug": "handmade-beaded-black-and-sky-blue-fringe-earrings",
+  "name": "Handmade Beaded Black and Sky Blue Fringe Earrings",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
+ },
+ {
+  "slug": "handmade-beaded-blue-and-gold-geometric-triangle-earrings",
+  "name": "Handmade Beaded Blue and Gold Geometric Triangle Earrings",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
+ },
+ {
+  "slug": "handmade-beaded-earth-tone-fringe-earrings",
+  "name": "Handmade Beaded Earth Tone Fringe Earrings",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
+ },
+ {
+  "slug": "handmade-beaded-ocean-blue-fringe-earrings",
+  "name": "Handmade Beaded Ocean Blue Fringe Earrings",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
+ },
+ {
+  "slug": "handmade-beaded-peach-and-chocolate-triangle-shield-earrings",
+  "name": "Handmade Beaded Peach and Chocolate Triangle Shield Earrings",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
+ },
+ {
+  "slug": "handmade-beaded-pink-and-yellow-sunset-fringe-earrings",
+  "name": "Handmade Beaded Pink and Yellow Sunset Fringe Earrings",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
+ },
+ {
+  "slug": "handmade-blue-topaz-ring",
+  "name": "Handmade Blue Topaz Ring - 6.74ct",
+  "material": "Blue topaz, sterling silver",
+  "materialNe": "ब्लु टोपाज, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Blue Topaz ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-brass-necklace-buddha-bodhi-tree",
+  "name": "Handmade Brass Necklace - Buddha Bodhi Tree",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-buddha-flower-of-life",
+  "name": "Handmade Brass Necklace - Buddha Flower of Life",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-buddha-hand",
+  "name": "Handmade Brass Necklace - Buddha Hand",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-buddha-kettle-ball",
+  "name": "Handmade Brass Necklace - Buddha Kettle Ball",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-endless-knot",
+  "name": "Handmade Brass Necklace - Endless Knot",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-honey-comb",
+  "name": "Handmade Brass Necklace - Honey Comb",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-shree-yantra",
+  "name": "Handmade Brass Necklace - Shree Yantra",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-brass-necklace-trident",
+  "name": "Handmade Brass Necklace - Trident",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"hand-cast brass pendant necklace\""
+ },
+ {
+  "slug": "handmade-chrome-diopside-ring",
+  "name": "Handmade Chrome Diopside Ring - 2.48ct",
+  "material": "Chrome diopside, sterling silver",
+  "materialNe": "क्रोम डायोप्साइड, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Chrome Diopside ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-color-change-garnet-ring",
+  "name": "Handmade Color Change Garnet Ring - 1.99ct",
+  "material": "Garnet, sterling silver",
+  "materialNe": "गार्नेट, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Garnet ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-flourite-ring",
+  "name": "Handmade Flourite Ring - 6.05ct",
+  "material": "Fluorite, sterling silver",
+  "materialNe": "फ्लुओराइट, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"genuine 6.05 carat gemstone ... in sterling silver\"; name spells it Flourite"
+ },
+ {
+  "slug": "handmade-greenland-ruby-ring",
+  "name": "Handmade Greenland Ruby Ring - 6.9ct",
+  "material": "Ruby, sterling silver",
+  "materialNe": "माणिक, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Greenland Ruby ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-grey-spinel-ring",
+  "name": "Handmade Grey Spinel Ring - 1.13ct",
+  "material": "Spinel, sterling silver",
+  "materialNe": "स्पिनेल, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Spinel ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-mali-garnet-ring",
+  "name": "Handmade Mali Garnet Ring - 0.27ct",
+  "material": "Garnet, sterling silver",
+  "materialNe": "गार्नेट, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Garnet ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-moonstone-rose-quartz-ring",
+  "name": "Handmade Moonstone Rose Quartz Ring - 15.6ct",
+  "material": "Moonstone, rose quartz, sterling silver",
+  "materialNe": "मुनस्टोन, रोज क्वार्ट्ज, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Moonstone and Rose Quartz ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-multi-gem-rod-plate-ring",
+  "name": "Handmade Multi Gem Rod Plate Ring",
+  "material": "Gemstones, plating",
+  "materialNe": "रत्न, प्लेटिङ",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"multi-gem rod plate ring\"; \"preserve the plating\""
+ },
+ {
+  "slug": "handmade-multi-stone-gold-plated-ring",
+  "name": "Handmade Multi Stone Gold Plated Ring",
+  "material": "Stone, gold plating",
+  "materialNe": "ढुङ्गा, सुनको पानी (गोल्ड प्लेटिङ)",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"multi-stone ring with a micron gold-plated finish\""
+ },
+ {
+  "slug": "handmade-pearl-and-silver-cross-necklace",
+  "name": "Handmade Pearl and Silver Cross Necklace",
+  "material": "Pearl, silver",
+  "materialNe": "मोती, चाँदी",
+  "family": [
+   "brass-metal",
+   "shell-pearl"
+  ],
+  "basis": "\"pearl and silver necklace\""
+ },
+ {
+  "slug": "handmade-pink-spinel-ring",
+  "name": "Handmade Pink Spinel Ring - 1.47ct",
+  "material": "Spinel, sterling silver",
+  "materialNe": "स्पिनेल, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Spinel ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-pink-spinel-ring-57",
+  "name": "Handmade Pink Spinel Ring - 1.84ct",
+  "material": "Spinel, sterling silver",
+  "materialNe": "स्पिनेल, स्टर्लिङ चाँदी",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "\"Spinel ... in sterling silver\""
+ },
+ {
+  "slug": "handmade-plain-silver-ring",
+  "name": "Handmade Plain Silver Ring",
+  "material": "Silver",
+  "materialNe": "चाँदी",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"Plain Silver ring\""
+ },
+ {
+  "slug": "handmade-spiral-windchimes",
+  "name": "Handmade Spiral Windchimes",
+  "material": "",
+  "materialNe": "",
+  "family": [],
+  "basis": "The listing does not name a material"
+ },
+ {
+  "slug": "handmade-wooden-earrings-ankh",
+  "name": "Handmade Wooden Earrings - Ankh",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden earrings ... from natural wood\""
+ },
+ {
+  "slug": "handmade-wooden-earrings-buddha-face",
+  "name": "Handmade Wooden Earrings - Buddha Face",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden earrings ... from natural wood\""
+ },
+ {
+  "slug": "handmade-wooden-earrings-endless-knot",
+  "name": "Handmade Wooden Earrings - Endless Knot",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden earrings ... from natural wood\""
+ },
+ {
+  "slug": "handmade-wooden-earrings-lotus",
+  "name": "Handmade Wooden Earrings - Lotus",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden earrings ... from natural wood\""
+ },
+ {
+  "slug": "handmade-wooden-earrings-om",
+  "name": "Handmade Wooden Earrings - Om",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden earrings ... from natural wood\""
+ },
+ {
+  "slug": "handmade-wooden-earrings-peace",
+  "name": "Handmade Wooden Earrings - Peace",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden earrings ... from natural wood\""
+ },
+ {
+  "slug": "handmade-wooden-frog-sculpture-large",
+  "name": "Handmade Wooden Frog Sculpture - Large",
+  "material": "Solid wood",
+  "materialNe": "ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "handmade-wooden-frog-sculpture-medium",
+  "name": "Handmade Wooden Frog Sculpture - Medium",
+  "material": "Solid wood",
+  "materialNe": "ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "handmade-wooden-frog-sculpture-small",
+  "name": "Handmade Wooden Frog Sculpture - Small",
+  "material": "Solid wood",
+  "materialNe": "ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "handmade-wooden-sheep-sculpture",
+  "name": "Handmade Wooden Sheep Sculpture",
+  "material": "Solid wood",
+  "materialNe": "ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "handmade-wooden-squirrel-figurine",
+  "name": "Handmade Wooden Squirrel Figurine",
+  "material": "Solid wood",
+  "materialNe": "ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "heart-buddha-face-pendant-necklace",
+  "name": "Heart Buddha Face Pendant Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, cable-link chain\""
+ },
+ {
+  "slug": "heart-dream-catcher",
+  "name": "Heart Dream Catcher",
+  "material": "Feathers",
+  "materialNe": "प्वाँख",
+  "family": [],
+  "basis": "\"macramé heart frame ... wooden beads and soft white feathers\""
+ },
+ {
+  "slug": "heart-metal-earrings",
+  "name": "Metal Heart Earrings",
+  "material": "Metal",
+  "materialNe": "धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Printed/coated metal heart pendant (1.25\"), gold-tone stainless steel hooks, made in Kathmandu\""
+ },
+ {
+  "slug": "heritage-hand-carved-wooden-motif-table-lamp",
+  "name": "Heritage Hand-Carved Wooden Motif Table Lamp",
+  "material": "Seasoned solid wood",
+  "materialNe": "राम्ररी सुकाइएको ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"carved by hand from select blocks of seasoned solid wood\""
+ },
+ {
+  "slug": "imperial-ceremonial-jeweled-wooden-elephant-sculpture",
+  "name": "Imperial Ceremonial Jeweled Wooden Elephant Sculpture",
+  "material": "Seasoned solid wood",
+  "materialNe": "राम्ररी सुकाइएको ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "laughing-buddha-head-3-215",
+  "name": "Laughing Buddha Head – 9×4×9 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "laughing-buddha-head-3-219",
+  "name": "Laughing Buddha Head – 12×10×12 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "laughing-buddha-head-3-228",
+  "name": "Laughing Buddha Head – 14×9×14 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "laughing-buddha-wooden-sculpture-2-196",
+  "name": "Laughing Buddha Wooden Sculpture – 6×6×6 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "laughing-buddha-wooden-sculpture-2-292",
+  "name": "Laughing Buddha Wooden Sculpture – 22×22×22 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "laughing-buddha-wooden-sculpture-2-3",
+  "name": "Laughing Buddha Wooden Sculpture – 16×16×16 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "layered-feather-leaf-wrap-ring",
+  "name": "Layered Feather Leaf Wrap Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antiqued finish\""
+ },
+ {
+  "slug": "layered-leaf-statement-ring",
+  "name": "Layered Leaf Statement Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "leaf-wrap-ring",
+  "name": "Leaf Wrap Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antiqued finish\""
+ },
+ {
+  "slug": "long-neck-cat-wooden-figurine",
+  "name": "Long Neck Cat Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "luxury-gold-crimson-coconut-cut-out-candle-holder-bowl",
+  "name": "Luxury Gold & Crimson Coconut Cut-Out Candle Holder Bowl",
+  "material": "Iron, brass plating",
+  "materialNe": "फलाम, पित्तलको पानी",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Seasoned iron sheet with polished brass plating / distressed crimson lacquer and gold-leaf lining — curated in Kathmandu\""
+ },
+ {
+  "slug": "macarame-seashell-chandelier",
+  "name": "Macarame Seashell Chandelier",
+  "material": "Cotton, shell",
+  "materialNe": "सुती, सिपी",
+  "family": [
+   "shell-pearl",
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton macramé cord, natural seashells\""
+ },
+ {
+  "slug": "macrame-lounge-chair",
+  "name": "Macrame Lounge Chair",
+  "material": "Cotton macramé, solid wood",
+  "materialNe": "सुतीको म्याक्रामे, ठोस काठ",
+  "family": [
+   "wood",
+   "textile"
+  ],
+  "basis": "\"Hand-knotted cotton macramé stretched over a solid wood frame\""
+ },
+ {
+  "slug": "macrame-web-evil-eye-dreamcatcher",
+  "name": "Macramé Web Evil Eye Dreamcatcher",
+  "material": "Feathers",
+  "materialNe": "प्वाँख",
+  "family": [],
+  "basis": "Material line: \"Cord-wrapped hoop, hand-knotted macramé web, hand-crocheted evil eye centre, wooden beads, white feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "mandala-dream-catcher-tree-of-life-hamsa-variants",
+  "name": "Mandala Dream Catcher (Tree of Life + Hamsa variants)",
+  "material": "Rattan",
+  "materialNe": "रतन",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"woven on a large rattan hoop\""
+ },
+ {
+  "slug": "mandala-dreamcatcher",
+  "name": "Mandala Dreamcatcher",
+  "material": "Cotton, jute, feathers",
+  "materialNe": "सुती, जुट, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton crochet mandala, natural jute-wrapped hoop, white feathers, wooden beads, cotton hanging cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "meditating-yoga-cat-wooden-figurine",
+  "name": "Meditating Yoga Cat Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "mindful-presence-handcrafted-wooden-ramen-bowl-chopsticks-set",
+  "name": "Mindful Presence Handcrafted Wooden Ramen Bowl & Chopsticks Set",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "minimal-macrame-dream-catcher",
+  "name": "Minimal Macramé Dream Catcher",
+  "material": "Rattan, feathers",
+  "materialNe": "रतन, प्वाँख",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"a rattan hoop wrapped in macramé cord ... large cream feathers\""
+ },
+ {
+  "slug": "mosaic-inlay-owl-wall-panel",
+  "name": "Mosaic Inlay Owl Wall Panel",
+  "material": "Wood, glass",
+  "materialNe": "काठ, काँच",
+  "family": [
+   "wood"
+  ],
+  "basis": "Material line: \"Hand-carved wood with mosaic glass-tile inlay, hand-painted finish. Curated in Kathmandu\""
+ },
+ {
+  "slug": "mother-of-pearl-shell-round-chandelier",
+  "name": "Mother of Pearl Shell Round Chandelier",
+  "material": "Capiz shell, wood",
+  "materialNe": "क्यापिज सिपी, काठ",
+  "family": [
+   "wood",
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Natural capiz shell discs, wooden dome base frame, metal ceiling chain and canopy\""
+ },
+ {
+  "slug": "mother-of-pearl-trays",
+  "name": "Mother of Pearl Trays",
+  "material": "Mother of pearl",
+  "materialNe": "मदर अफ पर्ल",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Name; \"luminous shell inlays\""
+ },
+ {
+  "slug": "multicolor-printed-disc-chandelier",
+  "name": "Multicolor Printed Disc Chandelier",
+  "material": "Fabric, bamboo",
+  "materialNe": "कपडा, बाँस",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Printed fabric discs, bamboo hoop frame, natural cord, metal ceiling hook\""
+ },
+ {
+  "slug": "nail-wrap-ring",
+  "name": "Nail Wrap Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, mixed brushed and polished finish\""
+ },
+ {
+  "slug": "namaste-buddha-2-308",
+  "name": "Namaste Buddha – 30×15×30 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "namaste-buddha-2-74",
+  "name": "Namaste Buddha – 30×25×30 cm",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "natural-bamboo-pendant-lamp-35cm",
+  "name": "Natural Bamboo Pendant Lamp — 35cm",
+  "material": "Bamboo veneer, brass",
+  "materialNe": "बाँसको भिनियर, पित्तल",
+  "family": [
+   "brass-metal",
+   "bamboo-rope"
+  ],
+  "basis": "\"spiral bamboo veneer shade ... brass ceiling stem\""
+ },
+ {
+  "slug": "natural-bamboo-ring-table-lamp-40cm",
+  "name": "Natural Bamboo Ring Table Lamp — 40cm",
+  "material": "Bamboo veneer, brass",
+  "materialNe": "बाँसको भिनियर, पित्तल",
+  "family": [
+   "brass-metal",
+   "bamboo-rope"
+  ],
+  "basis": "\"bamboo-veneer ring ... brass pedestal base\""
+ },
+ {
+  "slug": "natural-shell-pendant-necklace",
+  "name": "Natural Shell Pendant Necklace",
+  "material": "Shell, abalone shell",
+  "materialNe": "सिपी, एबालोन सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"a piece of shell ... a small accent of abalone\""
+ },
+ {
+  "slug": "navy-elephant-charm-bracelet",
+  "name": "Navy Elephant Charm Bracelet",
+  "material": "Crystal, amber, carnelian",
+  "materialNe": "क्रिस्टल, एम्बर, कार्नेलियन",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Faceted navy crystal beads, carnelian and honey amber focal stones, gold filigree bead, gold daisy spacers, gold elephant charm, navy silk tassel — elastic cord, made in Kathmandu\""
+ },
+ {
+  "slug": "nested-heart-locket-necklace",
+  "name": "Nested Heart Locket Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, cable-link chain\""
+ },
+ {
+  "slug": "om-dreamcatcher",
+  "name": "OM Dreamcatcher",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"built on a circular bamboo ring\""
+ },
+ {
+  "slug": "om-flower-of-life-medallion-necklace",
+  "name": "Om Flower-of-Life Medallion Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, cable-link chain\""
+ },
+ {
+  "slug": "om-standing-wood-sculpture-rustic-gold-and-more",
+  "name": "Om Standing Wood Sculpture (Rustic Gold — and more)",
+  "material": "Wood, iron",
+  "materialNe": "काठ, फलाम",
+  "family": [
+   "wood",
+   "brass-metal"
+  ],
+  "basis": "\"hand-carved wood mounted on a black iron rod and solid wood base\""
+ },
+ {
+  "slug": "om-symbol-pendant-necklace",
+  "name": "Om Symbol Pendant Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish, cable-link chain\""
+ },
+ {
+  "slug": "om-wood-wall-art-rustic-antique",
+  "name": "Om Wood Wall Art (Rustic · Antique)",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wood relief of the Om symbol\""
+ },
+ {
+  "slug": "one-pearl-bracelet-1212",
+  "name": "One Pearl Bracelet",
+  "material": "Glass seed beads, freshwater pearl",
+  "materialNe": "काँचका साना मोती, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Glass seed beads with a single freshwater pearl on an adjustable braided cord. Handmade in Kathmandu\""
+ },
+ {
+  "slug": "open-triangle-ring",
+  "name": "Open Triangle Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "open-triangle-ring-polished-brass",
+  "name": "Open Triangle Ring (polished brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "ornate-cabochon-ring",
+  "name": "Ornate Cabochon Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed finish, with a round pale pink-toned cabochon stone (material unconfirmed)\""
+ },
+ {
+  "slug": "ornate-elephant-head-pendant-necklace-brushed-finish",
+  "name": "Ornate Elephant Head Pendant Necklace (brushed finish)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass with a set cabochon stone (type unconfirmed), brushed/oxidized finish, cable-link chain\""
+ },
+ {
+  "slug": "ornate-elephant-head-pendant-necklace-polished-brass",
+  "name": "Ornate Elephant Head Pendant Necklace (polished brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass with a set cabochon stone (type unconfirmed), polished finish, cable-link chain\""
+ },
+ {
+  "slug": "owl-face-locket-necklace",
+  "name": "Owl Face Locket Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass with two set cabochon stones (type unconfirmed), antique-style dark finish, cable-link chain\""
+ },
+ {
+  "slug": "padmamandala-ganesha-hand-carved-wooden-wall-panel",
+  "name": "“PadmaMandala Ganesha” Hand-carved Wooden Wall Panel",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"Hand-carved from solid saur wood\""
+ },
+ {
+  "slug": "pastel-tree-of-life-mandala-dreamcatcher",
+  "name": "Pastel Tree of Life Mandala Dreamcatcher",
+  "material": "Cane, cotton, feathers",
+  "materialNe": "बेत, सुती, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Cane hoop, hand-crocheted mandala, wooden tree-of-life beads, cotton macramé skirt, cotton feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "peace-dreamcatcher",
+  "name": "Peace Dreamcatcher",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"built on a circular bamboo ring\""
+ },
+ {
+  "slug": "pearl-accent-seed-bead-necklace",
+  "name": "Pearl Accent Seed Bead Necklace",
+  "material": "Seed beads, freshwater pearl",
+  "materialNe": "सिड बिड्स (साना मोती), ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"tiny seed beads with freshwater pearl ovals\""
+ },
+ {
+  "slug": "pearl-beaded-bracelet",
+  "name": "Pearl Beaded Bracelet",
+  "material": "Freshwater pearl",
+  "materialNe": "ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Gold-tone tube beads, single freshwater pearl, gold spacer beads, adjustable braided cord with sliding closure — made in Kathmandu\""
+ },
+ {
+  "slug": "pearl-beads-bracelet",
+  "name": "Pearl & Beads Bracelet",
+  "material": "Freshwater pearl, seed beads",
+  "materialNe": "ताजा पानीको मोती, सिड बिड्स (साना मोती)",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"Freshwater pearls meet handworked seed beads\""
+ },
+ {
+  "slug": "pearl-center-seed-bead-bracelet-midnight-gold-aurora-lapis-sunrise",
+  "name": "Pearl Center Seed Bead Bracelet (Midnight Gold · Aurora · Lapis · Sunrise)",
+  "material": "Seed beads, freshwater pearl",
+  "materialNe": "सिड बिड्स (साना मोती), ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"a single freshwater baroque pearl ... slim seed bead band\""
+ },
+ {
+  "slug": "pearl-crystal-bracelet",
+  "name": "Pearl & Crystal Bracelet",
+  "material": "Crystal, freshwater pearl",
+  "materialNe": "क्रिस्टल, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Faceted crystal beads, freshwater pearl, gold-tone accent beads, adjustable braided cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "pearl-drop-bead-necklace",
+  "name": "Pearl Drop Bead Necklace",
+  "material": "Seed beads, freshwater pearl",
+  "materialNe": "सिड बिड्स (साना मोती), ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"seed beads ... two stacked baroque freshwater pearls\""
+ },
+ {
+  "slug": "petite-evil-eye-dreamcatcher",
+  "name": "Petite Evil Eye Dreamcatcher",
+  "material": "Fabric, cotton, feathers",
+  "materialNe": "कपडा, सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Fabric-wrapped mini hoop, hand-crocheted evil eye centre, ribbon hanger, cotton feathers, wooden beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "petite-macrame-skirt-dreamcatcher",
+  "name": "Petite Macramé Skirt Dreamcatcher",
+  "material": "Jute, cotton, feathers",
+  "materialNe": "जुट, सुती, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Jute-wrapped hoop, hand-crocheted centre, cotton macramé cord, cotton feathers, wooden beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "petite-mandala-ribbon-dreamcatcher",
+  "name": "Petite Mandala Ribbon Dreamcatcher",
+  "material": "Cotton, feathers",
+  "materialNe": "सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton-crocheted mandala disc, satin ribbon hanger, mixed glass and wood beads, dyed feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "pig-chopping-board-small",
+  "name": "Pig Chopping Board (Small)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "pineapple-bowl-large",
+  "name": "Pineapple Bowl (Large)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "pineapple-bowl-medium",
+  "name": "Pineapple Bowl (Medium)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "pineapple-bowl-small",
+  "name": "Pineapple Bowl (Small)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "plain-open-band-ring-brushed-brass",
+  "name": "Plain Open Band Ring (brushed brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "plain-open-band-ring-polished-brass",
+  "name": "Plain Open Band Ring (polished brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "plain-seashell-chandelier-long",
+  "name": "Plain Seashell Chandelier (Long)",
+  "material": "Bamboo, shell",
+  "materialNe": "बाँस, सिपी",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Bamboo frame, natural seashells\""
+ },
+ {
+  "slug": "plain-seashell-chandelier-short",
+  "name": "Plain Seashell Chandelier (Short)",
+  "material": "Bamboo, shell",
+  "materialNe": "बाँस, सिपी",
+  "family": [
+   "shell-pearl",
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Bamboo frame, natural seashells\""
+ },
+ {
+  "slug": "praying-buddha",
+  "name": "Praying Buddha",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "prehnite-pearl-bracelet",
+  "name": "Prehnite & Pearl Bracelet",
+  "material": "Prehnite, pearl",
+  "materialNe": "प्रेनाइट, मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "\"Prehnite ... Paired with small baroque pearls\""
+ },
+ {
+  "slug": "premium-handcrafted-natural-grain-wooden-platter-set",
+  "name": "Premium Handcrafted Natural Grain Wooden Platter Set",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "pushpamala-ganapati-hand-carved-wooden-ganesha-statue",
+  "name": "“PushpaMala Ganapati” Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "raffia-hat-bamboo-wind-chime",
+  "name": "Raffia Hat Bamboo Wind Chime",
+  "material": "Raffia, bamboo",
+  "materialNe": "राफिया, बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"woven raffia hat ... bamboo tubes\""
+ },
+ {
+  "slug": "rainbow-mandala-dreamcatcher",
+  "name": "Rainbow Mandala Dreamcatcher",
+  "material": "Cotton, feathers",
+  "materialNe": "सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton crochet mandala, rainbow-wrapped hoop, rainbow cotton cords, wooden beads, white feathers, cotton hanging cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "rainbow-wave-dreamcatcher",
+  "name": "Rainbow Wave Dreamcatcher",
+  "material": "Cotton, feathers",
+  "materialNe": "सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton-wrapped hoop, hand-woven cotton web, rainbow-dyed cotton thread, white feathers, wooden bead — handmade in Kathmandu\""
+ },
+ {
+  "slug": "rattan-bottle-pendant-light-60-cm",
+  "name": "Rattan Bottle Pendant Light 60 cm",
+  "material": "Rattan, cane, jute",
+  "materialNe": "रतन, बेत, जुट",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Natural rattan cane, hand-woven bottle-shape body, jute hanging cord, E27 bulb holder (bulb not included) — made in Kathmandu\""
+ },
+ {
+  "slug": "rattan-drum-shade-tripod-floor-lamp",
+  "name": "Rattan Drum Shade Tripod Floor Lamp",
+  "material": "Rattan, wood",
+  "materialNe": "रतन, काठ",
+  "family": [
+   "wood",
+   "bamboo-rope"
+  ],
+  "basis": "Name \"Rattan Drum Shade\"; \"solid wood tripod base\" (the text says \"handwoven bamboo drum shade\": same material family)"
+ },
+ {
+  "slug": "rattan-evil-eye-tassel-dreamcatcher",
+  "name": "Rattan Evil Eye Tassel Dreamcatcher",
+  "material": "Rattan",
+  "materialNe": "रतन",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Natural rattan hoop, hand-knotted macramé web, hand-crocheted evil eye centre, cotton tassel fringe, wooden beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "rattan-globe-pendant-light-60-cm",
+  "name": "Rattan Globe Pendant Light 60 cm",
+  "material": "Rattan, cane, jute",
+  "materialNe": "रतन, बेत, जुट",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Natural rattan cane, hand-woven diamond lattice, jute hanging cord, E27 bulb holder (bulb not included) — made in Kathmandu\""
+ },
+ {
+  "slug": "rattan-macrame-storage-basket-large",
+  "name": "Rattan & Macramé Storage Basket — Large",
+  "material": "Rattan, rope",
+  "materialNe": "रतन, डोरी",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"dense natural rattan weaving\"; \"rope carry handle\""
+ },
+ {
+  "slug": "red-seashell-mirror-dreamcatcher",
+  "name": "Red Seashell Mirror Dreamcatcher",
+  "material": "Glass, shell, metal",
+  "materialNe": "काँच, सिपी, धातु",
+  "family": [
+   "brass-metal",
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Cord-wrapped hoops, hand-knotted webs, mirrored glass, dyed red shell discs, glass and metal beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "relaxed-buddha",
+  "name": "Relaxed Buddha",
+  "material": "Saur and teak wood",
+  "materialNe": "साउर र सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "rose-quartz-pearl-bracelet",
+  "name": "Rose Quartz & Pearl Bracelet",
+  "material": "Rose quartz, freshwater pearl",
+  "materialNe": "रोज क्वार्ट्ज, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "\"Rose quartz ... Paired with freshwater pearl\""
+ },
+ {
+  "slug": "round-cat-wooden-figurine",
+  "name": "Round Cat Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "royal-distressed-antique-gold-and-black-wooden-elephant-sculpture",
+  "name": "Royal Distressed Antique Gold and Black Wooden Elephant Sculpture",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "rudrakastha-vinayak-hand-carved-wooden-ganesha-statue",
+  "name": "\"RudraKastha Vinayak\" Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "rudraksha-amethyst-turquoise-macrame-bracelet",
+  "name": "Rudraksha Amethyst Turquoise Macramé Bracelet",
+  "material": "Rudraksha seeds, turquoise, amethyst, agate",
+  "materialNe": "रुद्राक्ष, फिरोजा, एमेथिस्ट, एगेट",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Rudraksha seeds, turquoise rounds, amethyst, smoky agate tube beads\""
+ },
+ {
+  "slug": "rudraksha-crystal-bracelet",
+  "name": "Rudraksha Crystal Bracelet",
+  "material": "Rudraksha seeds, crystal",
+  "materialNe": "रुद्राक्ष, क्रिस्टल",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Natural rudraksha seeds, crystal and stone beads, brass and gold-tone accents, adjustable braided cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "sacred-eye-bead-ring",
+  "name": "Sacred Eye Bead Ring",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: \"Glass seed beads, elastic band, free size — fits any finger. Curated in Kathmandu\""
+ },
+ {
+  "slug": "scalloped-deity-medallion-necklace",
+  "name": "Scalloped Deity Medallion Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antique-style dark finish, cable-link chain\""
+ },
+ {
+  "slug": "seashell-dome-chandelier",
+  "name": "Seashell Dome Chandelier",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "Material line: \"Natural wood beads, round wooden frame\" (name says Seashell: see notes)"
+ },
+ {
+  "slug": "seated-deity-shrine-pendant-necklace",
+  "name": "Seated Deity Shrine Pendant Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, box-link chain\""
+ },
+ {
+  "slug": "seven-stone-chakra-pendant",
+  "name": "Seven Stone Chakra Pendant",
+  "material": "Stone",
+  "materialNe": "ढुङ्गा",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "\"A single stone pendant cut in seven stacked colour bands\""
+ },
+ {
+  "slug": "shakhavinayak-hand-carved-wooden-ganesha-statue",
+  "name": "“ShakhaVinayak” Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "shell-row-bracelet-12",
+  "name": "Shell Row Bracelet (Raw)",
+  "material": "Cowrie shell",
+  "materialNe": "कौडी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Natural cowrie shell, turquoise and brass accent beads, adjustable waxed cord — handmade in Kathmandu\""
+ },
+ {
+  "slug": "shiny-beaded-bracelet-1657",
+  "name": "Shiny Beaded Bracelet",
+  "material": "Crystal",
+  "materialNe": "क्रिस्टल",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Faceted black and clear crystal beads, gold-tone spacers, adjustable slider chain — handmade in Kathmandu\""
+ },
+ {
+  "slug": "shore-pearl-ring",
+  "name": "Shore Pearl Ring",
+  "material": "Glass seed beads, freshwater pearl, obsidian",
+  "materialNe": "काँचका साना मोती, ताजा पानीको मोती, ओब्सिडियन",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Glass seed beads, freshwater pearl or obsidian focal bead, silver accent beads, elastic band, free size. Curated in Kathmandu\""
+ },
+ {
+  "slug": "singing-bowl-350-grams",
+  "name": "Singing Bowl (~350 grams)",
+  "material": "Seven-metal alloy",
+  "materialNe": "सात धातुको मिश्र धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"Made from an alloy of seven metals — copper, tin, zinc, iron, lead, silver, and gold\""
+ },
+ {
+  "slug": "singing-bowl-650g",
+  "name": "Singing Bowl (~650g)",
+  "material": "Seven-metal alloy",
+  "materialNe": "सात धातुको मिश्र धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "\"Made from an alloy of seven metals — copper, tin, zinc, iron, lead, silver, and gold\""
+ },
+ {
+  "slug": "sitting-cat-wooden-figurine",
+  "name": "Sitting Cat Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "slanted-wooden-owl-figurine",
+  "name": "Slanted Wooden Owl Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "slender-trumpet-molten-glass-on-driftwood-slab-vase",
+  "name": "Slender Trumpet Molten Glass on Driftwood Slab Vase",
+  "material": "Teak wood, driftwood, glass",
+  "materialNe": "सागवान काठ, ड्रिफ्टवुड, काँच",
+  "family": [
+   "wood"
+  ],
+  "basis": "Material line: \"100% Hand-blown recycled glass settled on a sustainably sourced reclaimed teak driftwood slab — handcrafted, curated in Kathmandu\""
+ },
+ {
+  "slug": "small-crescent-moon-dreamcatcher",
+  "name": "Small Crescent Moon Dreamcatcher",
+  "material": "Cotton, feathers",
+  "materialNe": "सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Cotton-crocheted crescent hoop, macramé cord skirt, cotton feathers, wood bead accents — handmade in Kathmandu\""
+ },
+ {
+  "slug": "small-evil-eye-dreamcatcher",
+  "name": "Small Evil Eye Dreamcatcher",
+  "material": "Fabric, cotton, feathers",
+  "materialNe": "कपडा, सुती, प्वाँख",
+  "family": [
+   "textile"
+  ],
+  "basis": "Material line: \"Fabric-wrapped hoop, hand-crocheted evil eye centre, ribbon ties, cotton feathers, wooden beads — handmade in Kathmandu\""
+ },
+ {
+  "slug": "small-macrame-web-evil-eye-dreamcatcher",
+  "name": "Small Macramé Web Evil Eye Dreamcatcher",
+  "material": "Wood, cane, feathers",
+  "materialNe": "काठ, बेत, प्वाँख",
+  "family": [
+   "wood",
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Wood-and-cane hoop, hand-knotted macramé web, hand-crocheted evil eye centre, wooden beads, cream feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "small-round-pearl-bracelet-delicate-everyday",
+  "name": "Small Round Pearl Bracelet (delicate, everyday)",
+  "material": "Freshwater pearl",
+  "materialNe": "ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"large freshwater pearls strung\""
+ },
+ {
+  "slug": "snake-band-ring",
+  "name": "Snake Band Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "snake-ring-brushed-finish",
+  "name": "Snake Ring (brushed finish)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "snake-ring-polished-brass",
+  "name": "Snake Ring (polished brass)",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "southwater-pearl-necklace",
+  "name": "Southwater  Pearl Necklace",
+  "material": "Freshwater pearl",
+  "materialNe": "ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"large freshwater pearls strung\""
+ },
+ {
+  "slug": "spiral-shell-abalone-necklace",
+  "name": "Spiral Shell & Abalone Necklace",
+  "material": "Shell, abalone shell",
+  "materialNe": "सिपी, एबालोन सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"pendant carved from white shell ... pieces of abalone shell\""
+ },
+ {
+  "slug": "spiral-swirl-dreamcatcher",
+  "name": "Spiral Swirl Dreamcatcher",
+  "material": "Wood, cotton, feathers",
+  "materialNe": "काठ, सुती, प्वाँख",
+  "family": [
+   "wood",
+   "textile"
+  ],
+  "basis": "Material line: \"Wood-wrapped hoop, hand-crocheted spiral centre, cotton cord, white feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "square-stone-rope-bracelet",
+  "name": "Square Stone Rope Bracelet",
+  "material": "Gemstones",
+  "materialNe": "रत्न",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Natural square gemstone bead, gold-tone brass spacer beads, hand-braided nylon cord, adjustable sliding knot closure. Made in Kathmandu\""
+ },
+ {
+  "slug": "star-locket-box-ring",
+  "name": "Star Locket Box Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antiqued finish\""
+ },
+ {
+  "slug": "starfish-abalone-pendant-necklace",
+  "name": "Starfish & Abalone Pendant Necklace",
+  "material": "Starfish, shell, abalone shell",
+  "materialNe": "तारा माछा (स्टारफिस), सिपी, एबालोन सिपी",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"A real starfish, set into a dark shell base inlaid with abalone\""
+ },
+ {
+  "slug": "stone-beads-bracelet",
+  "name": "Stone & Beads Bracelet",
+  "material": "Stone, glass, metal",
+  "materialNe": "ढुङ्गा, काँच, धातु",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Natural stone and glass/metal beads with gold-tone spacers\""
+ },
+ {
+  "slug": "sunburst-beaded-bracelet",
+  "name": "Sunburst Beaded Bracelet",
+  "material": "Crystal",
+  "materialNe": "क्रिस्टल",
+  "family": [
+   "stone-crystal"
+  ],
+  "basis": "\"raw, organically shaped golden-yellow crystal chips\"; tags \"citrine bracelet, natural stone\""
+ },
+ {
+  "slug": "sunstone-pearl-bracelet",
+  "name": "Sunstone & Pearl Bracelet",
+  "material": "Sunstone, freshwater pearl",
+  "materialNe": "सनस्टोन, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "\"Raw sunstone chips ... Freshwater pearls\""
+ },
+ {
+  "slug": "teal-stone-dome-ring",
+  "name": "Teal Stone Dome Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, with an oval teal-toned stone (material unconfirmed — described by colour only)\""
+ },
+ {
+  "slug": "teardrop-filigree-flower-locket-necklace",
+  "name": "Teardrop Filigree Flower Locket Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish, cable-link chain\""
+ },
+ {
+  "slug": "teardrop-metal-earrings",
+  "name": "Metal Teardrop Earrings",
+  "material": "Metal",
+  "materialNe": "धातु",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Printed metal teardrop pendant (1.25\"), gold-tone stainless steel hooks, made in Kathmandu\""
+ },
+ {
+  "slug": "teardrop-open-ring",
+  "name": "Teardrop Open Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, brushed/oxidized finish\""
+ },
+ {
+  "slug": "tibetan-carpet-teakwood-chair",
+  "name": "Tibetan Carpet Teakwood Chair",
+  "material": "Teak wood, fabric",
+  "materialNe": "सागवान काठ, कपडा",
+  "family": [
+   "wood",
+   "textile"
+  ],
+  "basis": "\"built from solid teakwood\"; \"woven textile\" seat and back"
+ },
+ {
+  "slug": "tiered-bamboo-wind-chime",
+  "name": "Tiered Bamboo Wind Chime",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"Just bamboo, arranged ... \"; bamboo cylinder and tubes"
+ },
+ {
+  "slug": "tigers-eye-pearl-bracelet",
+  "name": "Tiger's Eye & Pearl Bracelet",
+  "material": "Tiger's eye, pearl",
+  "materialNe": "टाइगर्स आई, मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "Name; \"baroque and seed pearls\""
+ },
+ {
+  "slug": "tiny-stone-gold-plated-bracelet",
+  "name": "Tiny Stone Gold-Plated Bracelet",
+  "material": "Gold plating, lapis lazuli, turquoise, carnelian, quartz",
+  "materialNe": "सुनको पानी (गोल्ड प्लेटिङ), लापिस लाजुली, फिरोजा, कार्नेलियन, क्वार्ट्ज",
+  "family": [
+   "brass-metal",
+   "stone-crystal"
+  ],
+  "basis": "Material line: \"Gold-plated chain, natural stone beads (lapis, turquoise, carnelian, or clear quartz)\""
+ },
+ {
+  "slug": "tree-of-life-dreamcatcher-keychain",
+  "name": "Tree of Life Dreamcatcher Keychain",
+  "material": "Glass beads",
+  "materialNe": "काँचका मोती",
+  "family": [],
+  "basis": "Material line: \"Thread-wrapped ring, hand-woven web, mixed glass beads, gold-tone tree-of-life charms, keyring hardware — handmade in Kathmandu\""
+ },
+ {
+  "slug": "tree-of-life-locket-necklace",
+  "name": "Tree of Life Locket Necklace",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish, cable-link chain\""
+ },
+ {
+  "slug": "tree-of-life-wall-decor-30-cm",
+  "name": "Tree of Life Wall Decor (30 cm)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"crafted from seasoned hardwood\""
+ },
+ {
+  "slug": "tree-of-life-wall-decor-40-cm",
+  "name": "Tree of Life Wall Decor (40 cm)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"crafted from seasoned hardwood\""
+ },
+ {
+  "slug": "tree-of-life-web-dreamcatcher",
+  "name": "Tree of Life Web Dreamcatcher",
+  "material": "Wood, cotton, feathers",
+  "materialNe": "काठ, सुती, प्वाँख",
+  "family": [
+   "wood",
+   "textile"
+  ],
+  "basis": "Material line: \"Wood-wrapped hoop, hand-woven cotton web, wooden tree-of-life beads, cotton feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "tribal-mask-bamboo-wind-chime",
+  "name": "Tribal Mask Bamboo Wind Chime",
+  "material": "Bamboo",
+  "materialNe": "बाँस",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"Just bamboo, arranged ... \"; bamboo cylinder and tubes"
+ },
+ {
+  "slug": "triple-eye-bamboo-dreamcatcher",
+  "name": "Triple Eye Bamboo Dreamcatcher",
+  "material": "Bamboo, cotton, feathers",
+  "materialNe": "बाँस, सुती, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Bent bamboo frame, three hand-crocheted evil eye discs, cotton cord, wooden beads, white feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "triple-mother-of-pearl-ring-necklace",
+  "name": "Triple Mother of Pearl Ring Necklace",
+  "material": "Mother of pearl, seed beads",
+  "materialNe": "मदर अफ पर्ल, सिड बिड्स (साना मोती)",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "\"Three mother of pearl rings ... cream seed bead rope\""
+ },
+ {
+  "slug": "triple-yin-yang-dreamcatcher",
+  "name": "Triple Yin Yang Dreamcatcher",
+  "material": "Feathers",
+  "materialNe": "प्वाँख",
+  "family": [],
+  "basis": "Material line: \"Black-wrapped hoops, hand-crocheted yin yang centres, wooden beads, black and white feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "twin-pearl-ring",
+  "name": "Twin Pearl Ring",
+  "material": "Glass seed beads, freshwater pearl",
+  "materialNe": "काँचका साना मोती, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl"
+  ],
+  "basis": "Material line: \"Cobalt blue glass seed beads, two freshwater pearls, silver spacer beads, elastic band, free size. Curated in Kathmandu\""
+ },
+ {
+  "slug": "two-tone-snake-locket-box-ring",
+  "name": "Two-Tone Snake Locket Box Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, two-tone finish\""
+ },
+ {
+  "slug": "two-tone-woven-rattan-bell-pendant-light",
+  "name": "Two-Tone Woven Rattan Bell Pendant Light",
+  "material": "Rattan, cane, jute",
+  "materialNe": "रतन, बेत, जुट",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "Material line: \"Natural rattan cane crown, black-and-white woven rattan base, jute hanging cord, E27 bulb holder (bulb not included) — made in Kathmandu\""
+ },
+ {
+  "slug": "unicorn-wooden-figurines",
+  "name": "Unicorn Wooden Figurines",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "vanashree-hand-carved-wooden-ganesha-statue",
+  "name": "\"VanaShree\" Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "verify-bowl-1280-11938",
+  "name": "Verify bowl 1280 11938",
+  "material": "",
+  "materialNe": "",
+  "family": [],
+  "basis": "Demo product (not on the live site); ignored"
+ },
+ {
+  "slug": "verify-bowl-375-49046",
+  "name": "Verify bowl 375 49046",
+  "material": "",
+  "materialNe": "",
+  "family": [],
+  "basis": "Demo product (not on the live site); ignored"
+ },
+ {
+  "slug": "vine-locket-box-ring",
+  "name": "Vine Locket Box Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, antiqued finish\""
+ },
+ {
+  "slug": "vintage-distressed-antique-white-wooden-rhinoceros-sculpture",
+  "name": "Vintage Distressed Antique White Wooden Rhinoceros Sculpture",
+  "material": "Seasoned wood",
+  "materialNe": "राम्ररी सुकाइएको काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "vrikshaadhipa-ganapati-hand-carved-wooden-ganesha-statue",
+  "name": "“VrikshaAdhipa Ganapati” Hand-carved Wooden Ganesha Statue",
+  "material": "Solid saur wood",
+  "materialNe": "ठोस साउर काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "walking-cat-wooden-figurine",
+  "name": "Walking Cat Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "white-howlite-pearl-bracelet",
+  "name": "White Howlite & Pearl Bracelet",
+  "material": "Howlite, freshwater pearl",
+  "materialNe": "होलाइट, ताजा पानीको मोती",
+  "family": [
+   "shell-pearl",
+   "stone-crystal"
+  ],
+  "basis": "\"White howlite ... freshwater pearl on a gold paperclip chain\""
+ },
+ {
+  "slug": "wicker-hoop-evil-eye-dreamcatcher",
+  "name": "Wicker Hoop Evil Eye Dreamcatcher",
+  "material": "Wicker, cotton, feathers",
+  "materialNe": "विकर, सुती, प्वाँख",
+  "family": [
+   "bamboo-rope",
+   "textile"
+  ],
+  "basis": "Material line: \"Natural wicker hoop, hand-crocheted evil eye centre, cotton cord, white feathers — handmade in Kathmandu\""
+ },
+ {
+  "slug": "wooden-bowl-with-chopsticks-large",
+  "name": "Wooden Bowl with Chopsticks (Large)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-coaster-set-with-holder",
+  "name": "Wooden Coaster Set with Holder",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-coaster-single",
+  "name": "Wooden Coaster (Single)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-ladder-short",
+  "name": "Wooden Ladder — Short",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"A compact natural wood decorative ladder\""
+ },
+ {
+  "slug": "wooden-mosaic-storage-box-variasi",
+  "name": "Wooden Mosaic Storage Box — Variasi",
+  "material": "Teak wood",
+  "materialNe": "सागवान काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"crafted from teak wood slices\""
+ },
+ {
+  "slug": "wooden-necklace-feather",
+  "name": "Handmade Wooden Necklace - Feather",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden pendant necklace ... from natural wood on an adjustable cord\""
+ },
+ {
+  "slug": "wooden-necklace-lotus",
+  "name": "Handmade Wooden Necklace - Lotus",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden pendant necklace ... from natural wood on an adjustable cord\""
+ },
+ {
+  "slug": "wooden-necklace-om",
+  "name": "Handmade Wooden Necklace - Om",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden pendant necklace ... from natural wood on an adjustable cord\""
+ },
+ {
+  "slug": "wooden-necklace-tree-of-life",
+  "name": "Handmade Wooden Necklace - Tree of Life",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "\"hand-carved wooden pendant necklace ... from natural wood on an adjustable cord\""
+ },
+ {
+  "slug": "wooden-owl-figurines",
+  "name": "Wooden Owl Figurines",
+  "material": "Solid wood",
+  "materialNe": "ठोस काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-pizza-board-serving-platter",
+  "name": "Wooden Pizza Board / Serving Platter",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-pizza-board-with-handle",
+  "name": "Wooden Pizza Board with Handle",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-salad-server-set-spoon-fork",
+  "name": "Wooden Salad Server Set (Spoon + Fork)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-salad-server-single",
+  "name": "Wooden Salad Server (Single)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-salt-holder-with-spoon",
+  "name": "Wooden Salt Holder with Spoon",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-salt-sugar-honey-pot-with-dipper",
+  "name": "Wooden Salt / Sugar / Honey Pot with Dipper",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-serving-spoon-large",
+  "name": "Wooden Serving Spoon (Large)",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-sizzler-holder-serving-board",
+  "name": "Wooden Sizzler Holder / Serving Board",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-soap-dispenser-with-tray",
+  "name": "Wooden Soap Dispenser with Tray",
+  "material": "Seasoned hardwood, stainless steel pump",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ, स्टेनलेस स्टिलको पम्प",
+  "family": [
+   "wood",
+   "brass-metal"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "wooden-tissue-box-cover",
+  "name": "Wooden Tissue Box Cover",
+  "material": "Seasoned hardwood",
+  "materialNe": "राम्ररी सुकाइएको कडा काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ },
+ {
+  "slug": "woven-basket-macrame-fringe",
+  "name": "Woven Basket with Macramé Fringe",
+  "material": "Water hyacinth, rope",
+  "materialNe": "जलकुम्भी, डोरी",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"round water-hyacinth basket ... twisted rope handles\""
+ },
+ {
+  "slug": "woven-basket-rope-spike-trim-medium",
+  "name": "Woven Basket with Rope-Spike Trim — Medium",
+  "material": "Water hyacinth, rattan",
+  "materialNe": "जलकुम्भी, रतन",
+  "family": [
+   "bamboo-rope"
+  ],
+  "basis": "\"woven from water-hyacinth and rattan\""
+ },
+ {
+  "slug": "woven-beadwork-band-ring",
+  "name": "Woven Beadwork Band Ring",
+  "material": "Glass seed beads",
+  "materialNe": "काँचका साना मोती",
+  "family": [],
+  "basis": "Material line: \"Hand-woven glass seed beads (Miyuki-style), peyote weave — handmade in Kathmandu\""
+ },
+ {
+  "slug": "woven-rope-lounge-chair",
+  "name": "Woven Rope Lounge Chair",
+  "material": "Rope, solid wood",
+  "materialNe": "डोरी, ठोस काठ",
+  "family": [
+   "wood",
+   "bamboo-rope"
+  ],
+  "basis": "\"Hand-woven natural rope stretched over a solid wood frame\""
+ },
+ {
+  "slug": "wrap-snake-ring",
+  "name": "Wrap Snake Ring",
+  "material": "Brass",
+  "materialNe": "पित्तल",
+  "family": [
+   "brass-metal"
+  ],
+  "basis": "Material line: \"Handmade brass, polished finish\""
+ },
+ {
+  "slug": "zebra-wooden-figurine",
+  "name": "Zebra Wooden Figurine",
+  "material": "Wood",
+  "materialNe": "काठ",
+  "family": [
+   "wood"
+  ],
+  "basis": "WP-11 batch 1, fact-checked details.material"
+ }
+]

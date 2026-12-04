@@ -1,22 +1,13 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
-
-/** next/image only serves our own bucket (next.config images.remotePatterns). */
-function canShow(url: string | null | undefined): url is string {
-  if (!url) return false;
-  try {
-    return new URL(url).hostname === new URL(env.S3_PUBLIC_BASE).hostname;
-  } catch {
-    return false;
-  }
-}
+import { coverSrc } from "@/lib/cover-src";
 
 interface Props {
   eyebrow?: string;
   title: string;
   subtitle?: string | null;
-  /** Cover photo (collection heroImageUrl). Left out when the host is not ours or it is empty. */
+  /** Cover photo (collection heroImageUrl). Left out when empty or hosted somewhere next/image does not serve. */
   coverUrl?: string | null;
   /** Count line under the text, already localised. */
   meta?: ReactNode;
@@ -24,7 +15,7 @@ interface Props {
 
 /** Title, one line and a cover for a collection page (WP-08). Square corners, tokens only. */
 export function ListingHeader({ eyebrow, title, subtitle, coverUrl, meta }: Props) {
-  const cover = canShow(coverUrl) ? coverUrl : null;
+  const cover = coverSrc(coverUrl, env.S3_PUBLIC_BASE);
   return (
     <section className="px-6 md:px-10 mx-auto max-w-[1400px]">
       <div
