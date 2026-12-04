@@ -326,8 +326,7 @@
     "signOut": "बाहिर निस्कनुहोस्",
     "switchToEnglish": "अंग्रेजीमा बदल्नुहोस्",
     "switchToNepali": "नेपालीमा बदल्नुहोस्",
-    "language": "भाषा",
-    "more": "थप"
+    "language": "भाषा"
   },
   "whatsapp": {
     "enquire": "सोध्नुहोस्",
@@ -378,7 +377,7 @@
   },
   "footer": {
     "showrooms": "शोरूमहरू",
-    "explore": "अन्वेषण गर्नुहोस्",
+    "explore": "अन्वेषण",
     "support": "सहयोग",
     "about": "हाम्रोबारे",
     "faq": "प्रश्नोत्तर",
@@ -388,7 +387,6 @@
     "terms": "सर्तहरू",
     "bundles": "बन्डलहरू",
     "wholesale": "थोक बिक्री",
-    "email": "इमेल",
     "whatsapp": "ह्वाट्सएप",
     "whatsappShowroom": "{name} मा ह्वाट्सएप गर्नुहोस्",
     "social": "सामाजिक सञ्जाल",

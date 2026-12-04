@@ -326,8 +326,7 @@
     "signOut": "Sign out",
     "switchToEnglish": "Switch to English",
     "switchToNepali": "Switch to Nepali",
-    "language": "Language",
-    "more": "More"
+    "language": "Language"
   },
   "whatsapp": {
     "enquire": "Enquire",
@@ -388,7 +387,6 @@
     "terms": "Terms",
     "bundles": "Bundles",
     "wholesale": "Wholesale",
-    "email": "Email",
     "whatsapp": "WhatsApp",
     "whatsappShowroom": "WhatsApp {name}",
     "social": "Social media",

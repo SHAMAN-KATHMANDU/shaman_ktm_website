@@ -27,7 +27,7 @@ interface Props {
   chrome: ChromeData;
 }
 
-const ROW = `flex min-h-12 w-full items-center justify-between font-display text-h3 text-ink hover:text-accent ${FOCUS_RING}`;
+const ROW = `flex min-h-12 w-full items-center justify-between font-display text-h3 hover:text-accent ${FOCUS_RING}`;
 const SMALL_ROW = `flex min-h-11 w-full items-center text-body text-ink hover:text-accent ${FOCUS_RING}`;
 
 export function MobileMenu({ open, onClose, nav, chrome }: Props) {
@@ -74,6 +74,16 @@ export function MobileMenu({ open, onClose, nav, chrome }: Props) {
     };
   }, [open]);
 
+  // The sheet is for phones: widening past md (768px) closes it so it never
+  // covers the desktop header and the scroll lock is released.
+  useEffect(() => {
+    if (!open) return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = () => mq.matches && onCloseRef.current();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [open]);
+
   if (!open) return null;
   return (
     <div
@@ -109,7 +119,7 @@ export function MobileMenu({ open, onClose, nav, chrome }: Props) {
                     onClick={() => setShopOpen((o) => !o)}
                     className={ROW}
                   >
-                    <span className={active ? "text-accent" : undefined}>
+                    <span className={active ? "text-accent" : "text-ink"}>
                       {t.nav[item.key]}
                     </span>
                     <span aria-hidden className="text-mute">
@@ -135,7 +145,7 @@ export function MobileMenu({ open, onClose, nav, chrome }: Props) {
                   href={localizeHref(item.href, locale)}
                   onClick={onClose}
                   aria-current={active ? "page" : undefined}
-                  className={`${ROW} ${active ? "text-accent" : ""}`}
+                  className={`${ROW} ${active ? "text-accent" : "text-ink"}`}
                 >
                   {t.nav[item.key]}
                 </Link>

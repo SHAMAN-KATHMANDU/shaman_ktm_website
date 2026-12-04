@@ -1,6 +1,7 @@
 // The Shop panel's links: collections first, then categories, then "By
 // material" (D-106). One component for the desktop panel and the phone sheet.
-// Everything is a real <a>, so it works without any script.
+// Everything is a real <a>. (The desktop panel only renders them once it is
+// open, so the Shop button itself needs script; /products is also in the footer.)
 
 import Link from "next/link";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";

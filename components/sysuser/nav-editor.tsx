@@ -199,13 +199,14 @@ export function NavEditor({ nav, onChange }: Props) {
       </Card>
 
       <Card
-        title="Header navigation"
-        description="Primary links shown in the top bar (and mobile drawer). Drag to reorder."
+        title="Header navigation (not in use)"
+        description="Not used on the storefront since the rebuild (WP-02): the menu and footer links are fixed in code (lib/site-nav.ts). Edits here are kept but change nothing."
         actions={
           <Button
             size="sm"
             variant="secondary"
             icon={<Plus size={12} />}
+            disabled
             onClick={() =>
               onChange({
                 ...nav,
@@ -220,12 +221,14 @@ export function NavEditor({ nav, onChange }: Props) {
           </Button>
         }
       >
-        <SortableLinkList
-          idPrefix="hdr"
-          links={nav.headerLinks}
-          onChange={(next) => onChange({ ...nav, headerLinks: next })}
-          emptyMessage="No header links yet — add one to populate the top nav."
-        />
+        <div inert className="opacity-50">
+          <SortableLinkList
+            idPrefix="hdr"
+            links={nav.headerLinks}
+            onChange={(next) => onChange({ ...nav, headerLinks: next })}
+            emptyMessage="No header links yet — add one to populate the top nav."
+          />
+        </div>
       </Card>
 
       <Card
@@ -265,8 +268,8 @@ export function NavEditor({ nav, onChange }: Props) {
       </Card>
 
       <Card
-        title="Footer columns"
-        description="Each column is a heading + a list of links. Drag columns or links to reorder. Up to 3 columns (the 4th is reserved for showrooms)."
+        title="Footer columns (not in use)"
+        description="Not used on the storefront since the rebuild (WP-02): the menu and footer links are fixed in code (lib/site-nav.ts). Edits here are kept but change nothing."
         actions={
           <Button
             size="sm"
@@ -281,13 +284,15 @@ export function NavEditor({ nav, onChange }: Props) {
                 ],
               })
             }
-            disabled={nav.footerColumns.length >= 3}
+            disabled
           >
             Add column
           </Button>
         }
       >
-        <SortableColumnList nav={nav} onChange={onChange} />
+        <div inert className="opacity-50">
+          <SortableColumnList nav={nav} onChange={onChange} />
+        </div>
       </Card>
 
       <Card title="Footer bottom row">
@@ -299,8 +304,8 @@ export function NavEditor({ nav, onChange }: Props) {
             }
           />
         </Field>
-        <div className="mt-4">
-          <Field label="Legal links">
+        <div inert className="mt-4 opacity-50">
+          <Field label="Legal links (not in use: fixed in code since WP-02)">
             <SortableLinkList
               idPrefix="legal"
               links={nav.footerLegalLinks}

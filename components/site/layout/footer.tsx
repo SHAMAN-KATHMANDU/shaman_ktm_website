@@ -55,7 +55,7 @@ function resolveSocialHref(s: SocialLink): string {
 // Quiet links on the dark band: band-mute text (6.3:1), band-ink on hover,
 // a 2px band-ink focus ring, and a 44px target on phones.
 const LINK =
-  "flex w-fit min-h-11 items-center text-small text-band-mute hover:text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-ink md:min-h-9";
+  "flex w-fit min-h-11 min-w-11 items-center md:min-w-0 text-small text-band-mute hover:text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-ink md:min-h-9";
 const HEADING = "mb-3 label-nav text-band-mute";
 
 export function Footer({
@@ -138,7 +138,9 @@ export function Footer({
           </nav>
 
           <div>
-            <h2 className={HEADING}>{t.footer.showrooms}</h2>
+            {showrooms.length > 0 && (
+              <h2 className={HEADING}>{t.footer.showrooms}</h2>
+            )}
             {/* Rendered from the CMS, active showrooms only: never a fixed count. */}
             <ul className="space-y-4">
               {showrooms.map((s) => (
