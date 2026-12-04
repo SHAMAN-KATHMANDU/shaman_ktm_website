@@ -39,7 +39,7 @@ function ConsentInner() {
   const [details, setDetails] = useState<ConsentDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<Role>("editor");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
   const [done, setDone] = useState(false);
   const [decisionError, setDecisionError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -76,7 +76,7 @@ function ConsentInner() {
 
   const decide = useCallback(
     async (approved: boolean) => {
-      setBusy(true);
+      setBusy(approved ? "approve" : "deny");
       setDecisionError(null);
       try {
         const res = await fetch(`/api/sysuser/oauth-consent/${requestId}`, {
@@ -97,7 +97,7 @@ function ConsentInner() {
       } catch {
         setDecisionError("Network error. The decision was not saved. Try again.");
       } finally {
-        setBusy(false);
+        setBusy(null);
       }
     },
     [requestId, role],
@@ -146,7 +146,7 @@ function ConsentInner() {
       <Card>
         <div className="space-y-5">
           <p className="text-sm text-ink">
-            <span className="font-medium">{details.clientName}</span> is asking
+            <span className="break-all font-medium">{details.clientName}</span> is asking
             to connect to the Shaman Kathmandu CMS as an AI connection.
           </p>
 
@@ -185,7 +185,8 @@ function ConsentInner() {
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button
               variant="secondary"
-              disabled={busy || done}
+              disabled={!!busy || done}
+              loading={busy === "deny"}
               onClick={() => decide(false)}
             >
               Deny
@@ -193,8 +194,8 @@ function ConsentInner() {
             <Button
               variant="primary"
               icon={<Lock size={12} />}
-              loading={busy}
-              disabled={done}
+              loading={busy === "approve"}
+              disabled={done || busy === "deny"}
               onClick={() => decide(true)}
             >
               {done ? "Redirecting…" : "Approve"}
