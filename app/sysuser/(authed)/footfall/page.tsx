@@ -24,6 +24,7 @@ import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { useVariationOptions, type VariationItem } from "@/components/sysuser/use-variation-options";
 import { PoolPicker } from "../stock/pool-picker";
 import { InquiryPicker, type InquiryPick } from "./inquiry-picker";
 
@@ -122,8 +123,7 @@ function FootfallScreen() {
   const [error, setError] = useState<string | null>(null);
   const [showrooms, setShowrooms] = useState<Showroom[]>([]);
   const [showroomsLoaded, setShowroomsLoaded] = useState(false);
-  const [variations, setVariations] = useState<{ id: string; label: string }[]>([]);
-  const [variationsFailed, setVariationsFailed] = useState(false);
+  const { items: variations, failed: variationsFailed, reload: loadVariations } = useVariationOptions();
   const [open, setOpen] = useState(false);
   // A viewer is read-only: the server would answer 403, so recording is not offered.
   const canRecord = me?.user?.role !== "viewer";
@@ -173,27 +173,6 @@ function FootfallScreen() {
       .catch(() => setShowrooms([]))
       .finally(() => setShowroomsLoaded(true));
   }, []);
-
-  const loadVariations = useCallback(() => {
-    setVariationsFailed(false);
-    fetch("/api/sysuser/products")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((j) =>
-        setVariations(
-          (j.products ?? []).flatMap(
-            (p: { name: string; variations: { id: string; sku: string; label: string | null }[] }) =>
-              p.variations.map((v) => ({
-                id: v.id,
-                label: `${p.name} — ${v.label ? `${v.label} · ` : ""}${v.sku}`,
-              })),
-          ),
-        ),
-      )
-      .catch(() => setVariationsFailed(true));
-  }, []);
-  useEffect(() => {
-    loadVariations();
-  }, [loadVariations]);
 
   // ?new=1 opens the drawer once, then leaves the URL so Back does not reopen it.
   const wantNew = params.get("new") === "1";
@@ -409,7 +388,7 @@ function RecordDrawer({
   onSaved,
 }: {
   showrooms: Showroom[];
-  variations: { id: string; label: string }[];
+  variations: VariationItem[];
   variationsFailed: boolean;
   onRetryVariations: () => void;
   defaultShowroom: string;

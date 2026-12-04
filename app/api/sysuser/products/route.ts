@@ -9,6 +9,7 @@ import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
 import { createProduct } from "@/lib/cms/products";
 import { CmsError, cmsErrorResponse } from "@/lib/cms/errors";
+import { toVariationOptionRows } from "@/lib/cms/variation-options";
 
 export async function GET(req: Request) {
   const g = await requireRole("viewer");
@@ -16,6 +17,32 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const light = searchParams.get("light");
   const search = searchParams.get("q") || undefined;
+
+  // Picker data: active variations of non-archived products. ?all=1 also lists
+  // inactive variations and archived products (stock can still sit on them).
+  if (searchParams.get("view") === "variations") {
+    const all = searchParams.get("all") === "1";
+    const products = await prisma.product.findMany({
+      orderBy: { name: "asc" },
+      where: {
+        ...(all ? {} : { status: { not: "archived" } }),
+        ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
+      },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        sku: true,
+        price: true,
+        variations: {
+          where: all ? undefined : { active: true },
+          orderBy: { id: "asc" },
+          select: { id: true, label: true, sku: true, price: true, mrp: true },
+        },
+      },
+    });
+    return NextResponse.json({ message: "ok", variations: toVariationOptionRows(products) });
+  }
 
   if (light === "1") {
     const rows = await prisma.product.findMany({

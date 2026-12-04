@@ -23,6 +23,7 @@ import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { useVariationOptions, type VariationItem } from "@/components/sysuser/use-variation-options";
 import { ONLINE_POOL_KEY } from "@/lib/stock/constants";
 import { ItemPicker } from "./item-picker";
 import { PoolPicker, type Pool } from "./pool-picker";
@@ -54,11 +55,6 @@ interface LevelRow {
   variation: VariationRef;
 }
 
-interface VariationOption {
-  id: string;
-  label: string;
-}
-
 const REASONS: { value: string; label: string }[] = [
   { value: "sale", label: "Sale" },
   { value: "order", label: "Online order" },
@@ -81,9 +77,6 @@ const REASON_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "m
 };
 
 const DEFAULTS = { view: "movements", showroomKey: "", reason: "", q: "", page: "1", limit: "50" };
-
-const variationText = (v: { sku: string; label: string | null }, product: string) =>
-  `${product} — ${v.label ? `${v.label} · ` : ""}${v.sku}`;
 
 async function errorMessage(res: Response, fallback: string) {
   const j = await res.json().catch(() => null);
@@ -110,8 +103,10 @@ function StockScreen() {
 
   const [pools, setPools] = useState<Pool[]>([]);
   const [poolsFailed, setPoolsFailed] = useState(false);
-  const [variations, setVariations] = useState<VariationOption[]>([]);
-  const [variationsFailed, setVariationsFailed] = useState(false);
+  // Stock can still sit on an inactive variation or an archived product, so list those too.
+  const { items: variations, failed: variationsFailed, reload: loadVariations } = useVariationOptions({
+    includeInactive: true,
+  });
   const [movements, setMovements] = useState<MovementRow[]>([]);
   const [levels, setLevels] = useState<LevelRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -167,24 +162,6 @@ function StockScreen() {
   useEffect(() => {
     loadPools();
   }, [loadPools]);
-
-  const loadVariations = useCallback(() => {
-    setVariationsFailed(false);
-    fetch("/api/sysuser/products")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((j) =>
-        setVariations(
-          (j.products ?? []).flatMap(
-            (p: { name: string; variations: { id: string; sku: string; label: string | null }[] }) =>
-              p.variations.map((v) => ({ id: v.id, label: variationText(v, p.name) })),
-          ),
-        ),
-      )
-      .catch(() => setVariationsFailed(true));
-  }, []);
-  useEffect(() => {
-    loadVariations();
-  }, [loadVariations]);
 
   // ?move=1 and ?count=1 open the drawers, then leave the URL so Back does not reopen them.
   const wantMove = params.get("move") === "1";
@@ -441,7 +418,7 @@ interface DrawerProps {
   pools: Pool[];
   poolsFailed: boolean;
   onRetryPools: () => void;
-  variations: VariationOption[];
+  variations: VariationItem[];
   variationsFailed: boolean;
   onRetryVariations: () => void;
   preferredPool: string;
@@ -461,7 +438,7 @@ function ItemField({
   value: string;
   onChange: (id: string) => void;
   onPicked: () => void;
-  variations: VariationOption[];
+  variations: VariationItem[];
   failed: boolean;
   onRetry: () => void;
   error?: string;

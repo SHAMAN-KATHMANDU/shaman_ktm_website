@@ -6,11 +6,13 @@ import { TextInput } from "@/components/ui/field";
 export interface InquiryOption {
   id: string;
   label: string;
+  /** Searched and shown beside the label. */
+  sku?: string | null;
 }
 
 export type InquiryPick = { variationId: string; label: string } | { variationId: null; label: string };
 
-type Row = { kind: "variation"; id: string; label: string } | { kind: "free"; label: string };
+type Row = { kind: "variation"; id: string; label: string; sku?: string | null } | { kind: "free"; label: string };
 
 // One box for "what did they ask about": type, pick a catalogue item (product,
 // variation and SKU in one line) or keep what you typed as free text. The list
@@ -38,7 +40,7 @@ export function InquiryPicker({
   if (q) {
     for (const o of options) {
       if (rows.length >= 8) break;
-      if (o.label.toLowerCase().includes(q)) rows.push({ kind: "variation", id: o.id, label: o.label });
+      if (`${o.label} ${o.sku ?? ""}`.toLowerCase().includes(q)) rows.push({ kind: "variation", id: o.id, label: o.label, sku: o.sku });
     }
     rows.push({ kind: "free", label: text });
   }
@@ -103,7 +105,10 @@ export function InquiryPicker({
                 }`}
               >
                 {r.kind === "variation" ? (
-                  r.label
+                  <span>
+                    {r.label}
+                    {r.sku && <span className="ml-2 text-xs text-ink-soft">{r.sku}</span>}
+                  </span>
                 ) : (
                   <span>
                     Add “{r.label}” <span className="text-xs text-ink-soft">(not in the catalogue)</span>

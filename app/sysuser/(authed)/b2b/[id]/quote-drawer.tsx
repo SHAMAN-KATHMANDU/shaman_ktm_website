@@ -4,7 +4,7 @@
 // which replaces the lines wholesale; the server works out MRP, discount,
 // totals and margin, so a blank trade rate means "use the tier or wholesale price".
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { NumberInput } from "@/components/ui/number-input";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
-import { useLoad } from "@/components/sysuser/use-load";
+import { useVariationOptions } from "@/components/sysuser/use-variation-options";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatNpr } from "@/lib/format";
 
@@ -26,8 +26,7 @@ interface CatalogProduct {
   id: string;
   name: string;
   price: number;
-  sku: string | null;
-  variations: { id: string; sku: string; label: string | null; price: number; mrp: number | null; active: boolean }[];
+  variations: { id: string; sku: string | null; label: string | null; price: number; mrp: number | null }[];
 }
 
 export interface ExistingLine {
@@ -68,8 +67,20 @@ export function QuoteDrawer({
   onSaved: (count: number) => void;
 }) {
   const toast = useToast();
-  const cat = useLoad<{ products: CatalogProduct[] }>("/api/sysuser/products");
-  const products = cat.data?.products ?? [];
+  const cat = useVariationOptions();
+  // The picker data is one row per variation (or one for a product without any); group it by product.
+  const products = useMemo(() => {
+    const map = new Map<string, CatalogProduct>();
+    for (const o of cat.options) {
+      let p = map.get(o.productId);
+      if (!p) {
+        p = { id: o.productId, name: o.productName, price: o.price, variations: [] };
+        map.set(o.productId, p);
+      }
+      if (o.variationId) p.variations.push({ id: o.variationId, sku: o.sku, label: o.variationLabel, price: o.price, mrp: o.mrp });
+    }
+    return [...map.values()];
+  }, [cat.options]);
   const byId = new Map(products.map((p) => [p.id, p]));
 
   const [lines, setLines] = useState<Line[]>(() =>
@@ -101,14 +112,14 @@ export function QuoteDrawer({
   };
 
   const pickProduct = (key: number, productId: string) => {
-    const vs = byId.get(productId)?.variations.filter((v) => v.active) ?? [];
+    const vs = byId.get(productId)?.variations ?? [];
     // One variation: no second choice to make. Otherwise the person picks.
     patch(key, { productId, variationId: vs.length === 1 ? vs[0].id : "", rate: null });
   };
 
   const lineError = (l: Line): string | null => {
     if (!l.productId) return "Pick a product.";
-    const vs = byId.get(l.productId)?.variations.filter((v) => v.active) ?? [];
+    const vs = byId.get(l.productId)?.variations ?? [];
     if (vs.length > 1 && !l.variationId && !l.legacy) return "Pick a variation.";
     if (!l.qty || l.qty < 1) return "Quantity must be at least 1.";
     return null;
@@ -201,7 +212,7 @@ export function QuoteDrawer({
           <>
             {lines.map((l, i) => {
               const p = byId.get(l.productId);
-              const vs = p?.variations.filter((v) => v.active) ?? [];
+              const vs = p?.variations ?? [];
               const v = vs.find((x) => x.id === l.variationId);
               const mrp = v ? (v.mrp ?? v.price) : p?.price;
               const err = submitted ? lineError(l) : null;

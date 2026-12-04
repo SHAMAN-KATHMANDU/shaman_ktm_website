@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,16 +20,9 @@ import { ErrorState } from "@/components/ui/error-state";
 import { useToast } from "@/components/ui/toast";
 import { lastUsed, rememberLastUsed, useMe } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { useVariationOptions } from "@/components/sysuser/use-variation-options";
 import { formatNpr } from "@/lib/format";
 import { CHANNELS } from "@/lib/sales/ui";
-
-interface ProductRow {
-  id: string;
-  name: string;
-  price: number;
-  status: string;
-  variations: { id: string; sku: string; price: number; label: string | null; active: boolean }[];
-}
 
 // What picking one option in the product search adds to the sale.
 interface Pick {
@@ -84,12 +77,14 @@ export default function NewSalePage() {
   const toast = useToast();
   const me = useMe();
 
-  const [products, setProducts] = useState<ProductRow[]>([]);
+  const variationOptions = useVariationOptions();
   const [showrooms, setShowrooms] = useState<{ key: string; name: string; active?: boolean }[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<{ id: string; label: string }[]>([]);
   const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [formLoading, setFormLoading] = useState(true);
+  const [formFailed, setFormFailed] = useState(false);
+  const loading = formLoading || variationOptions.loading;
+  const loadFailed = formFailed || variationOptions.failed;
 
   const [channel, setChannel] = useState("showroom");
   const [outletChoice, setOutletChoice] = useState<string | null>(null);
@@ -119,22 +114,20 @@ export default function NewSalePage() {
   const [listQuery, setListQuery] = useState("");
 
   const loadAll = useCallback(() => {
-    setLoading(true);
-    setLoadFailed(false);
+    setFormLoading(true);
+    setFormFailed(false);
     Promise.all([
-      getJson<{ products: ProductRow[] }>("/api/sysuser/products"),
       getJson<{ showrooms: { key: string; name: string; active?: boolean }[] }>("/api/sysuser/showrooms"),
       getJson<{ paymentMethods: { id: string; label: string }[] }>("/api/sysuser/payment-methods"),
       getJson<{ staff: { id: string; name: string }[] }>("/api/sysuser/staff?active=1"),
     ])
-      .then(([p, s, pm, st]) => {
-        setProducts(p.products ?? []);
+      .then(([s, pm, st]) => {
         setShowrooms((s.showrooms ?? []).filter((x) => x.active !== false));
         setPaymentMethods(pm.paymentMethods ?? []);
         setStaff(st.staff ?? []);
       })
-      .catch(() => setLoadFailed(true))
-      .finally(() => setLoading(false));
+      .catch(() => setFormFailed(true))
+      .finally(() => setFormLoading(false));
   }, []);
 
   useEffect(() => {
@@ -172,35 +165,6 @@ export default function NewSalePage() {
     };
   }, [moreOpen, leads]);
 
-  // Product search options: one per active variation (a product without
-  // variations is a single option). Search matches name, variant and SKU.
-  const picks = useMemo(() => {
-    const map = new Map<string, Pick>();
-    const opts: SelectOption[] = [];
-    const sorted = [...products].sort((a, b) => a.name.localeCompare(b.name));
-    for (const p of sorted) {
-      if (p.status === "archived") continue;
-      const add = (key: string, pick: Pick, sku: string | null) => {
-        map.set(key, pick);
-        opts.push({
-          value: key,
-          label: [pick.name, pick.variant, formatNpr(pick.price)].filter(Boolean).join(" - "),
-          description: sku && sku !== pick.variant ? sku : undefined,
-        });
-      };
-      if (p.variations.length === 0) {
-        add(`${p.id}:`, { productId: p.id, variationId: null, name: p.name, variant: null, price: p.price }, null);
-      } else {
-        for (const v of p.variations) {
-          if (v.active === false) continue;
-          const variant = v.label ?? (p.variations.length > 1 ? v.sku : null);
-          add(`${p.id}:${v.id}`, { productId: p.id, variationId: v.id, name: p.name, variant, price: v.price }, v.sku);
-        }
-      }
-    }
-    return { map, opts };
-  }, [products]);
-
   useEffect(() => {
     if (loading || done || focused.current) return;
     focused.current = true;
@@ -225,8 +189,9 @@ export default function NewSalePage() {
   useUnsavedGuard(lines.length > 0 && !done);
 
   const addPick = (key: string) => {
-    const pick = picks.map.get(key);
-    if (!pick) return;
+    const o = variationOptions.byKey.get(key);
+    if (!o) return;
+    const pick: Pick = { productId: o.productId, variationId: o.variationId, name: o.productName, variant: o.variant, price: o.price };
     setLines((prev) =>
       prev.some((l) => l.key === key)
         ? prev.map((l) => (l.key === key ? { ...l, qty: (l.qty ?? 0) + 1 } : l))
@@ -374,7 +339,10 @@ export default function NewSalePage() {
         <ErrorState
           title="Could not load the sale form"
           description="The product list or outlets did not load. Nothing was recorded."
-          onRetry={loadAll}
+          onRetry={() => {
+            if (formFailed) loadAll();
+            if (variationOptions.failed) variationOptions.reload();
+          }}
         />
       </div>
     );
@@ -476,7 +444,7 @@ export default function NewSalePage() {
               id="sale-product"
               value=""
               onChange={addPick}
-              options={picks.opts}
+              options={variationOptions.selectOptions}
               placeholder="Search by name, variant or SKU…"
               searchable
               emptyLabel="No product matches"

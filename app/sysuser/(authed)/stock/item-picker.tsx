@@ -6,6 +6,8 @@ import { TextInput } from "@/components/ui/field";
 export interface ItemOption {
   id: string;
   label: string;
+  /** Searched and shown beside the label. */
+  sku?: string | null;
 }
 
 // Type-to-find box for one catalogue item (product, variation and SKU in one
@@ -40,7 +42,7 @@ export function ItemPicker({
   const rows = selected
     ? []
     : tokens.length
-      ? options.filter((o) => tokens.every((t) => o.label.toLowerCase().includes(t))).slice(0, 8)
+      ? options.filter((o) => tokens.every((t) => `${o.label} ${o.sku ?? ""}`.toLowerCase().includes(t))).slice(0, 8)
       : [];
   const showList = open && !selected && tokens.length > 0;
 
@@ -113,6 +115,7 @@ export function ItemPicker({
                 }`}
               >
                 {o.label}
+                {o.sku && <span className="ml-2 text-xs text-ink-soft">{o.sku}</span>}
               </button>
             </li>
           ))}
