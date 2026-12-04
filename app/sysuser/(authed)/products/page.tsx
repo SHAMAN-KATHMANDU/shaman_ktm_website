@@ -97,7 +97,7 @@ export default function ProductsListPage() {
   useEffect(() => {
      
     setSelected(new Set());
-  }, [state.q, state.status, state.category, state.page, state.size]);
+  }, [state.q, state.status, state.category, state.sort, state.page, state.size]);
 
   const [sortKey, sortDir] = state.sort.split(":");
   const sort: SortState = { key: sortKey, dir: sortDir === "asc" ? "asc" : "desc" };
@@ -149,8 +149,9 @@ export default function ProductsListPage() {
     if (id) router.push(`/sysuser/products/${id}?new=1`);
   };
 
-  const newButton = (
-    <Button onClick={create} icon={<Plus size={12} />}>
+  // One primary per screen: the header button is primary, the empty state's is not.
+  const newButton = (variant?: "secondary") => (
+    <Button variant={variant} onClick={create} icon={<Plus size={12} />}>
       New product
     </Button>
   );
@@ -229,7 +230,7 @@ export default function ProductsListPage() {
         actions={
           <>
             <Menu items={[{ label: "Export to Excel…", onSelect: () => setExportOpen(true) }]} />
-            {newButton}
+            {newButton()}
           </>
         }
       />
@@ -321,19 +322,14 @@ export default function ProductsListPage() {
                 <EmptyState
                   icon={<Package size={20} />}
                   title="No products match"
-                  description="Nothing fits this search and these filters."
-                  action={
-                    <Button variant="secondary" onClick={clearFilters}>
-                      Clear filters
-                    </Button>
-                  }
+                  description="Nothing fits this search and these filters. Use Clear filters above."
                 />
               ) : (
                 <EmptyState
                   icon={<Package size={20} />}
                   title="No products yet"
                   description="Add your first product to start filling the catalogue."
-                  action={newButton}
+                  action={newButton("secondary")}
                 />
               )
             }
