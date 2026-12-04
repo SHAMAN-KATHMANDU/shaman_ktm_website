@@ -4,6 +4,7 @@ import { z } from "zod";
 import { normalizeVideoEmbedUrl } from "@/lib/markdown";
 import { LEAD_PHONE_PATTERN } from "@/lib/crm/constants";
 import { DELIVERY_EVENTS } from "@/lib/fulfilment/constants";
+import { FINISHES } from "@/lib/product-details";
 import { ALLOWED_MEDIA_MIME, MAX_DIRECT_UPLOAD_BYTES } from "@/lib/cms/media-limits";
 
 const slug = z
@@ -573,6 +574,12 @@ export const ProductSchema = z.object({
   // variations track stock per variation instead.
   stockQuantity: z.number().int().nonnegative().nullable().optional(),
   dimensions: DimensionsSchema,
+  // Details block (D-97, D-105). Omit to keep on update, null/"" to clear.
+  material: z.string().nullable().optional(),
+  materialNe: neString,
+  care: z.string().nullable().optional(),
+  careNe: neString,
+  finish: z.enum(FINISHES).nullable().optional(),
   thumbnailUrl: optionalPathOrUrl,
   /** MP3/M4A sound sample shown as a player on the product page. Omit to keep, null/"" to clear. */
   audioUrl: optionalUrl,

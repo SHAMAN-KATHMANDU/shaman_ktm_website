@@ -125,6 +125,13 @@ model Product {
   currency         String              @default("NPR")
   stockQuantity    Int? // product-level stock; null = untracked (always available). Variant products track stock per ProductVariation.
   dimensions       Json? // JSON: length, width, height, diameter, weight (all optional), unit cm|in, weightUnit g|kg, note
+  /// Details block (WP-05, D-97/D-105). Material is what the "By material" filter reads.
+  material         String?
+  materialNe       String?
+  care             String?
+  careNe           String?
+  /// One of oiled | polished | brushed | painted | plated | natural (validated in Zod), or null.
+  finish           String?
   thumbnailUrl     String?
   /// Sound sample (MP3/M4A) played on the product page, e.g. a singing bowl.
   audioUrl         String?

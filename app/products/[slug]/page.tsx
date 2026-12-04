@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/api";
+import { getProduct, listShowrooms } from "@/lib/api";
+import { getUniqueSkus } from "@/lib/api/server/products";
+import { WA_NUMBER } from "@/lib/contact";
 import { getSiteModules } from "@/lib/site-modules";
-import { getNavConfig } from "@/lib/site-content";
 import { getLocale } from "@/lib/i18n/server";
 import { prisma } from "@/lib/db";
 import {
@@ -17,9 +18,11 @@ import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
 import { ProductDetailView } from "@/components/site/product/product-detail-view";
-import { ProductTabs } from "@/components/site/product/product-tabs";
+import { ProductDetailsList, type DetailRow } from "@/components/site/product/product-details-list";
 import { RelatedProducts } from "@/components/site/product/related-products";
 import { ReviewsSection } from "@/components/site/shared/reviews-section";
+import { renderMarkdown } from "@/lib/markdown";
+import { dimensionsText, extractDetailLines, isFinish } from "@/lib/product-details";
 import type { ElementSlug } from "@/lib/api/types";
 
 interface Props {
@@ -90,10 +93,39 @@ export default async function ProductPage({ params }: Props) {
 
   const primaryElement = product.elementSlugs?.[0] as ElementSlug | undefined;
   const elementMeta = primaryElement ? ELEMENT_BY_SLUG[primaryElement] : undefined;
-  const [modules, nav] = await Promise.all([
+  const [modules, showrooms, uniqueSkus] = await Promise.all([
     getSiteModules(),
-    getNavConfig(),
+    listShowrooms(locale).catch(() => []),
+    getUniqueSkus(product.id, [product.sku, ...product.variations.map((v) => v.sku)]).catch(
+      () => [],
+    ),
   ]);
+
+  // Description text and the details list (D-75). Listings written before the
+  // fields existed carry the details as "Material: ..." lines in the
+  // description: lift them out so nothing shows twice, and use them for a row
+  // whose own field is still empty (the field always wins).
+  const { text: descriptionText, lines: detailLines } = extractDetailLines(product.description);
+  const detailRows: DetailRow[] = [
+    { label: t.product.detailMaterial, value: product.material?.trim() || detailLines.Material },
+    {
+      label: t.product.dimensionsHeading,
+      value: dimensionsText(product.dimensions, t.product) || detailLines.Dimensions,
+    },
+    {
+      label: t.product.detailElement,
+      value: (product.elementSlugs ?? [])
+        .map((e) => (locale === "ne" ? ELEMENT_BY_SLUG[e]?.nameNe : undefined) ?? ELEMENT_BY_SLUG[e]?.name ?? e)
+        .join(", ") || detailLines.Element,
+    },
+    { label: t.product.detailCare, value: product.care?.trim() || detailLines.Care },
+    {
+      label: t.product.detailFinish,
+      value: isFinish(product.finish)
+        ? t.product[`finish${product.finish[0].toUpperCase()}${product.finish.slice(1)}` as "finishOiled"]
+        : detailLines.Finish,
+    },
+  ].filter((r): r is DetailRow => !!r.value);
 
   // The public DTO maps variation.stock from the Online pool, so this value is
   // exactly what checkout can honour (physical showroom stock is excluded).
@@ -139,7 +171,9 @@ export default async function ProductPage({ params }: Props) {
     name: product.name,
     description: metaDescription(product.description, 500),
     image: product.images.length ? product.images : [product.thumbnailUrl],
+    // sku stays: Merchant listings read it; it is machine data, never shown on the page.
     sku: product.variations[0]?.sku,
+    material: product.material || undefined,
     brand: { "@type": "Brand", name: SITE_NAME },
     category: product.category?.name,
     ...dimensionLd,
@@ -255,9 +289,22 @@ export default async function ProductPage({ params }: Props) {
             }
             showPrices={modules.showPrices}
             cartEnabled={modules.cart}
-            enquireLabel={nav.ctaProductEnquireLabel}
-          />
-          <ProductTabs description={product.description} />
+            concierge={{
+              // Absolute, on the canonical host (SITE_ORIGIN); this locale's path.
+              productUrl: `${siteUrl}${locale === "ne" ? "/ne" : ""}/products/${product.slug}`,
+              uniqueSkus,
+              showrooms: showrooms.map((r) => ({ key: r.key, name: r.name, whatsapp: r.whatsapp })),
+              mainNumber: WA_NUMBER,
+            }}
+          >
+            {descriptionText && (
+              <div
+                className="max-w-prose text-ink"
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(descriptionText) }}
+              />
+            )}
+            <ProductDetailsList heading={t.product.detailsHeading} rows={detailRows} />
+          </ProductDetailView>
           <RelatedProducts productSlug={product.slug} />
           <ReviewsSection productId={product.id} productSlug={product.slug} />
           <div className="h-20" />

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { splitLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 import {
   isWishlisted,
   toggleWishlist,
@@ -11,10 +14,14 @@ import {
 export function WishlistButton({
   product,
   className = "",
+  tone = "photo",
 }: {
   product: Omit<WishlistItem, "addedAt">;
   className?: string;
+  /** "photo" sits on an image; "plain" sits on the page ground (product page). */
+  tone?: "photo" | "plain";
 }) {
+  const t = getDictionary(splitLocale(usePathname()).locale).product;
   const [active, setActive] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
@@ -34,13 +41,17 @@ export function WishlistButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      aria-label={active ? "Remove from wishlist" : "Add to wishlist"}
+      aria-label={active ? t.wishlistRemove : t.wishlistAdd}
       // Pre-hydration we keep the button visually neutral so SSR markup
       // doesn't lie about the active state.
-      className={`flex h-8 w-8 items-center justify-center border backdrop-blur-sm transition-colors duration-300 ease-lux ${
-        hydrated && active
-          ? "border-bone bg-bone text-accent"
-          : "border-bone/50 bg-ink/30 text-bone hover:border-bone hover:bg-bone hover:text-accent"
+      className={`flex items-center justify-center border transition-colors duration-300 ease-lux ${
+        tone === "plain"
+          ? `h-11 w-11 ${hydrated && active ? "border-accent text-accent" : "border-line text-ink-soft hover:border-ink hover:text-ink"}`
+          : `h-8 w-8 backdrop-blur-sm ${
+              hydrated && active
+                ? "border-bone bg-bone text-accent"
+                : "border-bone/50 bg-ink/30 text-bone hover:border-bone hover:bg-bone hover:text-accent"
+            }`
       } ${className}`}
     >
       <Heart

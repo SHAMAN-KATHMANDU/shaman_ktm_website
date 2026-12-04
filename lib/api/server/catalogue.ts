@@ -11,6 +11,7 @@ import { prisma } from "@/lib/db";
 import { productSummaryFromRow } from "./dto";
 import { SUMMARY_INCLUDE } from "./products";
 import { ONLINE_STOCK_LEVEL_SELECT, onlineStockOf } from "@/lib/stock/constants";
+import { productReady } from "@/lib/stock/buyable";
 import {
   facetCounts,
   matches,
@@ -35,13 +36,9 @@ export interface CatalogueResult {
   page: number;
   pageCount: number;
   facets: CatalogueFacets;
-  /** True once any product in scope has a Material value (WP-05 adds the field). */
+  /** True once any product in scope has a Material value (Product.material, WP-05). */
   hasMaterials: boolean;
 }
-
-// The Material column lands in WP-05. Read it only when the generated client
-// knows it, so this file needs no change then.
-const HAS_MATERIAL = "material" in Prisma.ProductScalarFieldEnum;
 
 export async function listCatalogue(
   scope: CatalogueScope,
@@ -77,14 +74,13 @@ export async function listCatalogue(
           },
         }
       : {}),
-    ...(HAS_MATERIAL ? { material: true } : {}),
+    material: true,
   } satisfies Prisma.ProductSelect;
 
   const light = await prisma.product.findMany({ where, select });
 
   const rows: CatalogueRow[] = light.map((r) => {
     const extra = r as typeof r & {
-      material?: string | string[] | null;
       collectionLinks?: { position: number }[];
     };
     return {
@@ -94,15 +90,15 @@ export async function listCatalogue(
       createdAt: r.createdAt.getTime(),
       price: r.price,
       priceOnEnquiry: r.priceOnEnquiry,
-      // Variant products: any active variation with Online stock. Others: the
-      // product-level count; null (untracked) is not ready (D-85).
-      ready:
-        r.variations.length > 0
-          ? r.variations.some((v) => onlineStockOf(v) > 0)
-          : (r.stockQuantity ?? 0) > 0,
+      // lib/stock/buyable: the same rule the product page and checkout use.
+      ready: productReady(
+        r.stockQuantity,
+        r.variations.map((v) => onlineStockOf(v)),
+        r.priceOnEnquiry,
+      ),
       elementSlugs: r.elementSlugs,
       categorySlug: r.category?.slug ?? "",
-      materials: materialFamiliesOf(extra.material),
+      materials: materialFamiliesOf(r.material),
       haystack: [r.name, r.nameNe ?? "", ...r.tags].join(" ").toLowerCase(),
     };
   });

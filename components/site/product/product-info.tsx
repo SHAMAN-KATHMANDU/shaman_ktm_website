@@ -5,7 +5,6 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { FxNote, PriceDual } from "@/components/site/shared/price-dual";
 import type {
-  Dimensions,
   ProductDetail,
   ProductImageRef,
   ProductVariation,
@@ -15,16 +14,13 @@ import {
   variationImages,
   variationThumbnail,
 } from "@/lib/product-images";
-import { Badge } from "@/components/site/shared/badge";
-import { Button } from "@/components/site/shared/button";
+import { ProductActions, type ConciergeData } from "./product-actions";
+import { canBuyOnline, onlineUnits } from "@/lib/stock/buyable";
+import { WishlistButton } from "./wishlist-button";
 import { formatNpr } from "@/lib/format";
-import { buildEnquireUrl } from "@/lib/whatsapp";
-import { siteUrl } from "@/lib/site-url";
 import { splitLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
-import { trackViewContent, trackAddToCart } from "@/lib/pixel";
+import { trackViewContent } from "@/lib/pixel";
 import { catalogItemId } from "@/lib/catalog-id";
 
 interface Props {
@@ -33,8 +29,8 @@ interface Props {
   showPrices?: boolean;
   /** Module flag from CMS — when true (and prices show), add-to-cart renders. */
   cartEnabled?: boolean;
-  /** CMS-driven label for the WhatsApp CTA. */
-  enquireLabel?: string;
+  /** Server-computed inputs of the concierge message and panels (WP-06). */
+  concierge: ConciergeData;
   /** Emitted when the selected variant's photos change, so a parent can swap
    *  the gallery. Receives the variant's images (real rows, else the single
    *  legacy attributes photo), or an empty list when it has none. */
@@ -43,48 +39,6 @@ interface Props {
 
 /** At or below this many units left, show a "Only N left" low-stock warning. */
 const LOW_STOCK_THRESHOLD = 5;
-
-/** Label/value rows for the populated dimension measurements. */
-function dimensionRows(
-  d: Dimensions,
-  labels: {
-    dimLength: string;
-    dimWidth: string;
-    dimHeight: string;
-    dimDiameter: string;
-    dimWeight: string;
-  },
-): { label: string; value: string }[] {
-  const rows: { label: string; value: string }[] = [];
-  const push = (label: string, val: number | null | undefined, unit: string) => {
-    if (val != null) rows.push({ label, value: `${val} ${unit}` });
-  };
-  push(labels.dimLength, d.length, d.unit);
-  push(labels.dimWidth, d.width, d.unit);
-  push(labels.dimHeight, d.height, d.unit);
-  push(labels.dimDiameter, d.diameter, d.unit);
-  push(labels.dimWeight, d.weight, d.weightUnit);
-  return rows;
-}
-
-const ELEMENT_TAGS = new Set([
-  "metal",
-  "earth",
-  "wood",
-  "plant",
-  "water",
-  "air",
-  "dual-element",
-]);
-
-const energyOf = (tags: string[]): string | undefined =>
-  tags.find(
-    (t) =>
-      !["new", "member", "showroom-only"].includes(t) &&
-      !ELEMENT_TAGS.has(t) &&
-      !t.startsWith("product:") &&
-      !t.startsWith("element:"),
-  );
 
 /**
  * Ordered attribute groups (key -> distinct values) derived from variants,
@@ -137,19 +91,13 @@ export function ProductInfo({
   product,
   showPrices = false,
   cartEnabled = false,
-  enquireLabel,
+  concierge,
   onVariantImagesChange,
 }: Props) {
   const pathname = usePathname();
   const { locale } = splitLocale(pathname);
   const t = getDictionary(locale);
-  const { add: addToCart } = useCart();
-  const toast = useToast();
-  const elements = product.elementSlugs ?? [];
-  const energy = energyOf(product.tags);
   const isShowroomOnly = product.tags.includes("showroom-only");
-  const defaultEnquireLabel = t.product.enquireOnWhatsapp;
-  const [addingToCart, setAddingToCart] = useState(false);
 
   const variations = useMemo(
     () => product.variations ?? [],
@@ -170,8 +118,14 @@ export function ProductInfo({
   // Show a selector when there's a text option to pick or image-only variants.
   const hasOptions = groups.length > 0 || imageOnlyVariants.length > 1;
 
+  // Open on the first option checkout would accept, so a piece listed as
+  // "Ready to ship" does not open on a sold-out colour.
   const [selectedId, setSelectedId] = useState<string | undefined>(
-    variations[0]?.id,
+    (
+      variations.find((v) =>
+        canBuyOnline(onlineUnits({ hasVariations: true, variationStock: v.stock })),
+      ) ?? variations[0]
+    )?.id,
   );
   const selectedVariant =
     variations.find((v) => v.id === selectedId) ?? variations[0];
@@ -182,34 +136,22 @@ export function ProductInfo({
   // public price reflects the base so price edits always show through.
   const displayPrice = product.price;
 
-  // Reconciled availability: variant products use the selected variant's stock;
-  // variation-less products fall back to the product-level stockQuantity. null
-  // means "untracked" → always available (no count shown).
-  const availableStock: number | null =
-    variations.length > 0
-      ? (selectedVariant?.stock ?? 0)
-      : (product.stockQuantity ?? null);
-  const inStock = availableStock === null || availableStock > 0;
+  // Units checkout can honour: the selected variation's Online pool, else the
+  // product count. null = untracked, which is reserved, not bought (D-85).
+  const availableStock = onlineUnits({
+    hasVariations: variations.length > 0,
+    stockQuantity: product.stockQuantity,
+    variationStock: selectedVariant?.stock,
+  });
+  const canBuy = canBuyOnline(availableStock);
   const stockLabel =
     availableStock === null
-      ? t.common.inStock
+      ? null
       : availableStock === 0
         ? t.common.outOfStock
         : availableStock <= LOW_STOCK_THRESHOLD
           ? t.common.onlyNLeft.replace("{n}", String(availableStock))
           : t.common.inStockCount.replace("{n}", String(availableStock));
-
-  const dimRows = product.dimensions
-    ? dimensionRows(product.dimensions, {
-        dimLength: t.product.dimLength,
-        dimWidth: t.product.dimWidth,
-        dimHeight: t.product.dimHeight,
-        dimDiameter: t.product.dimDiameter,
-        dimWeight: t.product.dimWeight,
-      })
-    : [];
-  const dimNote = product.dimensions?.note?.trim() || "";
-  const showDimensions = dimRows.length > 0 || dimNote !== "";
 
   // Tell the parent (gallery) which photos to show for the selected variant.
   useEffect(() => {
@@ -235,47 +177,7 @@ export function ProductInfo({
   const imageForValue = (key: string, value: string): string | null =>
     variationThumbnail(variations.find((v) => v.attributes?.[key] === value));
 
-  const enquireUrl = buildEnquireUrl({
-    productName: product.name,
-    productSku: selectedVariant?.sku || product.sku,
-    productPrice:
-      showPrices && !product.priceOnEnquiry
-        ? `${product.currency} ${displayPrice.toLocaleString()}`
-        : undefined,
-    productUrl:
-      typeof window !== "undefined"
-        ? window.location.href
-        : `${siteUrl}/products/${product.slug}`,
-  });
-
-  const handleAddToCart = () => {
-    setAddingToCart(true);
-    try {
-      // Snapshot the price checkout will actually charge: the selected
-      // variation's own price when one exists, else the base price.
-      addToCart({
-        nameAtAdd: product.name,
-        priceAtAdd: selectedVariant?.price ?? product.price,
-        productId: product.id,
-        productSlug: product.slug,
-        quantity: 1,
-        thumbnailAtAdd: product.images?.[0] || product.thumbnailUrl || "",
-        variationId: selectedVariant?.id,
-        variationSku: selectedVariant?.sku,
-      });
-      trackAddToCart({
-        contentId: catalogItemId(product.slug, selectedVariant?.id),
-        name: product.name,
-        price: selectedVariant?.price ?? product.price,
-        quantity: 1,
-        currency: product.currency,
-      });
-      toast.show(t.cart.addedToCart, { variant: "success" });
-    } catch {
-      toast.show(t.cart.addFailed, { variant: "error" });
-    }
-    setAddingToCart(false);
-  };
+  const optionLabel = (i: number) => t.product.optionN.replace("{n}", String(i + 1));
 
   const swatchClass = (on: boolean) =>
     `relative block w-16 h-16 overflow-hidden border-2 transition ${
@@ -292,21 +194,21 @@ export function ProductInfo({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-4">
-        {elements.map((el) => (
-          <Badge key={el} tone="element" element={el}>
-            {el}
-          </Badge>
-        ))}
-        {product.category?.name && (
-          <Badge>{product.category.name}</Badge>
-        )}
-        {energy && <Badge>{energy}</Badge>}
-        {product.tags.includes("new") && <Badge tone="new">{t.common.new}</Badge>}
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <h1 className="font-display text-h1 text-ink leading-tight break-words">
+          {product.name}
+        </h1>
+        <WishlistButton
+          tone="plain"
+          className="shrink-0"
+          product={{
+            productId: product.id,
+            slug: product.slug,
+            name: product.name,
+            thumbnailUrl: product.thumbnailUrl,
+          }}
+        />
       </div>
-      <h1 className="font-display text-4xl md:text-5xl text-ink leading-tight mb-6">
-        {product.name}
-      </h1>
 
       {isShowroomOnly && (
         <div className="border border-accent bg-accent-tint p-4 mb-6">
@@ -432,13 +334,13 @@ export function ProductInfo({
                         type="button"
                         onClick={() => setSelectedId(v.id)}
                         aria-pressed={on}
-                        title={v.sku || `Option ${i + 1}`}
+                        title={optionLabel(i)}
                         className="flex flex-col items-center gap-1.5"
                       >
                         <span className={swatchClass(on)}>
                           <Image
                             src={img}
-                            alt={v.sku || `Option ${i + 1}`}
+                            alt={optionLabel(i)}
                             fill
                             sizes="64px"
                             className="object-cover"
@@ -453,67 +355,24 @@ export function ProductInfo({
         </div>
       )}
 
-      {/* Availability — always shown, for both variant and single-item
-          products. Count + low-stock warning; untracked products show a plain
-          "In stock". */}
-      <div className="mb-6 flex items-center gap-3 text-xs text-ink-soft">
-        <span
-          className={
-            availableStock === null || (availableStock > LOW_STOCK_THRESHOLD)
-              ? "text-accent-deep"
-              : "text-rakta"
-          }
-        >
-          {stockLabel}
-        </span>
-        {selectedVariant?.sku && (
-          <span>
-            {t.common.sku}: {selectedVariant.sku}
+      {/* Availability: a count and a low-stock warning. An untracked piece has
+          no count to show (it is reserved, D-85). */}
+      {stockLabel && (
+        <div className="mb-6 flex items-center gap-3 text-xs text-ink-soft">
+          <span className={(availableStock ?? 0) > LOW_STOCK_THRESHOLD ? "text-accent-deep" : "text-rakta"}>
+            {stockLabel}
           </span>
-        )}
-      </div>
-
-      {showDimensions && (
-        <div className="mb-6 bg-surface border border-line p-4">
-          <p className="label-eyebrow mb-3">{t.product.dimensionsHeading}</p>
-          {dimRows.length > 0 && (
-            <dl className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-sm">
-              {dimRows.map((row) => (
-                <div key={row.label} className="flex justify-between gap-3">
-                  <dt className="text-ink-soft">{row.label}</dt>
-                  <dd className="text-ink tabular-nums">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {dimNote && (
-            <p className="mt-2 text-xs text-ink-soft leading-relaxed">
-              {dimNote}
-            </p>
-          )}
         </div>
       )}
 
-      {cartEnabled && showPrices && !product.priceOnEnquiry && (
-        <Button
-          onClick={handleAddToCart}
-          variant="primary"
-          size="lg"
-          className="w-full mb-3"
-          disabled={addingToCart || !inStock}
-        >
-          {addingToCart ? t.common.loading : t.product.addToCart}
-        </Button>
-      )}
-      {/* WhatsApp always speaks jade — gold stays reserved for add-to-cart. */}
-      <Button href={enquireUrl} external variant="jade" size="lg" className="w-full mb-3">
-        {enquireLabel ?? defaultEnquireLabel}
-      </Button>
-      <p className="text-xs text-ink-soft leading-relaxed">
-        {showPrices && !product.priceOnEnquiry
-          ? "We’ll confirm availability and arrange pickup or shipping."
-          : "Pricing on enquiry. We’ll respond with availability, price, and pickup or shipping details."}
-      </p>
+      <ProductActions
+        product={product}
+        selectedVariant={selectedVariant}
+        canBuy={canBuy}
+        showPrices={showPrices}
+        cartEnabled={cartEnabled}
+        concierge={concierge}
+      />
     </div>
   );
 }

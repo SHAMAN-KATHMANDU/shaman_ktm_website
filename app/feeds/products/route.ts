@@ -89,6 +89,7 @@ export async function GET() {
       currency: true,
       stockQuantity: true,
       dimensions: true,
+      material: true,
       thumbnailUrl: true,
       images: {
         orderBy: { position: "asc" },
@@ -205,6 +206,10 @@ export async function GET() {
         ...(onSale ? [tag("g:sale_price", price)] : []),
         dimFields,
         it.variantFields,
+        // Product-level material, unless a variation already supplied one.
+        p.material && !it.variantFields.includes("<g:material>")
+          ? tag("g:material", p.material.slice(0, 200))
+          : "",
         tag("g:brand", BRAND),
         tag("g:identifier_exists", "no"),
       ].join("");

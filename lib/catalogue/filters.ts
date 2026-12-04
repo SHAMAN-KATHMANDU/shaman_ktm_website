@@ -29,7 +29,7 @@ export const PRICE_BANDS = [
 ] as const;
 export type PriceBandKey = (typeof PRICE_BANDS)[number]["key"];
 
-// D-106. The Material field itself arrives in WP-05; until a product has a
+// D-106. Matched against Product.material (WP-05); until a product has a
 // value none of these show up and the control stays hidden.
 export const MATERIAL_FAMILIES = [
   "wood",

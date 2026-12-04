@@ -18,6 +18,12 @@ export interface NeFieldEntry {
   /** Settable Nepali columns. */
   fields: readonly string[];
   tags: readonly CacheTag[];
+  /**
+   * Optional fields: a Nepali column listed here counts as missing only when
+   * its English column (the value) is filled, e.g. materialNe is not missing
+   * on a product that has no material.
+   */
+  onlyWithEnglish?: Readonly<Record<string, string>>;
   /** Singleton rows (Announcement) are addressed as id=1; `id` arg ignored. */
   singleton?: boolean;
 }
@@ -26,7 +32,15 @@ export const NE_FIELDS = {
   Product: {
     idField: "id",
     labelField: "name",
-    fields: ["nameNe", "descriptionNe", "seoTitleNe", "seoDescriptionNe"],
+    fields: [
+      "nameNe",
+      "descriptionNe",
+      "materialNe",
+      "careNe",
+      "seoTitleNe",
+      "seoDescriptionNe",
+    ],
+    onlyWithEnglish: { materialNe: "material", careNe: "care" },
     tags: [CACHE_TAGS.products],
   },
   Category: {

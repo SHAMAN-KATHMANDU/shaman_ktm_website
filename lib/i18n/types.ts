@@ -35,6 +35,24 @@ export interface Messages {
     approxUsd: string;
     /** Rate note: {date} the rate is for, {rate} NPR per USD. */
     fxNote: string;
+    reserve: string;
+    reserveShowroom: string;
+    reserveShowroomAny: string;
+    reserveNotePriced: string;
+    reserveNoteEnquiry: string;
+    viewingLink: string;
+    viewingBody: string;
+    viewingCta: string;
+    deliveryLink: string;
+    deliveryBody: string;
+    deliveryCta: string;
+    msgReserve: string;
+    msgViewing: string;
+    msgDelivery: string;
+    msgPrice: string;
+    msgPriceOnEnquiry: string;
+    msgSku: string;
+    msgShowroom: string;
     showroomOnlyNote: string;
     addToCart: string;
     aboutTab: string;
@@ -48,6 +66,26 @@ export interface Messages {
     dimHeight: string;
     dimDiameter: string;
     dimWeight: string;
+    detailsHeading: string;
+    detailMaterial: string;
+    detailElement: string;
+    detailCare: string;
+    detailFinish: string;
+    finishOiled: string;
+    finishPolished: string;
+    finishBrushed: string;
+    finishPainted: string;
+    finishPlated: string;
+    finishNatural: string;
+    photosLabel: string;
+    viewLarger: string;
+    viewerClose: string;
+    viewerPrev: string;
+    viewerNext: string;
+    viewerCount: string;
+    optionN: string;
+    wishlistAdd: string;
+    wishlistRemove: string;
   };
   account: {
     login: {
