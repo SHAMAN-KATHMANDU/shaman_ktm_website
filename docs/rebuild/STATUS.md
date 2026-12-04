@@ -6,20 +6,20 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 
 | WP | Status | Branch / PR | Left to do | Waiting on |
 |---|---|---|---|---|
-| WP-00 Discovery | Done 2026-12-04 | `rebuild/wp-00-discovery` | — | Owner asked to continue into the redesign without a separate approval stop |
-| WP-01 Tokens and type | Next | `rebuild/wp-01-tokens` | Gallery-plaster tokens scoped to the storefront, Marcellus/Mulish/Mukta, gold out of the UI, motion that waits at opacity 0 removed | — (D-113) |
-| WP-02 Global chrome | Planned | | Header, Shop panel, footer, account menu, Bundles link hidden while empty | — (D-103, D-104) |
-| WP-03 Card and listings | Planned | | One 4:5 card, filters, manual sort (D-96), photo-grade approval (D-54) | — |
+| WP-00 Discovery | Done 2026-12-04 | `rebuild/wp-00-discovery` (not pushed: R3-1) | — | Owner asked to continue into the redesign without a separate approval stop |
+| WP-01 Tokens and type | Built, verified, fixed (local) | `rebuild/wp-01-tokens` (not pushed: R3-1) | — | Owner's publishing choice (R3-1) |
+| WP-02 Global chrome | Building (stage B) | `rebuild/wp-02-chrome` | | — |
+| WP-03 Card and listings | Building (stage B) | `rebuild/wp-03-cards` | Photo-grade approval (D-54) | — |
 | WP-04 Homepage | Planned | | Section order 3.5, homepage config and MCP schema extension, editor | Service renames blocked (D-109) |
 | WP-05 Product page | Planned | | Layout D-60, details block, Material/Care/Finish fields (D-97) | — (D-105) |
 | WP-06 Concierge and cart | Planned | | Add to cart only with online stock (D-84, D-85), Reserve this piece, viewing and delivery panels | — (D-107, D-108) |
-| WP-07 USD pricing | Planned | | Daily Nepal Rastra Bank rate with last-good fallback (D-82) | — |
+| WP-07 USD pricing | Building (stage B, after WP-03) | `rebuild/wp-07-usd` | | — |
 | WP-08 Collections and material | Planned | | Collection pages, material browsing, elements filter, cover review (D-81) | — (D-106) |
 | WP-09 Nepali parity | Planned | | UI strings with every WP; content drafts in approval batches | — (D-111) |
-| WP-10 Brand voice in CMS and MCP | Next | `rebuild/wp-10-brand-voice` | BrandVoice record, admin page, get/update_brand_voice, listing workflow rewrite (11.3) | — |
-| WP-11 Catalogue clean-up | Next (proposals only) | `rebuild/wp-11-catalogue` | Batch 1 proposal (statues and home objects) as an approval page; nothing written before approval (D-87) | Owner approval per batch |
+| WP-10 Brand voice in CMS and MCP | Built, verified, fixed (local) | `rebuild/wp-10-brand-voice` (not pushed: R3-1) | — | R3-1 |
+| WP-11 Catalogue clean-up | Batch 1 (80 statues and home objects) fact-checked and on the approval page https://claude.ai/artifact/AwczhBbnmhwSD8xPSmRqRR | `rebuild/wp-11-catalogue` (docs) | Apply approved listings; batches 2 and 3; Nepali batches (D-111) | Owner approval; a permission rule for the MCP write tools (the session's safety check stopped a live write) |
 | WP-12 Quality pass | Planned | | Lighthouse, accessibility, SEO, structured data | — (D-112) |
-| WP-13 AI connections (MCP) access | Next | `rebuild/wp-13-mcp-access` | CMS integrity fixes (site save wiping modules, homepage Nepali badge label, wholesale flag, homepage reference checks); roles matched to the admin (D-101); missing reads; staff-attributed writes for sales, stock, payments, leads, walk-ins, deliveries (D-102) | — |
+| WP-13 AI connections (MCP) access | Built, verified, fixed (local) | `rebuild/wp-13-mcp-access` (on top of WP-10; not pushed: R3-1) | Admin consent page must let staff approve (admin branch) | R3-1, R3-2 |
 
 ## Decided by Claude (recorded, reversible)
 
@@ -44,3 +44,6 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 
 - **Service renames (D-109).** Two ways: (a) in the admin, Website → Services, rename "Sound Healing Session (Private)" to "Private Sound Healing" and "Sound Healing (Stupa)" to "Stupa Sound Healing", and set positions 1 and 2; or (b) allow Claude to update services through the AI connection (a permission rule for the Shaman Kathmandu `update_service` tool). Either way the related product `singing-bowl`, which no longer exists, has to be replaced or removed on both services first: say which singing bowl to link, or none.
 - **Jhamsikhel (D-103).** Switched off once the `active` setting ships (WP-13 and the admin branch); until then it still shows as a fourth showroom.
+
+- **Publishing (R3-1, R3-2 on the decision page).** The GitHub repository is public, and the docs list weaknesses that are fixed only once WP-13 is merged and deployed. Nothing is pushed until the owner chooses how.
+- **Applying approved listings (WP-11).** Writing approved copy to the live CMS needs the owner to allow the Shaman Kathmandu MCP write tools (update_product and set_nepali_fields) for this work; the session's safety check stops them otherwise.
