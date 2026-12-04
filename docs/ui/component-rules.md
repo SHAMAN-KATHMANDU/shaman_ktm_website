@@ -63,6 +63,8 @@ Every field sits in a `Field` with a visible label. Required fields are marked. 
 | Saved | The save button shows "Saving…", then a "Saved" toast; on a form page the sticky bar disappears | Silent success |
 | Error the user must act on | Inline at the field (`Field error=`) or a persistent `Banner` at the top of the form that says what went wrong and what to do | A toast that disappears |
 | Failure to load a page or list | `ErrorState` with the reason and a Retry button | An endless spinner; an empty list |
+| Navigation that looks like a button (Record sale, Open sale, New account) | `ButtonLink` (`button.tsx`): a real link | `Button` with `router.push`; hand-copied button classes on a `Link` |
+| Close a drawer that holds typed input | `Drawer dirty={...}` (and `footer={(close) => ...}` for Cancel) | A per-screen confirm helper |
 | Destructive or irreversible action (delete, void, cancel order) | `Button variant="danger"` plus `confirm({ variant: "danger" })` whose title names the thing ("Delete product 'Singing bowl 7 metal'?") and whose button repeats the verb | A normal button; a confirm on a harmless action; `window.confirm` |
 | Ask for one value (rename, new slug) | `prompt()` from `prompt.tsx` | `window.prompt` |
 

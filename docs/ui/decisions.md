@@ -62,3 +62,13 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 
 - A-2: AI connections (MCP) get exactly the rights of the person's admin role.
 - A-3: AI connections may record sales, move stock and log payments for staff and above, recorded against the staff member, as in the admin.
+
+## Consolidation pass (2026-12-04)
+
+- Item pickers (sale lines, stock moves and counts, walk-in enquiries, quotes) read `GET /api/sysuser/products?view=variations` through `useVariationOptions`: one row per active variation of a non-archived product, plus a single option for a product without variations. `?all=1` also lists inactive variations and archived products; stock uses it because stock can still sit on them.
+- `Drawer` owns the discard question: `dirty` asks before a backdrop tap, Escape or X throws input away; `discardTitle` names the record; a Cancel button takes the guarded close from `footer={(close) => ...}`. Screens no longer hold their own `confirmDiscard` or close guards.
+- One API error reader, `components/sysuser/api-error.ts`; a generic "Validation failed" shows the first field error.
+- Navigation that looks like a button is a `ButtonLink` (real link). `router.push` stays after a save and in toast actions.
+- A panel (`data-panel`) lets an open popover escape its clipped corners (`:has([data-popover])`), so cards can hold selects and menus.
+- Showrooms have an optional `active` (admin and MCP; omitted = unchanged). Jhamsikhel's closing is an owner action in the admin, not a data change made here.
+- Brand & SEO no longer shows the brand colours (D-98); stored colours and theme tokens round-trip untouched.
