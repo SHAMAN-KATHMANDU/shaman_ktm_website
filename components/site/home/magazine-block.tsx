@@ -23,8 +23,8 @@ interface Props {
 
 // "The Magazine" (D-41): one large photograph, a heading and two or three
 // sentences, then the four pieces it shows. Phones: photograph, text, then the
-// pieces as a swipeable rail. From md the pieces sit in a row of four beside
-// the photograph.
+// pieces as a swipeable rail. From md the pieces are a row of four under the
+// text; from lg the photograph sits beside text and pieces.
 export function MagazineBlock({
   heading,
   text,
@@ -40,10 +40,10 @@ export function MagazineBlock({
 }: Props) {
   return (
     <section className="mx-auto max-w-[1400px] px-4 py-8 md:px-10 md:py-10">
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-10">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
         <div
-          className={`relative aspect-[16/9] w-full overflow-hidden bg-surface md:col-span-5 md:aspect-square ${
-            flip ? "md:order-2" : ""
+          className={`relative aspect-[16/9] w-full md:aspect-[3/1] overflow-hidden bg-surface lg:col-span-4 lg:aspect-square xl:col-span-5 ${
+            flip ? "lg:order-2" : ""
           }`}
         >
           {imageUrl && (
@@ -51,13 +51,13 @@ export function MagazineBlock({
               src={imageUrl}
               alt=""
               fill
-              sizes="(max-width: 768px) 100vw, 480px"
+              sizes="(max-width: 1024px) 100vw, 480px"
               loading="lazy"
               className="object-cover object-center"
             />
           )}
         </div>
-        <div className={`min-w-0 md:col-span-7 ${flip ? "md:order-1" : ""}`}>
+        <div className={`min-w-0 lg:col-span-8 xl:col-span-7 ${flip ? "lg:order-1" : ""}`}>
           <h2 className="font-display text-h3 text-ink md:text-h2">{heading}</h2>
           <p className="mt-3 max-w-prose text-body text-ink-soft">{text}</p>
           {href && (

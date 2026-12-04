@@ -17,13 +17,14 @@ import { listServices } from "./services";
 import { listShowrooms } from "./showrooms";
 import { getHomepageConfig } from "./homepage";
 import { CACHE_TAGS } from "./tags";
-import { categoryRank, materialFamiliesOf, parseCatalogueQuery } from "@/lib/catalogue/filters";
+import { categoryRank, parseCatalogueQuery } from "@/lib/catalogue/filters";
 import {
   GIFTS_COLLECTION_SLUG,
   MAGAZINE_DEFAULTS,
   MAGAZINE_PIECES,
   MATERIAL_DEFAULTS,
   NEW_MAX,
+  pickMaterialPhoto,
   pickNewArrivals,
   resolveWallAndSignature,
   takeUnseen,
@@ -71,6 +72,25 @@ export interface HomeData {
   showrooms: Showroom[];
   stories: BlogPostSummary[];
 }
+
+// next/image refuses a photo on a host that next.config does not list (the
+// bucket); one such thumbnail exists in the catalogue. Do not pick it as a default.
+const IMAGE_HOST = (() => {
+  try {
+    return new URL(process.env.S3_PUBLIC_BASE ?? "").hostname;
+  } catch {
+    return "ims-shaman-photos.s3.ap-south-1.amazonaws.com";
+  }
+})();
+const imageOk = (u: string | null) => {
+  if (!u) return false;
+  if (u.startsWith("/")) return true;
+  try {
+    return new URL(u).hostname === IMAGE_HOST;
+  } catch {
+    return false;
+  }
+};
 
 async function section<T>(fallback: T, run: () => Promise<T>): Promise<T> {
   try {
@@ -229,15 +249,14 @@ async function load(locale: Locale): Promise<HomeData> {
             },
           });
           return rows
+            .filter((r) => imageOk(r.thumbnailUrl))
             .map((r) => ({ ...r, cat: r.category?.slug ?? "" }))
             .sort((a, b) => categoryRank(a.cat) - categoryRank(b.cat) || a.position - b.position);
         },
       ),
     ]);
 
-  const photoFor = (family: string) =>
-    materialPool.find((p) => materialFamiliesOf(`${p.name} ${p.tags.join(" ")}`).some((f) => f === family))
-      ?.thumbnailUrl ?? null;
+  const photoFor = (family: string) => pickMaterialPhoto(materialPool, family);
   const panelCfg = cfg.materialPanels?.filter((p) => !!p.family) ?? [];
   const materials: HomeMaterial[] = (
     panelCfg.length

@@ -2,7 +2,7 @@
 // No database and no React, so the rules are unit tested (test/lib/home-v2.test.ts).
 
 import type { Locale } from "@/lib/i18n/locale";
-import type { MaterialFamily } from "@/lib/catalogue/filters";
+import { materialFamiliesOf, type MaterialFamily } from "@/lib/catalogue/filters";
 
 /** The three magazine blocks in page order, and the collection each falls back to. */
 export const MAGAZINE_DEFAULTS = [
@@ -115,4 +115,29 @@ export function wallColumns(n: number): string {
   if (n % 4 === 0) return "grid-cols-2 sm:grid-cols-4";
   if (n % 3 === 0) return "grid-cols-3 sm:grid-cols-3 lg:grid-cols-5";
   return "grid-cols-2 sm:grid-cols-4";
+}
+
+// Default photo for a material panel with none of its own. Looser word matching
+// picked a wooden elephant (tags "antique silver") for brass, so each family
+// tries its own strong words first, in order, and only then the family match.
+const PHOTO_PREFS: Partial<Record<MaterialFamily, RegExp[]>> = {
+  wood: [/\bsaur\b|\bganesha\b/i, /\bwood(en)?\b/i],
+  "brass-metal": [/singing bowl/i, /\bbrass\b/i],
+  "shell-pearl": [/\bcowrie\b/i, /\bshell\b/i],
+  "bamboo-rope": [/bamboo[^,]*(lamp|light)|(lamp|light)[^,]*bamboo/i, /\bbamboo\b/i],
+};
+
+/** `pool` is in the shop's order (statues and home objects first). */
+export function pickMaterialPhoto(
+  pool: readonly { name: string; tags: readonly string[]; thumbnailUrl: string | null }[],
+  family: string,
+): string | null {
+  const text = (p: { name: string; tags: readonly string[] }) => `${p.name} ${p.tags.join(" ")}`;
+  for (const re of PHOTO_PREFS[family as MaterialFamily] ?? []) {
+    const hit = pool.find((p) => p.thumbnailUrl && re.test(text(p)));
+    if (hit) return hit.thumbnailUrl;
+  }
+  return (
+    pool.find((p) => p.thumbnailUrl && materialFamiliesOf(text(p)).some((f) => f === family))?.thumbnailUrl ?? null
+  );
 }

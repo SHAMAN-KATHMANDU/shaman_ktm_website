@@ -48,6 +48,7 @@ import { HomepageConfigSchema } from "@/lib/validation/schemas";
 import { assertHomepageReferences, mergeHomepageConfig, saveHomepageConfig } from "@/lib/cms/homepage";
 import {
   blockText,
+  pickMaterialPhoto,
   pickNewArrivals,
   resolveWallAndSignature,
   takeUnseen,
@@ -221,6 +222,20 @@ describe("page rules", () => {
     expect(pickNewArrivals(many, now)).toHaveLength(12);
     const ten = Array.from({ length: 10 }, (_, i) => p(`t${i}`, day(i))).concat(many.slice(0, 0));
     expect(pickNewArrivals(ten, now)).toHaveLength(10);
+  });
+
+  it("default material photos: own strong words first, no silver-elephant brass", () => {
+    const pool = [
+      { name: "Imperial Wooden Elephant", tags: ["antique silver", "hand carved wood"], thumbnailUrl: "elephant" },
+      { name: "Bamboo Ladder", tags: [], thumbnailUrl: "ladder" },
+      { name: "Natural Bamboo Pendant Lamp", tags: [], thumbnailUrl: "lamp" },
+      { name: "Singing Bowl 650g", tags: [], thumbnailUrl: "bowl" },
+      { name: "Cowrie Fringe Wall Medallion", tags: [], thumbnailUrl: "cowrie" },
+    ];
+    expect(pickMaterialPhoto(pool, "brass-metal")).toBe("bowl");
+    expect(pickMaterialPhoto(pool, "bamboo-rope")).toBe("lamp");
+    expect(pickMaterialPhoto(pool, "shell-pearl")).toBe("cowrie");
+    expect(pickMaterialPhoto(pool, "clay")).toBeNull();
   });
 
   it("wall columns by count", () => {

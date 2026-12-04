@@ -12,6 +12,8 @@ const BAND_TOKENS = {
   "--color-line": "var(--band-tile)",
   "--color-accent-deep": "var(--band-mute)",
   "--mute": "var(--band-mute)",
+  // the global focus ring reads this token: band-ink, not pine, on the slate
+  "--color-metal-deep": "var(--band-ink)",
 } as CSSProperties;
 
 export function DarkBand({ children, className = "" }: { children: ReactNode; className?: string }) {

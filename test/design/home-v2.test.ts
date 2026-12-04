@@ -31,9 +31,11 @@ describe("new homepage (WP-04)", () => {
     }
   });
 
-  it("the product wall holds the only h1, visually hidden", () => {
-    expect(read("components/site/home/product-wall.tsx")).toMatch(/<h1 className="sr-only">/);
-    for (const f of FILES.filter((x) => !x.includes("product-wall"))) {
+  it("HomePage holds the only h1, visually hidden, outside any switchable section", () => {
+    const page = read("components/site/home/home-page.tsx");
+    expect(page).toMatch(/<h1 className="sr-only">/);
+    expect(page.indexOf("<h1")).toBeLessThan(page.indexOf("modules.homeHero"));
+    for (const f of FILES.filter((x) => !x.includes("home-page"))) {
       expect(read(f), f).not.toContain("<h1");
     }
   });

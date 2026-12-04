@@ -34,6 +34,7 @@ interface Props {
 export async function HomePage({ locale }: Props) {
   const t = getDictionary(locale).homeSections;
   const tf = getDictionary(locale).footer;
+  const tn = getDictionary(locale).nav;
   const [data, modules, campaign, clearance] = await Promise.all([
     getHomeData(locale),
     getSiteModules(),
@@ -84,9 +85,11 @@ export async function HomePage({ locale }: Props) {
 
   return (
     <>
+      <h1 className="sr-only">{t.wallTitle}</h1>
+
       {/* 1. Product wall */}
       {modules.homeHero && data.wall.length > 0 && (
-        <ProductWall products={data.wall} title={t.wallTitle} label={t.wallLabel} showPrice={showPrice} />
+        <ProductWall products={data.wall} label={t.wallLabel} showPrice={showPrice} />
       )}
 
       {/* 2. Signature pieces, dark band */}
@@ -153,7 +156,7 @@ export async function HomePage({ locale }: Props) {
                 <MaterialPanel
                   key={m.family}
                   family={m.family}
-                  heading={m.heading || d?.heading || ""}
+                  heading={m.heading || d?.heading || tn.materials[m.family as keyof typeof tn.materials] || m.family}
                   text={m.text || d?.text || ""}
                   imageUrl={m.imageUrl}
                   linkLabel={t.materialLink}

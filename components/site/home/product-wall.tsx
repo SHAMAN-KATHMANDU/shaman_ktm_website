@@ -4,15 +4,14 @@ import type { ProductSummary } from "@/lib/api/types";
 
 // The homepage hero (D-40): 8 to 12 pieces edge to edge with hairline gaps, no
 // headline. Name and price sit beneath every tile, so touch screens see them
-// without a hover. The one h1 is visually hidden (a page needs one).
+// without a hover. (The page's visually hidden h1 lives in HomePage, so it is
+// there even when the wall is switched off or empty.)
 export function ProductWall({
   products,
-  title,
   label,
   showPrice,
 }: {
   products: ProductSummary[];
-  title: string;
   label: string;
   showPrice: boolean;
 }) {
@@ -20,7 +19,6 @@ export function ProductWall({
   // First row only loads eagerly; at three across that is the first three tiles.
   return (
     <section aria-label={label}>
-      <h1 className="sr-only">{title}</h1>
       <ul className={`grid gap-x-0.5 gap-y-3 ${cols}`}>
         {products.map((p, i) => (
           <li key={p.id}>
