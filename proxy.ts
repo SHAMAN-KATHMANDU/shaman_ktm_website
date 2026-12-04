@@ -187,6 +187,7 @@ export async function proxy(req: NextRequest) {
   const isProtectedCustomerPage =
     normalized === "/checkout" ||
     normalized === "/account/dashboard" ||
+    normalized === "/account/password" ||
     normalized === "/account/orders" ||
     normalized.startsWith("/account/orders/");
   if (isProtectedCustomerPage && !req.cookies.get(CUSTOMER_SESSION_COOKIE)) {
