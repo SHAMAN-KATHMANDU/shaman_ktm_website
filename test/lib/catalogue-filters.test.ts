@@ -49,7 +49,7 @@ describe("default order (D-44, D-96)", () => {
     expect(categoryRank("necklace")).toBe(categoryRank("rings"));
   });
 
-  it("sorts by position, then category rank, then newest, then id", () => {
+  it("sorts by category rank, then position, then newest, then id", () => {
     const rows = [
       row("ring", { categorySlug: "rings" }),
       row("manual", { position: 5, categorySlug: "statues" }),
@@ -59,15 +59,15 @@ describe("default order (D-44, D-96)", () => {
       row("a-tie"),
       row("b-tie"),
     ];
-    // position 0 first (rank order inside), the manual position 5 after them.
+    // A statue the owner placed at 5 still leads the bowls and the ring.
     expect(sortRows(rows, "default").map((r) => r.id)).toEqual([
       "new-statue",
       "a-tie",
       "b-tie",
       "old-statue",
+      "manual",
       "bowl",
       "ring",
-      "manual",
     ]);
   });
 

@@ -203,9 +203,14 @@ export function sortRows(
         (a.collectionPosition ?? 0) - (b.collectionPosition ?? 0) || byNewest(a, b) || byId(a, b)
       );
     }
+    // D-44 first, then the owner's manual position inside each group. Position
+    // 0 is the column default, so ranking by position first would sink any
+    // piece the owner positions below every untouched one. shortcut: when
+    // drag-to-sort ships (D-96) and every piece has a deliberate position,
+    // move position back in front of the category rank.
     return (
-      a.position - b.position ||
       categoryRank(a.categorySlug) - categoryRank(b.categorySlug) ||
+      a.position - b.position ||
       byNewest(a, b) ||
       byId(a, b)
     );
