@@ -1,18 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Tag, Trash2 } from "lucide-react";
+import { Pencil, Tag } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListToolbar } from "@/components/ui/list-toolbar";
-import { Menu } from "@/components/ui/menu";
+import { IconButton } from "@/components/ui/icon-button";
+import { Drawer } from "@/components/ui/drawer";
+import { Field, TextInput } from "@/components/ui/field";
 import { SearchInput } from "@/components/ui/search-input";
 import { Pagination } from "@/components/ui/pagination";
 import { useToast } from "@/components/ui/toast";
-import { prompt as askPrompt } from "@/components/ui/prompt";
 import { confirm } from "@/components/ui/confirm";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { apiErrorMessage } from "@/lib/sysuser/api-error";
@@ -58,27 +59,28 @@ export default function BlogTagsPage() {
   const page = Math.min(Math.max(1, Number(state.page) || 1), totalPages);
   const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
-  const rename = async (r: Row) => {
-    const next = await askPrompt({
-      title: `Rename tag "${r.name}"`,
-      description: "Renaming to a tag that already exists merges the two.",
-      label: "New name",
-      initial: r.name,
-      confirmLabel: "Rename",
-      validate: (v) => (v ? null : "Name is required"),
-    });
-    if (!next || next === r.name) return;
+  const [edit, setEdit] = useState<{ row: Row; name: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const rename = async () => {
+    if (!edit) return;
+    const next = edit.name.trim();
+    if (!next) return;
+    if (next === edit.row.name) return setEdit(null);
+    setSaving(true);
     const res = await fetch("/api/sysuser/blog/tags", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ from: r.name, to: next }),
+      body: JSON.stringify({ from: edit.row.name, to: next }),
     });
+    setSaving(false);
     if (!res.ok) {
       toast.error("Could not rename the tag", await apiErrorMessage(res, "Try again."));
       return;
     }
     const j = (await res.json()) as { updated: number };
     toast.success(`Renamed to "${next}"`, `${j.updated} post${j.updated === 1 ? "" : "s"} updated.`);
+    setEdit(null);
     void load();
   };
 
@@ -96,6 +98,7 @@ export default function BlogTagsPage() {
       return;
     }
     toast.success("Tag deleted", r.name);
+    setEdit(null);
     void load();
   };
 
@@ -119,13 +122,10 @@ export default function BlogTagsPage() {
       align: "right",
       mobile: "badge",
       render: (r) => (
-        <Menu
-          iconOnly
-          label={`More for tag ${r.name}`}
-          items={[
-            { label: "Rename…", icon: <Pencil size={12} />, onSelect: () => rename(r) },
-            { label: "Delete tag…", icon: <Trash2 size={12} />, danger: true, onSelect: () => remove(r) },
-          ]}
+        <IconButton
+          icon={<Pencil size={14} />}
+          label={`Edit tag ${r.name}`}
+          onClick={() => setEdit({ row: r, name: r.name })}
         />
       ),
     },
@@ -193,6 +193,37 @@ export default function BlogTagsPage() {
           )}
         </>
       )}
+      <Drawer
+        open={!!edit}
+        onOpenChange={(v) => (v ? undefined : setEdit(null))}
+        title="Edit tag"
+        width="md"
+        footer={
+          <>
+            <Button variant="danger" className="mr-auto" onClick={() => edit && void remove(edit.row)}>
+              Delete tag
+            </Button>
+            <Button variant="secondary" onClick={() => setEdit(null)}>
+              Cancel
+            </Button>
+            <Button onClick={() => void rename()} loading={saving}>
+              Rename
+            </Button>
+          </>
+        }
+      >
+        {edit && (
+          <Field label="Name" hint="Renaming to a tag that already exists merges the two.">
+            <TextInput
+              value={edit.name}
+              onChange={(e) => setEdit({ ...edit, name: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void rename();
+              }}
+            />
+          </Field>
+        )}
+      </Drawer>
     </div>
   );
 }
