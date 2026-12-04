@@ -214,8 +214,8 @@ export default function PageEditorPage({ params }: { params: Promise<{ slug: str
               onNeChange={(v) => patch({ titleNe: v })}
             />
             <Field label="Address (slug)" hint="The page is at /pages/<address>. Changing it breaks links people already have.">
-              {/* Pages are always live, so the address never follows a retitle. */}
-              <SlugInput value={state.slug} source={base.title} onChange={(v) => patch({ slug: v })} />
+              {/* Pages are always live, so the address never follows a retitle. The key remounts the field after a save, so it restarts unlinked from the new title. */}
+              <SlugInput key={lastSavedAt?.getTime() ?? 0} value={state.slug} source={base.title} onChange={(v) => patch({ slug: v })} />
             </Field>
           </div>
           <BilingualMarkdownEditor
