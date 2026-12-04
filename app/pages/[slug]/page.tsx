@@ -9,6 +9,8 @@ import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
 import { Markdown } from "@/components/site/blog/markdown";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { siteUrl } from "@/lib/seo";
+import { getHomeCopy } from "@/lib/site-content";
+import { pickLocalized } from "@/lib/i18n/locale";
 import { extractFaqItems, buildFaqPage, FAQ_SCHEMA_MIN_ITEMS } from "@/lib/faq";
 
 interface Props {
@@ -58,6 +60,10 @@ export default async function CmsPage({ params }: Props) {
   // Any page written as `## Question?` sections (the FAQ, but also a shipping
   // or care guide) gets FAQPage markup without a separate admin field.
   const faqItems = extractFaqItems(page.bodyMarkdown);
+  // The values text ("Sourced short", "Priced honest", ...) left the homepage in
+  // WP-04; it lives on About, from the same homeCopy.trustItems field.
+  const values =
+    slug === "about" ? (pickLocalized(await getHomeCopy(), "trustItems", locale) ?? []) : [];
   const breadcrumbJsonLd = buildBreadcrumbList([
     { name: t.breadcrumbs.home, url: `${siteUrl}/` },
     { name: page.title, url: `${siteUrl}/pages/${slug}` },
@@ -78,6 +84,21 @@ export default async function CmsPage({ params }: Props) {
           </header>
           <div className="pb-20">
             <Markdown source={page.bodyMarkdown} />
+            {values.length > 0 && (
+              <section className="mt-12 border-t border-line pt-8" aria-labelledby="about-values">
+                <h2 id="about-values" className="font-display text-h2 text-ink">
+                  {t.homeSections.valuesHeading}
+                </h2>
+                <dl className="mt-6 grid gap-6 md:grid-cols-3">
+                  {values.map((v, i) => (
+                    <div key={`${v.title}-${i}`}>
+                      <dt className="font-display text-h3 text-ink">{v.title}</dt>
+                      <dd className="mt-2 text-body text-ink-soft">{v.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
           </div>
         </article>
       </SiteShell>

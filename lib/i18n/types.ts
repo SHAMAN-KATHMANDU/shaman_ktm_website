@@ -346,6 +346,37 @@ export interface Messages {
     /** Section heading per FAQ_TOPICS value. */
     topics: Record<FaqTopic, string>;
   };
+  /** Homepage sections (WP-04). The magazine and material entries are the drafted copy used when the CMS leaves a field empty. */
+  homeSections: {
+    wallTitle: string;
+    wallLabel: string;
+    signature: string;
+    collections: string;
+    collectionPieces: string;
+    viewCollection: string;
+    viewAll: string;
+    newArrivals: string;
+    byMaterial: string;
+    materialLink: string;
+    sessions: string;
+    sessionsLine: string;
+    sessionsLink: string;
+    gifts: string;
+    showrooms: string;
+    stories: string;
+    allStories: string;
+    readStory: string;
+    railPrev: string;
+    railNext: string;
+    valuesHeading: string;
+    magazineA: { heading: string; text: string };
+    magazineB: { heading: string; text: string };
+    magazineC: { heading: string; text: string };
+    materialWood: { heading: string; text: string };
+    materialBrassMetal: { heading: string; text: string };
+    materialShellPearl: { heading: string; text: string };
+    materialBambooRope: { heading: string; text: string };
+  };
   /** Home-page FAQ teaser (homeFaq module). */
   homeFaq: {
     eyebrow: string;
