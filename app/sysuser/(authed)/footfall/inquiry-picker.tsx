@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { TextInput } from "@/components/ui/field";
 
 export interface InquiryOption {
@@ -30,6 +30,7 @@ export function InquiryPicker({
 }) {
   const [open, setOpen] = useState(false);
   const [hl, setHl] = useState(0);
+  const listId = useId();
   const text = value.trim();
   const q = text.toLowerCase();
 
@@ -53,7 +54,10 @@ export function InquiryPicker({
       <TextInput
         role="combobox"
         aria-expanded={open && rows.length > 0}
+        aria-controls={listId}
+        aria-activedescendant={open && rows[hl] ? `${listId}-${hl}` : undefined}
         aria-label="Asked about"
+        maxLength={200}
         autoComplete="off"
         value={value}
         placeholder={placeholder}
@@ -81,11 +85,12 @@ export function InquiryPicker({
         }}
       />
       {open && rows.length > 0 && (
-        <ul role="listbox" aria-label="Suggestions" className="mt-1 max-h-60 overflow-y-auto border border-line bg-bone">
+        <ul id={listId} role="listbox" aria-label="Suggestions" className="mt-1 max-h-60 overflow-y-auto border border-line bg-bone">
           {rows.map((r, i) => (
             <li key={r.kind === "variation" ? r.id : "free"} role="presentation">
               {/* onMouseDown keeps focus in the box, so the pick is not lost to a blur. */}
               <button
+                id={`${listId}-${i}`}
                 type="button"
                 role="option"
                 aria-selected={i === hl}

@@ -123,7 +123,10 @@ function FootfallScreen() {
   const [showrooms, setShowrooms] = useState<Showroom[]>([]);
   const [showroomsLoaded, setShowroomsLoaded] = useState(false);
   const [variations, setVariations] = useState<{ id: string; label: string }[]>([]);
+  const [variationsFailed, setVariationsFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  // A viewer is read-only: the server would answer 403, so recording is not offered.
+  const canRecord = me?.user?.role !== "viewer";
 
   const fetchId = useRef(0);
   const load = useCallback(async () => {
@@ -169,11 +172,15 @@ function FootfallScreen() {
       .then((j) => setShowrooms((j?.showrooms ?? []).filter((s: Showroom) => s.active !== false)))
       .catch(() => setShowrooms([]))
       .finally(() => setShowroomsLoaded(true));
+  }, []);
+
+  const loadVariations = useCallback(() => {
+    setVariationsFailed(false);
     fetch("/api/sysuser/products")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) =>
         setVariations(
-          (j?.products ?? []).flatMap(
+          (j.products ?? []).flatMap(
             (p: { name: string; variations: { id: string; sku: string; label: string | null }[] }) =>
               p.variations.map((v) => ({
                 id: v.id,
@@ -182,8 +189,11 @@ function FootfallScreen() {
           ),
         ),
       )
-      .catch(() => setVariations([]));
+      .catch(() => setVariationsFailed(true));
   }, []);
+  useEffect(() => {
+    loadVariations();
+  }, [loadVariations]);
 
   // ?new=1 opens the drawer once, then leaves the URL so Back does not reopen it.
   const wantNew = params.get("new") === "1";
@@ -193,17 +203,18 @@ function FootfallScreen() {
     next.delete("new");
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    setOpen(true);
-  }, [wantNew, me, showroomsLoaded, params, pathname, router]);
+    setOpen(canRecord);
+  }, [wantNew, me, showroomsLoaded, canRecord, params, pathname, router]);
 
   const filtered = state.period !== "all" || !!state.showroomKey || !!state.source;
   const clearFilters = () => set({ period: "all", showroomKey: "", source: "" });
 
-  const recordButton = (variant: "primary" | "secondary") => (
-    <Button variant={variant} icon={<Plus size={14} />} onClick={() => setOpen(true)}>
-      Record walk-ins
-    </Button>
-  );
+  const recordButton = (variant: "primary" | "secondary") =>
+    canRecord ? (
+      <Button variant={variant} icon={<Plus size={14} />} onClick={() => setOpen(true)}>
+        Record walk-ins
+      </Button>
+    ) : undefined;
 
   const columns: Column<FootfallRow>[] = [
     {
@@ -211,7 +222,7 @@ function FootfallScreen() {
       header: "Date",
       mobile: "title",
       render: (r) => (
-        <div>
+        <div className="whitespace-nowrap">
           <div>{r.dateBs}</div>
           <div className="text-xs font-normal text-ink-soft">{new Date(r.dateAd).toLocaleDateString()}</div>
         </div>
@@ -282,13 +293,13 @@ function FootfallScreen() {
     <div className="space-y-6">
       <PageHeader title="Walk-ins" actions={recordButton("primary")} />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {statCards.map((s) => (
           <Card key={s.label}>
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               <div className="text-[10px] uppercase tracking-wider text-ink-soft">{s.label}</div>
-              <div className="font-display text-2xl tabular-nums">{loading || error ? "—" : s.value}</div>
-              {s.hint && <div className="text-[11px] text-ink-soft">{s.hint}</div>}
+              <div className="font-display text-xl tabular-nums sm:text-2xl">{loading || error ? "—" : s.value}</div>
+              {s.hint && <div className="hidden text-[11px] text-ink-soft sm:block">{s.hint}</div>}
             </div>
           </Card>
         ))}
@@ -369,6 +380,8 @@ function FootfallScreen() {
         <RecordDrawer
           showrooms={showrooms}
           variations={variations}
+          variationsFailed={variationsFailed}
+          onRetryVariations={loadVariations}
           defaultShowroom={me?.staff?.defaultShowroomKey || state.showroomKey}
           onClose={() => setOpen(false)}
           onSaved={(msg) => {
@@ -389,19 +402,27 @@ function FootfallScreen() {
 function RecordDrawer({
   showrooms,
   variations,
+  variationsFailed,
+  onRetryVariations,
   defaultShowroom,
   onClose,
   onSaved,
 }: {
   showrooms: Showroom[];
   variations: { id: string; label: string }[];
+  variationsFailed: boolean;
+  onRetryVariations: () => void;
   defaultShowroom: string;
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
-  const [showroomKey, setShowroomKey] = useState(
-    () => showrooms.find((s) => s.key === defaultShowroom)?.key ?? (showrooms.length === 1 ? showrooms[0].key : ""),
-  );
+  // What the person picked, or null. The shown outlet is derived, so a staff default
+  // or outlet list that arrives after the drawer opened still preselects.
+  const [outletChoice, setOutletChoice] = useState<string | null>(null);
+  const showroomKey =
+    outletChoice !== null && showrooms.some((s) => s.key === outletChoice)
+      ? outletChoice
+      : (showrooms.find((s) => s.key === defaultShowroom)?.key ?? (showrooms.length === 1 ? showrooms[0].key : ""));
   const [source, setSource] = useState("walk_in");
   const [visitors, setVisitors] = useState<number | null>(1);
   const [individuals, setIndividuals] = useState<number | null>(null);
@@ -491,7 +512,8 @@ function RecordDrawer({
         </>
       }
     >
-      <div className="space-y-4">
+      {/* Focus lands here, not in Visitors: a number field would raise the phone keypad over Save. */}
+      <div data-autofocus tabIndex={-1} className="space-y-4 outline-none">
         {error && <Banner tone="error" title="Could not save the walk-ins">{error}</Banner>}
         <Field label="Outlet" required error={fieldErrors.outlet}>
           <PoolPicker
@@ -499,7 +521,7 @@ function RecordDrawer({
             value={showroomKey}
             pools={showrooms}
             onChange={(k) => {
-              setShowroomKey(k);
+              setOutletChoice(k);
               setFieldErrors((e) => ({ ...e, outlet: undefined }));
             }}
           />
@@ -566,6 +588,19 @@ function RecordDrawer({
               { value: "sold", label: "Sold" },
             ]}
           />
+          {variationsFailed && (
+            <Banner
+              tone="error"
+              title="Could not load the product list"
+              action={
+                <Button size="sm" variant="secondary" onClick={onRetryVariations}>
+                  Try again
+                </Button>
+              }
+            >
+              Anything you type is saved as free text until it loads.
+            </Banner>
+          )}
           <InquiryPicker options={variations} value={draft} onValueChange={setDraft} onPick={addPick} />
         </div>
       </div>
