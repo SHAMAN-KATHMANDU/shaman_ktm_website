@@ -10,9 +10,11 @@ import { SessionCard } from "./session-card";
 import { ShowroomCard } from "./showroom-card";
 import { StoryCard } from "./story-card";
 import { CampaignStrip } from "./campaign-strip";
+import { MemberCircle } from "./member-circle";
 import { getHomeData } from "@/lib/api/server/home";
 import { getCampaignRail, getClearanceSection } from "@/lib/api/server/homepage";
 import { getSiteModules } from "@/lib/site-modules";
+import { getHomeCopy } from "@/lib/site-content";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { localizeHref, localizeDigits, type Locale } from "@/lib/i18n/locale";
 import { blockText } from "@/lib/home-v2";
@@ -22,14 +24,15 @@ interface Props {
   locale: Locale;
 }
 
-// Section order is spec 3.5. The old sections (hero, tagline, brand strip,
-// categories, offers, element cards, trust band, who we are, FAQ, Member Circle)
-// are no longer drawn; their components stay in this folder. Existing module
+// Section order is spec 3.5, then Member Circle (13, behind its own flag). The
+// old sections (hero, tagline, brand strip, categories, offers, element cards,
+// trust band, who we are, FAQ) are no longer drawn; their components stay here. Existing module
 // flags still switch the sections they match:
 //   wall: homeHero · signature: homeFeaturedProducts · collections strip:
 //   homeCategories · new arrivals: homeNewReleases · sessions: homeServicesPreview
 //   · showrooms: homeWhoWeAre · stories: homeFeaturedStory · campaign and
-//   clearance rails: homeCampaignRail / homeClearance (plus their config).
+//   clearance rails: homeCampaignRail / homeClearance (plus their config)
+//   · Member Circle: homeMemberCircle.
 // Magazine blocks, material stories and the gifts rail have no flag.
 export async function HomePage({ locale }: Props) {
   const t = getDictionary(locale).homeSections;
@@ -41,6 +44,9 @@ export async function HomePage({ locale }: Props) {
     getCampaignRail(locale),
     getClearanceSection(locale),
   ]);
+  // Member Circle keeps its module flag (off unless the owner turns it on); when on,
+  // its join form is the site's only member sign-up, so it closes the page.
+  const homeCopy = modules.homeMemberCircle ? await getHomeCopy() : null;
   const showPrice = modules.showPrices;
   const rail = { prevLabel: t.railPrev, nextLabel: t.railNext };
   const cardRail = "w-[42vw] max-w-[200px] md:w-[180px] md:max-w-none";
@@ -287,6 +293,9 @@ export async function HomePage({ locale }: Props) {
           </ul>
         </section>
       )}
+
+      {/* 13. Member Circle (module flag homeMemberCircle) */}
+      {modules.homeMemberCircle && homeCopy && <MemberCircle homeCopy={homeCopy} locale={locale} />}
     </>
   );
 }
