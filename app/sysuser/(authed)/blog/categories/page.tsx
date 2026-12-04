@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Plus, Search, Tag, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Plus, Tag } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Field, Textarea } from "@/components/ui/field";
+import { Banner } from "@/components/ui/banner";
+import { Field } from "@/components/ui/field";
 import { Drawer } from "@/components/ui/drawer";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { ListToolbar } from "@/components/ui/list-toolbar";
+import { SearchInput } from "@/components/ui/search-input";
+import { Pagination } from "@/components/ui/pagination";
 import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { SlugInput } from "@/components/ui/slug-input";
-import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
+import { apiErrorMessage } from "@/lib/sysuser/api-error";
+import { BlogTabs } from "../blog-tabs";
 
 interface Row {
   slug: string;
@@ -27,258 +33,258 @@ const empty: Row = { slug: "", name: "", nameNe: null, description: "", descript
 
 export default function BlogCategoriesPage() {
   const toast = useToast();
+  const { state, set } = useListState({ q: "", page: "1", size: "25" });
   const [rows, setRows] = useState<Row[]>([]);
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 200);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [drawer, setDrawer] = useState<{
-    open: boolean;
-    editingSlug: string | null;
-    state: Row;
-  }>({ open: false, editingSlug: null, state: empty });
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  // editing: the category's saved slug (null = a new one); form: the drawer's fields.
+  const [drawer, setDrawer] = useState<{ open: boolean; editing: Row | null; form: Row }>({
+    open: false,
+    editing: null,
+    form: empty,
+  });
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const reload = async () => {
-    const j = await fetch("/api/sysuser/blog/categories").then((r) => r.json());
-    setRows(j.categories ?? []);
-  };
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial CMS data load
-    void reload();
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const res = await fetch("/api/sysuser/blog/categories");
+      if (!res.ok) throw new Error("categories");
+      setRows(((await res.json()) as { categories?: Row[] }).categories ?? []);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
+  useScrollRestore(!loading && !failed);
+
+  const pageSize = Number(state.size) || 25;
   const filtered = useMemo(() => {
-    if (!debouncedSearch.trim()) return rows;
-    const q = debouncedSearch.toLowerCase();
+    const q = state.q.trim().toLowerCase();
+    if (!q) return rows;
     return rows.filter(
       (r) =>
         r.name.toLowerCase().includes(q) ||
         r.slug.toLowerCase().includes(q) ||
         (r.description?.toLowerCase().includes(q) ?? false),
     );
-  }, [rows, debouncedSearch]);
-
+  }, [rows, state.q]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const effectivePage = Math.min(page, totalPages);
+  const page = Math.min(Math.max(1, Number(state.page) || 1), totalPages);
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
-  const paged = useMemo(
-    () =>
-      filtered.slice(
-        (effectivePage - 1) * pageSize,
-        effectivePage * pageSize,
-      ),
-    [filtered, effectivePage, pageSize],
-  );
-
-  const openNew = () =>
-    setDrawer({ open: true, editingSlug: null, state: { ...empty } });
-
-  const openEdit = (r: Row) =>
+  const openNew = () => {
+    setFormError(null);
+    setDrawer({ open: true, editing: null, form: { ...empty } });
+  };
+  const openEdit = (r: Row) => {
+    setFormError(null);
     setDrawer({
       open: true,
-      editingSlug: r.slug,
-      state: { ...r, description: r.description ?? "", descriptionNe: r.descriptionNe ?? null },
+      editing: r,
+      form: { ...r, description: r.description ?? "", descriptionNe: r.descriptionNe ?? null },
     });
+  };
+  const close = () => setDrawer((s) => ({ ...s, open: false }));
+  const patch = (p: Partial<Row>) => setDrawer((s) => ({ ...s, form: { ...s.form, ...p } }));
 
   const save = async () => {
-    const body = {
-      slug: drawer.state.slug,
-      name: drawer.state.name,
-      nameNe: drawer.state.nameNe ?? null,
-      description: drawer.state.description || null,
-      descriptionNe: drawer.state.descriptionNe ?? null,
-    };
-    const url = drawer.editingSlug
-      ? `/api/sysuser/blog/categories/${drawer.editingSlug}`
-      : "/api/sysuser/blog/categories";
-    const method = drawer.editingSlug ? "PUT" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    const f = drawer.form;
+    if (!f.name.trim()) return setFormError("Name is required.");
+    if (!f.slug) return setFormError("Address is required.");
+    setSaving(true);
+    setFormError(null);
+    const res = await fetch(
+      drawer.editing ? `/api/sysuser/blog/categories/${drawer.editing.slug}` : "/api/sysuser/blog/categories",
+      {
+        method: drawer.editing ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: f.slug,
+          name: f.name,
+          nameNe: f.nameNe ?? null,
+          description: f.description || null,
+          descriptionNe: f.descriptionNe ?? null,
+        }),
+      },
+    );
+    setSaving(false);
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Save failed", j?.message ?? undefined);
+      setFormError(await apiErrorMessage(res, "Save failed. Try again."));
       return;
     }
-    toast.success("Saved");
-    setDrawer({ open: false, editingSlug: null, state: empty });
-    reload();
+    toast.success(drawer.editing ? "Category saved" : "Category added", f.name);
+    close();
+    void load();
   };
 
   const remove = async (r: Row) => {
     const ok = await confirm({
-      title: `Delete "${r.name}"?`,
-      description:
-        "Posts assigned to this category will keep working — their categorySlug becomes null.",
+      title: `Delete category "${r.name}"?`,
+      description: "Posts in this category stay, and become uncategorised.",
       variant: "danger",
+      confirmLabel: "Delete category",
     });
     if (!ok) return;
-    await fetch(`/api/sysuser/blog/categories/${r.slug}`, { method: "DELETE" });
-    toast.success("Deleted");
-    reload();
+    const res = await fetch(`/api/sysuser/blog/categories/${r.slug}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast.error("Could not delete the category", await apiErrorMessage(res, "Try again."));
+      return;
+    }
+    toast.success("Category deleted", r.name);
+    close();
+    void load();
   };
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        crumbs={[
-          { label: "Content" },
-          { label: "Blog", href: "/sysuser/blog" },
-          { label: "Categories" },
-        ]}
-        title="Blog categories"
-        description="Group blog posts by topic. Used in /stories filters and breadcrumbs."
-        actions={
-          <Button icon={<Plus size={12} />} onClick={openNew}>
-            New category
-          </Button>
-        }
-      />
+  const newButton = (
+    <Button onClick={openNew} icon={<Plus size={12} />}>
+      New category
+    </Button>
+  );
 
-      {rows.length === 0 ? (
-        <EmptyState
-          icon={<Tag size={20} />}
-          title="No categories yet"
-          description="Create one to start grouping blog posts."
-          action={
-            <Button onClick={openNew} icon={<Plus size={12} />}>
-              New category
-            </Button>
-          }
-        />
+  const columns: Column<Row>[] = [
+    {
+      key: "name",
+      header: "Category",
+      mobile: "title",
+      render: (r) => (
+        <>
+          <div className="font-display text-base text-metal-text">{r.name}</div>
+          <div className="font-mono text-[10px] text-ink-soft">{r.slug}</div>
+        </>
+      ),
+    },
+    {
+      key: "description",
+      header: "Description",
+      render: (r) => <span className="line-clamp-2 text-xs text-ink-soft">{r.description || "—"}</span>,
+    },
+  ];
+
+  const editing = drawer.editing;
+  const f = drawer.form;
+
+  return (
+    <div>
+      <PageHeader title="Blog" actions={newButton} />
+      <BlogTabs />
+
+      {failed ? (
+        <ErrorState title="Could not load categories" onRetry={load} />
       ) : (
-        <Card>
-          <div className="mb-3 flex items-center gap-2 border border-line bg-bone px-3 py-1.5">
-            <Search size={14} className="text-ink-soft" />
-            <input
-              placeholder="Search by name, slug, or description…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-transparent text-sm focus:outline-none"
-            />
-          </div>
-          <div className="space-y-2">
-            {paged.map((r) => (
-              <div
-                key={r.slug}
-                className="flex flex-wrap items-center gap-3 border border-line bg-bone p-3"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="font-display text-base">{r.name}</div>
-                  <div className="font-mono text-xs text-ink-soft">{r.slug}</div>
-                  {r.description && (
-                    <div className="mt-1 text-xs text-ink-soft">
-                      {r.description}
-                    </div>
-                  )}
-                </div>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => openEdit(r)}
-                >
-                  Edit
-                </Button>
-                <Button
-                  size="sm"
-                  variant="danger"
-                  icon={<Trash2 size={12} />}
-                  onClick={() => remove(r)}
-                >
-                  Delete
-                </Button>
-              </div>
-            ))}
-          </div>
-          {filtered.length > 0 && (
-            <Pagination
-              page={effectivePage}
-              pageSize={pageSize}
-              total={filtered.length}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
+        <>
+          {rows.length > 0 && (
+            <ListToolbar
+              search={
+                <SearchInput
+                  value={state.q}
+                  onChange={(q) => set({ q })}
+                  placeholder="Search by name, address or description…"
+                  aria-label="Search categories"
+                />
+              }
+              count={!loading ? `${filtered.length} categor${filtered.length === 1 ? "y" : "ies"}` : undefined}
+              onClear={state.q ? () => set({ q: "" }) : null}
             />
           )}
-        </Card>
+          <DataTable
+            label="Blog categories"
+            columns={columns}
+            rows={paged}
+            rowKey={(r) => r.slug}
+            onRowClick={openEdit}
+            loading={loading}
+            empty={
+              state.q ? (
+                <EmptyState
+                  icon={<Tag size={20} />}
+                  title="No categories match"
+                  description="Nothing fits this search."
+                  action={
+                    <Button variant="secondary" onClick={() => set({ q: "" })}>
+                      Clear filters
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={<Tag size={20} />}
+                  title="No categories yet"
+                  description="Categories group blog posts by topic on the Stories page."
+                  action={newButton}
+                />
+              )
+            }
+          />
+          {!loading && filtered.length > 0 && (
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              total={filtered.length}
+              onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              onPageSizeChange={(s) => set({ size: String(s) })}
+            />
+          )}
+        </>
       )}
 
       <Drawer
         open={drawer.open}
-        onOpenChange={(v) => setDrawer((s) => ({ ...s, open: v }))}
-        title={drawer.editingSlug ? "Edit category" : "New category"}
+        onOpenChange={(v) => (v ? undefined : close())}
+        title={editing ? "Edit category" : "New category"}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() =>
-                setDrawer({ open: false, editingSlug: null, state: empty })
-              }
-            >
+          <>
+            {editing && (
+              <Button variant="danger" className="mr-auto" onClick={() => remove(editing)}>
+                Delete category
+              </Button>
+            )}
+            <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
-            <Button onClick={save}>Save</Button>
-          </div>
+            <Button onClick={save} loading={saving}>
+              Save
+            </Button>
+          </>
         }
       >
         <div className="space-y-4">
+          {formError && (
+            <Banner tone="error" title="Could not save">
+              {formError}
+            </Banner>
+          )}
           <BilingualField
             label="Name"
             required
-            enValue={drawer.state.name}
-            neValue={drawer.state.nameNe}
-            onEnChange={(v) =>
-              setDrawer((s) => ({
-                ...s,
-                state: { ...s.state, name: v },
-              }))
-            }
-            onNeChange={(v) =>
-              setDrawer((s) => ({
-                ...s,
-                state: { ...s.state, nameNe: v },
-              }))
-            }
+            enValue={f.name}
+            neValue={f.nameNe}
+            onEnChange={(v) => patch({ name: v })}
+            onNeChange={(v) => patch({ nameNe: v })}
           />
-          <Field label="Slug" required hint="Used in URLs and filters.">
-            <SlugInput
-              value={drawer.state.slug}
-              source={drawer.state.name}
-              onChange={(v) =>
-                setDrawer((s) => ({ ...s, state: { ...s.state, slug: v } }))
-              }
-            />
+          <Field
+            label="Address"
+            required
+            hint={editing ? "Changing it breaks links people already have." : "Used in the web address and filters."}
+          >
+            {/* An existing category keeps its address when renamed: the link source stays its saved name. */}
+            <SlugInput value={f.slug} source={editing ? editing.name : f.name} onChange={(v) => patch({ slug: v })} />
           </Field>
-          <div className="space-y-3">
-            <Field label="Description (optional)">
-              <Textarea
-                rows={3}
-                value={drawer.state.description ?? ""}
-                onChange={(e) =>
-                  setDrawer((s) => ({
-                    ...s,
-                    state: { ...s.state, description: e.target.value },
-                  }))
-                }
-              />
-            </Field>
-            <Field label="नेपाली (Nepali)">
-              <Textarea
-                rows={3}
-                value={drawer.state.descriptionNe ?? ""}
-                onChange={(e) =>
-                  setDrawer((s) => ({
-                    ...s,
-                    state: { ...s.state, descriptionNe: e.target.value || null },
-                  }))
-                }
-                placeholder="Description in Nepali (optional)"
-                className="w-full border border-line bg-bone px-3 py-2 text-sm text-ink outline-none transition focus:border-metal disabled:opacity-50"
-              />
-            </Field>
-          </div>
+          <BilingualField
+            label="Description"
+            multiline
+            enValue={f.description ?? ""}
+            neValue={f.descriptionNe}
+            onEnChange={(v) => patch({ description: v })}
+            onNeChange={(v) => patch({ descriptionNe: v })}
+          />
         </div>
       </Drawer>
     </div>
