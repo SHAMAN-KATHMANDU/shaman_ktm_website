@@ -129,7 +129,7 @@ export function Select({
         aria-label={ariaLabel}
         onClick={() => (open ? close(false) : openList())}
         className={`flex h-9 w-full items-center justify-between gap-2 border px-3 text-left text-sm text-ink transition pointer-coarse:h-11 ${
-          open ? "border-metal" : "border-line hover:border-metal/40"
+          open ? "border-metal" : "border-line-strong hover:border-ink-soft"
         } bg-bone ${disabled ? "opacity-50" : ""}`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
@@ -142,7 +142,7 @@ export function Select({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full min-w-[12rem] overflow-hidden border border-line bg-bone shadow-card">
+        <div className="absolute z-50 mt-1 w-full min-w-[12rem] overflow-hidden border border-line bg-bone shadow-lift">
           {isSearchable && (
             <div className="flex items-center gap-2 border-b border-line px-2 py-1.5">
               <Search size={12} className="text-ink-soft" aria-hidden />

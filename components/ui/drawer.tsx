@@ -51,13 +51,13 @@ export function Drawer({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`sk-drawer-panel absolute inset-x-0 bottom-0 flex max-h-[92dvh] w-full flex-col border-t border-line bg-bone shadow-card outline-none sm:inset-x-auto sm:right-0 sm:top-0 sm:h-full sm:max-h-none ${w} sm:border-l sm:border-t-0`}
+        className={`sk-drawer-panel absolute inset-x-0 bottom-0 flex max-h-[92dvh] w-full flex-col border-t border-line bg-bone shadow-lift outline-none sm:inset-x-auto sm:right-0 sm:top-0 sm:h-full sm:max-h-none ${w} sm:border-l sm:border-t-0`}
       >
         {(title || description) && (
           <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div className="min-w-0">
               {title && (
-                <h2 id={titleId} className="font-display text-xl text-ink">
+                <h2 id={titleId} className="font-display text-lg text-ink">
                   {title}
                 </h2>
               )}

@@ -62,7 +62,7 @@ export function Tab({
       role="tab"
       aria-selected={active}
       onClick={() => ctx.setValue(value)}
-      className={`relative -mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition pointer-coarse:min-h-11 ${
+      className={`relative -mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2 text-sm font-medium transition pointer-coarse:min-h-11 ${
         active
           ? "text-ink"
           : "text-ink-soft hover:text-ink"
@@ -71,7 +71,7 @@ export function Tab({
       {children}
       {badge}
       {active && (
-        <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-metal" />
+        <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-ink" />
       )}
     </button>
   );
@@ -120,12 +120,12 @@ export function TabLinks({
             key={t.href}
             href={t.href}
             aria-current={on ? "page" : undefined}
-            className={`relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition pointer-coarse:min-h-11 ${
+            className={`relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap px-3 py-2 text-sm font-medium transition pointer-coarse:min-h-11 ${
               on ? "text-ink" : "text-ink-soft hover:text-ink"
             }`}
           >
             {t.label}
-            {on && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-metal" />}
+            {on && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-ink" />}
           </Link>
         );
       })}

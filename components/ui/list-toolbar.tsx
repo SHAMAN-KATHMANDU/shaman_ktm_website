@@ -56,7 +56,7 @@ export function FilterField({
 }) {
   return (
     <div className={wide ? "min-w-[14rem]" : "min-w-[10rem]"} role="group" aria-label={label}>
-      <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+      <div className="mb-1 text-[13px] font-medium text-ink-soft">
         {label}
       </div>
       {children}

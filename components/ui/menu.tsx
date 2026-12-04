@@ -107,7 +107,7 @@ export function Menu({
           id={menuId}
           role="menu"
           aria-labelledby={triggerId}
-          className={`absolute z-50 mt-1 min-w-[12rem] border border-line bg-bone py-1 shadow-card ${
+          className={`absolute z-50 mt-1 min-w-[12rem] border border-line bg-bone py-1 shadow-lift ${
             align === "end" ? "right-0" : "left-0"
           }`}
         >

@@ -14,7 +14,7 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 
 - The second brief (restructure, rulebook, flows) replaces the first message's "stop and show me before changing anything": it says to work through all phases and stop only before irreversible changes.
 - The first message asked for department tabs on top with a side nav under them; the rulebook in the second brief says top-level sections live in the sidebar, never in tabs. The rulebook wins; the departments became the seven sidebar sections.
-- "Notion-like" from the first message is read as structure (quiet chrome, one column of content, few controls on screen), not looks; colours, type and square corners stay Stone Temple Trinity, as the second brief requires.
+- "Notion-like" from the first message was first read as structure only, because the second brief said "do not restyle". The owner then asked explicitly for "proper Notion themed" admin (2026-12-04), which overrides that for the admin only: see "Admin theme" below. The storefront keeps its own look.
 - The repo has no written design-system document, only tokens (`app/globals.css`) and components (`components/ui`). `docs/ui/README.md` is added as that index and links the rulebook.
 
 ## Components
@@ -48,3 +48,12 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 ## Backend (additive only)
 
 - `GET /api/sysuser/auth/me` also returns `staff` (the linked staff record: id, name, defaultShowroomKey, active) so forms can prefill outlet and "sold by"; existing fields unchanged.
+
+## Admin theme (owner request, 2026-12-04)
+
+- The admin gets a Notion-like theme: white page, light grey sidebar, `#37352F` text, system sans-serif type with semibold titles, sentence-case labels, grey hover and selection, blue (`#1867B7`) for the one primary action, links and focus, soft tag colours for status.
+- Implemented as one token block in `app/globals.css` scoped with `:root:has([data-admin-theme])` (the attribute sits on the `/sysuser` layout), so every page, dialog, drawer, menu and toast in the admin follows it and the storefront is untouched. Pages keep the same semantic classes (`bg-bone`, `text-ink`, `bg-metal-ink` …); only their values change.
+- Shared components were restyled once (field labels, table headers, page title, cards, tabs, segmented control, empty state, badges, sticky save bar, sidebar, bottom bar, menu sheet).
+- Contrast is AA: ink on white 12.3, secondary text 5.3, white on the primary blue 5.7, input outlines 3.4 (a new `line-strong` token, darker than Notion's own faint borders, so inputs stay visible).
+- Corners stay square. Notion rounds corners slightly, but square corners are a test-enforced owner rule for the whole repo (`AGENTS.md` rule 6); changing it is one token and one test, so it is left for the owner to decide.
+- Fonts: the system UI stack (as Notion uses), with Mukta behind it for Devanagari; nothing new is downloaded for the admin.

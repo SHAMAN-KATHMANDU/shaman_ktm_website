@@ -55,7 +55,7 @@ export function SearchInput({
         }}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-9 w-full border border-line bg-bone pl-9 pr-9 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal-tint pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden"
+        className="h-9 w-full border border-line-strong bg-bone pl-9 pr-9 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden"
       />
       {draft && (
         <button

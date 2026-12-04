@@ -164,7 +164,7 @@ export function DataTable<T>({
       {/* Tablet and desktop: table */}
       <div className="hidden overflow-x-auto border border-line bg-bone sm:block">
         <table className="w-full text-sm" aria-label={label}>
-          <thead className="border-b border-line bg-surface text-left text-[10px] uppercase tracking-wider text-ink-soft">
+          <thead className="border-b border-line bg-bone text-left text-xs font-medium text-ink-soft">
             <tr>
               {selectable && (
                 <th className="w-10 p-3">
@@ -183,7 +183,7 @@ export function DataTable<T>({
                   <th
                     key={c.key}
                     scope="col"
-                    className="p-3 font-medium"
+                    className="px-3 py-2 font-medium"
                     style={{ width: c.width, textAlign: c.align ?? "left" }}
                     aria-sort={active ? (sort!.dir === "asc" ? "ascending" : "descending") : undefined}
                   >
@@ -196,7 +196,7 @@ export function DataTable<T>({
                             dir: active && sort!.dir === "asc" ? "desc" : "asc",
                           })
                         }
-                        className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink"
+                        className="inline-flex items-center gap-1 hover:text-ink"
                       >
                         {c.header}
                         {active &&

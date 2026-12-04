@@ -41,17 +41,17 @@ export function StickySaveBar({
     <div
       role="region"
       aria-label="Unsaved changes"
-      className="sticky bottom-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-metal-deep/95 px-3 py-2.5 text-bone shadow-card backdrop-blur sm:px-4 sm:py-3"
+      className="sticky bottom-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bone/95 px-3 py-2.5 text-ink shadow-lift backdrop-blur sm:px-4 sm:py-3"
       style={{
         animation: "sk-slide-up 200ms ease-out both",
         paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))",
       }}
     >
       <div className="flex min-w-0 items-center gap-2 text-sm">
-        <span className="h-2 w-2 shrink-0 bg-bone" />
-        <span className="font-semibold">Unsaved changes</span>
+        <span className="h-2 w-2 shrink-0 bg-metal" aria-hidden />
+        <span className="font-medium">Unsaved changes</span>
         {lastSavedAt && (
-          <span className="hidden text-xs text-bone/70 sm:inline">
+          <span className="hidden text-xs text-ink-soft sm:inline">
             · Last saved {timeAgo(lastSavedAt)}
           </span>
         )}
@@ -62,7 +62,7 @@ export function StickySaveBar({
             variant="secondary"
             size="sm"
             onClick={onDiscard}
-            className="border-bone/50 bg-transparent text-bone hover:border-bone hover:bg-transparent"
+            
           >
             Discard
           </Button>

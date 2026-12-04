@@ -18,8 +18,8 @@ export function MoneyInput({
   "aria-label"?: string;
 }) {
   return (
-    <div className="flex h-9 w-full overflow-hidden border border-line bg-bone focus-within:border-metal pointer-coarse:h-11">
-      <span className="flex items-center border-r border-line bg-surface px-3 text-xs font-medium uppercase tracking-wider text-ink-soft">
+    <div className="flex h-9 w-full overflow-hidden border border-line-strong bg-bone focus-within:border-metal pointer-coarse:h-11">
+      <span className="flex items-center border-r border-line bg-surface px-3 text-xs font-medium text-ink-soft">
         {currency}
       </span>
       <input

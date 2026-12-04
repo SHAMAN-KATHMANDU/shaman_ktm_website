@@ -198,9 +198,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
             <Link
               href="/sysuser"
-              className="font-display text-lg font-bold uppercase tracking-[0.12em] text-ink"
+              className="flex items-center gap-2 text-sm font-semibold text-ink"
             >
-              Shaman CMS
+              <span aria-hidden className="flex h-6 w-6 items-center justify-center bg-ink text-[11px] font-bold text-bone">
+                S
+              </span>
+              Shaman Kathmandu
             </Link>
           </div>
           <div className="flex items-center gap-2 text-sm">
@@ -229,7 +232,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 className="hidden h-9 items-center gap-2 px-1 transition hover:text-metal-text lg:inline-flex"
                 title="My account"
               >
-                <span className="flex h-7 w-7 items-center justify-center bg-metal-deep text-[10px] font-bold uppercase text-bone">
+                <span className="flex h-7 w-7 items-center justify-center bg-cream text-[11px] font-semibold uppercase text-ink-soft">
                   {me.email[0]}
                 </span>
                 <span className="hidden text-xs text-ink-soft xl:inline">{me.email}</span>
@@ -250,7 +253,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex">
         <nav
           aria-label="Admin sections"
-          className={`admin-scrollbar sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto bg-ink lg:block ${
+          className={`admin-scrollbar sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-line bg-surface lg:block ${
             collapsed ? "w-14" : "w-56"
           }`}
         >
@@ -275,7 +278,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Phone and tablet: bottom bar in thumb reach. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-bone lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-bone/95 backdrop-blur lg:hidden"
         style={{
           gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))`,
           paddingBottom: "env(safe-area-inset-bottom)",
@@ -289,10 +292,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               href={s.items[0].href}
               aria-current={on ? "page" : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition ${
-                on ? "font-semibold text-metal-ink" : "text-ink-soft"
+                on ? "font-medium text-ink" : "text-ink-soft"
               }`}
             >
-              <span className={`flex h-6 w-10 items-center justify-center ${on ? "bg-metal-tint" : ""}`}>
+              <span className={`flex h-6 w-10 items-center justify-center ${on ? "bg-cream" : ""}`}>
                 <Icon name={s.icon} size={18} />
               </span>
               {s.label}
@@ -305,7 +308,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           aria-haspopup="dialog"
           aria-expanded={menuOpen}
           className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-            active && !active.section.bottomBar ? "font-semibold text-metal-ink" : "text-ink-soft"
+            active && !active.section.bottomBar ? "font-medium text-ink" : "text-ink-soft"
           }`}
         >
           <span className="flex h-6 w-10 items-center justify-center">
@@ -348,22 +351,17 @@ function Sidebar({
               title={collapsed ? s.label : undefined}
               aria-label={collapsed ? s.label : undefined}
               aria-current={single && isActive ? "page" : undefined}
-              className={`relative flex min-h-9 items-center gap-2.5 px-2 text-sm transition ${
-                isActive
-                  ? "font-semibold text-bone"
-                  : "text-cream/65 hover:bg-cream/[0.07] hover:text-cream"
-              } ${isActive && (single || collapsed) ? "bg-cream/[0.07]" : ""}`}
+              className={`relative flex min-h-8 items-center gap-2.5 px-2 text-sm transition ${
+                isActive ? "font-medium text-ink" : "text-ink-soft hover:bg-cream hover:text-ink"
+              } ${isActive && (single || collapsed) ? "bg-cream" : ""}`}
             >
-              {isActive && (single || collapsed) && (
-                <span className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-0.5 bg-cream" />
-              )}
               <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                 <Icon name={s.icon} />
               </span>
               {!collapsed && <span>{s.label}</span>}
             </Link>
             {isActive && !single && !collapsed && (
-              <ul className="mb-2 mt-0.5 space-y-0.5 border-l border-cream/15 pl-2" style={{ marginLeft: "1.1rem" }}>
+              <ul className="mb-2 mt-0.5 space-y-0.5 pl-7">
                 {s.items.map((item) => {
                   const on = active?.item.href === item.href;
                   return (
@@ -371,15 +369,10 @@ function Sidebar({
                       <Link
                         href={item.href}
                         aria-current={on ? "page" : undefined}
-                        className={`relative flex min-h-8 items-center px-2 text-[13px] transition ${
-                          on
-                            ? "bg-cream/[0.07] font-semibold text-bone"
-                            : "text-cream/60 hover:bg-cream/[0.07] hover:text-cream"
+                        className={`relative flex min-h-7 items-center px-2 text-[13px] transition ${
+                          on ? "bg-cream font-medium text-ink" : "text-ink-soft hover:bg-cream hover:text-ink"
                         }`}
                       >
-                        {on && (
-                          <span className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-0.5 bg-cream" />
-                        )}
                         {item.label}
                       </Link>
                     </li>
@@ -418,11 +411,11 @@ function SectionStrip({
             href={item.href}
             aria-current={on ? "page" : undefined}
             className={`relative -mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 text-sm transition ${
-              on ? "font-semibold text-ink" : "text-ink-soft hover:text-ink"
+              on ? "font-medium text-ink" : "text-ink-soft hover:text-ink"
             }`}
           >
             {item.label}
-            {on && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-metal" />}
+            {on && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-ink" />}
           </Link>
         );
       })}
@@ -459,7 +452,7 @@ function MenuSheet({
         className="sk-drawer-panel absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col border-t border-line bg-bone outline-none sm:inset-x-auto sm:right-0 sm:top-0 sm:h-full sm:max-h-none sm:w-80 sm:border-l sm:border-t-0"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <span className="font-display text-lg text-ink">Menu</span>
+          <span className="text-base font-semibold text-ink">Menu</span>
           <button
             type="button"
             onClick={onClose}
@@ -473,7 +466,7 @@ function MenuSheet({
         <div className="flex-1 overflow-y-auto p-2">
           {sections.map((s) => (
             <div key={s.id} className="mb-3">
-              <div className="flex items-center gap-2 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+              <div className="flex items-center gap-2 px-2 py-1 text-xs font-medium text-ink-soft">
                 <Icon name={s.icon} size={12} />
                 {s.label}
               </div>
@@ -486,7 +479,7 @@ function MenuSheet({
                         href={item.href}
                         aria-current={on ? "page" : undefined}
                         className={`flex min-h-11 items-center gap-3 px-3 text-sm ${
-                          on ? "bg-metal-tint font-semibold text-metal-ink" : "text-ink hover:bg-cream"
+                          on ? "bg-cream font-medium text-ink" : "text-ink hover:bg-cream"
                         }`}
                       >
                         <Icon name={item.icon} />

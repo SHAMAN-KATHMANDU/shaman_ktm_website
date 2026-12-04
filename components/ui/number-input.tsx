@@ -34,7 +34,7 @@ export function NumberInput({
   };
 
   return (
-    <div className="inline-flex h-9 w-full items-center overflow-hidden border border-line bg-bone focus-within:border-metal pointer-coarse:h-11">
+    <div className="inline-flex h-9 w-full items-center overflow-hidden border border-line-strong bg-bone focus-within:border-metal pointer-coarse:h-11">
       <button
         type="button"
         disabled={disabled}

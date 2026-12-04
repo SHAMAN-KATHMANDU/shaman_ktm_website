@@ -23,10 +23,10 @@ export function Card({
       style={accent ? { borderLeft: `3px solid ${accent}` } : undefined}
     >
       {(title || actions) && (
-        <header className="flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-3">
           <div>
             {title && (
-              <h2 className="font-display text-lg text-ink">
+              <h2 className="font-display text-[15px] text-ink">
                 {title}
               </h2>
             )}

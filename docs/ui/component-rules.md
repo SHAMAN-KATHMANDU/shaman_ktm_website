@@ -1,6 +1,6 @@
 # Component rules: which component does which job
 
-The rulebook for every admin and operations screen under `/sysuser` (and, in a later pass, checkout and the public pages). It says **which component to use for which job**. How things look (colours, type, spacing, square corners) is the Stone Temple Trinity system in `app/globals.css` and `components/ui/*`; this file does not change it.
+The rulebook for every admin and operations screen under `/sysuser` (and, in a later pass, checkout and the public pages). It says **which component to use for which job**. How things look is set by the tokens in `app/globals.css`: the storefront uses Stone Temple Trinity, and the admin re-points the same tokens to a Notion-like theme (`:root:has([data-admin-theme])`, see `decisions.md`). This file decides component choice, not looks.
 
 Use it like a lookup table: find the job, use the component in "Use", never the one in "Never". If a job is not here, add a row in the same change that needs it, and a line to `docs/ui/decisions.md`.
 

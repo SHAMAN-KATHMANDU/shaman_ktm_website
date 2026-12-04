@@ -23,9 +23,9 @@ const VARIANT: Record<ButtonVariant, string> = {
   primary:
     "bg-metal-ink text-bone hover:brightness-95 active:scale-[0.98]",
   secondary:
-    "border border-line bg-bone text-ink hover:border-ink hover:bg-surface",
+    "border border-line-strong/60 bg-bone text-ink hover:bg-cream",
   ghost:
-    "text-ink hover:bg-surface",
+    "text-ink hover:bg-cream",
   danger:
     "border border-rakta text-rakta hover:bg-rakta hover:text-bone",
   outline:

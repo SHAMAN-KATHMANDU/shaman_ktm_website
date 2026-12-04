@@ -48,7 +48,7 @@ export function Field({
         <div className="flex items-baseline justify-between gap-2">
           <label
             htmlFor={child ? controlId : undefined}
-            className="text-[11px] font-bold uppercase tracking-wider text-ink-soft"
+            className="text-[13px] font-medium text-ink-soft"
           >
             {label}
             {required && <span className="ml-1 text-rakta">*</span>}
@@ -76,7 +76,7 @@ export function TextInput({
   return (
     <input
       {...rest}
-      className={`h-9 w-full border border-line bg-bone px-3 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal-tint disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:h-11 pointer-coarse:text-base ${className}`}
+      className={`h-9 w-full border border-line-strong bg-bone px-3 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:h-11 pointer-coarse:text-base ${className}`}
     />
   );
 }
@@ -89,7 +89,7 @@ export const Textarea = forwardRef<
     <textarea
       ref={ref}
       {...rest}
-      className={`w-full border border-line bg-bone px-3 py-2 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal-tint disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:text-base ${className}`}
+      className={`w-full border border-line-strong bg-bone px-3 py-2 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:text-base ${className}`}
     />
   );
 });

@@ -1,6 +1,6 @@
 # Admin UI: design system index
 
-The admin (`/sysuser`) and the storefront share one design system, **Stone Temple Trinity v3.0**.
+The admin (`/sysuser`) and the storefront share one set of token names in `app/globals.css`. The storefront uses **Stone Temple Trinity v3.0** values; the admin re-points them to a **Notion-like theme** (white, light sidebar, system sans, one blue accent) with `:root:has([data-admin-theme])`.
 
 | Part | Where | Rule |
 |---|---|---|
