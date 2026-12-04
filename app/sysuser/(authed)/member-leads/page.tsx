@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Download, UserPlus } from "lucide-react";
@@ -19,6 +19,8 @@ import { Tabs, TabList, Tab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useLoad } from "@/components/sysuser/use-load";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { confirm } from "@/components/ui/confirm";
 import { formatDate } from "@/lib/format";
 
 type Status = "new" | "contacted" | "activated" | "rejected";
@@ -115,12 +117,31 @@ function MemberLeadsList() {
   const [override, setOverride] = useState<Record<string, MemberLead>>({});
   const open = openId ? (override[openId] ?? all.find((l) => l.id === openId) ?? null) : null;
 
+  const cap = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
   useEffect(() => {
     setNoteDraft(open?.note ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId]);
+  const noteDirty = !!open && noteDraft !== (open.note ?? "");
+  useUnsavedGuard(noteDirty);
+  const closeDrawer = async () => {
+    if (noteDirty) {
+      const ok = await confirm({ title: "Discard this note?", description: "You typed a note and did not save it.", confirmLabel: "Discard", cancelLabel: "Keep editing", variant: "danger" });
+      if (!ok) return;
+    }
+    setOpenId(null);
+  };
+  // "Add to Leads" unmounts its button; hand focus to the link that replaces it so Escape still works.
+  const leadsLink = useRef<HTMLAnchorElement>(null);
+  const focusLeadsLink = useRef(false);
+  useEffect(() => {
+    if (focusLeadsLink.current && open?.crmLeadId) {
+      focusLeadsLink.current = false;
+      leadsLink.current?.focus();
+    }
+  }, [open?.crmLeadId]);
 
   const patch = async (lead: MemberLead, body: { status: Status; note?: string | null }) => {
     const res = await fetch(`/api/sysuser/member-leads/${lead.id}`, {
@@ -181,6 +202,7 @@ function MemberLeadsList() {
       toast.error("Could not add to Leads", j?.message ?? "Try again.");
       return;
     }
+    focusLeadsLink.current = true;
     setOverride((o) => ({ ...o, [lead.id]: { ...(o[lead.id] ?? lead), crmLeadId: crmId } }));
     reload();
     toast.toast({
@@ -222,7 +244,7 @@ function MemberLeadsList() {
       mobile: "badge",
       render: (r) => (
         <span className="inline-flex flex-wrap gap-1">
-          <Badge tone={STATUS_TONE[r.status] ?? "muted"}>{r.status}</Badge>
+          <Badge tone={STATUS_TONE[r.status] ?? "muted"}>{cap(r.status)}</Badge>
           {r.crmLeadId && <Badge tone="muted">In Leads</Badge>}
         </span>
       ),
@@ -337,7 +359,7 @@ function MemberLeadsList() {
 
       <Drawer
         open={!!open}
-        onOpenChange={(o) => !o && setOpenId(null)}
+        onOpenChange={(o) => !o && closeDrawer()}
         title={open?.name}
         description={open ? `Received ${formatDate(open.createdAt)} · via ${open.source}` : undefined}
         footer={
@@ -352,7 +374,7 @@ function MemberLeadsList() {
         {open && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={STATUS_TONE[open.status] ?? "muted"}>{open.status}</Badge>
+              <Badge tone={STATUS_TONE[open.status] ?? "muted"}>{cap(open.status)}</Badge>
               {open.crmLeadId && <Badge tone="muted">In Leads</Badge>}
             </div>
             <dl className="space-y-2 text-sm">
@@ -383,7 +405,7 @@ function MemberLeadsList() {
             </Button>
             <div className="border-t border-line pt-4">
               {open.crmLeadId ? (
-                <Link href={`/sysuser/crm/${open.crmLeadId}`} className="text-sm text-metal-text underline">
+                <Link ref={leadsLink} href={`/sysuser/crm/${open.crmLeadId}`} className="text-sm text-metal-text underline">
                   Open this person in Leads
                 </Link>
               ) : (
