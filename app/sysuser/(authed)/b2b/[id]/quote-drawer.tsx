@@ -68,17 +68,18 @@ export function QuoteDrawer({
   onSaved: (count: number) => void;
 }) {
   const toast = useToast();
-  const cat = useVariationOptions();
+  // Archived products and inactive variations are listed too, so an existing line still resolves; inactive variations are not offered.
+  const cat = useVariationOptions({ includeInactive: true });
   // The picker data is one row per variation (or one for a product without any); group it by product.
   const products = useMemo(() => {
     const map = new Map<string, CatalogProduct>();
     for (const o of cat.options) {
       let p = map.get(o.productId);
       if (!p) {
-        p = { id: o.productId, name: o.productName, price: o.price, variations: [] };
+        p = { id: o.productId, name: o.productName, price: o.productPrice, variations: [] };
         map.set(o.productId, p);
       }
-      if (o.variationId) p.variations.push({ id: o.variationId, sku: o.sku, label: o.variationLabel, price: o.price, mrp: o.mrp });
+      if (o.variationId && o.active) p.variations.push({ id: o.variationId, sku: o.sku, label: o.variationLabel, price: o.price, mrp: o.mrp });
     }
     return [...map.values()];
   }, [cat.options]);

@@ -11,8 +11,8 @@ describe("toVariationOptionRows", () => {
         sku: null,
         price: 4500,
         variations: [
-          { id: "v1", label: "Large", sku: "SB-L", price: 5000, mrp: 5500 },
-          { id: "v2", label: null, sku: "SB-S", price: 4000, mrp: null },
+          { id: "v1", label: "Large", sku: "SB-L", price: 5000, mrp: 5500, active: true },
+          { id: "v2", label: null, sku: "SB-S", price: 4000, mrp: null, active: true },
         ],
       },
       { id: "p2", name: "Incense", status: "draft", sku: "INC", price: 300, variations: [] },
@@ -29,6 +29,23 @@ describe("toVariationOptionRows", () => {
       sku: "INC",
       price: 300,
       mrp: null,
+      active: true,
+      productPrice: 300,
     });
+  });
+
+  it("hides a product whose variations are all inactive, unless all is set", () => {
+    const products = [
+      {
+        id: "p3",
+        name: "Statue",
+        status: "published",
+        sku: "ST",
+        price: 5500,
+        variations: [{ id: "v9", label: null, sku: "ST-1", price: 5500, mrp: null, active: false }],
+      },
+    ];
+    expect(toVariationOptionRows(products)).toEqual([]);
+    expect(toVariationOptionRows(products, true)).toMatchObject([{ variationId: "v9", productId: "p3" }]);
   });
 });

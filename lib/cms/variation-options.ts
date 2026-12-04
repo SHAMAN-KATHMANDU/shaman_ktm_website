@@ -15,6 +15,10 @@ export interface VariationOptionRow {
   sku: string | null;
   price: number;
   mrp: number | null;
+  /** The variation is active; always true for the no-variation row. */
+  active: boolean;
+  /** The product's own price (the variation's price is `price`). */
+  productPrice: number;
 }
 
 interface ProductSource {
@@ -23,16 +27,23 @@ interface ProductSource {
   status: string;
   sku: string | null;
   price: number;
-  variations: { id: string; label: string | null; sku: string; price: number; mrp: number | null }[];
+  variations: { id: string; label: string | null; sku: string; price: number; mrp: number | null; active: boolean }[];
 }
 
-export function toVariationOptionRows(products: ProductSource[]): VariationOptionRow[] {
+/**
+ * `all` also lists inactive variations. Without it they are dropped here, after
+ * the product's full variation list is known, so a product whose variations are
+ * all inactive is hidden instead of showing up as a "no variations" item (a sale
+ * line without a variation id moves no stock).
+ */
+export function toVariationOptionRows(products: ProductSource[], all = false): VariationOptionRow[] {
   return products.flatMap((p): VariationOptionRow[] => {
-    const base = { productId: p.id, productName: p.name, productStatus: p.status };
+    const base = { productId: p.id, productName: p.name, productStatus: p.status, productPrice: p.price };
+    const variations = all ? p.variations : p.variations.filter((v) => v.active);
     if (p.variations.length === 0) {
-      return [{ ...base, id: null, variationId: null, label: null, sku: p.sku, price: p.price, mrp: null }];
+      return [{ ...base, id: null, variationId: null, label: null, sku: p.sku, price: p.price, mrp: null, active: true }];
     }
-    return p.variations.map((v) => ({
+    return variations.map((v) => ({
       ...base,
       id: v.id,
       variationId: v.id,
@@ -40,6 +51,7 @@ export function toVariationOptionRows(products: ProductSource[]): VariationOptio
       sku: v.sku,
       price: v.price,
       mrp: v.mrp,
+      active: v.active,
     }));
   });
 }

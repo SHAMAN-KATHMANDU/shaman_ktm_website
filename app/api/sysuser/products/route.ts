@@ -35,13 +35,12 @@ export async function GET(req: Request) {
         sku: true,
         price: true,
         variations: {
-          where: all ? undefined : { active: true },
           orderBy: { id: "asc" },
-          select: { id: true, label: true, sku: true, price: true, mrp: true },
+          select: { id: true, label: true, sku: true, price: true, mrp: true, active: true },
         },
       },
     });
-    return NextResponse.json({ message: "ok", variations: toVariationOptionRows(products) });
+    return NextResponse.json({ message: "ok", variations: toVariationOptionRows(products, all) });
   }
 
   if (light === "1") {

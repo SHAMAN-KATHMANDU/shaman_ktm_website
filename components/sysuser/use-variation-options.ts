@@ -24,11 +24,14 @@ export interface VariationOption {
   sku: string | null;
   price: number;
   mrp: number | null;
+  active: boolean;
+  /** The product's own price. */
+  productPrice: number;
   /** "Product - Variant - NPR price". */
   label: string;
 }
 
-/** One selectable item: a variation, for pickers that need a real variation id. */
+/** One selectable item: a variation, for pickers that need a real variation id (name only, no price: stock is not about price). */
 export interface VariationItem {
   id: string;
   label: string;
@@ -57,6 +60,8 @@ export function useVariationOptions({ includeInactive = false }: { includeInacti
         sku: r.sku,
         price: r.price,
         mrp: r.mrp,
+        active: r.active,
+        productPrice: r.productPrice,
         label: [r.productName, variant, formatNpr(r.price)].filter(Boolean).join(" - "),
       };
     });
@@ -69,7 +74,7 @@ export function useVariationOptions({ includeInactive = false }: { includeInacti
     }));
     const byKey = new Map(options.map((o) => [o.key, o]));
     const items: VariationItem[] = options.flatMap((o) =>
-      o.variationId ? [{ id: o.variationId, label: o.label, sku: o.sku }] : [],
+      o.variationId ? [{ id: o.variationId, label: [o.productName, o.variant].filter(Boolean).join(" - "), sku: o.sku }] : [],
     );
 
     return { options, selectOptions, byKey, items, loading, failed, reload };
