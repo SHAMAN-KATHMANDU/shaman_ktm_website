@@ -31,12 +31,10 @@ export default function NewAccountPage() {
         description="Only the company name is required."
       />
       <AccountFields form={form} autoFocus />
-      <div className="mt-6">
-        <StickySaveBar visible={form.dirty} saving={form.saving} onSave={save} onDiscard={async () => {
+      <StickySaveBar visible={form.dirty} saving={form.saving} onSave={save} onDiscard={async () => {
             const ok = await confirm({ title: "Discard this new account?", confirmLabel: "Discard", cancelLabel: "Keep editing", variant: "danger" });
             if (ok) router.push("/sysuser/b2b");
           }} />
-      </div>
     </div>
   );
 }

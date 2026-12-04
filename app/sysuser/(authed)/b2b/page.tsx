@@ -103,7 +103,7 @@ function WholesaleList() {
       key: "status",
       header: "Status",
       mobile: "badge",
-      render: (r) => <Badge tone={STATUS_TONE[r.status] ?? "neutral"}>{r.status}</Badge>,
+      render: (r) => <Badge tone={STATUS_TONE[r.status] ?? "neutral"}><span className="capitalize">{r.status}</span></Badge>,
     },
     {
       key: "outstanding",
