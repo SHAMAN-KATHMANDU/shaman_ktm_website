@@ -48,10 +48,10 @@ Keep terminology consistent. Add new terms here when they first appear.
 | Singing bowl | गायनकटोरा | Product type |
 | Energy services | ऊर्जा सेवा | Service category |
 | Sound healing | ध्वनि उपचार | Service |
-| Enquire on WhatsApp | ह्वाट्सएपमा सोध्नुहोस् | Product CTA |
+| Enquire on WhatsApp | WhatsApp मा सोध्नुहोस् | Product CTA |
 | Price on enquiry | मूल्यका लागि सम्पर्क गर्नुहोस् | Product pricing |
 | In stock / Out of stock | स्टकमा छ / स्टक सकियो | Availability |
-| Showroom | शोरूम | Retail location |
+| Showroom | शोरुम | Retail location |
 | Search | खोज्नुहोस् | Nav / search |
 | Wishlist | इच्छासूची | Nav |
 | Account | खाता | Nav |

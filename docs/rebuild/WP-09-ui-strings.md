@@ -11,7 +11,7 @@ Style rules used: तपाईं form, plain words, no hype. Prices print as `N
 | शोरूम → शोरुम | 7 | Both spellings were in use (and the CMS Nepali uses शोरुम). One spelling now. |
 | ह्वाट्सएप → WhatsApp | 11 | Brand name was Devanagari in older strings and Latin in newer ones, SEO and the CMS pages. Latin everywhere, written as "WhatsApp मा" with a space like the existing strings. |
 | झमसिखेल, झम्सीखेल → झम्सिखेल; थमेल → ठमेल; गोङ्गबु → गोंगबु | 3 (checkout zone names) | Place names spelled one way, the way the SEO strings and the CMS write them. |
-| सत्र → सेसन (breadcrumbs.energy, nav.sessions, services.perSession, services.enquiryFallback, seo.services.description) | 5 | "Session" was both सत्र and सेसन. सेसन matches the service names in the CMS and the rest of the new strings. भुक्तानी सत्र (a payment session timing out) is a different meaning and stays. |
+| सत्र → सेसन (breadcrumbs.energy, nav.sessions, services.perSession, services.enquiryFallback, seo.energy.description) | 5 | "Session" was both सत्र and सेसन. सेसन matches the service names in the CMS and the rest of the new strings. भुक्तानी सत्र (a payment session timing out) is a different meaning and stays. |
 | गायन कचौरा, तिब्बती कचौरा → गायनकटोरा | 2 | The site word for singing bowl is गायनकटोरा (category, shop text, SEO). |
 | सङ्कलनहरू, सङ्ग्रहहरू, सङ्ग्रह → संग्रह(हरू) | 3 | Collection was spelled three ways; the older strings already used संग्रह. |
 | ड्रीमक्याचर → ड्रिमक्याचर | 1 | Matches the category and the older string. |
@@ -20,11 +20,14 @@ Style rules used: तपाईं form, plain words, no hype. Prices print as `N
 | वर्गहरू → श्रेणीहरू (nav.categories) | 1 | Category was श्रेणी everywhere else. |
 | बाहिर निस्कनुहोस् → लगआउट गर्नुहोस् (nav.signOut) | 1 | The account page already says लगआउट गर्नुहोस् for the same button. |
 | फिनिस, फिनिश → फिनिसिङ | 2 | The FAQ writes फिनिसिङ. |
-| डिलिभरी, डिलिभर → डेलिभरी, डेलिभर (checkout and order pages: labels only) | 6 | The newer strings, the SEO strings and the FAQ write डेलिभरी. Only the label text changed; the data the forms send is the same. |
+| निजी: व्यक्तिगत → निजी (seo.energy.description) | 1 (counted in the सेसन row) | The homepage line (homeSections.sessionsLine) and the viewing strings say निजी for private; the service name drafts use निजी too. |
+| पर्खालका प्यानल → भित्ताका प्यानल; काठको रेसा → काठको धर्का (filters.materialLines.wood) | 1 | पर्खाल is an outside boundary wall; the site says भित्ता for an interior wall everywhere else. Grain is धर्का in the magazine strings. |
+| गरिदा भुक्तानी → डेलिभरीमा नगद (checkout.cod) | 1 | गरिदा was a misspelling. The order page already says डेलिभरीमा नगद for the same payment. |
+| डिलिभरी, डिलिभर → डेलिभरी, डेलिभर (checkout and order pages: labels only; account.orderStatuses.delivered went from डिलिभर गरिएको to डेलिभर भएको, a small wording change too) | 6 | The newer strings, the SEO strings and the FAQ write डेलिभरी. Only the label text changed; the data the forms send is the same. |
 | रु {rate} → NPR {rate} (product.fxNote) | 1 | The rate is printed in Latin digits by the code, so NPR reads straight; "रु" had lost its dot. |
 | हरु → हरू (plural) | 11 | Short ु was used in some older strings (वस्तुहरु, बन्डलहरु, श्रेणीहरु, फिल्टरहरु); the rest of the file has हरू. |
 
-Full list of keys touched: 52 keys. Run `git diff main -- lib/i18n/messages/ne.json` for the exact lines.
+Full list of keys touched: 53 keys. Run `git diff main -- lib/i18n/messages/ne.json` for the exact lines.
 
 ## Flags, not changed (reader to decide)
 
@@ -41,11 +44,17 @@ Full list of keys touched: 52 keys. Run `git diff main -- lib/i18n/messages/ne.j
 - **S** Prices: `filters.priceBands.*` keep `NPR 1,000` (the card price style) while `homeSections.gifts` and the CMS collection use "रु. ३,०००". Intended: a filter label should look like the price on the card. If the owner prefers रु. everywhere, change both together.
 - **W** Elements: these strings write बिरुवा, पानी, हावा (the live element names); the legacy FAQ page writes वनस्पति, जल, वायु. See the batch doc.
 - `product.approxUsd` and `product.msgSku`: USD and SKU stay in Latin on purpose (currency code, product code).
+- **W** Private: निजी is the word used (homeSections.sessionsLine, viewing strings); व्यक्तिगत was left in seo.energy.description and is now निजी.
+- **W** Wall and grain in `filters.materialLines.wood`: भित्ता (interior wall) and धर्का (grain) now, as in the other strings.
 
 ## Found, not changed (older strings, outside the rebuild)
 
 - आपनो appears 9 times; it should be आफ्नो (account, password and cart strings).
 - तपाई without the chandrabindu appears twice (`products.objectsYouMightLike`, `auth.reset.successMessage`); the form is तपाईं. `objectsYouMightLike` also reads word for word ("जस्लाई … सक्नु हुन्छ").
+- `account.orderStatuses.pending` is "बाध्य", which means "compelled", not a status. Suggest "पर्खाइमा" (waiting).
+- "अभी" is Hindi, not Nepali, in `products.noBundlesPublished` and `account.dashboard.noOrders`. Suggest "अहिले".
+- "डैशबोर्ड" in `account.orders.backToDashboard` mixes Hindi spelling; suggest "ड्यासबोर्ड".
+- The Nepali defaults in `lib/site-content.ts` (footer tagline, homepage and contact copy) still write शोरूम (about 11 lines), ह्वाट्सएप (6 lines) and ऊर्जा सत्रहरू, so `/ne` can show शोरूम next to शोरुम in the footer, depending on the homepage copy stored in the CMS. Same one-spelling pass needed there; it is code, so left for the next package.
 - Several account strings use "संग" and "सक्नु हुन्छ" with a space, an older spelling.
 
 ## All strings
@@ -126,7 +135,7 @@ Full list of keys touched: 52 keys. Run `git diff main -- lib/i18n/messages/ne.j
 | `filters.materials.bambooRope` | added | Bamboo and rope | बाँस र डोरी |  |
 | `filters.materials.textile` | added | Textile | कपडा |  |
 | `filters.materials.clay` | added | Clay | माटो |  |
-| `filters.materialLines.wood` | added | Statues, furniture, wall panels and small pieces in wood. Grain and tone vary from piece to piece. | काठका मूर्ति, फर्निचर, पर्खालका प्यानल र साना सामान। काठको रेसा र रङ हरेक सामानमा फरक हुन्छ। |  |
+| `filters.materialLines.wood` | added | Statues, furniture, wall panels and small pieces in wood. Grain and tone vary from piece to piece. | काठका मूर्ति, फर्निचर, भित्ताका प्यानल र साना सामान। काठको धर्का र रङ हरेक सामानमा फरक हुन्छ। (was: काठका मूर्ति, फर्निचर, पर्खालका प्यानल र साना सामान। काठको रेसा र रङ हरेक सामानमा फरक हुन्छ।) |  |
 | `filters.materialLines.brassMetal` | added | Rings, necklaces and home pieces in brass and other metal, polished or brushed. | पित्तल र अन्य धातुका औंठी, हार र घरका सामान, पालिस गरिएका वा ब्रस गरिएका। | M (ब्रस). See flags. |
 | `filters.materialLines.shellPearl` | added | Cowrie and capiz shell, mother of pearl and pearls. Shell and pearl are natural, so each piece differs a little. | कौडी र क्यापिज सिपी, मदर अफ पर्ल र मोती। सिपी र मोती प्राकृतिक हुन्, त्यसैले हरेक सामान अलि फरक हुन्छ। |  |
 | `filters.materialLines.stoneCrystal` | added | Gemstones and crystals, set in rings or strung as beads. | औंठीमा जडिएका वा मालामा उनिएका रत्न र क्रिस्टल। |  |
@@ -157,7 +166,7 @@ Full list of keys touched: 52 keys. Run `git diff main -- lib/i18n/messages/ne.j
 | `account.deliveryZones.gongabu` | fixed here | Gongabu | गोंगबु (was: गोङ्गबु) |  |
 | `cart.items` | fixed here | Items | वस्तुहरू (was: वस्तुहरु) |  |
 | `checkout.address` | fixed here | Delivery address | डेलिभरी ठेगाना (was: डिलिभरी ठेगाना) |  |
-| `checkout.cod` | fixed here | Cash on delivery | डेलिभरी गरिदा भुक्तानी (was: डिलिभरी गरिदा भुक्तानी) |  |
+| `checkout.cod` | fixed here | Cash on delivery | डेलिभरीमा नगद (was: डिलिभरी गरिदा भुक्तानी) |  |
 | `checkout.deliveryInfo` | fixed here | Delivery information | डेलिभरी जानकारी (was: डिलिभरी जानकारी) |  |
 | `checkout.zone` | fixed here | Delivery zone | डेलिभरी क्षेत्र (was: डिलिभरी क्षेत्र) |  |
 | `nav.shop` | added | Shop | पसल |  |
@@ -238,7 +247,7 @@ Full list of keys touched: 52 keys. Run `git diff main -- lib/i18n/messages/ne.j
 | `homeSections.materialBambooRope.text` | added | Bamboo makes lamp shades, wind chime tubes and dreamcatcher frames, alongside cotton cord, jute and raffia. Keep bamboo away from damp, because it warps in humidity. | बाँसबाट बत्तीका छाया, विन्डचाइमका नली र ड्रिमक्याचरका घेरा बन्छन्; साथमा सुती डोरी, जुट र राफिया हुन्छन्। बाँस चिस्यानमा बाङ्गिन्छ, त्यसैले चिसो ठाउँबाट टाढा राख्नुहोस्। (was: बाँसबाट बत्तीका छाया, विन्डचाइमका नली र ड्रीमक्याचरका घेरा बन्छन्; साथमा सुती डोरी, जुट र राफिया हुन्छन्। बाँस चिस्यानमा बाङ्गिन्छ, त्यसैले चिसो ठाउँबाट टाढा राख्नुहोस्।) |  |
 | `seo.home.description` | changed | Handmade Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings. Visit our stores in Thamel, Gongabu and Bhaktapur, or book sound healing. | हातले बनाइएका नेपाली हस्तकला, तिब्बती गायनकटोरा, क्रिस्टल गहना र काठका मूर्ति। ठमेल, गोंगबु र भक्तपुरका हाम्रा पसलमा आउनुहोस् वा साउन्ड हिलिङ बुक गर्नुहोस्। [main: हातले बनाइएका नेपाली हस्तकला, तिब्बती गायनकटोरा, क्रिस्टल गहना र काठका मूर्ति। ठमेल, झम्सीखेल, गोंगबु र भक्तपुरका हाम्रा पसलमा आउनुहोस् वा साउन्ड हिलिङ बुक गर्नुहोस्।] |  |
 | `seo.category.description` | changed | Shop handcrafted {name} at Shaman Kathmandu — curated in Kathmandu, delivered across Nepal. See them in person at our showrooms in Thamel, Gongabu and Bhaktapur. | शमन काठमाडौंमा हस्तनिर्मित {name} किन्नुहोस् — काठमाडौंमा छानिएका, नेपालभर डेलिभरी। ठमेल, गोंगबु र भक्तपुरका हाम्रा शोरुममा आफैं हेर्नुहोस्। [main: शमन काठमाडौंमा हस्तनिर्मित {name} किन्नुहोस् — काठमाडौंमा छानिएका, नेपालभर डेलिभरी। ठमेल, झम्सिखेल, गोंगबु र भक्तपुरका हाम्रा शोरुममा आफैं हेर्नुहोस्।] |  |
-| `seo.energy.description` | fixed here | Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm wellness session in the heart of the city, booked over WhatsApp. | काठमाडौंमा व्यक्तिगत साउन्ड हिलिङ, तिब्बती गायनकटोरा थेरापी र स्तूपमा साउन्ड बाथ। सहरको बीचमा शान्त वेलनेस सेसन, WhatsApp मार्फत बुक गर्नुहोस्। (was: काठमाडौंमा व्यक्तिगत साउन्ड हिलिङ, तिब्बती गायनकटोरा थेरापी र स्तूपमा साउन्ड बाथ। सहरको बीचमा शान्त वेलनेस सत्र, WhatsApp मार्फत बुक गर्नुहोस्।) |  |
+| `seo.energy.description` | fixed here | Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm wellness session in the heart of the city, booked over WhatsApp. | काठमाडौंमा निजी साउन्ड हिलिङ, तिब्बती गायनकटोरा थेरापी र स्तूपमा साउन्ड बाथ। सहरको बीचमा शान्त वेलनेस सेसन, WhatsApp मार्फत बुक गर्नुहोस्। (was: काठमाडौंमा व्यक्तिगत साउन्ड हिलिङ, तिब्बती गायनकटोरा थेरापी र स्तूपमा साउन्ड बाथ। सहरको बीचमा शान्त वेलनेस सत्र, WhatsApp मार्फत बुक गर्नुहोस्।) |  |
 | `seo.contact.description` | changed | Visit Shaman Kathmandu in Thamel, Gongabu and Bhaktapur for handicrafts, singing bowls and jewellery, or message us on WhatsApp. | हस्तकला, गायनकटोरा र गहनाका लागि ठमेल, गोंगबु र भक्तपुरमा शमन काठमाडौं आउनुहोस्, वा WhatsApp मा सन्देश पठाउनुहोस्। [main: हस्तकला, गायनकटोरा र गहनाका लागि ठमेल, गोंगबु, झम्सीखेल (ललितपुर) र भक्तपुरमा शमन काठमाडौं आउनुहोस्, वा WhatsApp मा सन्देश पठाउनुहोस्।] |  |
 | `seo.faq.description` | changed | Answers on ordering online, cash on delivery, delivery in Kathmandu and across Nepal, international shipping, exchanges, our three showrooms, singing bowls and sound healing. | अनलाइन अर्डर, क्यास अन डेलिभरी, काठमाडौं र नेपालभर डेलिभरी, विदेश ढुवानी, साटफेर, हाम्रा तीन शोरुम, गायनकटोरा र साउन्ड हिलिङबारे जवाफहरू। [main: अनलाइन अर्डर, क्यास अन डेलिभरी, काठमाडौं र नेपालभर डेलिभरी, विदेश ढुवानी, साटफेर, हाम्रा चार शोरुम, गायनकटोरा र साउन्ड हिलिङबारे जवाफहरू।] |  |
 | `reviews.countOne` | added | 1 review | १ समीक्षा | S/C: Devanagari literal, the plural form gets Latin digits from the code. |

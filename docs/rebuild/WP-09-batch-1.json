@@ -307,7 +307,7 @@
     "nepaliCurrent": null,
     "nepaliProposed": "पट्याउन मिल्ने प्यानल, कुँदिएका भित्ताका कलाकृति, कौडीका गोला सजावट र सिपीको ऐना।",
     "action": "fill",
-    "note": ""
+    "note": "Reader: कौडीका गोला सजावट for cowrie medallions is a plain description; if there is a better shop word, use it."
   },
   {
     "entityType": "Collection",
@@ -325,9 +325,9 @@
     "field": "subtitleNe",
     "english": "Capiz and seashell chandeliers, bamboo and rattan lamps, coconut candle holders.",
     "nepaliCurrent": null,
-    "nepaliProposed": "क्यापिज र सिपीका झुम्बर, बाँस र बेतका बत्ती, नरिवलका मैनबत्ती राख्ने भाँडा।",
+    "nepaliProposed": "क्यापिज र सिपीका झुम्बर, बाँस र बेतका बत्ती, नरिवलका मैनबत्ती स्ट्यान्ड।",
     "action": "fill",
-    "note": "झुम्बर for chandelier; alternative च्यान्डेलियर. बेत for rattan, as in ne.json homeSections.magazineB.text."
+    "note": "झुम्बर for chandelier; alternative च्यान्डेलियर. मैनबत्ती स्ट्यान्ड for candle holder (the everyday word). बेत for rattan, as in ne.json homeSections.magazineB.text."
   },
   {
     "entityType": "Collection",
@@ -345,9 +345,9 @@
     "field": "subtitleNe",
     "english": "Carved rhinos, elephants, cats, owls and other small figures.",
     "nepaliCurrent": null,
-    "nepaliProposed": "कुँदिएका गैंडा, हात्ती, बिरालो, उल्लू र अन्य साना आकृति।",
+    "nepaliProposed": "कुँदिएका गैंडा, हात्ती, बिरालो, लाटोकोसेरो र अन्य साना आकृति।",
     "action": "fill",
-    "note": ""
+    "note": "लाटोकोसेरो for owl (उल्लू also means fool)."
   },
   {
     "entityType": "Collection",
@@ -423,11 +423,11 @@
     "entityType": "Service",
     "slug": "sound-healing-session-private",
     "field": "nameNe",
-    "english": "Private Sound Healing (D-109 name; live name today: Sound Healing Session (Private))",
+    "english": "Private Sound Healing",
     "nepaliCurrent": "साउन्ड हिलिङ सेसन (व्यक्तिगत)",
-    "nepaliProposed": "व्यक्तिगत साउन्ड हिलिङ",
+    "nepaliProposed": "निजी साउन्ड हिलिङ",
     "action": "change",
-    "note": "Drafted for the name the service will have after D-109. The current English name's Nepali stays valid until the rename is applied."
+    "note": "Drafted for the D-109 name; the live English name today is \"Sound Healing Session (Private)\". निजी (not व्यक्तिगत) because the homepage line already says निजी रूपमा. The current English name's Nepali stays valid until the rename is applied."
   },
   {
     "entityType": "Service",
@@ -443,21 +443,21 @@
     "entityType": "Service",
     "slug": "sound-healing-session-private",
     "field": "summaryNe",
-    "english": "Experience a deeply personal and restorative journey with the Private Sound Healing Session at Shaman Kathmandu. [...] Held in a peaceful, distraction-free setting in Kathmandu, this is a safe space to slow down, breathe, and reconnect with yourself on a deeper level. Session Timings (Daily Availability): Morning Private Session: 10:15 AM – 11:00 AM; Evening Private Session: 5:15 PM – 6:00 PM",
+    "english": "Experience a deeply personal and restorative journey with the Private Sound Healing Session at Shaman Kathmandu. This one-on-one session is fully tailored to your energy, intention, and emotional needs — guiding you into a state of deep relaxation through the healing vibrations of Himalayan singing bowls and therapeutic sound frequencies.\n\nUnlike group sessions, this private experience allows complete focus on your inner world. The sound therapy works gently to release stress, calm the nervous system, and restore emotional and energetic balance. Whether you seek clarity, grounding, emotional release, better sleep, or simply quiet stillness, the session is designed intuitively around you.\n\nHeld in a peaceful, distraction-free setting in Kathmandu, this is a safe space to slow down, breathe, and reconnect with yourself on a deeper level.\n\nSession Timings (Daily Availability):\n• Morning Private Session: 10:15 AM – 11:00 AM\n• Evening Private Session: 5:15 PM – 6:00 PM",
     "nepaliCurrent": "व्यक्तिगत साउन्ड हिलिङ सेसनमार्फत गहिरो, आत्मीय र पुनर्स्थापनात्मक अनुभव लिनुहोस्।",
-    "nepaliProposed": "तपाईंका लागि मात्र हुने व्यक्तिगत साउन्ड हिलिङ सेसन। हिमाली गायनकटोरा र ध्वनिको प्रयोग हुन्छ, र सेसन तपाईंको उद्देश्य र आवश्यकता अनुसार चल्छ। काठमाडौंको शान्त ठाउँमा हुन्छ।\n\nसमय (हरेक दिन): बिहान १०:१५ देखि ११:०० बजेसम्म, साँझ ५:१५ देखि ६:०० बजेसम्म।",
+    "nepaliProposed": "तपाईंका लागि मात्र हुने निजी साउन्ड हिलिङ सेसन। हिमाली गायनकटोरा र ध्वनिको प्रयोग हुन्छ, र सेसन तपाईंको उद्देश्य र आवश्यकता अनुसार चल्छ। काठमाडौंको शान्त ठाउँमा हुन्छ।\n\nसमय (हरेक दिन): बिहान १०:१५ देखि ११:०० बजेसम्म, साँझ ५:१५ देखि ६:०० बजेसम्म।",
     "action": "change",
-    "note": "Written from the facts in the long English summary (one-to-one, tailored to your intention, Himalayan bowls, quiet place in Kathmandu, the two daily times). It leaves out the claims (restorative, deeper level, safe space), as the brand voice asks. The English summary is long and in the old voice; if it is rewritten, this follows it. Current Nepali is one sentence and keeps आत्मीय/पुनर्स्थापनात्मक, which promise more than the page can."
+    "note": "Written from the facts in the long English summary (one-to-one, tailored to your intention, Himalayan bowls, quiet place in Kathmandu, the two daily times). It leaves out the claims (restorative, deeper level, safe space), as the brand voice asks. The English summary is long and in the old voice; if it is rewritten, this follows it. The full English is in the English column. Current Nepali is one sentence and keeps आत्मीय/पुनर्स्थापनात्मक, which promise more than the page can."
   },
   {
     "entityType": "Service",
     "slug": "sound-healing-stupa",
     "field": "nameNe",
-    "english": "Stupa Sound Healing (D-109 name; live name today: Sound Healing (Stupa))",
+    "english": "Stupa Sound Healing",
     "nepaliCurrent": "साउन्ड हिलिङ (स्तूप)",
     "nepaliProposed": "स्तूप साउन्ड हिलिङ",
     "action": "change",
-    "note": "Drafted for the name after D-109. The current Nepali name stays valid until the rename is applied."
+    "note": "Drafted for the D-109 name; the live English name today is \"Sound Healing (Stupa)\". The current Nepali name stays valid until the rename is applied."
   },
   {
     "entityType": "Service",
@@ -473,11 +473,11 @@
     "entityType": "Service",
     "slug": "sound-healing-stupa",
     "field": "summaryNe",
-    "english": "Experience a deeply grounding and spiritual Private Sound Healing Session at the Stupa with Shaman Kathmandu. [...] Each session is intuitively guided based on your energy and intention. [...]",
+    "english": "Experience a deeply grounding and spiritual Private Sound Healing Session at the Stupa with Shaman Kathmandu. Set against the sacred energy of a stupa, this one-on-one sound journey blends Himalayan singing bowls, healing frequencies, and mindful silence to create a powerful space for inner stillness and transformation.\n\nHeld in a naturally charged spiritual environment, this session goes beyond relaxation — it becomes a meditative ritual. The vibration of the bowls combined with the presence of the stupa helps calm the nervous system, release emotional tension, and bring the mind into deep awareness and clarity.\n\nEach session is intuitively guided based on your energy and intention. Whether you are seeking emotional release, grounding, spiritual connection, or mental clarity, the experience is designed to support your inner alignment in a sacred outdoor setting.",
     "nepaliCurrent": "स्तूपमा गहिरो आध्यात्मिक र स्थिर अनुभव दिने व्यक्तिगत साउन्ड हिलिङ सेसन।",
-    "nepaliProposed": "स्तूपमा हुने एक-एकको साउन्ड हिलिङ सेसन। हिमाली गायनकटोरा, ध्वनि र मौनता प्रयोग हुन्छ, र सेसन तपाईंको ऊर्जा र उद्देश्य हेरेर चल्छ।",
+    "nepaliProposed": "स्तूपको खुला ठाउँमा हुने एक-एकको साउन्ड हिलिङ सेसन। हिमाली गायनकटोरा, ध्वनि र मौनता प्रयोग हुन्छ, र सेसन तपाईंको ऊर्जा र उद्देश्य हेरेर चल्छ।",
     "action": "change",
-    "note": "Same approach as the private session: facts only. Current Nepali promises an experience (गहिरो आध्यात्मिक र स्थिर). The English page also says the stupa calms the nervous system and releases tension; not carried over."
+    "note": "Same approach as the private session: facts only. Current Nepali promises an experience (गहिरो आध्यात्मिक र स्थिर). The English also says the stupa calms the nervous system and releases tension; not carried over. The outdoor setting is carried over (खुला ठाउँमा)."
   },
   {
     "entityType": "Page",
@@ -485,9 +485,9 @@
     "field": "bodyMarkdownNe",
     "english": "Shaman Kathmandu is a small showroom group in Kathmandu and Lalitpur. We curate objects and services around six elements — Metal, Earth, Wood, Plant, Water, Air.\n\nWe source where we can; we make where we can't. We try to keep the chain short and the prices honest.\n\nFour locations: Thamel, Jhamsikhel, Gongabu, and Gatthaghar (Bhaktapur). WhatsApp the showroom that's closest — most enquiries are answered the same day.",
     "nepaliCurrent": null,
-    "nepaliProposed": "शमन काठमाडौं काठमाडौं र ललितपुरमा रहेको साना शोरुमहरूको समूह हो। हामी छ तत्व — धातु, पृथ्वी, काठ, बिरुवा, पानी र हावा — का वरिपरि सामान र सेवा छानेर राख्छौं।\n\nजहाँ सकिन्छ त्यहाँबाट ल्याउँछौं, जहाँ सकिँदैन आफैं बनाउँछौं। सामान तपाईंसम्म पुग्ने बाटो छोटो र मूल्य इमानदार राख्ने प्रयास गर्छौं।\n\nचार स्थान: ठमेल, झम्सिखेल, गोंगबु र गठ्ठाघर (भक्तपुर)। सबैभन्दा नजिकको शोरुमलाई WhatsApp गर्नुहोस् — धेरैजसो सोधपुछको जवाफ सोही दिन दिन्छौं।",
+    "nepaliProposed": "शमन काठमाडौं काठमाडौं र भक्तपुरमा रहेको शोरुमहरूको एउटा सानो समूह हो। हामी धातु, पृथ्वी, काठ, बिरुवा, पानी र हावा — यी छ तत्वका वरिपरि सामान र सेवा छानेर राख्छौं।\n\nजहाँ सकिन्छ त्यहाँबाट ल्याउँछौं, जहाँ सकिँदैन आफैं बनाउँछौं। सामान तपाईंसम्म पुग्ने बाटो छोटो र मूल्य इमानदार राख्ने प्रयास गर्छौं।\n\nतीन स्थान: ठमेल, गोंगबु र गठ्ठाघर (भक्तपुर)। सबैभन्दा नजिकको शोरुमलाई WhatsApp गर्नुहोस् — धेरैजसो सोधपुछको जवाफ सोही दिन दिन्छौं।",
     "action": "fill",
-    "note": "Follows the English as it is today, which says four locations including Jhamsikhel. D-103 says Jhamsikhel is closed and the site says three showrooms, and a fixed count should not sit in a page body at all (D-103). Decide the English first. If it becomes three, the last paragraph is: EN \"Three locations: Thamel, Gongabu and Gatthaghar (Bhaktapur). WhatsApp the showroom that's closest — most enquiries are answered the same day.\" / NE \"तीन स्थान: ठमेल, गोंगबु र गठ्ठाघर (भक्तपुर)। सबैभन्दा नजिकको शोरुमलाई WhatsApp गर्नुहोस् — धेरैजसो सोधपुछको जवाफ सोही दिन दिन्छौं।\" Element names are the live ones (बिरुवा, पानी, हावा)."
+    "note": "DRAFTED FOR THE D-103 ENGLISH, not for the live English. D-103 says Jhamsikhel is closed (three showrooms: Thamel and Gongabu in Kathmandu, Gatthaghar in Bhaktapur). The live English still says Kathmandu and Lalitpur and four locations. The Nepali is drafted for this corrected English: 'Shaman Kathmandu is a small showroom group in Kathmandu and Bhaktapur. [...] Three locations: Thamel, Gongabu and Gatthaghar (Bhaktapur). WhatsApp the showroom that's closest — most enquiries are answered the same day.' Do not write this Nepali until the English says the same (owner text batch, D-103); a Nepali that follows today's English would repeat the wrong place and the closed showroom, so none is offered. If the owner wants no fixed count in the body, use 'स्थान:' instead of 'तीन स्थान:'. Element names are the live ones (बिरुवा, पानी, हावा)."
   },
   {
     "entityType": "Page",
@@ -505,9 +505,9 @@
     "field": "seoDescriptionNe",
     "english": "Curated in Kathmandu. From the world. For the world. Four showrooms across the valley.",
     "nepaliCurrent": null,
-    "nepaliProposed": "काठमाडौंमा छानिएको। संसारभरबाट। संसारका लागि। उपत्यकाभरि चार शोरुम।",
+    "nepaliProposed": "काठमाडौंमा छानिएको। संसारभरबाट। संसारका लागि। उपत्यकाभरि तीन शोरुम।",
     "action": "fill",
-    "note": "\"Four showrooms\" has the same D-103 problem as the body: change both when the English changes (तीन शोरुम)."
+    "note": "DRAFTED FOR THE D-103 ENGLISH: the live English says \"Four showrooms across the valley\"; the Nepali says तीन शोरुम, for \"Three showrooms across the valley\". Write it only when the English is changed to three."
   },
   {
     "entityType": "Page",
@@ -527,7 +527,7 @@
     "nepaliCurrent": null,
     "nepaliProposed": "शमन काठमाडौंबाट गरिएका सबै खरिद अन्तिम हुन्। अर्डर गरिसकेपछि हामी सामान फिर्ता, रकम फिर्ता वा अर्डर रद्द गर्दैनौं।\n\nक्षति भएको सामानको साटफेर\n\nसाटफेर यी सबै अवस्था मिलेमा मात्र गरिन्छ:\n\n* डेलिभरीको क्रममा सामान भौतिक रूपमा क्षतिग्रस्त भएको छ।\n* डेलिभरी भएको ३ दिन (७२ घण्टा) भित्र क्षतिबारे जानकारी दिइएको छ।\n* स्पष्ट फोटो वा भिडियो प्रमाणबाट हाम्रो टोलीले क्षति पुष्टि गरेको छ।\n\nपुष्टिका लागि चाहिने कुरा\n\nतपाईंले यी दिनुपर्छ:\n\n* अर्डर नम्बर\n* यी कुराको स्पष्ट फोटो वा भिडियो:\n    * क्षति भएको सामान\n    * मूल प्याकेजिङ\n    * ढुवानी लेबल वा इन्भ्वाइस\n\nपर्याप्त प्रमाण नदिएमा साटफेरको अनुरोध अस्वीकार हुन सक्छ।\n\nसाटफेर नहुने अवस्था\n\nसामान्यतया यी अवस्थामा साटफेर स्वीकार गरिँदैन:\n\n* मन परिवर्तन भएमा\n* साइज गलत छानेमा\n* रङ वा बनावटमा सानो फरक भएमा\n* सामान्य प्रयोगले हुने घिसाइ\n* डेलिभरीपछि भएको क्षति\n* डेलिभरी भएको ३ दिनपछि गरिएको अनुरोध\n\nकहिलेकाहीँ विशेष अवस्थामा मात्र, शमन काठमाडौं टोलीको विवेकमा साटफेरबारे विचार गरिन सक्छ।\n\nसाटफेरको स्वीकृति\n\n* साटफेर हाम्रो टोलीले पुष्टि र स्वीकृत गरेपछि मात्र प्रक्रिया गरिन्छ।\n* स्वीकृत साटफेर सामानको उपलब्धतामा भर पर्छ।\n* उही सामान उपलब्ध नभए हाम्रो विवेकअनुसार अर्को सामान वा स्टोर क्रेडिट प्रस्ताव गरिन सक्छ।\n\nशमन काठमाडौंबाट खरिद गरेर तपाईं यो नीतिमा सहमत हुनुहुन्छ।",
     "action": "fill",
-    "note": "Same structure and markup as the English. In the English the section titles are plain lines, not ## headings, so they render as ordinary paragraphs; the Nepali copies that. Recommend ## headings in both. The English has double spaces and a stray hidden character after the brand name (\"Shaman Kathmandu￼\"); the Nepali does not carry them. The English mixes \"customers\" and \"we\"; the Nepali speaks to तपाईं where the English addresses the customer. Policy wording (3 days, 72 hours, store credit) is unchanged."
+    "note": "Same structure and markup as the English. In the English the section titles are plain lines, not ## headings, so they render as ordinary paragraphs; the Nepali copies that. Recommend ## headings in both. The English has double spaces and a stray hidden character after the brand name (\"Shaman Kathmandu￼\"); the Nepali does not carry them. The English mixes \"customers\" and \"we\"; the Nepali speaks to तपाईं where the English addresses the customer. Policy wording (3 days, 72 hours, store credit) is unchanged. CONFLICT FOR THE OWNER: the first line says orders cannot be cancelled once placed (translated faithfully: अर्डर रद्द गर्दैनौं), but the live FAQ (page faq-legacy) says an order can be cancelled until it has shipped, and the order flow allows that. Decide which is true and fix the English first; then this line follows."
   },
   {
     "entityType": "Page",
