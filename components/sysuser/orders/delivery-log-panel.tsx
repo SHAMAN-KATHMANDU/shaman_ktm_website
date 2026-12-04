@@ -25,6 +25,7 @@ import {
   DELIVERY_EVENT_REQUIRES,
   type DeliveryEventName,
 } from "@/lib/fulfilment/constants";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface LoggedEvent {
   id: string;
@@ -239,8 +240,7 @@ export function DeliveryLogPanel({
     }).catch(() => null);
     setSaving(false);
     if (!res || !res.ok) {
-      const j = (await res?.json().catch(() => null)) as { message?: string } | null;
-      setError(j?.message ?? "Could not record that. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "Could not record that. Check your connection and try again."));
       return;
     }
     const j = (await res.json().catch(() => null)) as { statusWarning?: string | null } | null;

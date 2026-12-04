@@ -30,6 +30,7 @@ import {
 } from "@/components/sysuser/nav-editor";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import type { SiteConfig } from "@/lib/api/types";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface BrandStripCard {
   title: string;
@@ -950,8 +951,7 @@ function SiteEditor() {
     });
     setSaving(false);
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      setBanner(`Could not save: ${j?.message ?? `server answered ${res.status}`}. Your changes are still here; try again.`);
+      setBanner(`Could not save: ${await apiErrorMessage(res, `server answered ${res.status}`)}. Your changes are still here; try again.`);
       return;
     }
     setSnap(JSON.stringify(site));

@@ -17,7 +17,7 @@ export async function readApiError(res: Response | null | undefined, fallback = 
   }
   const first = Object.values(fields)[0];
   // The generic wrappers say nothing; the first field error says what to fix.
-  const generic = !j?.message || j.message === "Validation failed" || j.message === "Invalid request";
+  const generic = !j?.message || j.message === "Validation failed" || j.message === "Invalid request" || j.message === "ok";
   const message = generic ? (first ?? j?.message ?? fallback) : j.message!;
   return { message, fields };
 }

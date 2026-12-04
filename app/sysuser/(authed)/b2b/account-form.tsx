@@ -11,6 +11,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { useLoad } from "@/components/sysuser/use-load";
 import { useMe } from "@/components/sysuser/use-me";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 export const ACCOUNT_TYPES = [
   { value: "hotel", label: "Hotel" },
@@ -110,11 +111,11 @@ export function useAccountForm(account?: AccountValues | null) {
       }),
     }).catch(() => null);
     setSaving(false);
-    const j = await res?.json().catch(() => null);
     if (!res || !res.ok) {
-      setError(j?.message ?? "The account was not saved. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "The account was not saved. Check your connection and try again."));
       return null;
     }
+    const j = await res.json().catch(() => null);
     setDirty(false);
     return j?.account?.id ?? account?.id ?? "";
   };

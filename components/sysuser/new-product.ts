@@ -1,5 +1,6 @@
 import { prompt } from "@/components/ui/prompt";
 import { slugifyLite } from "@/components/ui/slug-input";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 /**
  * Ask for a name, create the draft and return its id (null if cancelled or it
@@ -35,8 +36,7 @@ export async function createProductDraft(
     }),
   });
   if (!res.ok) {
-    const j = (await res.json().catch(() => null)) as { message?: string } | null;
-    onError("Could not create the product", j?.message ?? "Try again.");
+    onError("Could not create the product", await apiErrorMessage(res, "Try again."));
     return null;
   }
   const j = (await res.json()) as { product: { id: string } };

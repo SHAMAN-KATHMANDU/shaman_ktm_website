@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SlugInput } from "@/components/ui/slug-input";
 import { useToast } from "@/components/ui/toast";
 import { useScrollRestore } from "@/components/ui/use-list-state";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface Row {
   slug: string;
@@ -34,11 +35,6 @@ interface Row {
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
-
-async function errorMessage(res: Response, fallback: string): Promise<string> {
-  const j = (await res.json().catch(() => null)) as { message?: string } | null;
-  return j?.message && j.message !== "ok" ? j.message : fallback;
-}
 
 const putBody = (r: Row) => ({
   name: r.name,
@@ -148,7 +144,7 @@ function Elements() {
     if (!ok) return false;
     const res = await fetch(`/api/sysuser/elements/${row.slug}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error(`Could not delete "${row.name}"`, await errorMessage(res, "Try again."));
+      toast.error(`Could not delete "${row.name}"`, await apiErrorMessage(res, "Try again."));
       return false;
     }
     toast.success(`Deleted "${row.name}"`);
@@ -321,7 +317,7 @@ function ElementDrawer({
         body: JSON.stringify(row ? putBody(v) : { slug: v.slug, ...putBody(v) }),
       });
       if (!res.ok) {
-        setFormError(await errorMessage(res, "The element was not saved. Check the address is unique."));
+        setFormError(await apiErrorMessage(res, "The element was not saved. Check the address is unique."));
         return;
       }
       onSaved(!row, v.name.trim());

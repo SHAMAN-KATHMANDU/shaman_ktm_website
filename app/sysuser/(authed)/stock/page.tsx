@@ -27,6 +27,7 @@ import { useVariationOptions, type VariationItem } from "@/components/sysuser/us
 import { ONLINE_POOL_KEY } from "@/lib/stock/constants";
 import { ItemPicker } from "./item-picker";
 import { PoolPicker, type Pool } from "./pool-picker";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface VariationRef {
   sku: string;
@@ -78,11 +79,6 @@ const REASON_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "m
 
 const DEFAULTS = { view: "movements", showroomKey: "", reason: "", q: "", page: "1", limit: "50" };
 
-async function errorMessage(res: Response, fallback: string) {
-  const j = await res.json().catch(() => null);
-  return (j?.message as string | undefined) ?? fallback;
-}
-
 export default function StockPage() {
   return (
     <Suspense fallback={<SkeletonRows label="Loading stock" />}>
@@ -132,7 +128,7 @@ function StockScreen() {
       if (state.q) qs.set("q", state.q);
       if (view === "movements" && state.reason) qs.set("reason", state.reason);
       const res = await fetch(`/api/sysuser/stock/${view}?${qs}`);
-      if (!res.ok) throw new Error(await errorMessage(res, "The server could not load stock."));
+      if (!res.ok) throw new Error(await apiErrorMessage(res, "The server could not load stock."));
       const j = await res.json();
       if (id !== fetchId.current) return;
       if (view === "movements") setMovements(j.movements ?? []);
@@ -552,7 +548,7 @@ function MoveDrawer({
         }),
       });
       if (!res.ok) {
-        setError(await errorMessage(res, "The move failed."));
+        setError(await apiErrorMessage(res, "The move failed."));
         return;
       }
       const item = variations.find((v) => v.id === variationId)?.label ?? "item";
@@ -676,7 +672,7 @@ function CountDrawer({
         body: JSON.stringify({ variationId, showroomKey: pool, countedQty: counted, note: note.trim() || null }),
       });
       if (!res.ok) {
-        const msg = await errorMessage(res, "The count could not be saved.");
+        const msg = await apiErrorMessage(res, "The count could not be saved.");
         // A count equal to the recorded balance needs no correction: news, not a failure.
         if (res.status === 409 && msg.startsWith("Count matches")) setInfo(msg);
         else setError(msg);

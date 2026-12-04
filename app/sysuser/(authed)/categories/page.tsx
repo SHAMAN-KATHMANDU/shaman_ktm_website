@@ -22,6 +22,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { SlugInput } from "@/components/ui/slug-input";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface Row {
   id: string;
@@ -34,11 +35,6 @@ interface Row {
 }
 
 const PAGE_SIZE = 50;
-
-async function errorMessage(res: Response, fallback: string): Promise<string> {
-  const j = (await res.json().catch(() => null)) as { message?: string } | null;
-  return j?.message && j.message !== "ok" ? j.message : fallback;
-}
 
 function body(r: Pick<Row, "slug" | "name" | "nameNe" | "imageUrl" | "position">) {
   return {
@@ -169,7 +165,7 @@ function Categories() {
     if (!ok) return false;
     const res = await fetch(`/api/sysuser/categories/${row.id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error(`Could not delete "${row.name}"`, await errorMessage(res, "Try again."));
+      toast.error(`Could not delete "${row.name}"`, await apiErrorMessage(res, "Try again."));
       return false;
     }
     toast.success(`Deleted "${row.name}"`);
@@ -372,7 +368,7 @@ function CategoryDrawer({
         ),
       });
       if (!res.ok) {
-        setFormError(await errorMessage(res, "The category was not saved. Check the address is unique."));
+        setFormError(await apiErrorMessage(res, "The category was not saved. Check the address is unique."));
         return;
       }
       onSaved(!row, name.trim());

@@ -24,6 +24,7 @@ import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { useVariationOptions } from "@/components/sysuser/use-variation-options";
 import { formatNpr } from "@/lib/format";
 import { CHANNELS } from "@/lib/sales/ui";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 // What picking one option in the product search adds to the sale.
 interface Pick {
@@ -262,11 +263,11 @@ export default function NewSalePage() {
           headers: { "Content-Type": "application/json" },
           body: bodyKey,
         });
-        const j = await res.json().catch(() => null);
         if (!res.ok) {
-          setBanner({ message: j?.message ?? "Could not save the sale. Nothing was recorded." });
+          setBanner({ message: await apiErrorMessage(res, "Could not save the sale. Nothing was recorded.") });
           return;
         }
+        const j = await res.json().catch(() => null);
         id = j.sale.id as string;
         draftRef.current = { id, key: bodyKey };
       }
@@ -286,11 +287,11 @@ export default function NewSalePage() {
           closeCrmLead: leadId ? markLead : undefined,
         }),
       });
-      const j = await res.json().catch(() => null);
       if (!res.ok) {
-        setBanner({ message: j?.message ?? "Could not confirm the sale.", draftId: id });
+        setBanner({ message: await apiErrorMessage(res, "Could not confirm the sale."), draftId: id });
         return;
       }
+      const j = await res.json().catch(() => null);
       toast.success(`Sale ${j.sale.saleNo} confirmed`);
       setDone({ id, saleNo: j.sale.saleNo, total: j.sale.totalAmount, outlet: outletName });
     } catch {

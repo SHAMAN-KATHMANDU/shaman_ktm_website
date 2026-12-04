@@ -21,6 +21,7 @@ import { useToast } from "@/components/ui/toast";
 import { useVariationOptions } from "@/components/sysuser/use-variation-options";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatNpr } from "@/lib/format";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface CatalogProduct {
   id: string;
@@ -154,8 +155,7 @@ export function QuoteDrawer({
     }).catch(() => null);
     setSaving(false);
     if (!res || !res.ok) {
-      const j = await res?.json().catch(() => null);
-      setError(j?.message ?? "The quote was not saved. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "The quote was not saved. Check your connection and try again."));
       return;
     }
     setDirty(false);

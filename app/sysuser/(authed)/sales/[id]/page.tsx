@@ -22,6 +22,7 @@ import { useToast } from "@/components/ui/toast";
 import { lastUsed, rememberLastUsed, useMe } from "@/components/sysuser/use-me";
 import { formatNpr } from "@/lib/format";
 import { STATUS_LABEL, STATUS_TONE, channelLabel } from "@/lib/sales/ui";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface LineRow {
   id: string;
@@ -153,11 +154,11 @@ export default function SaleDetailPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const j = await res.json().catch(() => null);
     if (!res.ok) {
-      setError(j?.message ?? "Could not confirm the sale.");
+      setError(await apiErrorMessage(res, "Could not confirm the sale."));
       return false;
     }
+    const j = await res.json().catch(() => null);
     const outletName = showrooms.find((x) => x.key === j.sale.showroomKey)?.name ?? j.sale.showroomKey;
     toast.success(`Confirmed ${j.sale.saleNo}. Stock moved out of ${outletName}.`);
     return true;
@@ -221,8 +222,7 @@ export default function SaleDetailPage() {
     if (to === "discard") {
       const res = await fetch(`/api/sysuser/sales/${params.id}`, { method: "DELETE" });
       if (!res.ok) {
-        const j = await res.json().catch(() => null);
-        setError(j?.message ?? "Could not discard the draft.");
+        setError(await apiErrorMessage(res, "Could not discard the draft."));
         return;
       }
       toast.success("Draft discarded");
@@ -243,11 +243,11 @@ export default function SaleDetailPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason }),
     });
-    const j = await res.json().catch(() => null);
     if (!res.ok) {
-      setError(j?.message ?? "Could not void the sale.");
+      setError(await apiErrorMessage(res, "Could not void the sale."));
       return;
     }
+    const j = await res.json().catch(() => null);
     toast.success(`Voided. Reversal ${j.reversal.saleNo} created and stock restored.`);
     load();
   };

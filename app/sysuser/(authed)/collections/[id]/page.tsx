@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SlugInput } from "@/components/ui/slug-input";
 import { StickySaveBar } from "@/components/ui/sticky-save-bar";
 import { useToast } from "@/components/ui/toast";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface State {
   slug: string;
@@ -174,8 +175,7 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
         }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => null)) as { message?: string } | null;
-        setError(j?.message && j.message !== "ok" ? j.message : "The collection was not saved. Try again.");
+        setError(await apiErrorMessage(res, "The collection was not saved. Try again."));
         return;
       }
       setSaved(JSON.stringify(state));

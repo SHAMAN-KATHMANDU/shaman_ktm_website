@@ -7,6 +7,7 @@ import { safeNext } from "@/lib/auth/safe-next";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 function LoginInner() {
   const router = useRouter();
@@ -27,8 +28,7 @@ function LoginInner() {
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
-        const j = (await res.json().catch(() => null)) as { message?: string } | null;
-        setError(j?.message ?? "Check your email and password and try again.");
+        setError(await apiErrorMessage(res, "Check your email and password and try again."));
         return;
       }
       router.push(safeNext(params.get("from"), "/sysuser"));

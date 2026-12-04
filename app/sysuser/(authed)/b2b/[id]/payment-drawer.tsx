@@ -17,6 +17,7 @@ import { useLoad } from "@/components/sysuser/use-load";
 import { lastUsed, rememberLastUsed } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatNpr } from "@/lib/format";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 export function PaymentDrawer({
   accountId,
@@ -77,8 +78,7 @@ export function PaymentDrawer({
     }).catch(() => null);
     setSaving(false);
     if (!res || !res.ok) {
-      const j = await res?.json().catch(() => null);
-      setError(j?.message ?? "The payment was not recorded. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "The payment was not recorded. Check your connection and try again."));
       return;
     }
     if (methodId) rememberLastUsed("payment", methodId);

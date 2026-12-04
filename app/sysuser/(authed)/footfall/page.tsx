@@ -28,6 +28,7 @@ import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { useVariationOptions, type VariationItem } from "@/components/sysuser/use-variation-options";
 import { PoolPicker } from "../stock/pool-picker";
 import { InquiryPicker, type InquiryPick } from "./inquiry-picker";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface InquiryRow {
   id: string;
@@ -142,8 +143,7 @@ function FootfallScreen() {
       if (from) qs.set("from", from.toISOString());
       const res = await fetch(`/api/sysuser/footfall?${qs}`);
       if (!res.ok) {
-        const j = await res.json().catch(() => null);
-        throw new Error(j?.message ?? "The server could not load walk-ins.");
+        throw new Error(await apiErrorMessage(res, "The server could not load walk-ins."));
       }
       const j = await res.json();
       if (id !== fetchId.current) return;
@@ -461,8 +461,7 @@ function RecordDrawer({
         }),
       });
       if (!res.ok) {
-        const j = await res.json().catch(() => null);
-        setError(j?.message ?? "Could not save the walk-ins.");
+        setError(await apiErrorMessage(res, "Could not save the walk-ins."));
         return;
       }
       const outlet = showrooms.find((s) => s.key === showroomKey)?.name ?? showroomKey;

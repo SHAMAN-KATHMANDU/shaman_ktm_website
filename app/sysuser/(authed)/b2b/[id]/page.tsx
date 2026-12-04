@@ -22,6 +22,7 @@ import { AccountDrawer } from "../account-drawer";
 import { CLOSED_STAGES, MoveDealDrawer, NewDealDrawer, stageLabel } from "./deal-drawers";
 import { PaymentDrawer } from "./payment-drawer";
 import { QuoteDrawer } from "./quote-drawer";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface QuoteLine {
   id: string;
@@ -215,8 +216,7 @@ function AccountPage() {
       body: JSON.stringify({ toStage: to, reopen: !!opts.reopen }),
     }).catch(() => null);
     if (!res || !res.ok) {
-      const j = await res?.json().catch(() => null);
-      toast.error("Deal not moved", j?.message ?? "The update failed. Try again.");
+      toast.error("Deal not moved", await apiErrorMessage(res, "The update failed. Try again."));
       return;
     }
     toast.success(`${d.dealName} is now ${stageLabel(to).toLowerCase()}`);

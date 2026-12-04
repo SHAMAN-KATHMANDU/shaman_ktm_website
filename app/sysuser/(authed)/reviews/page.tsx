@@ -25,6 +25,7 @@ import { useLoad } from "@/components/sysuser/use-load";
 import { lastUsed, rememberLastUsed } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatDate } from "@/lib/format";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface Review {
   id: string;
@@ -109,8 +110,7 @@ function TestimonialDrawer({ onClose, onSaved }: { onClose: () => void; onSaved:
     }).catch(() => null);
     setSaving(false);
     if (!res || !res.ok) {
-      const j = await res?.json().catch(() => null);
-      setError(j?.message ?? "The testimonial was not saved. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "The testimonial was not saved. Check your connection and try again."));
       return;
     }
     rememberLastUsed("review-source", source);

@@ -36,6 +36,7 @@ import {
   ACCENT_LABEL,
   type HomeAccent,
 } from "@/lib/home-accents";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 const ACCENT_OPTIONS = HOME_ACCENTS.map((a) => ({
   value: a,
@@ -390,8 +391,7 @@ function HomepageEditor() {
     });
     setSaving(false);
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      setBanner(`Could not save: ${j?.message ?? `server answered ${res.status}`}. Your changes are still here; try again.`);
+      setBanner(`Could not save: ${await apiErrorMessage(res, `server answered ${res.status}`)}. Your changes are still here; try again.`);
       return;
     }
     setSnap(JSON.stringify(state));

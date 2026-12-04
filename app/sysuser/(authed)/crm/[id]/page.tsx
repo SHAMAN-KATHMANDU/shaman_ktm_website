@@ -34,6 +34,7 @@ import {
   nepalDate,
   type LeadStatusValue,
 } from "../shared";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface HistoryRow {
   id: string;
@@ -182,8 +183,7 @@ export default function CrmLeadDetailPage() {
         }),
       });
       if (!res.ok) {
-        const j = await res.json().catch(() => null);
-        toast.error(j?.message ?? "Status change failed. Try again.");
+        toast.error(await apiErrorMessage(res, "Status change failed. Try again."));
         return;
       }
       toast.success(`${lead.name} is now ${STATUS_LABEL[to].toLowerCase()}`);
@@ -223,11 +223,11 @@ export default function CrmLeadDetailPage() {
           },
         }),
       });
-      const j = await res.json().catch(() => null);
       if (!res.ok) {
-        toast.error(j?.message ?? "Could not convert this lead.");
+        toast.error(await apiErrorMessage(res, "Could not convert this lead."));
         return;
       }
+      const j = await res.json().catch(() => null);
       toast.toast({
         title: "Trade account created",
         description: companyName.trim(),
@@ -515,8 +515,7 @@ function FollowupDrawer({
         }),
       });
       if (!res.ok) {
-        const j = await res.json().catch(() => null);
-        setError(j?.message ?? "Could not log the follow-up. Try again.");
+        setError(await apiErrorMessage(res, "Could not log the follow-up. Try again."));
         return;
       }
       rememberLastUsed("followupChannel", channel);
@@ -628,8 +627,7 @@ function EditDrawer({
         }),
       });
       if (!res.ok) {
-        const j = await res.json().catch(() => null);
-        setError(j?.message ?? "Could not save. Try again.");
+        setError(await apiErrorMessage(res, "Could not save. Try again."));
         return;
       }
       toast.success("Lead updated");

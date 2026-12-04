@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/toast";
 import { lastUsed, rememberLastUsed, useMe } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { INTERESTS, PHONE_PATTERN, STATUSES, STATUS_LABEL, dateToIso } from "./shared";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 export interface Option {
   value: string;
@@ -142,11 +143,11 @@ function DrawerBody({
           notes: form.notes.trim() || null,
         }),
       });
-      const j = await res.json().catch(() => null);
       if (!res.ok) {
-        setFormError(j?.message ?? "Could not save the lead. Try again.");
+        setFormError(await apiErrorMessage(res, "Could not save the lead. Try again."));
         return;
       }
+      const j = await res.json().catch(() => null);
       rememberLastUsed("leadSource", sourceId);
       const lead = { id: j.lead.id as string, name: form.name.trim() };
       setSaved(lead);

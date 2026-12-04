@@ -16,6 +16,7 @@ import { slugifyLite } from "@/components/ui/slug-input";
 import { useToast } from "@/components/ui/toast";
 import { useRememberListQuery } from "@/components/sysuser/list-return";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface Row {
   id: string;
@@ -104,8 +105,7 @@ function Bundles() {
       body: JSON.stringify({ slug: slugifyLite(title), title: title.trim(), price: 0, items: [] }),
     });
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Could not create the bundle", j?.message ?? "Check the title is not already used.");
+      toast.error("Could not create the bundle", await apiErrorMessage(res, "Check the title is not already used."));
       return;
     }
     const j = await res.json();

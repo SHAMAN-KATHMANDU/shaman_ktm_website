@@ -11,6 +11,7 @@ import { Field, TextInput, Textarea } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { formatNpr } from "@/lib/format";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 export const OPEN_STAGES = ["contacted", "meeting_set", "samples_sent", "quoted", "negotiating", "deferred"] as const;
 export const ALL_STAGES = [...OPEN_STAGES, "won", "lost"] as const;
@@ -46,11 +47,11 @@ export function NewDealDrawer({
       body: JSON.stringify({ b2bAccountId: accountId, dealName: name.trim(), notes: notes.trim() || null }),
     }).catch(() => null);
     setSaving(false);
-    const j = await res?.json().catch(() => null);
     if (!res || !res.ok) {
-      setError(j?.message ?? "The deal was not created. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "The deal was not created. Check your connection and try again."));
       return;
     }
+    const j = await res.json().catch(() => null);
     onSaved(j?.deal?.id ?? "", name.trim());
   };
 
@@ -135,8 +136,7 @@ export function MoveDealDrawer({
     }).catch(() => null);
     setSaving(false);
     if (!res || !res.ok) {
-      const j = await res?.json().catch(() => null);
-      setError(j?.message ?? "The deal was not moved. Check your connection and try again.");
+      setError(await apiErrorMessage(res, "The deal was not moved. Check your connection and try again."));
       return;
     }
     toast.success(`${deal.dealName} is now ${stageLabel(toStage).toLowerCase()}`);
