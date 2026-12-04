@@ -42,6 +42,17 @@ export const MATERIAL_FAMILIES = [
 ] as const;
 export type MaterialFamily = (typeof MATERIAL_FAMILIES)[number];
 
+/** Dictionary key of a family under `filters.materials` and `filters.materialLines`. */
+export const MATERIAL_KEY = {
+  wood: "wood",
+  "brass-metal": "brassMetal",
+  "shell-pearl": "shellPearl",
+  "stone-crystal": "stoneCrystal",
+  "bamboo-rope": "bambooRope",
+  textile: "textile",
+  clay: "clay",
+} as const satisfies Record<MaterialFamily, string>;
+
 const FAMILY_WORDS: Record<MaterialFamily, RegExp> = {
   wood: /\b(wood|wooden|saur|sal|teak|rosewood|sheesham|walnut|mango|timber)\b/i,
   "brass-metal": /\b(brass|bronze|copper|metal|silver|steel|iron|gold|plated|alloy)\b/i,

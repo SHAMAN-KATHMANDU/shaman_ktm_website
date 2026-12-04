@@ -127,7 +127,17 @@
       "bambooRope": "Bamboo and rope",
       "textile": "Textile",
       "clay": "Clay"
-    }
+    },
+    "materialLines": {
+      "wood": "Statues, furniture, wall panels and small pieces in solid wood. Grain and tone vary from piece to piece.",
+      "brassMetal": "Rings, necklaces and home pieces in brass and other metal, polished or brushed.",
+      "shellPearl": "Cowrie and capiz shell, mother of pearl and pearls. Shell and pearl are natural, so each piece differs a little.",
+      "stoneCrystal": "Gemstones and crystals, set in rings or strung as beads.",
+      "bambooRope": "Bamboo, rattan, cane and rope, woven or bent into lamps, chimes, baskets and chairs.",
+      "textile": "Pieces in cotton and other cloth.",
+      "clay": "Pieces in clay and ceramic."
+    },
+    "aboutElements": "About the elements"
   },
   "pagination": {
     "previous": "← Previous",
@@ -530,5 +540,19 @@
     "thanks": "Your review will appear here once we have read it.",
     "pickRating": "Please choose a rating.",
     "error": "Something went wrong. Please try again, or message us on WhatsApp."
+  },
+  "nature": {
+    "eyebrow": "Elements",
+    "title": "The six elements",
+    "intro": "Every piece sits under one or two of six elements: metal, earth, wood, plant, water and air. We choose by what the piece is mainly made of. Open an element to see its pieces.",
+    "seoDescription": "The six elements, metal, earth, wood, plant, water and air, and how the pieces are grouped under them.",
+    "made": {
+      "metal": "Usually brass and other metal.",
+      "earth": "Usually stone, crystal and clay.",
+      "wood": "Usually wood.",
+      "plant": "Usually bamboo, rattan and rope.",
+      "water": "Usually shell and pearl.",
+      "air": "Usually feathers and chimes."
+    }
   }
 }

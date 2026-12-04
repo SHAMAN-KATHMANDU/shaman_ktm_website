@@ -21,6 +21,8 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
   { url: trim(BASE) + "/stories", changeFrequency: "weekly" },
   { url: trim(BASE) + "/bundles", changeFrequency: "monthly" },
   { url: trim(BASE) + "/contact", changeFrequency: "monthly" },
+  // The one explainer for the six elements (D-47); /nature/<element> redirects to the filter.
+  { url: trim(BASE) + "/nature", changeFrequency: "monthly" },
   // Served from the Faq table by app/pages/faq, not a Page row.
   { url: trim(BASE) + "/pages/faq", changeFrequency: "monthly" },
   // No /search: robots.txt disallows it and the page is noindex, so listing

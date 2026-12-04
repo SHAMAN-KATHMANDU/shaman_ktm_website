@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { collectionFromRow, resolveI18nField, resolveNullable } from "./dto";
@@ -30,6 +31,46 @@ export async function getCollection(
   });
   return row ? collectionFromRow(row, locale) : null;
 }
+
+/** What a collection page needs above its grid: no products (WP-08, fixes WP-03's M4). */
+export interface CollectionHead {
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  heroImageUrl: string | null;
+  seo: {
+    seoTitle: string | null;
+    seoDescription: string | null;
+    ogImageUrl: string | null;
+    canonicalUrl: string | null;
+    noindex: boolean;
+    twitterCard: string | null;
+  };
+}
+
+// One light row, shared by generateMetadata and the page through React's
+// per-request cache. Title and subtitle fall back from Nepali to English.
+export const getCollectionHead = cache(
+  async (slug: string, locale: Locale = "en"): Promise<CollectionHead | null> => {
+    const row = await prisma.collection.findUnique({ where: { slug } });
+    if (!row) return null;
+    const r = row as Record<string, unknown>;
+    return {
+      slug: row.slug,
+      title: resolveI18nField(r, "title", locale),
+      subtitle: resolveNullable(r, "subtitle", locale),
+      heroImageUrl: row.heroImageUrl,
+      seo: {
+        seoTitle: resolveNullable(r, "seoTitle", locale),
+        seoDescription: resolveNullable(r, "seoDescription", locale),
+        ogImageUrl: row.ogImageUrl,
+        canonicalUrl: row.canonicalUrl,
+        noindex: row.noindex,
+        twitterCard: row.twitterCard,
+      },
+    };
+  },
+);
 
 // Read-only list for the Shop panel and collection pages. Counts only what the
 // storefront can show; a collection with no published product is left out.

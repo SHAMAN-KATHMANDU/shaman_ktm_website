@@ -102,17 +102,17 @@ describe("the page gate is load-bearing, not redundant", () => {
     return r;
   }
 
-  it("proxy() admits ANY signed-in role to /sysuser/users", () => {
-    const res = proxy(signedIn("/sysuser/users"));
+  it("proxy() admits ANY signed-in role to /sysuser/users", async () => {
+    const res = await proxy(signedIn("/sysuser/users"));
     // x-middleware-next: 1 is NextResponse.next() — passed straight through.
     expect(res.headers.get("x-middleware-next")).toBe("1");
     expect(res.status).toBe(200);
     expect(res.headers.get("location")).toBeNull();
   });
 
-  it("proxy() still redirects an anonymous visitor to the login page", () => {
+  it("proxy() still redirects an anonymous visitor to the login page", async () => {
     const r = new NextRequest(new URL("https://example.test/sysuser/users"));
-    const res = proxy(r);
+    const res = await proxy(r);
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toContain("/sysuser/login");
   });

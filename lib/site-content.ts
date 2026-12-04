@@ -572,13 +572,13 @@ export const getHomeCopy = unstable_cache(
   { tags: [CACHE_TAGS.site], revalidate: 60 },
 );
 
-// The /nature routes were folded into /products (element chips). A nav config
-// saved in the DB before that change can still carry /nature hrefs, and the
-// shallow merge below would resurrect them — rewrite any such href onto its
+// The per-element /nature/<slug> routes were folded into /products (element
+// filter, D-47); bare /nature is the one explainer page and stays. A nav config
+// saved in the DB before that change can still carry /nature/<slug> hrefs, and
+// the shallow merge below would resurrect them — rewrite any such href onto its
 // /products equivalent so stored configs stay correct without a migration.
 export function repointLegacyNatureHrefs<T>(value: T): T {
   if (typeof value === "string") {
-    if (value === "/nature") return "/products" as T;
     const m = value.match(/^\/nature\/([^/?#]+)$/);
     if (m) {
       return (
