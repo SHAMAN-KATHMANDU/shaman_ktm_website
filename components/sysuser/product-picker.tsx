@@ -50,6 +50,10 @@ export function ProductPicker({
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [element, setElement] = useState<string>(defaultElement ?? "all");
+  // Names come from the Elements screen; the built-in six are the fallback.
+  const [elementOptions, setElementOptions] = useState<{ value: string; label: string }[]>(
+    ELEMENTS.map((el) => ({ value: el, label: el[0]!.toUpperCase() + el.slice(1) })),
+  );
   const [tag, setTag] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [pickerPage, setPickerPage] = useState(1);
@@ -71,6 +75,12 @@ export function ProductPicker({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial catalog load
     load();
+    fetch("/api/sysuser/elements")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { elements?: { slug: string; name: string }[] } | null) => {
+        if (j?.elements?.length) setElementOptions(j.elements.map((e) => ({ value: e.slug, label: e.name })));
+      })
+      .catch(() => {});
   }, [load]);
 
   const catalogEmpty = loaded && !failed && all.length === 0;
@@ -256,7 +266,7 @@ export function ProductPicker({
               }}
               options={[
                 { value: "all", label: "Any element" },
-                ...ELEMENTS.map((el) => ({ value: el, label: el[0]!.toUpperCase() + el.slice(1) })),
+                ...elementOptions,
               ]}
               aria-label="Element"
             />

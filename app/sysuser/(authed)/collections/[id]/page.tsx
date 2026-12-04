@@ -6,6 +6,7 @@ import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ImageField } from "@/components/sysuser/image-uploader";
 import { ProductPicker } from "@/components/sysuser/product-picker";
 import { SeoPanel, emptySeo, type SeoState } from "@/components/sysuser/seo-panel";
+import { useListBackHref } from "@/components/sysuser/list-return";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { Banner } from "@/components/ui/banner";
 import { confirm } from "@/components/ui/confirm";
@@ -94,6 +95,7 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
   const { id } = use(params);
   const router = useRouter();
   const toast = useToast();
+  const listHref = useListBackHref("/sysuser/collections");
   const [state, setState] = useState<State>(BLANK);
   const [saved, setSaved] = useState<string>(JSON.stringify(BLANK));
   const [loadedSlug, setLoadedSlug] = useState("");
@@ -205,7 +207,7 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
     router.push("/sysuser/collections");
   };
 
-  const back = { href: "/sysuser/collections", label: "Collections" };
+  const back = { href: listHref, label: "Collections" };
 
   if (loadError) {
     return (

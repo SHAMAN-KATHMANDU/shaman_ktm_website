@@ -14,6 +14,7 @@ import { prompt as askPrompt } from "@/components/ui/prompt";
 import { SearchInput } from "@/components/ui/search-input";
 import { slugifyLite } from "@/components/ui/slug-input";
 import { useToast } from "@/components/ui/toast";
+import { useRememberListQuery } from "@/components/sysuser/list-return";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 
 interface Row {
@@ -62,6 +63,7 @@ function Collections() {
   }, [load]);
 
   useScrollRestore(!loading);
+  useRememberListQuery();
 
   const q = state.q.trim().toLowerCase();
   const filtered = useMemo(

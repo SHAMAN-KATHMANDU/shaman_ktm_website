@@ -6,6 +6,7 @@ import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ImageField } from "@/components/sysuser/image-uploader";
 import { ProductPicker } from "@/components/sysuser/product-picker";
 import { SeoPanel, emptySeo, type SeoState } from "@/components/sysuser/seo-panel";
+import { useListBackHref } from "@/components/sysuser/list-return";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { Banner } from "@/components/ui/banner";
 import { confirm } from "@/components/ui/confirm";
@@ -108,6 +109,7 @@ export default function BundleEditorPage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const router = useRouter();
   const toast = useToast();
+  const listHref = useListBackHref("/sysuser/bundles");
   const [state, setState] = useState<State>(BLANK);
   const [saved, setSaved] = useState<string>(JSON.stringify(BLANK));
   const [loadedSlug, setLoadedSlug] = useState("");
@@ -226,7 +228,7 @@ export default function BundleEditorPage({ params }: { params: Promise<{ id: str
     router.push("/sysuser/bundles");
   };
 
-  const back = { href: "/sysuser/bundles", label: "Bundles" };
+  const back = { href: listHref, label: "Bundles" };
 
   if (loadError) {
     return (
