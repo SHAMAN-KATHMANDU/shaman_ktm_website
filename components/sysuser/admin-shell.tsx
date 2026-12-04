@@ -360,7 +360,7 @@ function Sidebar({
               </span>
               {!collapsed && <span>{s.label}</span>}
             </Link>
-            {isActive && !single && !collapsed && (
+            {(isActive || s.bottomBar) && !single && !collapsed && (
               <ul className="mb-2 mt-0.5 space-y-0.5 pl-7">
                 {s.items.map((item) => {
                   const on = active?.item.href === item.href;
