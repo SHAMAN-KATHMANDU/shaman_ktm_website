@@ -14,6 +14,9 @@ import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { SkeletonRows } from "@/components/ui/skeleton";
+import { useMe } from "@/components/sysuser/use-me";
+import type { AdminRole } from "@/lib/auth/roles";
+import { consentRolesFor, defaultConsentRole } from "@/lib/oauth/consent-roles";
 
 interface ConsentDetails {
   clientName: string;
@@ -23,13 +26,15 @@ interface ConsentDetails {
   actingAs: string;
 }
 
-type Role = "owner" | "editor" | "viewer";
-
-const ROLES: { value: Role; label: string; description: string }[] = [
+const ROLES: { value: AdminRole; label: string; description: string }[] = [
   { value: "viewer", label: "Viewer", description: "Read only. Can look things up, changes nothing." },
+  { value: "staff", label: "Staff", description: "Can record sales, orders, stock moves, leads and walk-ins. Cannot change products, pages or settings." },
   { value: "editor", label: "Editor", description: "Can add and change content and day-to-day records. Cannot manage logins or AI connections." },
   { value: "owner", label: "Owner", description: "Full access, including logins and AI connections." },
 ];
+
+// Until the server change for D-101 is deployed, only the owner may approve.
+const OWNER_ONLY_MESSAGE = "Only the owner can approve AI connections on this version. Ask the owner to approve it.";
 
 function ConsentInner() {
   const params = useSearchParams();
@@ -37,7 +42,13 @@ function ConsentInner() {
 
   const [details, setDetails] = useState<ConsentDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState<Role>("editor");
+  const me = useMe();
+  const myRole = me?.user?.role;
+  // The choice is limited to the approver's own role and below; null = not chosen yet.
+  const [chosen, setChosen] = useState<AdminRole | null>(null);
+  const roles = consentRolesFor(myRole);
+  const role = chosen && roles.includes(chosen) ? chosen : defaultConsentRole(myRole);
+  const [forbidden, setForbidden] = useState(false);
   const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
   const [done, setDone] = useState(false);
   const [decisionError, setDecisionError] = useState<string | null>(null);
@@ -53,6 +64,10 @@ function ConsentInner() {
     fetch(`/api/sysuser/oauth-consent/${requestId}`)
       .then(async (res) => {
         if (cancelled) return;
+        if (res.status === 403) {
+          setForbidden(true);
+          return;
+        }
         if (!res.ok) {
           const j = (await res.json().catch(() => null)) as {
             message?: string;
@@ -83,11 +98,19 @@ function ConsentInner() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ approved, role }),
         });
+        if (res.status === 403) {
+          setDecisionError(OWNER_ONLY_MESSAGE);
+          return;
+        }
         if (!res.ok) {
           const j = (await res.json().catch(() => null)) as {
             message?: string;
           } | null;
-          setDecisionError(j?.message ?? "The decision was not saved. Try again.");
+          setDecisionError(
+            res.status === 400 && role === "staff"
+              ? "This version cannot give the Staff role yet. Choose Viewer or Editor."
+              : (j?.message ?? "The decision was not saved. Try again."),
+          );
           return;
         }
         const { redirectTo } = (await res.json()) as { redirectTo: string };
@@ -109,6 +132,23 @@ function ConsentInner() {
     />
   );
 
+  if (forbidden) {
+    return (
+      <div className="mx-auto max-w-lg">
+        {header}
+        <ErrorState
+          title="Owner approval needed"
+          description={OWNER_ONLY_MESSAGE}
+          action={
+            <ButtonLink href="/sysuser/mcp-tokens" variant="secondary">
+              Open AI connections
+            </ButtonLink>
+          }
+        />
+      </div>
+    );
+  }
+
   if (error) {
     return (
       <div className="mx-auto max-w-lg">
@@ -127,7 +167,7 @@ function ConsentInner() {
     );
   }
 
-  if (!details) {
+  if (!details || !me) {
     return (
       <div className="mx-auto max-w-lg">
         {header}
@@ -165,12 +205,12 @@ function ConsentInner() {
                 variant="card"
                 cols={1}
                 value={role}
-                onChange={setRole}
-                options={ROLES}
+                onChange={setChosen}
+                options={ROLES.filter((r) => roles.includes(r.value))}
               />
             </div>
             <p className="text-xs text-ink-soft">
-              Editor is selected unless you change it. You can revoke the connection any time under AI connections.
+              {ROLES.find((r) => r.value === role)?.label} is selected unless you change it. A connection can never do more than you can. You can revoke it any time under AI connections.
             </p>
           </div>
 

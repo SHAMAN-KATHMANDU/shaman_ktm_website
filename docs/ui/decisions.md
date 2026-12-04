@@ -83,3 +83,10 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 - **AI parity (D-101):** MCP `reorder_products({ids})` in the products tool module, editor role, the same lib function (`lib/cms/product-order.ts`); `list_products` now also returns `position`. The MCP instructions mention it.
 - **Additive reads:** `GET /api/sysuser/products?light=1` also returns `categoryId`, `position` and `priceOnEnquiry`. No change to pricing, stock, orders or the storefront; the storefront rebuild reads `Product.position` for its default order.
 
+## Staff can approve their own AI connection (2026-12-05, owner decision D-101)
+
+- **Screen only on this branch.** `oauth-consent` opens to staff (`RoleGate min="staff"`). The route (`/api/sysuser/oauth-consent/[requestId]`, owner-only here) is changed on `rebuild/wp-13-mcp-access`: staff allowed, role `staff` accepted, the granted role capped at the approver's own role. The two must be deployed together.
+- **Role choice:** only the approver's own role and below (owner: owner, editor, staff, viewer; editor: editor, staff, viewer; staff: staff, viewer), one list in `lib/oauth/consent-roles.ts` with a unit test. Preselected: the approver's own role, but never above editor, so an owner must pick Owner on purpose. Each role has a short plain description (Staff: records sales, orders, stock moves, leads and walk-ins; cannot change products, pages or settings).
+- **Until the server change is live:** a 403 (on opening the request or on Approve) shows "Only the owner can approve AI connections on this version. Ask the owner to approve it." instead of a generic error. The screen has no Nepali strings, so the message is English only like the rest of it. If the server rejects the Staff role (400), the banner says this version cannot give it yet.
+- `test/lib/page-role-gates.test.ts` now expects the oauth-consent page to gate at staff and no longer requires the API to be owner-only for that section, so it passes before and after the MCP branch merges.
+

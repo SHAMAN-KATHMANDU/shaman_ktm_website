@@ -64,11 +64,18 @@ describe("owner-only admin pages are gated on the server", () => {
   );
 
   it("finds the owner-only sections it expects", () => {
-    // Guards against the derivation silently matching nothing.
-    expect(sections).toEqual(["activity", "oauth-consent", "users"]);
+    // Guards against the derivation silently matching nothing. oauth-consent is
+    // still owner-only on the API here; it drops out once the MCP role branch
+    // (D-101, staff may approve) is merged, so it is not required either way.
+    expect(sections.filter((s) => s !== "oauth-consent")).toEqual(["activity", "users"]);
   });
 
-  for (const section of ["activity", "oauth-consent", "users"]) {
+  it("oauth-consent: the page opens to staff (D-101); the API stays the real gate", () => {
+    const src = readFileSync(join(PAGES_ROOT, "oauth-consent", "page.tsx"), "utf8");
+    expect(src).toMatch(/<RoleGate\b[^>]*min="staff"/);
+  });
+
+  for (const section of ["activity", "users"]) {
     const page = join(PAGES_ROOT, section, "page.tsx");
 
     it(`${section}: page.tsx exists and is a Server Component`, () => {
