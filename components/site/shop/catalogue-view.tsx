@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { LocaleLink } from "@/components/site/locale-link";
 import { ProductGrid } from "@/components/site/shared/product-grid";
 import type { Category, ElementMeta } from "@/lib/api/types";
@@ -11,7 +12,7 @@ import {
   type MaterialFamily,
   type PriceBandKey,
 } from "@/lib/catalogue/filters";
-import { pickLocalized, type Locale } from "@/lib/i18n/locale";
+import { localizeHref, pickLocalized, type Locale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { formatNpr } from "@/lib/format";
 
@@ -66,6 +67,8 @@ export function CatalogueView({
   const f = t.filters;
   const href = (patch: Partial<CatalogueQuery>) => catalogueHref(basePath, q, patch);
   const { facets } = result;
+  // A page past the end goes to the last one instead of repeating it under a new URL.
+  if (q.page > result.pageCount) redirect(localizeHref(href({ page: result.page }), locale));
   const catName = new Map(categories.map((c) => [c.slug, c.name]));
 
   const chips: { label: string; href: string }[] = [];
@@ -95,6 +98,11 @@ export function CatalogueView({
     material: undefined,
     ready: false,
   });
+
+  // The search form keeps every other filter and the sort; a new search starts on page 1.
+  const searchKept = [
+    ...new URL(href({ search: undefined }), "http://x").searchParams.entries(),
+  ];
 
   const groups = (
     <div className="space-y-8">
@@ -177,16 +185,38 @@ export function CatalogueView({
       </aside>
 
       <div>
-        <details className="lg:hidden mb-6 border-y border-line">
+        <details className="group lg:hidden mb-6 border-y border-line">
           <summary className="flex cursor-pointer list-none items-center justify-between py-3 label-nav text-[11px] text-ink">
             <span>
               {f.filters}
               {chips.length > 0 && ` (${chips.length})`}
             </span>
-            <span aria-hidden>+</span>
+            <span aria-hidden className="group-open:hidden">+</span>
+            <span aria-hidden className="hidden group-open:inline">−</span>
           </summary>
           <div className="pb-6 pt-2">{groups}</div>
         </details>
+
+        <form
+          action={localizeHref(basePath, locale)}
+          role="search"
+          className="mb-6 flex border-b border-line"
+        >
+          {searchKept.map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))}
+          <input
+            type="search"
+            name="search"
+            defaultValue={q.search ?? ""}
+            placeholder={t.search.productsPlaceholder}
+            aria-label={t.search.productsPlaceholder}
+            className="min-w-0 flex-1 bg-transparent py-3 text-body text-ink placeholder:text-mute focus:outline-none"
+          />
+          <button type="submit" className="label-nav px-2 text-[11px] text-ink hover:text-accent">
+            {f.searchFor}
+          </button>
+        </form>
 
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
           <p className="label-nav text-[10px] text-mute" aria-live="polite">

@@ -33,7 +33,8 @@ export function ProductCard({ product, className = "", showPrice = false, usd }:
         {product.thumbnailUrl && (
           <Image
             src={product.thumbnailUrl}
-            alt={product.name}
+            // The name is the heading right below; an empty alt keeps it from being read twice.
+            alt=""
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px"
             loading="lazy"

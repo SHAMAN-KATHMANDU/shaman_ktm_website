@@ -7,10 +7,11 @@ import type { HomeCopy } from "@/lib/site-content";
 import { accentColor, type HomeAccent } from "@/lib/home-accents";
 
 // Seasonal campaign rail (homeCampaignRail module) — e.g. Shrawan jewelry.
-// Products come from the configured collection; the offer price renders as
-// compareAtPrice struck through → price, plus a computed member price line
-// when memberDiscountPercent > 0. `accent` (set in /sysuser/homepage) colours
-// the eyebrow, the note rule, and the product badges — defaults to green.
+// Products come from the configured collection and render as plain product
+// cards (WP-03: the card shows image, name and price only). The badge label and
+// member-discount fields in /sysuser/homepage are stored but no longer drawn;
+// WP-04 decides how a campaign is marked. `accent` colours the eyebrow and the
+// note rule.
 export async function CampaignRail({
   homeCopy,
   locale,
