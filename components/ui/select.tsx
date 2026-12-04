@@ -93,6 +93,19 @@ export function Select({
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         openList();
+      } else if (
+        isSearchable &&
+        e.key.length === 1 &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        e.key !== " "
+      ) {
+        // Type-to-search: the first letter opens the list and starts the search.
+        e.preventDefault();
+        setSearch(e.key);
+        setHighlight(0);
+        setOpen(true);
       }
       return;
     }

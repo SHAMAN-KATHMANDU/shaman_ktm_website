@@ -18,6 +18,8 @@ export function SegmentedControl<T extends string>({
   onChange,
   options,
   "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  id,
   size = "md",
   fullWidth,
   disabled,
@@ -26,6 +28,8 @@ export function SegmentedControl<T extends string>({
   onChange: (next: T) => void;
   options: SegmentOption<T>[];
   "aria-label"?: string;
+  "aria-labelledby"?: string;
+  id?: string;
   size?: "sm" | "md";
   fullWidth?: boolean;
   disabled?: boolean;
@@ -48,8 +52,10 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       ref={ref}
+      id={id}
       role="radiogroup"
-      aria-label={ariaLabel}
+      aria-label={ariaLabelledby ? undefined : ariaLabel}
+      aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
       className={`${fullWidth ? "flex w-full" : "inline-flex max-w-full"} flex-wrap bg-cream p-0.5 ${disabled ? "opacity-50" : ""}`}
       onKeyDown={(e) => {

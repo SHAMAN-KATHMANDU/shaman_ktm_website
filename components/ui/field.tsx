@@ -30,13 +30,16 @@ export function Field({
   const autoId = useId();
   const noteId = `${autoId}-note`;
   const child = isValidElement(children) && children.type !== Fragment
-    ? (children as ReactElement<{ id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }>)
+    ? (children as ReactElement<{ id?: string; "aria-describedby"?: string; "aria-labelledby"?: string; "aria-invalid"?: boolean }>)
     : null;
   const controlId = child?.props.id ?? autoId;
+  const labelId = `${autoId}-label`;
   const note = error || hint;
   const control = child
     ? cloneElement(child, {
         id: controlId,
+        // Names controls a <label for> cannot reach (radio groups, custom widgets).
+        ...(label ? { "aria-labelledby": labelId } : {}),
         ...(note ? { "aria-describedby": noteId } : {}),
         ...(error ? { "aria-invalid": true } : {}),
       })
@@ -47,6 +50,7 @@ export function Field({
       {label && (
         <div className="flex items-baseline justify-between gap-2">
           <label
+            id={labelId}
             htmlFor={child ? controlId : undefined}
             className="text-[13px] font-medium text-ink-soft"
           >

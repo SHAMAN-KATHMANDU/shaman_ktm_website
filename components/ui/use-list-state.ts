@@ -62,23 +62,33 @@ export function useScrollRestore(ready: boolean) {
   const key = `sk-scroll:${pathname}?${params.toString()}`;
   const restored = useRef(false);
 
+  const url = `${pathname}?${params.toString()}`;
+
   useEffect(() => {
     const save = () => {
+      // Only once this view has been restored (a short loading list clamps
+      // the scroll), and only while the address is still this list's (opening
+      // a record scrolls to 0 before this list unmounts).
+      if (!restored.current) return;
+      const here = `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
+      if (here !== url) return;
       try {
         sessionStorage.setItem(key, String(window.scrollY));
       } catch {}
     };
     window.addEventListener("scroll", save, { passive: true });
     return () => window.removeEventListener("scroll", save);
-  }, [key]);
+  }, [key, url]);
 
   useEffect(() => {
     if (!ready || restored.current) return;
-    restored.current = true;
     let y = 0;
     try {
       y = Number(sessionStorage.getItem(key) ?? 0);
     } catch {}
-    if (y > 0) window.requestAnimationFrame(() => window.scrollTo(0, y));
+    window.requestAnimationFrame(() => {
+      if (y > 0) window.scrollTo(0, y);
+      restored.current = true;
+    });
   }, [ready, key]);
 }

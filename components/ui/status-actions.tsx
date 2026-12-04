@@ -14,6 +14,8 @@ export interface StatusAction<T extends string> {
   /** Required for danger moves: names the record, e.g. "Cancel order SK-0042?" */
   confirmTitle?: string;
   confirmDescription?: string;
+  /** The handler asks itself (e.g. prompt() for a reason that also names the record). */
+  skipConfirm?: boolean;
 }
 
 // Rulebook: status changes are one tap. Show only the valid next states, the
@@ -34,7 +36,7 @@ export function StatusActions<T extends string>({
   const firstSafe = actions.find((a) => !a.danger)?.to;
 
   const run = async (a: StatusAction<T>) => {
-    if (a.danger) {
+    if (a.danger && !a.skipConfirm) {
       const ok = await confirm({
         title: a.confirmTitle ?? `${a.label}?`,
         description: a.confirmDescription,

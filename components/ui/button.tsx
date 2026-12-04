@@ -1,4 +1,5 @@
-import { ReactNode, ButtonHTMLAttributes, forwardRef } from "react";
+import { ReactNode, ButtonHTMLAttributes, AnchorHTMLAttributes, forwardRef } from "react";
+import Link from "next/link";
 
 export type ButtonVariant =
   | "primary"
@@ -73,3 +74,34 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     );
   },
 );
+
+// A link that looks like a Button: navigation actions ("Record sale", "Open
+// sale") stay real links, so they open in a new tab and work without script.
+export function ButtonLink({
+  href,
+  variant = "primary",
+  size = "md",
+  icon,
+  iconRight,
+  children,
+  className = "",
+  ...rest
+}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: ReactNode;
+  iconRight?: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      {...rest}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition ${VARIANT[variant]} ${SIZE[size]} ${className}`}
+    >
+      {icon}
+      {children}
+      {iconRight}
+    </Link>
+  );
+}

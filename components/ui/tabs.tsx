@@ -48,10 +48,13 @@ export function Tab({
   value,
   children,
   badge,
+  count,
 }: {
   value: string;
   children: ReactNode;
   badge?: ReactNode;
+  /** A number shown after the label, e.g. orders waiting in this view. */
+  count?: number;
 }) {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("Tab must be within Tabs");
@@ -69,6 +72,9 @@ export function Tab({
       }`}
     >
       {children}
+      {count !== undefined && (
+        <span className="tabular-nums text-xs font-normal text-ink-soft">{count}</span>
+      )}
       {badge}
       {active && (
         <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-ink" />
