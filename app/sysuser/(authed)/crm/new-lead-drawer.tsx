@@ -228,7 +228,10 @@ function DrawerBody({
           <Field label="Source" required error={errors.source} hint="How they reached us">
             <Select
               value={sourceId}
-              onChange={(v) => patch({ sourceId: v })}
+              onChange={(v) => {
+                patch({ sourceId: v });
+                setErrors((e) => ({ ...e, source: undefined }));
+              }}
               options={sources}
               placeholder="Select source…"
             />

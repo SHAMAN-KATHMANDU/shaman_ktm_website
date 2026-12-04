@@ -42,10 +42,10 @@ export function nepalDate(iso: string | null | undefined): string | null {
   return new Intl.DateTimeFormat("en-CA", { timeZone: NEPAL }).format(new Date(iso));
 }
 
-/** A DateInput day as the ISO instant the API stores: Nepal midnight of that day. */
+/** A DateInput day as the ISO instant the API stores: UTC midnight of that day (what the Telegram lead flow writes, so MCP readers see one convention). */
 export function dateToIso(day: string | null | undefined): string | null {
   if (!day) return null;
-  return new Date(`${day}T00:00:00+05:45`).toISOString();
+  return new Date(`${day}T00:00:00Z`).toISOString();
 }
 
 /** "4 Dec 2026" for a stored instant, in Nepal time. */

@@ -29,7 +29,6 @@ import {
   interestLabel,
   nepalDate,
 } from "./shared";
-import { todayLocal } from "@/components/ui/date-input";
 
 interface LeadRow {
   id: string;
@@ -67,7 +66,11 @@ export default function CrmPage() {
 function Leads() {
   const router = useRouter();
   const params = useSearchParams();
-  const { state, set, clear, isFiltered } = useListState(DEFAULTS);
+  const { state, set, clear } = useListState(DEFAULTS);
+  // Page size is a view setting, not a filter.
+  const isFiltered = (Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]).some(
+    (k) => k !== "page" && k !== "limit" && state[k] !== DEFAULTS[k],
+  );
   const page = Math.max(1, Number(state.page) || 1);
   const limit = Number(state.limit) || 50;
 
@@ -111,6 +114,23 @@ function Leads() {
 
   useScrollRestore(!loading && !failed);
 
+  // Local workaround: the shared hook's saved position is overwritten with 0 when Next scrolls the
+  // opened lead to the top, so remember the position at the moment a row is opened and restore it.
+  const rowScrollKey = `sk-crm-row-scroll:${params.toString()}`;
+  const rememberScroll = () => {
+    try {
+      sessionStorage.setItem(rowScrollKey, String(window.scrollY));
+    } catch {}
+  };
+  useEffect(() => {
+    if (loading || failed) return;
+    try {
+      const y = Number(sessionStorage.getItem(rowScrollKey) ?? 0);
+      sessionStorage.removeItem(rowScrollKey);
+      if (y > 0) window.requestAnimationFrame(() => window.scrollTo(0, y));
+    } catch {}
+  }, [loading, failed, rowScrollKey]);
+
   // Lookups for the filters and the New lead drawer.
   useEffect(() => {
     const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -145,7 +165,7 @@ function Leads() {
   }, [listQuery]);
 
   const totalAll = STATUSES.reduce((sum, s) => sum + (counts[s] ?? 0), 0);
-  const today = todayLocal();
+  const today = nepalDate(new Date().toISOString()) ?? ""; // the API's "due" day is Nepal's
 
   const columns: Column<LeadRow>[] = [
     {
@@ -171,10 +191,11 @@ function Leads() {
       ),
     },
     { key: "interest", header: "Interest", render: (r) => interestLabel(r.interest) },
-    { key: "source", header: "Source", render: (r) => r.source.label },
+    { key: "source", header: "Source", mobile: "hide", render: (r) => r.source.label },
     {
       key: "showroom",
       header: "Outlet",
+      mobile: "hide",
       render: (r) => r.showroom?.name ?? <span className="text-xs text-ink-soft">—</span>,
     },
     {
@@ -218,7 +239,7 @@ function Leads() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" onClickCapture={rememberScroll}>
       <PageHeader title="Leads" actions={newLeadButton} />
 
       <div className="space-y-4">
@@ -263,19 +284,17 @@ function Leads() {
                   options={[{ value: "", label: "Any source" }, ...sources]}
                 />
               </FilterField>
-              {state.due === "1" && (
-                <FilterField label="Follow-up">
-                  <SegmentedControl
-                    aria-label="Follow-up"
-                    value="due"
-                    onChange={(v) => set({ due: v === "due" ? "1" : "" })}
-                    options={[
-                      { value: "due", label: "Due today or earlier" },
-                      { value: "", label: "Any" },
-                    ]}
-                  />
-                </FilterField>
-              )}
+              <FilterField label="Follow-up">
+                <SegmentedControl
+                  aria-label="Follow-up"
+                  value={state.due === "1" ? "due" : ""}
+                  onChange={(v) => set({ due: v === "due" ? "1" : "" })}
+                  options={[
+                    { value: "", label: "Any" },
+                    { value: "due", label: "Due today or earlier" },
+                  ]}
+                />
+              </FilterField>
             </>
           }
           count={loading || failed ? undefined : `${total} ${total === 1 ? "lead" : "leads"}`}
