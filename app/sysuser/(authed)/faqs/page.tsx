@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, HelpCircle, Plus } from "lucide-react";
+import { HelpCircle, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,6 @@ import { Drawer } from "@/components/ui/drawer";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { ListToolbar, FilterField } from "@/components/ui/list-toolbar";
 import { SearchInput } from "@/components/ui/search-input";
 import { SkeletonRows } from "@/components/ui/skeleton";
@@ -24,6 +23,7 @@ import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
+import { ReorderControls } from "@/components/sysuser/reorder-row";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { apiErrorMessage } from "@/lib/sysuser/api-error";
 import { FAQ_TOPICS, type FaqTopic } from "@/lib/validation/schemas";
@@ -317,7 +317,7 @@ export default function FaqsPage() {
           checked={r.published}
           disabled={busy.has(r.id)}
           onChange={(v) => void setPublished(r, v)}
-          label={r.published ? "Published" : "Hidden"}
+          label="Published"
         />
       ),
     },
@@ -331,17 +331,11 @@ export default function FaqsPage() {
         const idx = rows.filter((x) => x.topic === topic).findIndex((x) => x.id === r.id);
         return (
           <div className="flex justify-end">
-            <IconButton
-              icon={<ArrowUp size={14} />}
-              label="Move up"
-              disabled={!!q || idx <= 0}
-              onClick={() => void move(topic, r.id, -1)}
-            />
-            <IconButton
-              icon={<ArrowDown size={14} />}
-              label="Move down"
-              disabled={!!q || idx < 0 || idx >= count - 1}
-              onClick={() => void move(topic, r.id, 1)}
+            <ReorderControls
+              disableUp={!!q || idx <= 0}
+              disableDown={!!q || idx < 0 || idx >= count - 1}
+              onMoveUp={() => void move(topic, r.id, -1)}
+              onMoveDown={() => void move(topic, r.id, 1)}
             />
           </div>
         );
