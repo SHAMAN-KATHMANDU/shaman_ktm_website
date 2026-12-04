@@ -10,11 +10,11 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 | WP-01 Tokens and type | Built, verified, fixed (local) | `rebuild/wp-01-tokens` (not pushed: R3-1) | — | Owner's publishing choice (R3-1) |
 | WP-02 Global chrome | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-02-chrome` (not pushed: R3-1) | Nepali nav strings to the D-111 reader batch; the admin's header and footer link cards no longer drive the storefront | Owner: keep or retire those admin link fields |
 | WP-03 Card and listings | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-03-cards` (not pushed: R3-1) | Photo grade stays off until approved; campaign badges and member price are no longer drawn on cards | Owner: photo grade on the picks page; how a campaign is marked (WP-04) |
-| WP-04 Homepage | Planned | | Section order 3.5, homepage config and MCP schema extension, editor | Service renames blocked (D-109) |
-| WP-05 Product page | Planned | | Layout D-60, details block, Material/Care/Finish fields (D-97) | — (D-105) |
-| WP-06 Concierge and cart | Planned | | Add to cart only with online stock (D-84, D-85), Reserve this piece, viewing and delivery panels | — (D-107, D-108) |
+| WP-04 Homepage | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-04-home`, merged into `rebuild/stage-c` | 48 pieces and 65 % of the old page length (spec: about 24, about half); Member Circle form not placed; live homepage picks to write after deploy | Owner: Member Circle place, trim or keep, copy approval (WP-04-copy.md) |
+| WP-05 Product page | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-05-product`, merged into `rebuild/stage-c` | Migration `20261205100000_product_details` (add columns only); Material/Care/Finish values are empty live | Owner: Finish word in Nepali; brand voice details lines vs fields |
+| WP-06 Concierge and cart | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-06-concierge`, merged into `rebuild/stage-c` | JSON-LD and the Meta feed still say InStock for untracked pieces (WP-12) | Owner: message language, panel copy (WP-06-copy.md) |
 | WP-07 USD pricing | Built, verified (one blocker: cart overlap at 375 px), fixed (local) | `rebuild/wp-07-usd` (not pushed: R3-1) | Check that the production box can reach nrb.org.np before release (otherwise prices show NPR only) | — |
-| WP-08 Collections and material | Planned | | Collection pages, material browsing, elements filter, cover review (D-81) | — (D-106) |
+| WP-08 Collections and material | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-08-collections`, merged into `rebuild/stage-c` | Material values for 347 products proposed (WP-08-materials.json), local only; 4 cover swaps proposed, not applied (the session's safety check stopped the live write); category merges proposed | Owner: materials approval, covers (or a permission rule for set_entity_image), merges |
 | WP-09 Nepali parity | Planned | | UI strings with every WP; content drafts in approval batches | — (D-111) |
 | WP-10 Brand voice in CMS and MCP | Built, verified, fixed (local) | `rebuild/wp-10-brand-voice` (not pushed: R3-1) | — | R3-1 |
 | WP-11 Catalogue clean-up | Batch 1 (80 statues and home objects) fact-checked and on the approval page https://claude.ai/artifact/AwczhBbnmhwSD8xPSmRqRR | `rebuild/wp-11-catalogue` (docs) | Apply approved listings; batches 2 and 3; Nepali batches (D-111) | Owner approval; a permission rule for the MCP write tools (the session's safety check stopped a live write) |
@@ -32,6 +32,9 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 - The USD figure uses Nepal Rastra Bank's buying rate (WP-07). Buying and selling differ by well under 1 %; switch in `lib/fx` if the owner prefers selling.
 - "Ready to ship" and Add to cart follow checkout's own stock rule (`placeOrder`): product-level count for products without variations, the Online pool for variations; untracked shows Reserve only (D-85). One rule, so the button never offers what checkout refuses.
 - Local checks for stage C run on a mirror of the live public catalogue (349 published products, 21 categories, 9 collections, 3 services) in a throwaway local database, one copy per package. Nothing is written to the live site.
+
+- Stage C (2026-12-05) is merged into `rebuild/stage-c` without conflicts; on the merged branch typecheck, 1,235 tests, i18n parity (497 keys) and the build pass. Two follow-ups there: breadcrumbs say Shop and Sessions with no element in the product path (D-83, D-47), and the Nepali home copy defaults say three showrooms.
+- The admin follow-ups are on `redesign/admin-departments`: Products > Arrange order (D-96; new products go last, an update that leaves out position keeps it) and staff approval of AI connections (D-101; needs WP-13 deployed with it).
 
 ## Facts corrected to the live site (4 Dec 2026)
 
