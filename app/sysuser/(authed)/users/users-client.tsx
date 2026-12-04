@@ -483,7 +483,7 @@ function EditLoginDrawer({
       <Drawer
         open
         dirty={dirty}
-      onOpenChange={(o) => !o && onClose()}
+        onOpenChange={(o) => !o && onClose()}
         title={`Reset password for ${who}`}
         description={isSelf ? "Use My account to change your own." : `${who} is signed out everywhere and signs in with this password.`}
         footer={

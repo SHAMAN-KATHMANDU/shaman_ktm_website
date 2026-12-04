@@ -155,7 +155,7 @@ const TILES = [
   { href: "/sysuser/pages", label: "Pages", icon: ListTree, key: "pages" as const },
   { href: "/sysuser/services", label: "Services", icon: Wrench, key: "services" as const },
   { href: "/sysuser/showrooms", label: "Showrooms", icon: MapPin, key: "showrooms" as const },
-  { href: "/sysuser/media", label: "Media", icon: ImageIcon, key: "media" as const },
+  { href: "/sysuser/media", label: "Photos & files", icon: ImageIcon, key: "media" as const },
 ];
 
 export default async function DashboardPage() {
@@ -327,7 +327,7 @@ export default async function DashboardPage() {
                 <li className="flex items-center gap-2">
                   <ToggleRight size={14} className="text-metal-text" />
                   <Link className="text-metal-text hover:underline" href="/sysuser/modules">
-                    Open Modules
+                    Website modules
                   </Link>
                   <span className="text-ink-soft">— turn site sections on/off.</span>
                 </li>
