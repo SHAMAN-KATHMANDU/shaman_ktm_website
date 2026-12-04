@@ -21,8 +21,13 @@ export type DetailLabel = "Material" | "Dimensions" | "Element" | "Care" | "Fini
 // Listings written before the fields existed (and the WP-10 workflow, which
 // still writes the block as the last lines of the description) carry these as
 // "- Material: …" or "Material: …" lines. Only these five labels: Energy and
-// Origin lines are prose and stay.
-const LINE_RE = /^\s*(?:[-*•]\s*)?(Material|Dimensions|Element|Care|Finish)\s*:\s*(.*\S)\s*$/i;
+// Origin lines are prose and stay. "Tags:" lines are dropped.
+// Bold labels ("**Element:** Wood", "**Element**: Wood") are matched too.
+const LINE_RE =
+  /^\s*(?:[-*•]\s+)?(?:\*\*)?(Material|Dimensions|Element|Care|Finish)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*\S)\s*$/i;
+
+// Keyword lists ("Tags: a, b, c") are search keywords, not customer text (F-10).
+const TAGS_RE = /^\s*(?:[-*•]\s+)?(?:\*\*)?Tags?(?:\*\*)?\s*:.*$/i;
 
 /**
  * Splits a description into the text to show and the details lines found in
@@ -36,6 +41,7 @@ export function extractDetailLines(description: string): {
   const lines: Partial<Record<DetailLabel, string>> = {};
   const kept: string[] = [];
   for (const line of description.replace(/\r\n/g, "\n").split("\n")) {
+    if (TAGS_RE.test(line)) continue;
     const m = LINE_RE.exec(line);
     if (!m) {
       kept.push(line);

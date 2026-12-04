@@ -871,7 +871,7 @@ export default function ProductEditorPage({
             <TabPanel value="description">
               <Card
                 title="Description"
-                description="Markdown. Use ## How to Use / ## Element Story / ## Care Instructions to drive product page tabs."
+                description="Markdown, shown as written on the product page. Material, Dimensions, Element, Care and Finish have their own fields in Details."
               >
                 <div className="space-y-6">
                   <MarkdownEditor

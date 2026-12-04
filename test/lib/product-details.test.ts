@@ -42,6 +42,14 @@ describe("extractDetailLines", () => {
     expect(text).toBe("- Finish:");
   });
 
+  it("lifts bold-label lines and drops Tags lines", () => {
+    const { text, lines } = extractDetailLines(
+      "A figure.\n\n**Element:** Wood (Saur)\n**Care**: Dust it.\n\nTags: unicorn, wooden, Shaman Kathmandu",
+    );
+    expect(lines).toEqual({ Element: "Wood (Saur)", Care: "Dust it." });
+    expect(text).toBe("A figure.");
+  });
+
   it("returns the text unchanged when there is no block", () => {
     expect(extractDetailLines("Just words.").text).toBe("Just words.");
   });
