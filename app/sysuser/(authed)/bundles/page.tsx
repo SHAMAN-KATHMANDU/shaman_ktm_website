@@ -89,7 +89,13 @@ function Bundles() {
       placeholder: "e.g. Singing bowls",
       confirmLabel: "Create and open",
       validate: (v) =>
-        !v.trim() ? "Title is required" : slugifyLite(v) ? null : "Use at least one letter or number (a-z, 0-9).",
+        !v.trim()
+          ? "Title is required"
+          : !slugifyLite(v)
+            ? "Use at least one letter or number (a-z, 0-9)."
+            : rows.some((r) => r.slug === slugifyLite(v))
+              ? "A bundle with this name already exists. Use another name."
+              : null,
     });
     if (!title) return;
     const res = await fetch("/api/sysuser/bundles", {
@@ -181,7 +187,7 @@ function Bundles() {
                   icon={<Package size={20} />}
                   title="No bundles yet"
                   description="A bundle sells several products together at one price."
-                  action={<Button onClick={() => void create()}>New bundle</Button>}
+                  action={<Button variant="secondary" onClick={() => void create()}>New bundle</Button>}
                 />
               )
             }
