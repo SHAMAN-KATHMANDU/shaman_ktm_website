@@ -17,6 +17,7 @@ export function Field({
   hint,
   error,
   required,
+  eyebrow,
   children,
   className = "",
 }: {
@@ -24,6 +25,8 @@ export function Field({
   hint?: string;
   error?: string | null;
   required?: boolean;
+  /** Storefront label: small caps with tracking (the `label-eyebrow` style) instead of the admin's 13 px label. */
+  eyebrow?: boolean;
   children: ReactNode;
   className?: string;
 }) {
@@ -52,7 +55,7 @@ export function Field({
           <label
             id={labelId}
             htmlFor={child ? controlId : undefined}
-            className="text-[13px] font-medium text-ink-soft"
+            className={eyebrow ? "label-eyebrow" : "text-[13px] font-medium text-ink-soft"}
           >
             {label}
             {required && <span className="ml-1 text-rakta">*</span>}
@@ -73,27 +76,39 @@ export function Field({
   );
 }
 
+// `variant="storefront"` is the public site's size and look: 48 px tall, 16 px
+// text (no zoom on iOS), surface ground, pine focus. The admin keeps its dense 36 px.
+const INPUT_ADMIN =
+  "h-9 w-full border border-line-strong bg-bone px-3 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:h-11 pointer-coarse:text-base";
+const INPUT_STOREFRONT =
+  "h-12 w-full border border-line bg-surface px-4 text-base text-ink outline-none transition placeholder:text-mute focus:border-accent focus:ring-[3px] focus:ring-accent/20 disabled:opacity-50 aria-invalid:border-rakta";
+
 export function TextInput({
   className = "",
+  variant = "admin",
   ...rest
-}: React.InputHTMLAttributes<HTMLInputElement>) {
+}: React.InputHTMLAttributes<HTMLInputElement> & { variant?: "admin" | "storefront" }) {
   return (
     <input
       {...rest}
-      className={`h-9 w-full border border-line-strong bg-bone px-3 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:h-11 pointer-coarse:text-base ${className}`}
+      className={`${variant === "storefront" ? INPUT_STOREFRONT : INPUT_ADMIN} ${className}`}
     />
   );
 }
 
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
-  React.TextareaHTMLAttributes<HTMLTextAreaElement>
->(function Textarea({ className = "", ...rest }, ref) {
+  React.TextareaHTMLAttributes<HTMLTextAreaElement> & { variant?: "admin" | "storefront" }
+>(function Textarea({ className = "", variant = "admin", ...rest }, ref) {
   return (
     <textarea
       ref={ref}
       {...rest}
-      className={`w-full border border-line-strong bg-bone px-3 py-2 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:text-base ${className}`}
+      className={`${
+        variant === "storefront"
+          ? "w-full border border-line bg-surface px-4 py-3 text-base text-ink outline-none transition placeholder:text-mute focus:border-accent focus:ring-[3px] focus:ring-accent/20 disabled:opacity-50 aria-invalid:border-rakta"
+          : "w-full border border-line-strong bg-bone px-3 py-2 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:text-base"
+      } ${className}`}
     />
   );
 });
