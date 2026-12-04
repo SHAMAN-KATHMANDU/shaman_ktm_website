@@ -16,7 +16,6 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/tabs";
-import { ColorPicker } from "@/components/ui/color-picker";
 import { StickySaveBar } from "@/components/ui/sticky-save-bar";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
@@ -1024,30 +1023,12 @@ function SiteEditor() {
             <AccordionItem
               itemKey="unused"
               title="Not used on the website yet"
-              subtitle="Site name, brand colours, language and currency: saved, but nothing on the website reads them."
+              subtitle="Site name, language and currency: saved, but nothing on the website reads them."
             >
               <div className="space-y-6">
                 <Field label="Site name" hint={UNUSED_HINT}>
                   <TextInput value={site.name} onChange={(e) => setSite({ ...site, name: e.target.value })} />
                 </Field>
-                <div>
-                  <div className="mb-2 text-xs font-medium text-ink-soft">Brand colours</div>
-                  <FieldGrid cols={3}>
-                    {(["primary", "secondary", "accent"] as const).map((k) => (
-                      <Field key={k} label={k} hint={UNUSED_HINT}>
-                        <ColorPicker
-                          value={site.branding.colors[k]}
-                          onChange={(v) =>
-                            setSite({
-                              ...site,
-                              branding: { ...site.branding, colors: { ...site.branding.colors, [k]: v } },
-                            })
-                          }
-                        />
-                      </Field>
-                    ))}
-                  </FieldGrid>
-                </div>
                 <FieldGrid cols={3}>
                   <Field label="Currency" hint={UNUSED_HINT}>
                     <TextInput value={site.currency} onChange={(e) => setSite({ ...site, currency: e.target.value })} />
