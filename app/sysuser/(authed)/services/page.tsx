@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Wrench } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ type Service = {
   position: number;
 } & Record<string, unknown>;
 
-const PAGE_SIZE = 25;
+const LIST_URL_KEY = "sk-services-list";
 
 export default function ServicesPage() {
   return (
@@ -44,11 +44,14 @@ export default function ServicesPage() {
 function ServicesList() {
   const router = useRouter();
   const toast = useToast();
-  const { state, set, clear, isFiltered } = useListState({ q: "", page: "1" });
+  const { state, set, clear, isFiltered } = useListState({ q: "", page: "1", limit: "25" });
   const [rows, setRows] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The prompt's Enter keypress re-activates "New service" once focus returns to it;
+  // ignore a create() that starts right after the last prompt closed.
+  const promptClosedAt = useRef(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,6 +73,14 @@ function ServicesList() {
 
   useScrollRestore(!loading);
 
+  // The record page's back link returns to this search and page.
+  const search = useSearchParams().toString();
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(LIST_URL_KEY, search);
+    } catch {}
+  }, [search]);
+
   // Same order the website uses: position, then name.
   const sorted = useMemo(
     () => [...rows].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name)),
@@ -86,9 +97,10 @@ function ServicesList() {
         : sorted,
     [sorted, q],
   );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageSize = [10, 25, 50, 100].includes(Number(state.limit)) ? Number(state.limit) : 25;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(Math.max(1, Number(state.page) || 1), totalPages);
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   const put = async (row: Service) => {
     const res = await fetch(`/api/sysuser/services/${row.slug}`, {
@@ -131,6 +143,7 @@ function ServicesList() {
   };
 
   const create = async () => {
+    if (Date.now() - promptClosedAt.current < 500) return;
     const name = await askPrompt({
       title: "New service",
       label: "Name",
@@ -138,6 +151,7 @@ function ServicesList() {
       confirmLabel: "Create",
       validate: (v) => (v.trim() ? null : "Name is required"),
     });
+    promptClosedAt.current = Date.now();
     if (!name) return;
     const res = await fetch("/api/sysuser/services", {
       method: "POST",
@@ -267,12 +281,13 @@ function ServicesList() {
             loading={loading}
             empty={empty}
           />
-          {filtered.length > PAGE_SIZE && (
+          {filtered.length > 10 && (
             <Pagination
               page={page}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
               total={filtered.length}
               onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              onPageSizeChange={(n) => set({ limit: String(n) })}
             />
           )}
         </>

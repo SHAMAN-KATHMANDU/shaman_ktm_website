@@ -37,6 +37,7 @@ interface State {
   summary: string;
   summaryNe: string | null;
   whatToExpect: string;
+  whatToExpectNe: string;
   relatedProductSlugs: string[];
   position: number;
   seo: SeoState;
@@ -46,6 +47,12 @@ interface ProductRef {
   id: string;
   slug: string;
 }
+
+const lines = (t: string) =>
+  t
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
 
 function fromRow(s: Record<string, unknown>): State {
   return {
@@ -60,6 +67,7 @@ function fromRow(s: Record<string, unknown>): State {
     summary: String(s.summary ?? ""),
     summaryNe: (s.summaryNe as string | null) ?? null,
     whatToExpect: ((s.whatToExpect as string[]) ?? []).join("\n"),
+    whatToExpectNe: ((s.whatToExpectNe as string[] | null) ?? []).join("\n"),
     relatedProductSlugs: (s.relatedProductSlugs as string[]) ?? [],
     position: Number(s.position ?? 0),
     seo: {
@@ -114,10 +122,18 @@ export default function ServiceEditorPage({ params }: { params: Promise<{ slug: 
       .catch(() => setProducts(null));
   }, [load]);
 
+  // Back keeps the list's search and page (the list page remembers them).
+  const [listQuery, setListQuery] = useState("");
+  useEffect(() => {
+    try {
+      setListQuery(sessionStorage.getItem("sk-services-list") ?? "");
+    } catch {}
+  }, []);
+
   const dirty = !!state && JSON.stringify(state) !== snap;
   useUnsavedGuard(dirty);
 
-  const back = { href: "/sysuser/services", label: "Services" };
+  const back = { href: `/sysuser/services${listQuery ? `?${listQuery}` : ""}`, label: "Services" };
 
   if (status === "loading") {
     return (
@@ -173,10 +189,9 @@ export default function ServiceEditorPage({ params }: { params: Promise<{ slug: 
         hero: state.hero || null,
         summary: state.summary,
         summaryNe: state.summaryNe || null,
-        whatToExpect: state.whatToExpect
-          .split("\n")
-          .map((l) => l.trim())
-          .filter(Boolean),
+        whatToExpect: lines(state.whatToExpect),
+        // [] (not null) so clearing the field sticks; the website then shows English.
+        whatToExpectNe: lines(state.whatToExpectNe),
         relatedProductSlugs: state.relatedProductSlugs,
         position: state.position,
         seoTitle: state.seo.seoTitle || null,
@@ -304,8 +319,15 @@ export default function ServiceEditorPage({ params }: { params: Promise<{ slug: 
               onEnChange={(v) => patch({ summary: v })}
               onNeChange={(v) => patch({ summaryNe: v })}
             />
-            <Field label="What to expect" hint="One point per line. English only for now.">
+            <Field label="What to expect" hint="One point per line.">
               <Textarea rows={5} value={state.whatToExpect} onChange={(e) => patch({ whatToExpect: e.target.value })} />
+            </Field>
+            <Field label="What to expect (नेपाली)" hint="One point per line. Left empty, the website shows the English points.">
+              <Textarea
+                rows={5}
+                value={state.whatToExpectNe}
+                onChange={(e) => patch({ whatToExpectNe: e.target.value })}
+              />
             </Field>
             <Field label="Related products" error={fieldErrors.relatedProductSlugs} hint="Shown under the service on the website.">
               {products ? (
