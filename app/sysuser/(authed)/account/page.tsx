@@ -20,7 +20,6 @@ export default function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
-  const [done, setDone] = useState(false);
 
   useUnsavedGuard(!!(currentPassword || newPassword || confirmPw));
 
@@ -33,7 +32,6 @@ export default function AccountPage() {
     setSaving(true);
     setError(null);
     setFields({});
-    setDone(false);
     try {
       const res = await fetch("/api/sysuser/auth/change-password", {
         method: "POST",
@@ -52,8 +50,7 @@ export default function AccountPage() {
       setCurrent("");
       setNew("");
       setConfirm("");
-      setDone(true);
-      toast.success("Password updated");
+      toast.success("Password updated", "Your other devices are signed out.");
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
     } finally {
@@ -70,8 +67,7 @@ export default function AccountPage() {
 
       <form onSubmit={submit} className="max-w-md space-y-4" noValidate>
         <h2 className="font-display text-lg text-ink">Change password</h2>
-        {done && <Banner tone="success" title="Password updated">Your other devices are signed out.</Banner>}
-        {error && Object.keys(fields).length === 0 && <Banner tone="error" title={error} />}
+        {error && !Object.keys(fields).some((k) => ["currentPassword", "newPassword"].includes(k)) && <Banner tone="error" title={error} />}
         <Field label="Current password" required error={fields.currentPassword}>
           <TextInput
             type="password"
