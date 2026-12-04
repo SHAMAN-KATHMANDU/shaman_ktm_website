@@ -228,7 +228,7 @@ function CheckoutPageInner() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-metal-text font-display tabular-nums">
+                    <p className="text-ink font-display tabular-nums">
                       {formatNpr(item.priceAtAdd * item.quantity)}
                     </p>
                   </div>
@@ -254,7 +254,7 @@ function CheckoutPageInner() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50"
+                  className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
                 />
               </div>
               <div>
@@ -268,7 +268,7 @@ function CheckoutPageInner() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50"
+                  className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
                 />
               </div>
               <div>
@@ -282,7 +282,7 @@ function CheckoutPageInner() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50 resize-none"
+                  className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50 resize-none"
                 />
               </div>
               <div>
@@ -294,7 +294,7 @@ function CheckoutPageInner() {
                   value={zone}
                   onChange={(e) => setZone(e.target.value as DeliveryZone)}
                   disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50"
+                  className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
                 >
                   {DELIVERY_ZONES.map((z) => (
                     <option key={z} value={z}>
@@ -313,7 +313,7 @@ function CheckoutPageInner() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50 resize-none"
+                  className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50 resize-none"
                 />
               </div>
             </div>
@@ -381,7 +381,7 @@ function CheckoutPageInner() {
                 <span className="font-display text-lg text-ink">
                   {t.checkout.total}
                 </span>
-                <span className="font-display text-lg text-metal-text tabular-nums">
+                <span className="font-display text-lg text-ink tabular-nums">
                   {formatNpr(subtotal)}
                 </span>
               </div>

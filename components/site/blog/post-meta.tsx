@@ -12,7 +12,7 @@ export function PostMeta({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-4 label-nav text-[10px] text-ink-soft">
-      <span className="text-metal-text">{post.category.name}</span>
+      <span className="text-accent">{post.category.name}</span>
       <span aria-hidden>·</span>
       <span>{formatDate(post.publishedAt)}</span>
       <span aria-hidden>·</span>

@@ -124,7 +124,7 @@ export function Hero({
   if (!video && (tiles.length > 0 || image)) {
     // One sentence per line ("Curated in Kathmandu." / "From the world." /
     // "For the world.") unless the editor shaped the title explicitly; the
-    // closing line is set in italic gold.
+    // closing line is set in pine, upright (the display face has no italic).
     const lines =
       titleParts.length > 1
         ? titleParts
@@ -143,7 +143,7 @@ export function Hero({
             phone. On desktop the grid puts title + body back together in the
             left column (meeting in the middle) with the wall spanning the
             right. */}
-        <div className="relative mx-auto w-full max-w-[1400px] px-5 sm:px-6 md:px-10 pt-8 pb-14 md:pt-16 md:pb-20 lg:py-[clamp(1.5rem,4svh,2.5rem)] lg:min-h-[calc(100svh-64px)] lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:grid-rows-[auto_auto] lg:content-center lg:gap-x-16 xl:gap-x-24 hero-load">
+        <div className="relative mx-auto w-full max-w-[1400px] px-5 sm:px-6 md:px-10 pt-8 pb-14 md:pt-16 md:pb-20 lg:py-[clamp(1.5rem,4svh,2.5rem)] lg:min-h-[calc(100svh-64px)] lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:grid-rows-[auto_auto] lg:content-center lg:gap-x-16 xl:gap-x-24">
           <div className="max-w-xl lg:col-start-1 lg:row-start-1 lg:self-end">
             {eyebrow && <p className="label-eyebrow mb-4 md:mb-6">{eyebrow}</p>}
             {/* On desktop the title scales with screen height so the whole
@@ -187,7 +187,7 @@ export function Hero({
           </div>
 
           <div className="max-w-xl lg:col-start-1 lg:row-start-2 lg:self-start">
-            <div className="w-16 h-px bg-metal my-[clamp(1rem,3svh,1.75rem)] hidden lg:block" aria-hidden />
+            <div className="w-16 h-px bg-line my-[clamp(1rem,3svh,1.75rem)] hidden lg:block" aria-hidden />
             {subtitle && (
               <p className="text-ink-soft text-base sm:text-lg md:text-xl leading-relaxed">
                 {subtitle}
@@ -207,7 +207,7 @@ export function Hero({
         </div>
 
         <div
-          className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-metal-text to-transparent opacity-30"
+          className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-line to-transparent"
           aria-hidden
         />
       </section>
@@ -230,11 +230,11 @@ export function Hero({
       ) : null}
       {video && (
         <div
-          className="absolute inset-0 bg-black/55"
+          className="absolute inset-0 bg-ink/55"
           aria-hidden
         />
       )}
-      <div className="text-center max-w-4xl relative z-10 hero-load">
+      <div className="text-center max-w-4xl relative z-10">
         {eyebrow && (
           <p className="label-eyebrow mb-6">{eyebrow}</p>
         )}
@@ -245,7 +245,7 @@ export function Hero({
             </span>
           ))}
         </h1>
-        <div className="w-16 h-px bg-metal-tint mx-auto my-8" aria-hidden />
+        <div className="w-16 h-px bg-line mx-auto my-8" aria-hidden />
         {subtitle && (
           <p className="text-ink-soft text-lg md:text-xl">
             {subtitle}
@@ -255,7 +255,7 @@ export function Hero({
         <HeroStats homeCopy={homeCopy} locale={locale} className="mt-12 justify-center" />
       </div>
       <div
-        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-metal-text to-transparent opacity-30"
+        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-line to-transparent"
         aria-hidden
       />
       <ScrollDownButton label={getDictionary(locale).common.scrollDown} />

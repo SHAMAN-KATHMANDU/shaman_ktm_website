@@ -71,7 +71,7 @@ export function SearchClient({ entries }: Props) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t.search.placeholder}
-        className="w-full bg-surface border border-line focus:border-metal outline-none px-4 py-4 text-ink mb-8"
+        className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-4 text-ink mb-8"
         autoFocus
       />
       <p className="label-eyebrow mb-6">
@@ -87,7 +87,7 @@ export function SearchClient({ entries }: Props) {
             <li key={r.href}>
               <Link
                 href={r.href}
-                className="group flex gap-3 items-start p-3 border border-line hover:border-metal bg-surface transition-colors"
+                className="group flex gap-3 items-start p-3 border border-line hover:border-mute bg-surface transition-colors"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -99,7 +99,7 @@ export function SearchClient({ entries }: Props) {
                   <p className="label-eyebrow mb-1">
                     {r.type === "product" ? t.search.typeProduct : t.search.typeStory}
                   </p>
-                  <p className="font-display font-medium text-lg text-ink group-hover:text-metal-text line-clamp-2 leading-tight">
+                  <p className="font-display font-medium text-lg text-ink group-hover:text-accent line-clamp-2 leading-tight">
                     {r.title}
                   </p>
                 </div>

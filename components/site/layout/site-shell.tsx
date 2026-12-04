@@ -38,15 +38,16 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   // even if the row was empty at SSR time. The component itself returns null
   // if there's nothing to show.
   return (
-    <div className="min-h-screen flex flex-col bg-bone">
+    <div data-storefront className="min-h-screen flex flex-col bg-bone">
       <AnnouncementBar
         announcement={{
           enabled: announcement?.enabled ?? false,
           message: announcementMessage,
           href: announcement?.href ?? null,
-          // Fallback = text-bearing gold: metal-deep with bone text.
-          bgColor: announcement?.bgColor ?? "#7e6939",
-          fgColor: announcement?.fgColor ?? "#faf9f3",
+          // Fallback = deep pine with ground-coloured text (tokens, so the
+          // bar follows the theme). Colours saved in the row still win.
+          bgColor: announcement?.bgColor ?? "var(--color-accent)",
+          fgColor: announcement?.fgColor ?? "var(--color-bone)",
           dismissable: announcement?.dismissable ?? true,
         }}
       />

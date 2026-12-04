@@ -49,16 +49,33 @@ export const ACCENT_LABEL: Record<HomeAccent, string> = {
   ink: "Ink",
 };
 
+/** What the storefront actually paints (D-12: gold is for the seal only).
+ *  Token references, so they follow the active theme. The enum values and the
+ *  ACCENT_* hex records above stay as they are because the admin's homepage
+ *  editor still draws its swatches from them (the admin reworks that itself);
+ *  the stored `gold` and `green` choices both render deep pine. */
+const STOREFRONT: Record<HomeAccent, { fill: string; on: string; text: string }> = {
+  gold: { fill: "var(--color-accent)", on: "var(--color-bone)", text: "var(--color-accent)" },
+  green: { fill: "var(--color-accent)", on: "var(--color-bone)", text: "var(--color-accent)" },
+  clay: { fill: "var(--color-rakta)", on: "var(--color-bone)", text: "var(--color-rakta)" },
+  cream: { fill: "var(--color-cream)", on: "var(--color-ink)", text: "var(--color-ink-soft)" },
+  ink: { fill: "var(--color-ink)", on: "var(--color-bone)", text: "var(--color-ink)" },
+};
+
+function storefront(a: HomeAccent | undefined | null) {
+  return STOREFRONT[a ?? DEFAULT_ACCENT] ?? STOREFRONT[DEFAULT_ACCENT];
+}
+
 export function accentColor(a: HomeAccent | undefined | null): string {
-  return ACCENT_COLOR[a ?? DEFAULT_ACCENT] ?? ACCENT_COLOR[DEFAULT_ACCENT];
+  return storefront(a).fill;
 }
 
 export function accentOn(a: HomeAccent | undefined | null): string {
-  return ACCENT_ON[a ?? DEFAULT_ACCENT] ?? ACCENT_ON[DEFAULT_ACCENT];
+  return storefront(a).on;
 }
 
 export function accentText(a: HomeAccent | undefined | null): string {
-  return ACCENT_TEXT[a ?? DEFAULT_ACCENT] ?? ACCENT_TEXT[DEFAULT_ACCENT];
+  return storefront(a).text;
 }
 
 /** Which homepage sections carry a configurable accent. */

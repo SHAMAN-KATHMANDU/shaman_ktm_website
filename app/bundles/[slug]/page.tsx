@@ -80,7 +80,7 @@ export default async function BundlePage({ params }: Props) {
               {bundle.title}
             </h1>
             <div className="flex items-baseline gap-4 mb-6">
-              <span className="text-2xl text-metal-text">
+              <span className="text-2xl text-accent">
                 {t.product.enquireOnWhatsapp}
               </span>
             </div>

@@ -45,7 +45,7 @@ export function StoriesFilter({ initialPosts, categories, locale: initialLocale 
           onClick={() => setActive(undefined)}
           className={`label-nav text-[10px] px-3 py-2 transition-colors ${
             !active
-              ? "bg-metal-tint text-metal-ink"
+              ? "bg-accent-tint text-accent"
               : "border border-line text-ink-soft hover:text-ink"
           }`}
         >
@@ -58,7 +58,7 @@ export function StoriesFilter({ initialPosts, categories, locale: initialLocale 
             onClick={() => setActive(c.slug)}
             className={`label-nav text-[10px] px-3 py-2 transition-colors ${
               active === c.slug
-                ? "bg-metal-tint text-metal-ink"
+                ? "bg-accent-tint text-accent"
                 : "border border-line text-ink-soft hover:text-ink"
             }`}
           >

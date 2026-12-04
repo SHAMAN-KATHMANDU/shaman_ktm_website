@@ -155,7 +155,7 @@ export function Footer({
 
         <div className="mt-16 pt-8 border-t border-cream/25 text-xs">
           {pickLocalized(nav, "footerQuote", locale) && (
-            <p className="font-display italic text-cream text-base mb-6">
+            <p className="font-display text-cream text-base mb-6">
               &ldquo;{pickLocalized(nav, "footerQuote", locale)}&rdquo;
             </p>
           )}

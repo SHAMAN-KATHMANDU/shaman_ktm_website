@@ -69,7 +69,7 @@ function WishlistInner() {
               <div className="p-4 flex items-center justify-between gap-3">
                 <Link
                   href={`/products/${item.slug}`}
-                  className="font-display text-base text-ink hover:text-metal-text line-clamp-2"
+                  className="font-display text-base text-ink hover:text-accent line-clamp-2"
                 >
                   {item.name}
                 </Link>

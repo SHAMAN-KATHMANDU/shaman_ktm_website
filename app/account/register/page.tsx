@@ -133,7 +133,7 @@ function RegisterForm() {
               ? `/account/login?next=${encodeURIComponent(nextPath)}`
               : "/account/login"
           }
-          className="text-metal-text hover:underline"
+          className="text-accent hover:underline"
         >
           {t.account.register.login}
         </LocaleLink>
@@ -172,7 +172,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
+        className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
       />
     </div>
   );

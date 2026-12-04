@@ -43,7 +43,7 @@ export async function ReviewsSection(props: Props) {
               <article key={r.id} className="border-b border-line pb-6">
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className="text-metal-text"
+                    className="text-accent"
                     role="img"
                     aria-label={t.stars.replace("{n}", String(r.rating))}
                   >

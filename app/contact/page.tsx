@@ -69,10 +69,10 @@ export default async function ContactPage() {
           {site.contact.email && (
             <a
               href={`mailto:${site.contact.email}`}
-              className="border border-line bg-surface p-5 hover:border-metal transition-colors"
+              className="border border-line bg-surface p-5 hover:border-mute transition-colors"
             >
               <p className="label-eyebrow mb-2">{t.contact.email}</p>
-              <p className="text-metal-text text-sm">
+              <p className="text-accent text-sm">
                 {site.contact.email}
               </p>
             </a>
@@ -80,10 +80,10 @@ export default async function ContactPage() {
           {site.contact.phone && (
             <a
               href={`tel:${site.contact.phone.replace(/\s+/g, "")}`}
-              className="border border-line bg-surface p-5 hover:border-metal transition-colors"
+              className="border border-line bg-surface p-5 hover:border-mute transition-colors"
             >
               <p className="label-eyebrow mb-2">{t.contact.phone}</p>
-              <p className="text-metal-text text-sm">
+              <p className="text-accent text-sm">
                 {site.contact.phone}
               </p>
             </a>
@@ -91,7 +91,7 @@ export default async function ContactPage() {
           {site.contact.address && (
             <div className="border border-line bg-surface p-5">
               <p className="label-eyebrow mb-2">{t.contact.address}</p>
-              <p className="text-metal-text text-sm">
+              <p className="text-accent text-sm">
                 {site.contact.address}
               </p>
             </div>

@@ -57,8 +57,8 @@ export function ReviewForm(
 
   if (state === "done") {
     return (
-      <div role="status" className="border border-metal bg-metal-tint p-8 text-center">
-        <p className="font-display italic text-2xl text-metal-text mb-2">
+      <div role="status" className="border border-accent bg-accent-tint p-8 text-center">
+        <p className="font-display text-2xl text-accent mb-2">
           {t.thanksHeading}
         </p>
         <p className="text-sm text-ink-soft">{t.thanks}</p>
@@ -67,16 +67,16 @@ export function ReviewForm(
   }
 
   const inputCls =
-    "mt-2 w-full bg-bone border border-line focus:border-metal-deep outline-none px-4 py-3 text-sm text-ink font-sans normal-case tracking-normal";
-  const labelCls = "mt-4 block label-nav text-[10px] text-metal-ink";
+    "mt-2 w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-sm text-ink font-body normal-case tracking-normal";
+  const labelCls = "mt-4 block label-nav text-[10px] text-accent";
 
   return (
-    <form onSubmit={submit} className="border border-metal bg-metal-tint p-8">
+    <form onSubmit={submit} className="border border-accent bg-accent-tint p-8">
       <h3 className="font-display text-2xl text-ink mb-2">{t.formHeading}</h3>
       <p className="text-sm text-ink-soft mb-4">{t.formIntro}</p>
 
       <fieldset>
-        <legend className="block label-nav text-[10px] text-metal-ink mb-2">
+        <legend className="block label-nav text-[10px] text-accent mb-2">
           {t.rating}
         </legend>
         <div className="flex gap-1">
@@ -92,8 +92,8 @@ export function ReviewForm(
               />
               <span
                 aria-hidden="true"
-                className={`block text-2xl leading-none px-0.5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-metal-deep ${
-                  n <= rating ? "text-metal-text" : "text-line"
+                className={`block text-2xl leading-none px-0.5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent ${
+                  n <= rating ? "text-accent" : "text-line"
                 }`}
               >
                 ★
@@ -173,7 +173,7 @@ export function ReviewForm(
       <button
         type="submit"
         disabled={state === "sending"}
-        className="mt-6 label-nav text-[11px] bg-metal-deep text-bone hover:bg-metal-ink transition-colors px-6 py-4 disabled:opacity-50 cursor-pointer"
+        className="mt-6 label-nav text-[11px] bg-accent text-bone hover:bg-ink transition-colors px-6 py-4 disabled:opacity-50 cursor-pointer"
       >
         {state === "sending" ? t.sending : t.submit}
       </button>

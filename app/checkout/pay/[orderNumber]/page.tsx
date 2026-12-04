@@ -347,7 +347,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                   value={bankQuery}
                   onChange={(e) => setBankQuery(e.target.value)}
                   placeholder={t.payment.searchBanks}
-                  className="w-full bg-transparent border border-line focus:border-metal-text outline-none px-3 py-2 text-sm text-ink"
+                  className="w-full bg-transparent border border-line focus:border-accent outline-none px-3 py-2 text-sm text-ink"
                 />
                 <ul className="max-h-64 overflow-y-auto divide-y divide-line">
                   {filteredBanks.map((bank) => (
@@ -355,7 +355,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                       <button
                         type="button"
                         onClick={() => openBankApp(bank)}
-                        className="w-full flex items-center gap-3 py-3 text-left text-sm text-ink hover:text-metal-text"
+                        className="w-full flex items-center gap-3 py-3 text-left text-sm text-ink hover:text-accent"
                       >
                         {bank.bankIcon ? (
                           // eslint-disable-next-line @next/next/no-img-element -- external bank logos, arbitrary hosts
@@ -407,7 +407,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                 <span className="text-ink-soft">
                   {t.checkout.total}
                 </span>
-                <span className="font-display text-metal-text">
+                <span className="font-display text-ink tabular-nums">
                   {formatNpr(session.amount)}
                 </span>
               </div>

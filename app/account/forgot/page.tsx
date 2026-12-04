@@ -58,11 +58,11 @@ function ForgotForm() {
           {t.account.forgot.checkEmail}
         </p>
         {devUrl && (
-          <div className="mb-8 p-4 bg-surface border border-metal">
+          <div className="mb-8 p-4 bg-surface border border-accent">
             <p className="text-xs text-ink-soft mb-2">Dev: Reset link</p>
             <a
               href={devUrl}
-              className="text-metal-text hover:underline break-all text-sm"
+              className="text-accent hover:underline break-all text-sm"
             >
               {devUrl}
             </a>
@@ -99,7 +99,7 @@ function ForgotForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={loading}
-            className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
+            className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
           />
         </div>
         <Button variant="primary" size="lg" className="w-full" disabled={loading}>
@@ -107,7 +107,7 @@ function ForgotForm() {
         </Button>
       </form>
       <p className="text-center text-sm mt-8 text-ink-soft">
-        <LocaleLink href="/account/login" className="text-metal-text hover:underline">
+        <LocaleLink href="/account/login" className="text-accent hover:underline">
           {t.account.forgot.backToLogin}
         </LocaleLink>
       </p>

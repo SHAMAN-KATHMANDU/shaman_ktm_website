@@ -60,7 +60,7 @@ function CartPageInner() {
               <div className="flex-1 min-w-0">
                 <LocaleLink
                   href={`/products/${item.productSlug}`}
-                  className="font-display text-lg text-ink hover:text-metal-text"
+                  className="font-display text-lg text-ink hover:text-accent"
                 >
                   {item.nameAtAdd}
                 </LocaleLink>
@@ -75,7 +75,7 @@ function CartPageInner() {
                       item.quantity > 1 &&
                       setQuantity(item.productId, item.variationId, item.quantity - 1)
                     }
-                    className="px-2 py-1 border border-line text-ink hover:text-metal-text"
+                    className="px-2 py-1 border border-line text-ink hover:text-accent"
                   >
                     −
                   </button>
@@ -86,14 +86,14 @@ function CartPageInner() {
                     onClick={() =>
                       setQuantity(item.productId, item.variationId, item.quantity + 1)
                     }
-                    className="px-2 py-1 border border-line text-ink hover:text-metal-text"
+                    className="px-2 py-1 border border-line text-ink hover:text-accent"
                   >
                     +
                   </button>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-metal-text font-display tabular-nums">
+                <p className="text-ink font-display tabular-nums">
                   {formatNpr(item.priceAtAdd * item.quantity)}
                 </p>
                 <p className="text-xs text-ink-soft mb-3 tabular-nums">

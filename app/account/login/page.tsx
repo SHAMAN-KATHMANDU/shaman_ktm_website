@@ -76,7 +76,7 @@ function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={loading}
-            className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
+            className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
           />
         </div>
         <div>
@@ -92,7 +92,7 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={loading}
-            className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
+            className="w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
           />
         </div>
         <Button variant="primary" size="lg" className="w-full" disabled={loading}>
@@ -100,7 +100,7 @@ function LoginForm() {
         </Button>
       </form>
       <p className="text-center text-sm mt-4 text-ink-soft">
-        <LocaleLink href="/account/forgot" className="text-metal-text hover:underline">
+        <LocaleLink href="/account/forgot" className="text-accent hover:underline">
           {t.account.login.forgotPassword}
         </LocaleLink>
       </p>
@@ -112,7 +112,7 @@ function LoginForm() {
               ? `/account/register?next=${encodeURIComponent(nextPath)}`
               : "/account/register"
           }
-          className="text-metal-text hover:underline"
+          className="text-accent hover:underline"
         >
           {t.account.login.register}
         </LocaleLink>

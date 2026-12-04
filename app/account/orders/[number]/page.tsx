@@ -128,14 +128,14 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
   return (
     <section className="px-6 md:px-10 mx-auto max-w-[900px] py-12">
       {placed && (
-        <div className="mb-6 p-4 bg-metal-tint border border-metal text-metal-text">
+        <div className="mb-6 p-4 bg-accent-tint border border-accent text-accent">
           <p className="font-semibold">{t.checkout.orderPlaced}</p>
         </div>
       )}
 
       <LocaleLink
         href="/account/dashboard"
-        className="text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-metal-text inline-block"
+        className="text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-accent inline-block"
       >
         ← {t.account.orders.backToDashboard}
       </LocaleLink>
@@ -182,7 +182,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
               <div className="flex-1 min-w-0">
                 <LocaleLink
                   href={`/products/${item.productSlug}`}
-                  className="font-display text-lg text-ink hover:text-metal-text"
+                  className="font-display text-lg text-ink hover:text-accent"
                 >
                   {item.productName}
                 </LocaleLink>
@@ -223,14 +223,14 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
                     <span
                       className={`absolute left-0 top-1.5 h-[11px] w-[11px] border ${
                         last
-                          ? "border-metal bg-metal"
+                          ? "border-accent bg-accent"
                           : "border-ink-soft bg-surface"
                       }`}
                     />
                     <p
                       className={`text-sm ${
                         last
-                          ? "text-metal-text"
+                          ? "text-accent"
                           : "text-ink"
                       }`}
                     >
@@ -262,7 +262,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
               <span className="font-display text-lg text-ink">
                 {t.account.orders.total}
               </span>
-              <span className="font-display text-lg text-metal-text tabular-nums">
+              <span className="font-display text-lg text-ink tabular-nums">
                 {formatNpr(order.total)}
               </span>
             </div>

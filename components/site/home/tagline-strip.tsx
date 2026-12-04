@@ -17,7 +17,7 @@ export function TaglineStrip({
   return (
     <section className="bg-ink text-bone">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10 py-16 md:py-24 text-center">
-        <h2 className="font-display italic text-2xl md:text-4xl lg:text-5xl max-w-3xl mx-auto leading-snug">
+        <h2 className="font-display text-2xl md:text-4xl lg:text-5xl max-w-3xl mx-auto leading-snug">
           &ldquo;{quote}&rdquo;
         </h2>
         {subline && (

@@ -136,7 +136,7 @@ export default async function StoryPage({ params }: Props) {
             />
           </header>
           {post.heroVideoEmbedUrl && (
-            <div className="relative aspect-video mb-12 border border-line overflow-hidden bg-black">
+            <div className="relative aspect-video mb-12 border border-line overflow-hidden bg-ink">
               <iframe
                 src={post.heroVideoEmbedUrl}
                 title={post.title}
@@ -153,7 +153,7 @@ export default async function StoryPage({ params }: Props) {
               <p className="label-eyebrow mb-3">{t.pages.featuredInStory}</p>
               <h2 className="font-display text-3xl text-ink mb-8">
                 {t.pages.objectsFrom}{" "}
-                <em className="text-metal-text not-italic">{post.title}</em>
+                <em className="text-accent not-italic">{post.title}</em>
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
                 {featuredProducts.slice(0, 4).map((p) => (
@@ -167,7 +167,7 @@ export default async function StoryPage({ params }: Props) {
             <section className="mt-20 border-t border-line pt-12">
               <p className="label-eyebrow mb-3">More stories</p>
               <h2 className="font-display text-3xl text-ink mb-8">
-                Other <em className="text-metal-text not-italic">{post.category.name}</em> pieces
+                Other <em className="text-accent not-italic">{post.category.name}</em> pieces
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {related.slice(0, 3).map((p) => (
@@ -180,7 +180,7 @@ export default async function StoryPage({ params }: Props) {
           <div className="mt-16 text-center pb-20">
             <LocaleLink
               href="/stories"
-              className="label-nav text-xs text-ink-soft hover:text-metal-text"
+              className="label-nav text-xs text-ink-soft hover:text-accent"
             >
               {t.blog.backToStories}
             </LocaleLink>

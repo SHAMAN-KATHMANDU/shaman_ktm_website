@@ -53,7 +53,7 @@ export function ProductTabs({ description }: Props) {
             onClick={() => setActive(k)}
             className={`label-nav text-xs py-3 px-5 border-b-2 transition-colors ${
               active === k
-                ? "border-metal text-ink"
+                ? "border-accent text-ink"
                 : "border-transparent text-ink-soft hover:text-ink"
             }`}
           >

@@ -13,8 +13,8 @@ interface Props {
 }
 
 const inputClass =
-  "mt-2 w-full bg-bone border border-line focus:border-metal-deep outline-none px-4 py-3 text-sm text-ink font-sans normal-case tracking-normal";
-const labelClass = "block label-nav text-[10px] text-metal-ink mb-2";
+  "mt-2 w-full bg-surface border border-line focus:border-accent outline-none px-4 py-3 text-sm text-ink font-body normal-case tracking-normal";
+const labelClass = "block label-nav text-[10px] text-accent mb-2";
 
 // The only route to a wholesale price — the catalogue shows MOQ and nothing
 // else — so this is the front of the B2B pipeline rather than a contact form.
@@ -78,8 +78,8 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
 
   if (state === "done") {
     return (
-      <div className="border border-metal bg-metal-tint p-8 md:p-10 text-center">
-        <p className="font-display italic text-2xl text-metal-text mb-3">
+      <div className="border border-accent bg-accent-tint p-8 md:p-10 text-center">
+        <p className="font-display text-2xl text-accent mb-3">
           {t.successHeading}
         </p>
         <p className="text-sm text-ink-soft leading-relaxed">
@@ -92,7 +92,7 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
   return (
     <form
       onSubmit={submit}
-      className="border border-metal bg-metal-tint p-8 md:p-10"
+      className="border border-accent bg-accent-tint p-8 md:p-10"
     >
       <h3 className="font-display text-2xl text-ink mb-2">
         {t.formHeading}
@@ -197,7 +197,7 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
       <button
         type="submit"
         disabled={state === "submitting"}
-        className="mt-6 w-full label-nav text-[11px] bg-metal-deep text-bone hover:bg-metal-ink transition-colors px-6 py-4 disabled:opacity-50 cursor-pointer"
+        className="mt-6 w-full label-nav text-[11px] bg-accent text-bone hover:bg-ink transition-colors px-6 py-4 disabled:opacity-50 cursor-pointer"
       >
         {state === "submitting" ? "…" : t.submit}
       </button>

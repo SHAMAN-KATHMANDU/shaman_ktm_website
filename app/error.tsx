@@ -27,7 +27,7 @@ export default function GlobalRouteError({
   }, [error]);
 
   return (
-    <section className="hero-bg min-h-[80vh] flex items-center justify-center px-6">
+    <section data-storefront className="hero-bg min-h-[80vh] flex items-center justify-center px-6">
       <div className="text-center max-w-xl">
         <p className="label-eyebrow mb-4">{t.errors.title}</p>
         <h1 className="display-heading font-display text-4xl md:text-5xl text-ink leading-tight">

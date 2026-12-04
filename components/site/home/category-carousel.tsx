@@ -73,7 +73,7 @@ function CategoryCard({ category }: { category: CategoryPreview }) {
   return (
     <Link
       href={localizeHref(`/categories/${category.slug}`, locale)}
-      className="group snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[31.5%] block bg-surface border border-line hover:border-metal transition-all hover:-translate-y-1"
+      className="group snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[31.5%] block bg-surface border border-line hover:border-mute transition-all hover:-translate-y-1"
     >
       {showCollage ? (
         <div className="grid grid-cols-2 gap-px border-line aspect-square overflow-hidden">
@@ -148,7 +148,7 @@ function ArrowButton({
         dir === 1 ? "-right-3 md:-right-5" : "-left-3 md:-left-5"
       } hidden sm:flex h-10 w-10 items-center justify-center border bg-bone/80 backdrop-blur transition-all ${
         enabled
-          ? "border-metal text-metal-text hover:bg-metal-deep hover:text-bone cursor-pointer"
+          ? "border-accent text-accent hover:bg-accent hover:text-bone cursor-pointer"
           : "border-line text-line opacity-40 cursor-default"
       }`}
     >

@@ -57,7 +57,7 @@ export default async function StoriesPage() {
             </p>
           )}
           {pickLocalized(homeCopy, "storiesPageNepaliCouplet", locale) && (
-            <p className="mt-4 text-metal-text font-display text-base md:text-lg max-w-2xl leading-relaxed italic whitespace-pre-line">
+            <p className="mt-4 text-ink-soft font-display text-base md:text-lg max-w-2xl leading-relaxed whitespace-pre-line">
               {pickLocalized(homeCopy, "storiesPageNepaliCouplet", locale)}
             </p>
           )}
@@ -69,7 +69,7 @@ export default async function StoriesPage() {
               <p className="label-eyebrow text-accent-deep mb-3">
                 {t.pages.featured} · {top.category.name}
               </p>
-              <div className="relative w-full aspect-video border border-line overflow-hidden bg-black">
+              <div className="relative w-full aspect-video border border-line overflow-hidden bg-ink">
                 <iframe
                   src={top.heroVideoEmbedUrl}
                   title={top.title}

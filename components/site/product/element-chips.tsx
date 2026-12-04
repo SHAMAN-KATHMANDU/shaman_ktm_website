@@ -36,8 +36,8 @@ export function ElementChips({
             aria-pressed={!activeSlug}
             className={`${chipBase} ${
               !activeSlug
-                ? "border-metal bg-metal-tint text-ink"
-                : "border-line text-ink-soft hover:border-metal hover:text-ink"
+                ? "border-accent bg-accent-tint text-ink"
+                : "border-line text-ink-soft hover:border-mute hover:text-ink"
             }`}
           >
             {allLabel}

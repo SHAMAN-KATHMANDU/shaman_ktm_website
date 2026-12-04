@@ -131,10 +131,10 @@ function DashboardInner() {
             <LocaleLink
               key={o.number}
               href={`/account/orders/${o.number}`}
-              className="border border-line bg-surface p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 hover:border-metal transition-colors block"
+              className="border border-line bg-surface p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 hover:border-mute transition-colors block"
             >
               <div>
-                <p className="font-display text-lg text-metal-text">
+                <p className="font-display text-lg text-accent">
                   {o.number}
                 </p>
                 <p className="text-xs text-ink-soft mt-1">

@@ -58,7 +58,7 @@ const DEFAULT_PRICE_TIERS: PriceFilterTier[] = [
 ];
 
 const selectCls =
-  "select-flat bg-bone border border-line text-ink label-nav text-[11px] px-3 py-2 cursor-pointer ";
+  "select-flat bg-surface border border-line text-ink label-nav text-[11px] px-3 py-2 cursor-pointer ";
 
 function buildPaginationUrl(filters: Filters, page: number, locale: string): string {
   const params = new URLSearchParams();
@@ -184,7 +184,7 @@ export function ProductsListing({
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t.search.productsPlaceholder}
             aria-label="Search products"
-            className="bg-bone border border-line text-ink placeholder:text-ink-soft text-sm px-4 py-2 w-full md:max-w-xs focus:border-metal outline-none"
+            className="bg-surface border border-line text-ink placeholder:text-ink-soft text-sm px-4 py-2 w-full md:max-w-xs focus:border-accent outline-none"
           />
           <div className="flex flex-wrap items-center gap-3">
             <select
@@ -266,7 +266,7 @@ export function ProductsListing({
                   e.preventDefault();
                   if (!loading) set({ page: filters.page - 1 });
                 }}
-                className="label-nav text-[11px] px-4 py-2 border border-line text-ink hover:border-metal transition-colors"
+                className="label-nav text-[11px] px-4 py-2 border border-line text-ink hover:border-mute transition-colors"
               >
                 {t.pagination.previous}
               </Link>
@@ -276,7 +276,7 @@ export function ProductsListing({
               </span>
             )}
             <span className="label-nav text-[10px] text-ink-soft">
-              {t.pagination.page} <span className="text-metal-text">{filters.page}</span> {t.pagination.of} {totalPages}
+              {t.pagination.page} <span className="text-accent">{filters.page}</span> {t.pagination.of} {totalPages}
             </span>
             {filters.page < totalPages ? (
               <Link
@@ -288,7 +288,7 @@ export function ProductsListing({
                   e.preventDefault();
                   if (!loading) set({ page: filters.page + 1 });
                 }}
-                className="label-nav text-[11px] px-4 py-2 border border-line text-ink hover:border-metal transition-colors"
+                className="label-nav text-[11px] px-4 py-2 border border-line text-ink hover:border-mute transition-colors"
               >
                 {t.pagination.next}
               </Link>

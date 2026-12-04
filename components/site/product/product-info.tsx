@@ -278,14 +278,14 @@ export function ProductInfo({
   const swatchClass = (on: boolean) =>
     `relative block w-16 h-16 overflow-hidden border-2 transition ${
       on
-        ? "border-metal"
-        : "border-line hover:border-metal/50"
+        ? "border-accent"
+        : "border-line hover:border-mute"
     }`;
   const chipClass = (on: boolean) =>
     ` border px-3 py-2 text-xs font-medium transition ${
       on
-        ? "border-metal bg-metal-tint text-metal-ink"
-        : "border-line text-ink-soft hover:border-metal/50"
+        ? "border-accent bg-accent-tint text-accent"
+        : "border-line text-ink-soft hover:border-mute"
     }`;
 
   return (
@@ -307,7 +307,7 @@ export function ProductInfo({
       </h1>
 
       {isShowroomOnly && (
-        <div className="border border-metal bg-metal-tint p-4 mb-6">
+        <div className="border border-accent bg-accent-tint p-4 mb-6">
           <p className="label-eyebrow mb-2">{t.common.showroomOnly}</p>
           <p className="text-sm text-ink-soft">
             {t.product.showroomOnlyNote}
@@ -317,7 +317,7 @@ export function ProductInfo({
 
       {showPrices && !product.priceOnEnquiry && (
         <div className="mb-6 flex items-baseline gap-3">
-          <span className="font-display text-3xl text-metal-text tabular-nums">
+          <span className="font-display text-3xl text-ink tabular-nums">
             {product.currency} {displayPrice.toLocaleString()}
           </span>
           {product.compareAtPrice && (

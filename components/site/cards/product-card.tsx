@@ -56,7 +56,7 @@ export function ProductCard({
     <LocaleLink
       href={`/products/${product.slug}`}
       data-element={elements[0]}
-      className={`group block bg-surface border border-line hover:border-metal hover:shadow-lift transition-[border-color,box-shadow,transform] duration-500 ease-lux hover:-translate-y-1 ${className}`}
+      className={`group block bg-surface border border-line hover:border-mute hover:shadow-lift transition-[border-color,box-shadow,transform] duration-500 ease-lux hover:-translate-y-1 ${className}`}
     >
       {/* Bone mat + hairline inner rule: the photo sits mounted in the frame. */}
       <div className="relative m-2 mb-0 aspect-[3/4] overflow-hidden bg-cream outline outline-1 -outline-offset-1 outline-line/70">
@@ -116,7 +116,7 @@ export function ProductCard({
                       {formatNpr(product.compareAtPrice!)}
                     </span>
                   )}
-                  <span className="text-sm font-medium text-metal-text tabular-nums">
+                  <span className="text-sm font-medium text-ink tabular-nums">
                     {formatNpr(product.price)}
                   </span>
                 </div>
@@ -129,7 +129,7 @@ export function ProductCard({
             )}
           </div>
         )}
-        <span className="text-metal-text text-sm">
+        <span className="text-accent text-sm">
           {ctaLabel ?? t.product.enquireOnWhatsapp}
         </span>
       </div>

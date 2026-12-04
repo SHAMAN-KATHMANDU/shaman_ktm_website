@@ -39,8 +39,8 @@ export function WishlistButton({
       // doesn't lie about the active state.
       className={`flex h-8 w-8 items-center justify-center border backdrop-blur-sm transition-colors duration-300 ease-lux ${
         hydrated && active
-          ? "border-bone bg-bone text-metal-text"
-          : "border-bone/50 bg-ink/30 text-bone hover:border-bone hover:bg-bone hover:text-metal-text"
+          ? "border-bone bg-bone text-accent"
+          : "border-bone/50 bg-ink/30 text-bone hover:border-bone hover:bg-bone hover:text-accent"
       } ${className}`}
     >
       <Heart

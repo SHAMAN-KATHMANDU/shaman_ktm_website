@@ -64,7 +64,7 @@ export function MobileMenu({ open, onClose, nav }: Props) {
             target={l.external ? "_blank" : undefined}
             rel={l.external ? "noopener noreferrer" : undefined}
             onClick={onClose}
-            className="font-display text-3xl text-ink hover:text-metal-text transition-colors"
+            className="font-display text-3xl text-ink hover:text-accent transition-colors"
           >
             {l.label}
           </Link>

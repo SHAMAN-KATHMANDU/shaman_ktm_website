@@ -61,7 +61,7 @@ export function ProductGallery({
                 onClick={() => select(src, i)}
                 aria-label={`View image ${i + 1} of ${images.length}`}
                 aria-pressed={on}
-                className={`relative w-20 h-20 border overflow-hidden ${on ? "border-metal opacity-100" : "border-line opacity-60"} hover:opacity-100 transition-opacity`}
+                className={`relative w-20 h-20 border overflow-hidden ${on ? "border-accent opacity-100" : "border-line opacity-60"} hover:opacity-100 transition-opacity`}
               >
                 <Image
                   src={src}

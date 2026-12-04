@@ -15,7 +15,7 @@ export function BundleCard({ bundle }: { bundle: BundleSummary }) {
   return (
     <LocaleLink
       href={`/bundles/${bundle.slug}`}
-      className="group block bg-surface border border-line hover:border-metal transition-all hover:-translate-y-1"
+      className="group block bg-surface border border-line hover:border-mute transition-all hover:-translate-y-1"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-cream">
         {thumb && (
@@ -29,7 +29,7 @@ export function BundleCard({ bundle }: { bundle: BundleSummary }) {
           />
         )}
         <div className="absolute top-3 left-3">
-          <span className="label-nav text-[10px] px-2.5 py-1 border border-metal text-bone bg-ink/80">
+          <span className="label-nav text-[10px] px-2.5 py-1 border border-accent text-bone bg-ink/80">
             {t.pages.bundle} · {bundle.items.length} {t.pages.pieces}
           </span>
         </div>
@@ -38,7 +38,7 @@ export function BundleCard({ bundle }: { bundle: BundleSummary }) {
         <h3 className="font-display text-2xl text-ink leading-tight mb-3">
           {bundle.title}
         </h3>
-        <span className="text-metal-text">
+        <span className="text-accent">
           {t.product.enquireOnWhatsapp}
         </span>
       </div>

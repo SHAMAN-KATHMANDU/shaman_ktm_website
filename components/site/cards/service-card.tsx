@@ -23,7 +23,7 @@ export function ServiceCard({
     <Link
       href={localizeHref(`/energy/${service.slug}`, locale)}
       data-element={service.element}
-      className="group relative flex bg-surface border border-line hover:border-metal transition-colors overflow-hidden"
+      className="group relative flex bg-surface border border-line hover:border-mute transition-colors overflow-hidden"
     >
       <div
         className="w-1 self-stretch transition-all group-hover:w-2"
@@ -44,11 +44,11 @@ export function ServiceCard({
           {service.summary}
         </p>
         {service.pricePerSession && service.pricePerSession > 0 && (
-          <p className="font-display text-lg text-metal-text mb-4">
+          <p className="font-display text-lg text-ink tabular-nums mb-4">
             {formatNpr(service.pricePerSession)}
           </p>
         )}
-        <span className="text-metal-text text-sm">
+        <span className="text-accent text-sm">
           {ctaLabel ?? "Enquire on WhatsApp"}
         </span>
       </div>

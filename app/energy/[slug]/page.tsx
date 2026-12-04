@@ -172,7 +172,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                   {whatToExpect.map((line, i) => (
                     <li key={i} className="flex gap-3 leading-relaxed">
                       <span
-                        className="text-metal-text flex-shrink-0"
+                        className="text-accent flex-shrink-0"
                         aria-hidden
                       >
                         —
@@ -189,7 +189,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             </div>
             <aside className="border border-line p-6 bg-surface h-fit md:sticky md:top-24">
               <p className="label-eyebrow mb-3">{t.services.perSession}</p>
-              <p className="font-display text-2xl text-metal-text mb-6 leading-snug">
+              <p className="font-display text-2xl text-ink tabular-nums mb-6 leading-snug">
                 {service.pricePerSession && service.pricePerSession > 0
                   ? formatNpr(service.pricePerSession)
                   : t.product.priceOnEnquiry}

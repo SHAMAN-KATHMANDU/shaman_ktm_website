@@ -4,7 +4,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, DM_Sans, Mukta } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Marcellus, Mukta, Mulish } from "next/font/google";
 import Script from "next/script";
 import { headers } from "next/headers";
 import "./globals.css";
@@ -18,22 +18,22 @@ import { getBrandingExtras } from "@/lib/site-content";
 import { localeFromValue, LOCALE_HEADER } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
-// The @theme stacks in globals.css compose these three raw families into
-// --font-display / --font-body / --font-devanagari. Mukta sits behind DM Sans
-// and Cormorant in both stacks so Devanagari glyphs always shape in Mukta
-// (Cormorant must never set Devanagari).
-const fontCormorant = Cormorant_Garamond({
+// next/font/google self-hosts every family at build (served from our own
+// domain). Storefront: Marcellus (display, 400 only) and Mulish (text, variable
+// weight), preloaded; Mukta covers Devanagari on /ne. Cormorant and DM Sans
+// stay loaded only because the admin theme still uses them: no preload, so a
+// storefront page never fetches them. The stacks that compose these live in
+// globals.css (@theme for the admin, :root:has([data-storefront]) for the site).
+const fontMarcellus = Marcellus({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  weight: "400",
+  variable: "--font-marcellus",
   display: "swap",
 });
 
-const fontDmSans = DM_Sans({
+const fontMulish = Mulish({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-dm-sans",
+  variable: "--font-mulish",
   display: "swap",
 });
 
@@ -42,6 +42,24 @@ const fontMukta = Mukta({
   weight: ["400", "500", "600", "700"],
   variable: "--font-mukta",
   display: "swap",
+  preload: false,
+});
+
+const fontCormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+  preload: false,
+});
+
+const fontDmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-dm-sans",
+  display: "swap",
+  preload: false,
 });
 
 // Canonical origin (shared resolver — see lib/site-url.ts). Set SITE_ORIGIN to
@@ -116,7 +134,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: IS_COMING_SOON ? "#5e8872" : "#faf9f3",
+  // Browser chrome cannot read CSS variables: this literal mirrors --ground.
+  themeColor: IS_COMING_SOON ? "#5e8872" : "#ECEBE6",
 };
 
 export default async function RootLayout({
@@ -139,16 +158,9 @@ export default async function RootLayout({
       // mid-page. This attribute restores instant scroll-to-top on navigation
       // while keeping smooth scrolling for in-page anchors.
       data-scroll-behavior="smooth"
-      className={`${fontCormorant.variable} ${fontDmSans.variable} ${fontMukta.variable}`}
+      className={`${fontMarcellus.variable} ${fontMulish.variable} ${fontMukta.variable} ${fontCormorant.variable} ${fontDmSans.variable}`}
     >
       <body className="min-h-screen antialiased">
-        {/* Flag JS before paint so scroll-reveal hidden states only apply
-            when JS can reveal them (no-JS visitors see content immediately). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "document.documentElement.classList.add('js')",
-          }}
-        />
         {!IS_COMING_SOON && !isUpload && (
           <>
             <Script id="meta-pixel" strategy="afterInteractive">
