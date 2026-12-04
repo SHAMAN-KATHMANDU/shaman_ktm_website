@@ -19,7 +19,7 @@ import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
-import { readApiError, confirmDiscard } from "@/components/sysuser/people-api";
+import { readApiError } from "@/components/sysuser/api-error";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { PasswordRules, passwordValid } from "@/components/sysuser/password-rules";
 import { ROLE_RANK, type AdminRole } from "@/lib/auth/roles";
@@ -257,9 +257,6 @@ function NewLoginDrawer({
   const initial = useRef(JSON.stringify(f));
   const dirty = JSON.stringify(f) !== initial.current;
   useUnsavedGuard(dirty);
-  const requestClose = async () => {
-    if (await confirmDiscard(dirty)) onClose();
-  };
 
   // Mirrors the server's rule, so the hint matches what will happen.
   const staffWillBeCreated = f.role === "staff" || !!f.telegramUserId.trim();
@@ -302,19 +299,20 @@ function NewLoginDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && requestClose()}
+      dirty={dirty}
+      onOpenChange={(o) => !o && onClose()}
       title="New login"
       description="They sign in with this email and password. No email is sent."
-      footer={
+      footer={(close) => (
         <>
-          <Button variant="secondary" onClick={requestClose}>
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button variant="primary" onClick={create} disabled={saving}>
             {saving ? "Creating…" : "Create login"}
           </Button>
         </>
-      }
+      )}
     >
       <div className="space-y-4">
         {error && !Object.keys(fields).some((k) => ["email", "name", "password", "telegramUserId"].includes(k)) && <Banner tone="error" title={error} />}
@@ -396,9 +394,6 @@ function EditLoginDrawer({
   const who = user.name || user.email;
   const dirty = nameChanged || roleChanged || password !== "";
   useUnsavedGuard(dirty);
-  const requestClose = async () => {
-    if (await confirmDiscard(dirty)) onClose();
-  };
 
   const patch = async (body: Record<string, unknown>, fallback: string) => {
     setSaving(true);
@@ -487,7 +482,8 @@ function EditLoginDrawer({
     return (
       <Drawer
         open
-        onOpenChange={(o) => !o && requestClose()}
+        dirty={dirty}
+      onOpenChange={(o) => !o && onClose()}
         title={`Reset password for ${who}`}
         description={isSelf ? "Use My account to change your own." : `${who} is signed out everywhere and signs in with this password.`}
         footer={
@@ -514,15 +510,16 @@ function EditLoginDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && requestClose()}
+      dirty={dirty}
+      onOpenChange={(o) => !o && onClose()}
       title={who}
       description={user.name ? user.email : undefined}
-      footer={
+      footer={(close) => (
         <>
           <Button variant="danger" onClick={remove} disabled={saving || isSelf} className="mr-auto">
             Delete login
           </Button>
-          <Button variant="secondary" onClick={requestClose}>
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button variant="secondary" onClick={() => setMode("password")}>
@@ -532,7 +529,7 @@ function EditLoginDrawer({
             {saving ? "Saving…" : "Save"}
           </Button>
         </>
-      }
+      )}
     >
       <div className="space-y-4">
         {errorBanner}

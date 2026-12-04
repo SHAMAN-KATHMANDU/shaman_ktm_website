@@ -21,7 +21,7 @@ import { Tabs, TabList, Tab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { lastUsed, rememberLastUsed, useMe } from "@/components/sysuser/use-me";
-import { readApiError, confirmDiscard } from "@/components/sysuser/people-api";
+import { readApiError } from "@/components/sysuser/api-error";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatNpr } from "@/lib/format";
 
@@ -195,10 +195,6 @@ function MarketingPage() {
   const initialForm = useRef("");
   const dirty = drawer !== null && formFor(drawer) !== initialForm.current;
   useUnsavedGuard(dirty);
-  // Backdrop tap, X, Cancel and Escape all come here: typed input is never dropped silently.
-  const closeDrawer = async () => {
-    if (await confirmDiscard(dirty)) setDrawer(null);
-  };
 
   const openDrawer = (d: Exclude<Drawers, null>) => {
     setFormError(null);
@@ -573,19 +569,20 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "spend"}
-        onOpenChange={(o) => !o && closeDrawer()}
+        dirty={dirty}
+        onOpenChange={(o) => !o && setDrawer(null)}
         title="Record ad spend"
         description="One row per campaign per day. Recording the same day again corrects it."
-        footer={
+        footer={(close) => (
           <>
-            <Button variant="secondary" onClick={closeDrawer}>
+            <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
             <Button variant="primary" onClick={saveSpend} disabled={saving}>
               {saving ? "Saving…" : "Save"}
             </Button>
           </>
-        }
+        )}
       >
         <div className="space-y-4">
           {formError && <Banner tone="error" title={formError} />}
@@ -668,19 +665,20 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "social"}
-        onOpenChange={(o) => !o && closeDrawer()}
+        dirty={dirty}
+        onOpenChange={(o) => !o && setDrawer(null)}
         title="Add a month of social figures"
         description="One row per month per platform. Saving the same month again corrects it."
-        footer={
+        footer={(close) => (
           <>
-            <Button variant="secondary" onClick={closeDrawer}>
+            <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
             <Button variant="primary" onClick={saveSocial} disabled={saving}>
               {saving ? "Saving…" : "Save"}
             </Button>
           </>
-        }
+        )}
       >
         <div className="space-y-4">
           {formError && <Banner tone="error" title={formError} />}
@@ -726,19 +724,20 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "content"}
-        onOpenChange={(o) => !o && closeDrawer()}
+        dirty={dirty}
+        onOpenChange={(o) => !o && setDrawer(null)}
         title="Log a post"
         description="What was published, and how it did."
-        footer={
+        footer={(close) => (
           <>
-            <Button variant="secondary" onClick={closeDrawer}>
+            <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
             <Button variant="primary" onClick={saveContent} disabled={saving}>
               {saving ? "Saving…" : "Save"}
             </Button>
           </>
-        }
+        )}
       >
         <div className="space-y-4">
           {formError && <Banner tone="error" title={formError} />}
@@ -790,20 +789,21 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "import"}
-        onOpenChange={(o) => !o && closeDrawer()}
+        dirty={dirty}
+        onOpenChange={(o) => !o && setDrawer(null)}
         title="Import CSV"
         description="Paste the export. Rows that can't be trusted are skipped and listed, never guessed."
         width="xl"
-        footer={
+        footer={(close) => (
           <>
-            <Button variant="secondary" onClick={closeDrawer}>
+            <Button variant="secondary" onClick={close}>
               Close
             </Button>
             <Button variant="primary" onClick={runImport} disabled={saving}>
               {saving ? "Importing…" : "Import"}
             </Button>
           </>
-        }
+        )}
       >
         <div className="space-y-4">
           {formError && <Banner tone="error" title={formError} />}

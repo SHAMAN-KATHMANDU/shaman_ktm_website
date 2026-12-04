@@ -8,7 +8,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { confirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 interface Modules {
   homeHero: boolean;

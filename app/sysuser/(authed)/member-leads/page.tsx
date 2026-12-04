@@ -20,7 +20,6 @@ import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useLoad } from "@/components/sysuser/use-load";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
-import { confirm } from "@/components/ui/confirm";
 import { formatDate } from "@/lib/format";
 
 type Status = "new" | "contacted" | "activated" | "rejected";
@@ -126,13 +125,6 @@ function MemberLeadsList() {
   }, [openId]);
   const noteDirty = !!open && noteDraft !== (open.note ?? "");
   useUnsavedGuard(noteDirty);
-  const closeDrawer = async () => {
-    if (noteDirty) {
-      const ok = await confirm({ title: "Discard this note?", description: "You typed a note and did not save it.", confirmLabel: "Discard", cancelLabel: "Keep editing", variant: "danger" });
-      if (!ok) return;
-    }
-    setOpenId(null);
-  };
   // "Add to Leads" unmounts its button; hand focus to the link that replaces it so Escape still works.
   const leadsLink = useRef<HTMLAnchorElement>(null);
   const focusLeadsLink = useRef(false);
@@ -297,7 +289,7 @@ function MemberLeadsList() {
       <Tabs defaultValue="new" value={tab} onValueChange={(v) => set({ status: v })}>
         <TabList>
           {TABS.map((t) => (
-            <Tab key={t.value} value={t.value} badge={<span className="text-xs tabular-nums text-ink-soft">{counts[t.value] ?? 0}</span>}>
+            <Tab key={t.value} value={t.value} count={counts[t.value] ?? 0}>
               {t.label}
             </Tab>
           ))}
@@ -359,7 +351,9 @@ function MemberLeadsList() {
 
       <Drawer
         open={!!open}
-        onOpenChange={(o) => !o && closeDrawer()}
+        dirty={noteDirty}
+        discardTitle="Discard this note?"
+        onOpenChange={(o) => !o && setOpenId(null)}
         title={open?.name}
         description={open ? `Received ${formatDate(open.createdAt)} · via ${open.source}` : undefined}
         footer={

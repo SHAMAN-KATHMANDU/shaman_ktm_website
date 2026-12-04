@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { confirm } from "@/components/ui/confirm";
 import { DateInput, todayLocal } from "@/components/ui/date-input";
 import { Drawer } from "@/components/ui/drawer";
 import { Field, TextInput, Textarea } from "@/components/ui/field";
@@ -56,20 +55,6 @@ export function PaymentDrawer({
     setDirty(true);
   };
 
-  const close = async () => {
-    if (dirty) {
-      const ok = await confirm({
-        title: "Discard this payment?",
-        description: "It has not been recorded.",
-        confirmLabel: "Discard",
-        cancelLabel: "Keep editing",
-        variant: "danger",
-      });
-      if (!ok) return;
-    }
-    onClose();
-  };
-
   const amountError = amount && amount > 0 ? null : "Enter the amount in whole rupees.";
 
   const save = async () => {
@@ -105,10 +90,12 @@ export function PaymentDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && close()}
+      dirty={dirty}
+      discardTitle={"Discard this payment?"}
+      onOpenChange={(o) => !o && onClose()}
       title="Record payment"
       description="Money received from this account, or returned to it."
-      footer={
+      footer={(close) => (
         <>
           <Button variant="secondary" onClick={close}>
             Cancel
@@ -117,7 +104,7 @@ export function PaymentDrawer({
             {direction === "out" ? "Record refund" : "Record payment"}
           </Button>
         </>
-      }
+      )}
     >
       <div className="space-y-4">
         {error && (

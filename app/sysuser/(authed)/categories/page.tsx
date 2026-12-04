@@ -349,22 +349,6 @@ function CategoryDrawer({
     imageUrl !== (row?.imageUrl ?? "");
   useUnsavedGuard(dirty);
 
-  // Closing with unsaved edits asks first (the unsaved guard only covers reloads and links).
-  const requestClose = async () => {
-    if (
-      dirty &&
-      !saving &&
-      !(await confirm({
-        title: "Discard your changes?",
-        description: "What you typed here has not been saved.",
-        confirmLabel: "Discard",
-        variant: "danger",
-      }))
-    )
-      return;
-    onClose();
-  };
-
   const save = async () => {
     const next: typeof errors = {};
     if (!name.trim()) next.name = "Give the category a name.";
@@ -400,25 +384,26 @@ function CategoryDrawer({
   return (
     <Drawer
       open
+      dirty={dirty && !saving}
       onOpenChange={(next) => {
-        if (!next) void requestClose();
+        if (!next) onClose();
       }}
       title={row ? "Edit category" : "New category"}
-      footer={
+      footer={(close) => (
         <>
           {row && (
             <Button variant="danger" onClick={() => void onDelete(row)} className="mr-auto">
               Delete
             </Button>
           )}
-          <Button variant="secondary" onClick={() => void requestClose()}>
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button onClick={() => void save()} loading={saving}>
             {row ? "Save changes" : "Create category"}
           </Button>
         </>
-      }
+      )}
     >
       <form
         className="space-y-5"

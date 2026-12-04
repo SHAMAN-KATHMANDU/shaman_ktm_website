@@ -114,23 +114,6 @@ function Leads() {
 
   useScrollRestore(!loading && !failed);
 
-  // Local workaround: the shared hook's saved position is overwritten with 0 when Next scrolls the
-  // opened lead to the top, so remember the position at the moment a row is opened and restore it.
-  const rowScrollKey = `sk-crm-row-scroll:${params.toString()}`;
-  const rememberScroll = () => {
-    try {
-      sessionStorage.setItem(rowScrollKey, String(window.scrollY));
-    } catch {}
-  };
-  useEffect(() => {
-    if (loading || failed) return;
-    try {
-      const y = Number(sessionStorage.getItem(rowScrollKey) ?? 0);
-      sessionStorage.removeItem(rowScrollKey);
-      if (y > 0) window.requestAnimationFrame(() => window.scrollTo(0, y));
-    } catch {}
-  }, [loading, failed, rowScrollKey]);
-
   // Lookups for the filters and the New lead drawer.
   useEffect(() => {
     const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -239,7 +222,7 @@ function Leads() {
   );
 
   return (
-    <div className="space-y-6" onClickCapture={rememberScroll}>
+    <div className="space-y-6">
       <PageHeader title="Leads" actions={newLeadButton} />
 
       <div className="space-y-4">
@@ -249,10 +232,10 @@ function Leads() {
           onValueChange={(v) => set({ status: v })}
         >
           <TabList>
-            <Tab value="all">All ({totalAll})</Tab>
+            <Tab value="all" count={totalAll}>All</Tab>
             {STATUSES.map((s) => (
-              <Tab key={s} value={s}>
-                {STATUS_LABEL[s]} ({counts[s] ?? 0})
+              <Tab key={s} value={s} count={counts[s] ?? 0}>
+                {STATUS_LABEL[s]}
               </Tab>
             ))}
           </TabList>

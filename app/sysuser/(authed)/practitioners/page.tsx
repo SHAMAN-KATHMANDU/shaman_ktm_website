@@ -11,7 +11,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { useToast } from "@/components/ui/toast";
 import { useScrollRestore } from "@/components/ui/use-list-state";
 import { RowSwitch } from "@/components/sysuser/row-switch";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 // Practitioners: who leads each service (e.g. a sound healer). Each one shows
 // on the page of every service linked to them. The profile form is its own

@@ -108,26 +108,6 @@ function SalesList() {
 
   useScrollRestore(!loading && !failed);
 
-  // The shared scroll restore loses the position when a record opens (Next
-  // scrolls to the top first), so the list keeps its own copy per view.
-  const scrollKey = `sk-sales-back:${query}`;
-  const rememberScroll = (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    try {
-      sessionStorage.setItem(scrollKey, String(window.scrollY));
-    } catch {}
-  };
-  const ready = !loading && !failed;
-  useEffect(() => {
-    if (!ready) return;
-    let y = 0;
-    try {
-      y = Number(sessionStorage.getItem(scrollKey) ?? 0);
-      sessionStorage.removeItem(scrollKey);
-    } catch {}
-    if (y > 0) window.requestAnimationFrame(() => window.scrollTo(0, y));
-  }, [ready, scrollKey]);
-
   const outletOptions = [{ value: "", label: "All outlets" }, ...showrooms.map((s) => ({ value: s.key, label: s.name }))];
 
   const columns: Column<SaleRow>[] = [
@@ -252,7 +232,7 @@ function SalesList() {
       {failed ? (
         <ErrorState title="Could not load sales" description="Check your connection and try again." onRetry={() => load()} />
       ) : (
-        <div onClickCapture={rememberScroll}>
+        <div>
           <DataTable
             label="Sales"
             columns={columns}

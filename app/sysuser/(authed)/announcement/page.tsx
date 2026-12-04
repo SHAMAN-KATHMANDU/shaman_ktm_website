@@ -17,7 +17,7 @@ import { useToast } from "@/components/ui/toast";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { LinkDestinationPicker } from "@/components/sysuser/link-destination-picker";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 // What the form edits. `enabled` is not part of it: the Live switch in the
 // header applies at once, so it never rides along with unsaved typing.

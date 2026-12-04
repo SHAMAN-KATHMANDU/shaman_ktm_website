@@ -205,8 +205,7 @@ function OrdersList() {
   ];
 
   const allCount = Object.values(counts).reduce((a, b) => a + b, 0);
-  const tabCount = (n: number | undefined) =>
-    n === undefined ? null : <span className="text-xs font-normal tabular-nums text-ink-soft">{n}</span>;
+  const loaded = Object.keys(counts).length > 0;
 
   return (
     <div>
@@ -218,11 +217,11 @@ function OrdersList() {
         onValueChange={(v) => set({ status: v })}
       >
         <TabList>
-          <Tab value="all" badge={tabCount(Object.keys(counts).length ? allCount : undefined)}>
+          <Tab value="all" count={loaded ? allCount : undefined}>
             All
           </Tab>
           {ORDER_STATUSES.map((s) => (
-            <Tab key={s} value={s} badge={tabCount(Object.keys(counts).length ? (counts[s] ?? 0) : undefined)}>
+            <Tab key={s} value={s} count={loaded ? (counts[s] ?? 0) : undefined}>
               {ORDER_STATUS_LABEL[s]}
             </Tab>
           ))}

@@ -21,7 +21,7 @@ import { confirm } from "@/components/ui/confirm";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ImageUploader } from "@/components/sysuser/image-uploader";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 // One practitioner on its own page (bilingual profile, photo, services, order):
 // too long for a drawer. /sysuser/practitioners/new creates, /<id> edits.

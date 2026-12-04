@@ -21,7 +21,7 @@ import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ImageUploader } from "@/components/sysuser/image-uploader";
 import { ProductPicker } from "@/components/sysuser/product-picker";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 const ELEMENTS = ["metal", "earth", "wood", "plant", "water", "air"] as const;
 

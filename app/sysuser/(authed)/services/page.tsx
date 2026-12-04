@@ -17,7 +17,7 @@ import { prompt as askPrompt } from "@/components/ui/prompt";
 import { slugifyLite } from "@/components/ui/slug-input";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 // The whole row as the server sends it. Reorder writes it back unchanged
 // (apart from position), so no field, Nepali ones included, is lost.

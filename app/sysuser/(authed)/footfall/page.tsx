@@ -2,12 +2,13 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronRight, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Card } from "@/components/ui/card";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Drawer } from "@/components/ui/drawer";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -407,7 +408,6 @@ function RecordDrawer({
   const [individuals, setIndividuals] = useState<number | null>(null);
   const [groups, setGroups] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
-  const [more, setMore] = useState(false);
   const [inquiries, setInquiries] = useState<DraftInquiry[]>([]);
   const [outcome, setOutcome] = useState<"inquired" | "sold">("inquired");
   const [draft, setDraft] = useState("");
@@ -513,30 +513,19 @@ function RecordDrawer({
         </Field>
 
         <div className="border-t border-line pt-3">
-          <button
-            type="button"
-            onClick={() => setMore((m) => !m)}
-            aria-expanded={more}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink pointer-coarse:min-h-11"
-          >
-            {more ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
-            More detail
-          </button>
-          {more && (
-            <div className="mt-3 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Individuals" hint="Optional">
-                  <NumberInput value={individuals} onChange={setIndividuals} min={0} />
-                </Field>
-                <Field label="Groups" hint="Optional">
-                  <NumberInput value={groups} onChange={setGroups} min={0} />
-                </Field>
-              </div>
-              <Field label="Notes">
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+          <Disclosure label="More detail">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Individuals" hint="Optional">
+                <NumberInput value={individuals} onChange={setIndividuals} min={0} />
+              </Field>
+              <Field label="Groups" hint="Optional">
+                <NumberInput value={groups} onChange={setGroups} min={0} />
               </Field>
             </div>
-          )}
+            <Field label="Notes">
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            </Field>
+          </Disclosure>
         </div>
 
         <div className="space-y-3 border-t border-line pt-3">

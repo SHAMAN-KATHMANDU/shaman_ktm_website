@@ -8,7 +8,7 @@ import { Field, TextInput } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { useMe } from "@/components/sysuser/use-me";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
-import { readApiError } from "@/components/sysuser/people-api";
+import { readApiError } from "@/components/sysuser/api-error";
 import { PasswordRules, passwordValid } from "@/components/sysuser/password-rules";
 
 export default function AccountPage() {

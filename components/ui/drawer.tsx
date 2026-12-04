@@ -18,21 +18,25 @@ export function Drawer({
   footer,
   width = "lg",
   dirty = false,
+  discardTitle = "Discard your changes?",
 }: {
   open: boolean;
   onOpenChange: (next: boolean) => void;
   title?: string;
   description?: string;
   children?: React.ReactNode;
-  footer?: React.ReactNode;
+  /** A function gets `requestClose`, the guarded close a Cancel button should call. */
+  footer?: React.ReactNode | ((requestClose: () => void) => React.ReactNode);
   width?: "md" | "lg" | "xl";
   /** Ask before a backdrop tap, Escape or the close button throws away typed input. */
   dirty?: boolean;
+  /** Names the record in the discard question ("Discard changes to the quote for X?"). */
+  discardTitle?: string;
 }) {
   const requestClose = async () => {
     if (dirty) {
       const ok = await confirm({
-        title: "Discard your changes?",
+        title: discardTitle,
         description: "What you typed in this panel has not been saved.",
         confirmLabel: "Discard",
         cancelLabel: "Keep editing",
@@ -99,7 +103,7 @@ export function Drawer({
             className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface p-4"
             style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
           >
-            {footer}
+            {typeof footer === "function" ? footer(() => void requestClose()) : footer}
           </footer>
         )}
       </aside>

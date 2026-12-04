@@ -20,7 +20,7 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
-import { readApiError, confirmDiscard } from "@/components/sysuser/people-api";
+import { readApiError } from "@/components/sysuser/api-error";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 
 interface StaffRow {
@@ -285,9 +285,6 @@ function StaffDrawer({
   const initial = useRef(JSON.stringify(form));
   const dirty = JSON.stringify(form) !== initial.current;
   useUnsavedGuard(dirty);
-  const requestClose = async () => {
-    if (await confirmDiscard(dirty)) onClose();
-  };
 
   // A login can belong to one staff record only, so hide the ones already taken.
   const loginOptions = [
@@ -340,18 +337,19 @@ function StaffDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && requestClose()}
+      dirty={dirty}
+      onOpenChange={(o) => !o && onClose()}
       title={editing ? `Edit ${editing.name}` : "New staff"}
-      footer={
+      footer={(close) => (
         <>
-          <Button variant="secondary" onClick={requestClose}>
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button variant="primary" onClick={save} disabled={saving}>
             {saving ? "Saving…" : "Save"}
           </Button>
         </>
-      }
+      )}
     >
       <div className="space-y-4">
         {error && !Object.keys(fields).some((k) => ["name", "phone", "telegramUserId", "adminUserId"].includes(k)) && <Banner tone="error" title={error} />}

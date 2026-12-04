@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DateInput } from "@/components/ui/date-input";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Drawer } from "@/components/ui/drawer";
 import { Field, TextInput, Textarea } from "@/components/ui/field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -92,7 +92,6 @@ function DrawerBody({
   const toast = useToast();
   const me = useMe();
   const [form, setForm] = useState<Form>(EMPTY);
-  const [more, setMore] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; phone?: string; source?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -168,7 +167,6 @@ function DrawerBody({
   const addAnother = () => {
     setSaved(null);
     setForm(EMPTY);
-    setMore(false);
     setErrors({});
   };
 
@@ -265,71 +263,59 @@ function DrawerBody({
           </Field>
 
           <div className="border-t border-line pt-3">
-            <button
-              type="button"
-              aria-expanded={more}
-              aria-controls="new-lead-more"
-              onClick={() => setMore((m) => !m)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-metal-text hover:underline pointer-coarse:min-h-11"
-            >
-              More details
-              <ChevronDown size={14} className={more ? "rotate-180" : ""} aria-hidden />
-            </button>
-            {more && (
-              <div id="new-lead-more" className="mt-3 space-y-4">
-                <Field label="Alt phone">
-                  <TextInput
-                    type="tel"
-                    inputMode="tel"
-                    value={form.phoneAlt}
-                    onChange={(e) => patch({ phoneAlt: e.target.value })}
-                  />
+            <Disclosure label="More details">
+              <Field label="Alt phone">
+                <TextInput
+                  type="tel"
+                  inputMode="tel"
+                  value={form.phoneAlt}
+                  onChange={(e) => patch({ phoneAlt: e.target.value })}
+                />
+              </Field>
+              <Field label="Email">
+                <TextInput
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => patch({ email: e.target.value })}
+                />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Checkbox
+                  checked={form.askedLocation}
+                  onChange={(v) => patch({ askedLocation: v })}
+                  label="Asked for location"
+                />
+                <Checkbox
+                  checked={form.willVisit}
+                  onChange={(v) => patch({ willVisit: v })}
+                  label="Says they'll visit"
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Visit date">
+                  <DateInput value={form.visitDate} onChange={(v) => patch({ visitDate: v })} />
                 </Field>
-                <Field label="Email">
-                  <TextInput
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={(e) => patch({ email: e.target.value })}
-                  />
-                </Field>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Checkbox
-                    checked={form.askedLocation}
-                    onChange={(v) => patch({ askedLocation: v })}
-                    label="Asked for location"
-                  />
-                  <Checkbox
-                    checked={form.willVisit}
-                    onChange={(v) => patch({ willVisit: v })}
-                    label="Says they'll visit"
-                  />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Visit date">
-                    <DateInput value={form.visitDate} onChange={(v) => patch({ visitDate: v })} />
-                  </Field>
-                  <Field label="Follow-up date">
-                    <DateInput value={form.followUpDate} onChange={(v) => patch({ followUpDate: v })} />
-                  </Field>
-                </div>
-                <Field label="Starting status">
-                  <Select
-                    value={form.status}
-                    onChange={(v) => patch({ status: v })}
-                    options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
-                  />
-                </Field>
-                <Field label="Notes">
-                  <Textarea
-                    value={form.notes}
-                    onChange={(e) => patch({ notes: e.target.value })}
-                    rows={3}
-                  />
+                <Field label="Follow-up date">
+                  <DateInput value={form.followUpDate} onChange={(v) => patch({ followUpDate: v })} />
                 </Field>
               </div>
-            )}
+              <Field label="Starting status">
+                <Select
+                  value={form.status}
+                  onChange={(v) => patch({ status: v })}
+                  options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
+                />
+              </Field>
+              <Field label="Notes">
+                <Textarea
+                  value={form.notes}
+                  onChange={(e) => patch({ notes: e.target.value })}
+                  rows={3}
+                />
+              </Field>
+            </Disclosure>
           </div>
         </form>
       )}

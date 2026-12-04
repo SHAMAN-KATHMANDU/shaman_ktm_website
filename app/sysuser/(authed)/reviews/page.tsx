@@ -89,20 +89,6 @@ function TestimonialDrawer({ onClose, onSaved }: { onClose: () => void; onSaved:
     body: body.trim() ? null : "Copy what they said.",
   };
 
-  const close = async () => {
-    if (dirty) {
-      const ok = await confirm({
-        title: "Discard this testimonial?",
-        description: "It has not been saved.",
-        confirmLabel: "Discard",
-        cancelLabel: "Keep editing",
-        variant: "danger",
-      });
-      if (!ok) return;
-    }
-    onClose();
-  };
-
   const save = async () => {
     setSubmitted(true);
     if (Object.values(errs).some(Boolean)) return;
@@ -135,10 +121,12 @@ function TestimonialDrawer({ onClose, onSaved }: { onClose: () => void; onSaved:
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && close()}
+      dirty={dirty}
+      discardTitle="Discard this testimonial?"
+      onOpenChange={(o) => !o && onClose()}
       title="Add a testimonial"
       description="For feedback a customer gave you elsewhere. It is published straight away, with its source recorded."
-      footer={
+      footer={(close) => (
         <>
           <Button variant="secondary" onClick={close}>
             Cancel
@@ -147,7 +135,7 @@ function TestimonialDrawer({ onClose, onSaved }: { onClose: () => void; onSaved:
             Add testimonial
           </Button>
         </>
-      }
+      )}
     >
       <div className="space-y-4">
         {error && (

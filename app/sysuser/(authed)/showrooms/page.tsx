@@ -18,7 +18,7 @@ import { useScrollRestore } from "@/components/ui/use-list-state";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { useRecordDrawer } from "@/components/sysuser/use-record-drawer";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
-import { readApiError } from "@/components/sysuser/web-form-errors";
+import { readApiError } from "@/components/sysuser/api-error";
 
 interface Row {
   key: string;
@@ -314,25 +314,26 @@ function Showrooms() {
 
       <Drawer
         open={d.open}
+        dirty={d.dirty}
         onOpenChange={(v) => {
-          if (!v) void d.close();
+          if (!v) d.closeNow();
         }}
         title={d.isNew ? "New showroom" : "Edit showroom"}
-        footer={
+        footer={(close) => (
           <>
             {d.record && (
               <Button variant="danger" className="mr-auto" onClick={() => void remove()}>
                 Delete
               </Button>
             )}
-            <Button variant="secondary" onClick={() => void d.close()}>
+            <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
             <Button loading={saving} onClick={() => void save()}>
               Save
             </Button>
           </>
-        }
+        )}
       >
         {form && (
           <div className="space-y-4">

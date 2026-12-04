@@ -14,7 +14,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { Select } from "@/components/ui/select";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
-import { readApiError } from "@/components/sysuser/people-api";
+import { readApiError } from "@/components/sysuser/api-error";
 
 interface Entry {
   id: string;

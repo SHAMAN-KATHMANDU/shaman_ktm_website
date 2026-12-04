@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Banner } from "@/components/ui/banner";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Field, TextInput, Textarea } from "@/components/ui/field";
 import { MoneyInput } from "@/components/ui/money-input";
 import { NumberInput } from "@/components/ui/number-input";
@@ -513,42 +514,29 @@ export default function NewSalePage() {
           </div>
         </Section>
 
-        <div>
-          <button
-            type="button"
-            onClick={() => setMoreOpen((v) => !v)}
-            aria-expanded={moreOpen}
-            className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink pointer-coarse:min-h-11"
-          >
-            {moreOpen ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
-            More: link to a lead, notes
-          </button>
-          {moreOpen && (
-            <div className="mt-3 space-y-4">
-              <Field label="Link to a lead" hint="Ties this sale to an enquiry so it counts as won.">
-                <Select
-                  value={leadId}
-                  onChange={setLeadId}
-                  options={[
-                    { value: "", label: "No lead" },
-                    ...(leads ?? []).map((l) => ({ value: l.id, label: l.name, description: l.status })),
-                  ]}
-                  searchable
-                />
-              </Field>
-              {leadId && (
-                <Checkbox
-                  checked={markLead}
-                  onChange={setMarkLead}
-                  label="Mark the lead as purchased when the sale is confirmed"
-                />
-              )}
-              <Field label="Notes">
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-              </Field>
-            </div>
+        <Disclosure label="More: link to a lead, notes" onOpenChange={setMoreOpen}>
+          <Field label="Link to a lead" hint="Ties this sale to an enquiry so it counts as won.">
+            <Select
+              value={leadId}
+              onChange={setLeadId}
+              options={[
+                { value: "", label: "No lead" },
+                ...(leads ?? []).map((l) => ({ value: l.id, label: l.name, description: l.status })),
+              ]}
+              searchable
+            />
+          </Field>
+          {leadId && (
+            <Checkbox
+              checked={markLead}
+              onChange={setMarkLead}
+              label="Mark the lead as purchased when the sale is confirmed"
+            />
           )}
-        </div>
+          <Field label="Notes">
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+          </Field>
+        </Disclosure>
       </div>
 
       <div

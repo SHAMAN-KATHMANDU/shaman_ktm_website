@@ -20,7 +20,7 @@ import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { prompt as askPrompt } from "@/components/ui/prompt";
 import { useMe } from "@/components/sysuser/use-me";
-import { readApiError } from "@/components/sysuser/people-api";
+import { readApiError } from "@/components/sysuser/api-error";
 
 interface Token {
   id: string;

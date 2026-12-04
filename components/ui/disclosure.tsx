@@ -9,10 +9,13 @@ export function Disclosure({
   label,
   children,
   defaultOpen = false,
+  onOpenChange,
 }: {
   label: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  /** For lazy loading: called with the new state on every toggle. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
@@ -22,7 +25,10 @@ export function Disclosure({
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setOpen(!open);
+          onOpenChange?.(!open);
+        }}
         className="inline-flex min-h-9 items-center gap-1.5 text-sm text-ink-soft transition hover:text-ink pointer-coarse:min-h-11"
       >
         <ChevronRight size={14} aria-hidden className={`transition-transform ${open ? "rotate-90" : ""}`} />

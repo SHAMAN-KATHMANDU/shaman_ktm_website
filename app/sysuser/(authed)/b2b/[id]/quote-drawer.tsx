@@ -125,19 +125,6 @@ export function QuoteDrawer({
     return null;
   };
 
-  const close = async () => {
-    if (dirty) {
-      const ok = await confirm({
-        title: `Discard changes to the quote for ${dealName}?`,
-        confirmLabel: "Discard",
-        cancelLabel: "Keep editing",
-        variant: "danger",
-      });
-      if (!ok) return;
-    }
-    onClose();
-  };
-
   const save = async () => {
     setSubmitted(true);
     if (lines.some(lineError)) return;
@@ -179,7 +166,9 @@ export function QuoteDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && close()}
+      dirty={dirty}
+      discardTitle={`Discard changes to the quote for ${dealName}?`}
+      onOpenChange={(o) => !o && onClose()}
       title={`Quote for ${dealName}`}
       description={
         tierLabel
@@ -187,7 +176,7 @@ export function QuoteDrawer({
           : "Leave the trade rate blank to use the wholesale price, or the catalog price when there is none."
       }
       width="xl"
-      footer={
+      footer={(close) => (
         <>
           <Button variant="secondary" onClick={close}>
             Cancel
@@ -196,7 +185,7 @@ export function QuoteDrawer({
             Save quote
           </Button>
         </>
-      }
+      )}
     >
       <div className="space-y-4">
         {error && (

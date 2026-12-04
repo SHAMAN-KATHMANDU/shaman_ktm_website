@@ -2,11 +2,11 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { confirm } from "@/components/ui/confirm";
 
 // A list whose records edit in a Drawer: ?edit=<id> opens one, ?new=1 opens a
 // blank form. The drawer therefore has a real link (middle-click, keyboard,
 // shared URL) and Back closes it. The form is held here until saved or closed.
+// Pass `dirty` to the Drawer: it asks before throwing typed input away.
 export function useRecordDrawer<T, F>({
   rows,
   idOf,
@@ -62,19 +62,5 @@ export function useRecordDrawer<T, F>({
     editHref: (r: T) => href({ edit: idOf(r) }),
     openNew: () => router.push(href({ new: "1" }), { scroll: false }),
     closeNow,
-    /** Close from the X, the backdrop or Cancel: asks first when there is unsaved input. */
-    close: async () => {
-      if (dirty) {
-        const ok = await confirm({
-          title: "Discard your changes?",
-          description: "What you typed here has not been saved.",
-          confirmLabel: "Discard",
-          cancelLabel: "Keep editing",
-          variant: "danger",
-        });
-        if (!ok) return;
-      }
-      closeNow();
-    },
   };
 }
