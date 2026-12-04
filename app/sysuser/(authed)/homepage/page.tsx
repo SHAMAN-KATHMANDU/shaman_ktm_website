@@ -338,6 +338,13 @@ function HomepageEditor() {
     if (v.tab) {
       setBanner("Some fields need attention before this can be saved. They are marked below.");
       if (v.tab !== tab) setUrl({ tab: v.tab });
+      // Wait for the other tab to render, then bring the first field error into view.
+      window.setTimeout(() => {
+        const first = Array.from(document.querySelectorAll<HTMLElement>('[role="alert"]')).find(
+          (el) => !el.closest("[data-form-banner]"),
+        );
+        first?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 250);
       return;
     }
     setBanner(null);
@@ -408,6 +415,19 @@ function HomepageEditor() {
   const updateOffer = (i: number, p: Partial<OfferCard>) =>
     patch({ offersCards: state.offersCards.map((c, j) => (j === i ? { ...c, ...p } : c)) });
 
+  const clearTile = (i: number) => {
+    const cleared = state.heroTiles[i];
+    updateTile(i, EMPTY_TILE);
+    toast.toast({
+      title: `Cleared tile ${i + 1}`,
+      action: {
+        label: "Undo",
+        onClick: () =>
+          setState((cur) => (cur ? { ...cur, heroTiles: cur.heroTiles.map((t, j) => (j === i ? cleared : t)) } : cur)),
+      },
+    });
+  };
+
   const removeOffer = (i: number) => {
     const removed = state.offersCards[i];
     patch({ offersCards: state.offersCards.filter((_, j) => j !== i) });
@@ -431,7 +451,7 @@ function HomepageEditor() {
     <div className="mx-auto max-w-4xl">
       {header}
       {banner && (
-        <div className="mb-4">
+        <div className="mb-4" data-form-banner>
           <Banner tone="error" title={banner} />
         </div>
       )}
@@ -500,7 +520,7 @@ function HomepageEditor() {
                             size="sm"
                             variant="secondary"
                             disabled={!tile.productId && !tile.collectionSlug && !tile.imageUrl && !tile.label && !tile.labelNe}
-                            onClick={() => updateTile(i, EMPTY_TILE)}
+                            onClick={() => clearTile(i)}
                           >
                             Clear
                           </Button>
@@ -528,21 +548,19 @@ function HomepageEditor() {
                       </Field>
 
                       <Field label="Picture" hint="Empty: the collection's picture, else the product photo.">
-                        <div className="space-y-2">
-                          <ImageField
-                            value={tile.imageUrl}
-                            onChange={(v) => updateTile(i, { imageUrl: v })}
-                            previewClass="aspect-[3/4] h-28 w-auto"
-                          />
-                          {!tile.imageUrl && preview && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={preview} alt="" className="aspect-[3/4] h-28 w-auto border border-line object-cover" />
-                          )}
-                          {!tile.imageUrl && !preview && tile.productId && (
-                            <p className="text-xs text-ink-soft">Uses the product photo.</p>
-                          )}
-                        </div>
+                        <ImageField
+                          value={tile.imageUrl}
+                          onChange={(v) => updateTile(i, { imageUrl: v })}
+                          previewClass="aspect-[3/4] h-28 w-auto"
+                        />
                       </Field>
+                      {!tile.imageUrl && preview && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={preview} alt="" className="aspect-[3/4] h-28 w-auto border border-line object-cover" />
+                      )}
+                      {!tile.imageUrl && !preview && tile.productId && (
+                        <p className="text-xs text-ink-soft">Uses the product photo.</p>
+                      )}
 
                       <BilingualField
                         label="Caption (optional)"
@@ -570,7 +588,7 @@ function HomepageEditor() {
                 title="No offer cards yet"
                 description="The offers band is hidden until it has at least one card."
                 action={
-                  <Button icon={<Plus size={14} />} onClick={() => patch({ offersCards: [{ ...EMPTY_OFFER }] })}>
+                  <Button variant="secondary" icon={<Plus size={14} />} onClick={() => patch({ offersCards: [{ ...EMPTY_OFFER }] })}>
                     Add the first card
                   </Button>
                 }
@@ -902,7 +920,8 @@ function HomepageEditor() {
         </TabPanel>
       </Tabs>
 
-      <div className="mt-8">
+      {/* Sticks above the phone bottom bar (3.5rem), which would otherwise cover it. */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
         <StickySaveBar visible={dirty} saving={saving} onSave={save} onDiscard={discard} lastSavedAt={savedAt} />
       </div>
     </div>

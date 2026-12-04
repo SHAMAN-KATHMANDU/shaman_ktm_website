@@ -12,10 +12,14 @@ export function ImageField({
   onChange,
   accept,
   id,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
   previewClass = "h-20 w-auto max-w-full",
 }: {
   /** Set by <Field> so the label points at the URL box. */
   id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
   value: string;
   onChange: (next: string) => void;
   accept?: string;
@@ -34,9 +38,11 @@ export function ImageField({
         <div className="min-w-0 flex-1 basis-48">
           <TextInput
             id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid}
             type="url"
             inputMode="url"
-                        placeholder="Paste an image URL, or upload"
+            placeholder="Paste an image URL, or upload"
             value={value}
             onChange={(e) => onChange(e.target.value)}
           />

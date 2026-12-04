@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
@@ -73,6 +73,33 @@ export function CurationPicker({
 
   return (
     <div className="space-y-3">
+      {selectedIds.length > 0 && (
+        <div className="space-y-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Picked, in the order shown</div>
+          {selectedIds.map((id, i) => {
+            const name = byId.get(id)?.label ?? id;
+            return (
+              <div key={id} className="flex items-center gap-2 border border-metal/50 bg-metal-tint p-2 text-sm">
+                <span className="w-5 shrink-0 text-xs text-ink-soft">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{name}</span>
+                <IconButton
+                  icon={<ArrowUp size={14} />}
+                  label={`Move ${name} up`}
+                  disabled={i === 0}
+                  onClick={() => moveSelected(id, -1)}
+                />
+                <IconButton
+                  icon={<ArrowDown size={14} />}
+                  label={`Move ${name} down`}
+                  disabled={i === selectedIds.length - 1}
+                  onClick={() => moveSelected(id, 1)}
+                />
+                <IconButton icon={<X size={14} />} label={`Remove ${name}`} onClick={() => toggle(id)} />
+              </div>
+            );
+          })}
+        </div>
+      )}
       <SearchInput
         value={search}
         onChange={(v) => {
@@ -89,7 +116,6 @@ export function CurationPicker({
           <div className="max-h-[min(50vh,420px)] space-y-1 overflow-y-auto">
             {paged.map((it) => {
               const checked = selectedIds.includes(it.id);
-              const selIndex = selectedIds.indexOf(it.id);
               return (
                 <div
                   key={it.id}
@@ -108,22 +134,6 @@ export function CurationPicker({
                       </div>
                     ) : null}
                   </div>
-                  {checked && selIndex >= 0 ? (
-                    <div className="flex shrink-0 items-center">
-                      <IconButton
-                        icon={<ArrowUp size={14} />}
-                        label="Move up"
-                        disabled={selIndex <= 0}
-                        onClick={() => moveSelected(it.id, -1)}
-                      />
-                      <IconButton
-                        icon={<ArrowDown size={14} />}
-                        label="Move down"
-                        disabled={selIndex >= selectedIds.length - 1}
-                        onClick={() => moveSelected(it.id, 1)}
-                      />
-                    </div>
-                  ) : null}
                 </div>
               );
             })}
@@ -137,16 +147,6 @@ export function CurationPicker({
           />
           <div className="text-xs text-ink-soft">
             {selectedIds.length} selected · {filtered.length} match
-            {selectedIds.length > 0 && (
-              <span className="ml-2">
-                Order:{" "}
-                {selectedIds
-                  .map((id) => byId.get(id)?.label ?? id)
-                  .slice(0, 5)
-                  .join(" → ")}
-                {selectedIds.length > 5 ? "…" : ""}
-              </span>
-            )}
           </div>
         </>
       )}
