@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Drawer } from "@/components/ui/drawer";
@@ -20,6 +19,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { RowSwitch } from "@/components/sysuser/row-switch";
 import { LinkDestinationPicker } from "@/components/sysuser/link-destination-picker";
 import { useRecordDrawer } from "@/components/sysuser/use-record-drawer";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
@@ -41,8 +41,6 @@ interface Form {
   enabled: boolean;
   note: string;
 }
-
-const PAGE_SIZE = 25;
 
 const STATUS_OPTIONS = [
   { value: "308", label: "308 Permanent" },
@@ -77,7 +75,7 @@ export default function RedirectsPage() {
 
 function Redirects() {
   const toast = useToast();
-  const { state, set, clear, isFiltered } = useListState({ q: "", page: "1" });
+  const { state, set, clear, isFiltered } = useListState({ q: "", page: "1", limit: "25" });
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -122,9 +120,10 @@ function Redirects() {
         : rows,
     [rows, q],
   );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageSize = [10, 25, 50, 100].includes(Number(state.limit)) ? Number(state.limit) : 25;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(Math.max(1, Number(state.page) || 1), totalPages);
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   // On/off on the row applies at once; failure puts the switch back.
   const setEnabled = async (r: Row, enabled: boolean) => {
@@ -162,8 +161,13 @@ function Redirects() {
     setSaving(false);
     if (!res.ok) {
       const err = await readApiError(res, "Could not save the redirect");
-      setFieldErrors(res.status === 409 ? { fromPath: err.message } : err.fields);
-      setError(err.message);
+      if (res.status === 409) {
+        setFieldErrors({ fromPath: "A redirect from this address already exists." });
+        setError("Fix the highlighted field and save again.");
+      } else {
+        setFieldErrors(err.fields);
+        setError(err.message);
+      }
       return;
     }
     const wasNew = d.isNew;
@@ -221,7 +225,7 @@ function Redirects() {
       header: "Active",
       mobile: "badge",
       render: (r) => (
-        <Switch size="sm" checked={r.enabled} label={r.enabled ? "On" : "Off"} onChange={(v) => void setEnabled(r, v)} />
+        <RowSwitch checked={r.enabled} text={r.enabled ? "On" : "Off"} onChange={(v) => void setEnabled(r, v)} />
       ),
     },
   ];
@@ -283,12 +287,13 @@ function Redirects() {
             loading={loading}
             empty={empty}
           />
-          {filtered.length > PAGE_SIZE && (
+          {filtered.length > 10 && (
             <Pagination
               page={page}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
               total={filtered.length}
               onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              onPageSizeChange={(n) => set({ limit: String(n) })}
             />
           )}
         </>
