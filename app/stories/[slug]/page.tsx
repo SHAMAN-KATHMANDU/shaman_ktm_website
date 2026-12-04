@@ -127,6 +127,7 @@ export default async function StoryPage({ params }: Props) {
               alt="Shaman Stories"
               fill
               sizes="100vw"
+              loading="eager"
               fetchPriority="high"
               className="object-cover"
             />

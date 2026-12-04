@@ -40,6 +40,7 @@ export default async function StoriesPage() {
               alt="Shaman Stories"
               fill
               sizes="100vw"
+              loading="eager"
               fetchPriority="high"
               className="object-cover"
             />
