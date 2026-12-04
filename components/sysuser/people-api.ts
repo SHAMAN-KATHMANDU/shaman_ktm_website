@@ -15,7 +15,8 @@ export async function readApiError(res: Response, fallback: string): Promise<Api
     if (v?.[0]) fields[k] = v[0];
   }
   const first = Object.values(fields)[0];
-  const message =
-    j?.message && j.message !== "Validation failed" ? j.message : first ?? j?.message ?? fallback;
+  // The generic wrappers say nothing; the first field error says what to fix.
+  const generic = !j?.message || j.message === "Validation failed" || j.message === "Invalid request";
+  const message = generic ? first ?? j?.message ?? fallback : j.message!;
   return { message, fields };
 }
