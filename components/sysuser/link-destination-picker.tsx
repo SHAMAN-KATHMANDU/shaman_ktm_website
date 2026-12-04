@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Link2, Search } from "lucide-react";
+import { Link2, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, TextInput } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useDebounce } from "@/components/ui/use-debounce";
+import { ErrorState } from "@/components/ui/error-state";
+import { IconButton } from "@/components/ui/icon-button";
+import { SearchInput } from "@/components/ui/search-input";
+import { Select } from "@/components/ui/select";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export interface PickerLink {
   label: string;
@@ -64,6 +68,8 @@ export function LinkDestinationPicker({
   className = "",
   defaultKind,
   hideLabel = false,
+  hideExternal = false,
+  onClear,
 }: {
   value: PickerLink;
   onChange: (next: PickerLink) => void;
@@ -71,21 +77,25 @@ export function LinkDestinationPicker({
   className?: string;
   defaultKind?: string;
   hideLabel?: boolean;
+  /** Destinations that cannot open in a new tab (no "Opens in new tab" choice). */
+  hideExternal?: boolean;
+  /** When given, a destination can be emptied (shows a Clear button). */
+  onClear?: () => void;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <>
+    <div className="flex items-center gap-1">
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`flex w-full items-center gap-2 border border-line bg-bone px-2.5 py-1.5 text-left text-sm hover:border-metal ${className}`}
+        className={`flex min-h-9 min-w-0 flex-1 items-center gap-2 border border-line bg-bone px-2.5 py-1.5 text-left text-sm hover:border-metal pointer-coarse:min-h-11 ${className}`}
         title="Pick a destination"
       >
         <Link2 size={12} className="opacity-60" />
         <span className="flex-1 truncate font-mono text-xs">
           {value.href || (
-            <span className="opacity-40">No destination — click to pick</span>
+            <span className="text-ink-soft">No destination — pick one</span>
           )}
         </span>
         {value.external && (
@@ -107,9 +117,13 @@ export function LinkDestinationPicker({
           onClose={() => setOpen(false)}
           defaultKind={defaultKind}
           hideLabel={hideLabel}
+          hideExternal={hideExternal}
         />
       )}
-    </>
+      {onClear && value.href && (
+        <IconButton icon={<X size={14} />} label="Clear destination" onClick={onClear} />
+      )}
+    </div>
   );
 }
 
@@ -119,12 +133,14 @@ function PickerDialog({
   onClose,
   defaultKind,
   hideLabel,
+  hideExternal,
 }: {
   value: PickerLink;
   onChange: (next: PickerLink) => void;
   onClose: () => void;
   defaultKind?: string;
   hideLabel?: boolean;
+  hideExternal?: boolean;
 }) {
   const [activeKind, setActiveKind] = useState<string>(
     defaultKind ?? "sections",
@@ -133,8 +149,8 @@ function PickerDialog({
     cachedTargets,
   );
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState("");
-  const debounced = useDebounce(search, 150);
   const [customLabel, setCustomLabel] = useState(value.label);
   const [customHref, setCustomHref] = useState(value.href);
   const [customExternal, setCustomExternal] = useState(!!value.external);
@@ -153,11 +169,11 @@ function PickerDialog({
     return () => {
       cancelled = true;
     };
-  }, [targets]);
+  }, [targets, attempt]);
 
   const items = useMemo<NavTarget[]>(() => {
     const list = targets?.[activeKind] ?? [];
-    const q = debounced.toLowerCase().trim();
+    const q = search.toLowerCase().trim();
     if (!q) return list;
     return list.filter(
       (it) =>
@@ -165,13 +181,13 @@ function PickerDialog({
         it.href.toLowerCase().includes(q) ||
         (it.hint?.toLowerCase().includes(q) ?? false),
     );
-  }, [targets, activeKind, debounced]);
+  }, [targets, activeKind, search]);
 
   const pick = (t: NavTarget) => {
     onChange({
       label: value.label?.trim() ? value.label : t.label,
       href: t.href,
-      external: false,
+      external: value.external,
     });
   };
 
@@ -195,8 +211,25 @@ function PickerDialog({
       description="Pick an existing page or section, or enter a custom URL."
       size="lg"
     >
-      <div className="flex h-[28rem] gap-3">
-        <aside className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line pr-2">
+      <div className="flex flex-col gap-3 sm:h-[28rem] sm:flex-row">
+        <div className="sm:hidden">
+          <Select
+            aria-label="Kind of destination"
+            value={activeKind}
+            onChange={(k) => {
+              setActiveKind(k);
+              setSearch("");
+            }}
+            options={[
+              ...KIND_ORDER.map(({ key, label }) => ({
+                value: key,
+                label: targets ? `${label} (${targets[key]?.length ?? 0})` : label,
+              })),
+              { value: "__custom", label: "Custom URL" },
+            ]}
+          />
+        </div>
+        <aside className="hidden w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line pr-2 sm:flex">
           {KIND_ORDER.map(({ key, label }) => {
             const count = targets?.[key]?.length ?? 0;
             const active = key === activeKind;
@@ -209,20 +242,12 @@ function PickerDialog({
                   setSearch("");
                 }}
                 className={`flex items-center justify-between gap-2 px-2 py-1.5 text-left text-xs ${
-                  active
-                    ? "bg-metal-ink text-bone"
-                    : "hover:bg-cream"
+                  active ? "bg-metal-ink text-bone" : "hover:bg-cream"
                 }`}
               >
                 <span>{label}</span>
                 {targets && (
-                  <span
-                    className={`text-[10px] ${
-                      active ? "opacity-80" : "opacity-50"
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  <span className={`text-[10px] ${active ? "opacity-80" : "text-ink-soft"}`}>{count}</span>
                 )}
               </button>
             );
@@ -232,16 +257,14 @@ function PickerDialog({
             type="button"
             onClick={() => setActiveKind("__custom")}
             className={`px-2 py-1.5 text-left text-xs ${
-              activeKind === "__custom"
-                ? "bg-metal-ink text-bone"
-                : "hover:bg-cream"
+              activeKind === "__custom" ? "bg-metal-ink text-bone" : "hover:bg-cream"
             }`}
           >
             Custom URL
           </button>
         </aside>
 
-        <section className="flex flex-1 flex-col">
+        <section className="flex min-w-0 flex-1 flex-col">
           {activeKind === "__custom" ? (
             <div className="space-y-3">
               {!hideLabel && (
@@ -253,61 +276,54 @@ function PickerDialog({
                   />
                 </Field>
               )}
-              <Field
-                label="URL"
-                hint="Use https:// for external links, mailto: / tel: are fine too."
-              >
+              <Field label="URL" hint="Use https:// for external links; mailto: and tel: work too.">
                 <TextInput
                   value={customHref}
                   onChange={(e) => setCustomHref(e.target.value)}
                   placeholder="https://… or /custom-path"
                 />
               </Field>
-              <Switch
-                checked={customExternal}
-                onChange={setCustomExternal}
-                size="sm"
-                label="Opens in new tab (external)"
-              />
+              {!hideExternal && (
+                <Checkbox
+                  checked={customExternal}
+                  onChange={setCustomExternal}
+                  label="Opens in a new tab"
+                />
+              )}
               <div className="pt-2">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={saveCustom}
-                  disabled={!customHref.trim()}
-                >
+                <Button onClick={saveCustom} disabled={!customHref.trim()}>
                   Use this URL
                 </Button>
               </div>
             </div>
           ) : (
             <>
-              <div className="mb-2 flex items-center gap-2 border border-line bg-bone px-3 py-1.5">
-                <Search size={14} className="opacity-50" />
-                <input
+              <div className="mb-2">
+                <SearchInput
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={`Search ${KIND_ORDER.find((k) => k.key === activeKind)?.label.toLowerCase() ?? ""}…`}
-                  className="flex-1 bg-transparent text-sm outline-none"
+                  onChange={setSearch}
                   autoFocus
+                  placeholder={`Search ${KIND_ORDER.find((k) => k.key === activeKind)?.label.toLowerCase() ?? ""}…`}
                 />
               </div>
-              <div className="flex-1 overflow-y-auto border border-line">
+              <div className="max-h-[50vh] flex-1 overflow-y-auto border border-line sm:max-h-none">
                 {loadError ? (
-                  <EmptyState
+                  <ErrorState
                     title="Could not load destinations"
                     description={loadError}
+                    onRetry={() => {
+                      setLoadError(null);
+                      setAttempt((n) => n + 1);
+                    }}
                   />
                 ) : !targets ? (
-                  <div className="p-6 text-center text-xs opacity-60">
-                    Loading…
-                  </div>
+                  <SkeletonRows rows={6} label="Loading destinations" />
                 ) : items.length === 0 ? (
                   <EmptyState
-                    title="Nothing here yet"
+                    title={search ? "No matches" : "Nothing here yet"}
                     description={
                       search
-                        ? "No matches for that search."
+                        ? "Try a different search."
                         : "Create content in the matching admin section, then come back."
                     }
                   />
@@ -320,17 +336,13 @@ function PickerDialog({
                           <button
                             type="button"
                             onClick={() => pick(it)}
-                            className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-cream ${
+                            className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-cream pointer-coarse:min-h-11 ${
                               isActive ? "bg-cream" : ""
                             }`}
                           >
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-ink">
-                                {it.label}
-                              </span>
-                              <span className="block truncate font-mono text-[11px] opacity-60">
-                                {it.href}
-                              </span>
+                              <span className="block truncate text-ink">{it.label}</span>
+                              <span className="block truncate font-mono text-[11px] text-ink-soft">{it.href}</span>
                             </span>
                             {isActive && (
                               <span className="bg-metal-ink px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-bone">

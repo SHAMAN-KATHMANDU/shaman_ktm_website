@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Search } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
+import { SearchInput } from "@/components/ui/search-input";
 import { moveBy } from "@/components/sysuser/reorder-row";
 
 export interface CurationItem {
@@ -28,12 +29,11 @@ export function CurationPicker({
   pageSize?: number;
 }) {
   const [search, setSearch] = useState("");
-  const debounced = useDebounce(search, 200);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
 
   const filtered = useMemo(() => {
-    const q = debounced.toLowerCase().trim();
+    const q = search.toLowerCase().trim();
     if (!q) return items;
     return items.filter(
       (it) =>
@@ -41,7 +41,7 @@ export function CurationPicker({
         (it.hint?.toLowerCase().includes(q) ?? false) ||
         it.id.toLowerCase().includes(q),
     );
-  }, [items, debounced]);
+  }, [items, search]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const effectivePage = Math.min(page, totalPages);
@@ -73,15 +73,14 @@ export function CurationPicker({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 border border-line bg-bone px-3 py-1.5">
-        <Search size={14} className="opacity-50" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={searchPlaceholder}
-          className="w-full bg-transparent text-sm focus:outline-none"
-        />
-      </div>
+      <SearchInput
+        value={search}
+        onChange={(v) => {
+          setSearch(v);
+          setPage(1);
+        }}
+        placeholder={searchPlaceholder}
+      />
 
       {filtered.length === 0 ? (
         <EmptyState title="No matches" description="Try a different search." />
@@ -110,25 +109,19 @@ export function CurationPicker({
                     ) : null}
                   </div>
                   {checked && selIndex >= 0 ? (
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <button
-                        type="button"
-                        className="p-1 text-ink-soft hover:bg-cream hover:text-ink"
-                        aria-label="Move selection up"
+                    <div className="flex shrink-0 items-center">
+                      <IconButton
+                        icon={<ArrowUp size={14} />}
+                        label="Move up"
                         disabled={selIndex <= 0}
                         onClick={() => moveSelected(it.id, -1)}
-                      >
-                        <ArrowUp size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="p-1 text-ink-soft hover:bg-cream hover:text-ink"
-                        aria-label="Move selection down"
+                      />
+                      <IconButton
+                        icon={<ArrowDown size={14} />}
+                        label="Move down"
                         disabled={selIndex >= selectedIds.length - 1}
                         onClick={() => moveSelected(it.id, 1)}
-                      >
-                        <ArrowDown size={14} />
-                      </button>
+                      />
                     </div>
                   ) : null}
                 </div>
