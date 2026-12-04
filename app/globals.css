@@ -292,6 +292,10 @@ body {
   letter-spacing: 0;
   font-style: normal;
 }
+/* WP-02: 11px Devanagari is too small to read in the nav and footer labels. */
+:lang(ne) .label-nav {
+  font-size: 13px;
+}
 .dev {
   line-height: 1.75;
 }

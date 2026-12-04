@@ -7,7 +7,7 @@ import {
   WaIcon,
   YouTubeIcon,
 } from "@/components/site/icons";
-import { SOCIAL, WA_LINK } from "@/lib/contact";
+import { EMAIL, SOCIAL, WA_LINK } from "@/lib/contact";
 import {
   pickLocalized,
   localizeHref,
@@ -16,6 +16,12 @@ import {
 } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import type { NavConfig, SocialLink, HomeCopy } from "@/lib/site-content";
+import {
+  FOOTER_EXPLORE,
+  FOOTER_LEGAL,
+  FOOTER_SUPPORT,
+  visibleFooterLinks,
+} from "@/lib/site-nav";
 import type { Showroom } from "@/lib/api/types";
 
 const SOCIAL_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
@@ -46,135 +52,135 @@ function resolveSocialHref(s: SocialLink): string {
   }
 }
 
+// Quiet links on the dark band: band-mute text (6.3:1), band-ink on hover,
+// a 2px band-ink focus ring, and a 44px target on phones.
+const LINK =
+  "flex w-fit min-h-11 items-center text-small text-band-mute hover:text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-ink md:min-h-9";
+const HEADING = "mb-3 label-nav text-band-mute";
+
 export function Footer({
   nav,
   showrooms,
   homeCopy,
   locale,
   wholesaleEnabled = false,
+  hasBundles = false,
 }: {
   nav: NavConfig;
+  /** Active showrooms from the CMS (inactive ones never reach the footer). */
   showrooms: Showroom[];
   homeCopy: HomeCopy;
   locale: Locale;
-  /** The wholesale module flag — see the link filter below. */
+  /** The wholesale module flag: the link and the page turn on together. */
   wholesaleEnabled?: boolean;
+  /** False while no bundle exists: the Bundles link stays hidden. */
+  hasBundles?: boolean;
 }) {
-  const visibleLinks = (links: NavConfig["footerColumns"][number]["links"]) =>
-    links.filter((l) => wholesaleEnabled || !l.href.startsWith("/wholesale"));
+  const t = getDictionary(locale);
+  const flags = { bundles: hasBundles, wholesale: wholesaleEnabled };
+  const linkList = (links: typeof FOOTER_EXPLORE) =>
+    visibleFooterLinks(links, flags).map((l) => (
+      <li key={l.href}>
+        <Link href={localizeHref(l.href, locale)} className={LINK}>
+          {(l.from === "nav" ? t.nav : t.footer)[l.label as never] as string}
+        </Link>
+      </li>
+    ));
 
   return (
-    // Ink ground: all text and markers ride cream/bone (never metal on ink).
-    <footer className="bg-ink text-cream/70">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-10">
+    <footer className="bg-band text-band-mute">
+      <div className="mx-auto max-w-[1400px] px-4 py-14 md:px-10 md:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.6fr_1fr_1fr_1.6fr]">
           <div>
-            <Logo size="lg" href={localizeHref(nav.logoHref, locale)} />
+            <Logo
+              size="lg"
+              href={localizeHref(nav.logoHref, locale)}
+              label={t.nav.home}
+            />
             {pickLocalized(homeCopy, "footerTagline", locale) && (
-              <p className="mt-6 max-w-sm text-sm leading-relaxed">
+              <p className="mt-4 max-w-sm text-small">
                 {pickLocalized(homeCopy, "footerTagline", locale)}
               </p>
             )}
-            <div className="mt-6 flex items-center gap-4 text-cream/70">
+            <ul
+              className="mt-4 -ml-3 flex flex-wrap items-center"
+              aria-label={t.footer.social}
+            >
               {nav.footerSocials.map((s) => {
                 const Icon = SOCIAL_ICONS[s.key];
                 if (!Icon) return null;
                 return (
-                  <a
-                    key={s.key}
-                    href={resolveSocialHref(s)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                    className="hover:text-bone"
-                  >
-                    <Icon size={18} />
-                  </a>
+                  <li key={s.key}>
+                    <a
+                      href={resolveSocialHref(s)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      className="inline-flex h-11 w-11 items-center justify-center text-band-mute hover:text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-ink"
+                    >
+                      <Icon size={18} />
+                    </a>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
 
-          {pickLocalized(nav, "footerColumns", locale).map((col, i) => (
-            <div key={`${col.heading}-${i}`}>
-              <h5 className="text-[10px] font-semibold tracking-[3px] uppercase text-cream/50 mb-4">
-                {col.heading}
-              </h5>
-              <ul className="space-y-2 text-sm">
-                {/*
-                  The wholesale link ships in the default nav config, but the
-                  section 404s until the module is switched on. Filtering here
-                  means the link and the page turn on together — including when
-                  an editor adds it by hand ahead of launch.
-                */}
-                {visibleLinks(col.links).map((l, j) => (
-                  <li key={`${l.href}-${j}`}>
-                    {l.external ||
-                    l.href.startsWith("mailto:") ||
-                    l.href.startsWith("http") ? (
-                      <a
-                        href={l.href}
-                        target={l.external ? "_blank" : undefined}
-                        rel={l.external ? "noopener noreferrer" : undefined}
-                        className="hover:text-bone"
-                      >
-                        {l.label}
-                      </a>
-                    ) : (
-                      <Link
-                        href={localizeHref(l.href, locale)}
-                        className="hover:text-bone"
-                      >
-                        {l.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <nav aria-label={t.footer.explore}>
+            <h2 className={HEADING}>{t.footer.explore}</h2>
+            <ul>{linkList(FOOTER_EXPLORE)}</ul>
+          </nav>
 
-          {showrooms.length > 0 && (
-            <div>
-              <h5 className="text-[10px] font-semibold tracking-[3px] uppercase text-cream/50 mb-4">
-                {getDictionary(locale).footer.showrooms}
-              </h5>
-              <ul className="space-y-3 text-xs leading-relaxed">
-                {showrooms.map((s) => (
-                  <li key={s.key}>
-                    <strong className="block text-cream text-sm font-normal mb-0.5">
-                      {s.name}
-                    </strong>
-                    <span>{s.address}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <nav aria-label={t.footer.support}>
+            <h2 className={HEADING}>{t.footer.support}</h2>
+            <ul>{linkList(FOOTER_SUPPORT)}</ul>
+          </nav>
+
+          <div>
+            <h2 className={HEADING}>{t.footer.showrooms}</h2>
+            {/* Rendered from the CMS, active showrooms only: never a fixed count. */}
+            <ul className="space-y-4">
+              {showrooms.map((s) => (
+                <li key={s.key} className="text-small">
+                  <strong className="block font-normal text-band-ink">
+                    {s.name}
+                  </strong>
+                  <span>{s.address}</span>
+                  {s.whatsapp && (
+                    <a
+                      href={`https://wa.me/${s.whatsapp.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t.footer.whatsappShowroom.replace("{name}", s.name)}
+                      className={`${LINK} gap-2`}
+                    >
+                      <WaIcon size={16} />
+                      {t.footer.whatsapp}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <a href={`mailto:${EMAIL}`} className={`${LINK} mt-2`}>
+              {EMAIL}
+            </a>
+          </div>
         </div>
 
-        <div className="mt-16 pt-8 border-t border-cream/25 text-xs">
+        <div className="mt-12 border-t border-band-tile pt-6 text-small">
           {pickLocalized(nav, "footerQuote", locale) && (
-            <p className="font-display text-cream text-base mb-6">
+            <p className="mb-4 font-display text-body text-band-ink">
               &ldquo;{pickLocalized(nav, "footerQuote", locale)}&rdquo;
             </p>
           )}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
             <span>
               © {localizeDigits(new Date().getFullYear(), locale)}{" "}
               {pickLocalized(homeCopy, "footerCopyright", locale) || "Shaman Kathmandu"}
             </span>
-            <div className="flex flex-wrap gap-5">
-              {pickLocalized(nav, "footerLegalLinks", locale).map((l, i) => (
-                <Link
-                  key={`${l.href}-${i}`}
-                  href={localizeHref(l.href, locale)}
-                  className="hover:text-bone"
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </div>
+            <nav aria-label={t.footer.legal}>
+              <ul className="flex flex-wrap gap-x-5">{linkList(FOOTER_LEGAL)}</ul>
+            </nav>
           </div>
         </div>
       </div>

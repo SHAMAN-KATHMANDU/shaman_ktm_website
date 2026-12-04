@@ -46,6 +46,7 @@ export const getBlogPost = blog.getBlogPost;
 export const listBundles = bundles.listBundles;
 export const getBundle = bundles.getBundle;
 export const getCollection = collections.getCollection;
+export const listCollections = collections.listCollections;
 export const getPage = pages.getPage;
 export const listServices = services.listServices;
 export const listShowrooms = showrooms.listShowrooms;

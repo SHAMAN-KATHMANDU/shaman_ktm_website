@@ -301,7 +301,33 @@
     "cart": "कार्ट",
     "account": "खाता",
     "openMenu": "मेनु खोल्नुहोस्",
-    "close": "बन्द गर्नुहोस्"
+    "close": "बन्द गर्नुहोस्",
+    "shop": "पसल",
+    "sessions": "सत्रहरू",
+    "stories": "कथाहरू",
+    "showrooms": "शोरूमहरू",
+    "shopAll": "सबै सामान हेर्नुहोस्",
+    "collections": "सङ्कलनहरू",
+    "categories": "वर्गहरू",
+    "byMaterial": "सामग्री अनुसार",
+    "materials": {
+      "wood": "काठ",
+      "brass-metal": "पित्तल र धातु",
+      "shell-pearl": "सिपी र मोती",
+      "stone-crystal": "ढुङ्गा र स्फटिक",
+      "bamboo-rope": "बाँस र डोरी",
+      "textile": "कपडा",
+      "clay": "माटो"
+    },
+    "primary": "मुख्य",
+    "menu": "मेनु",
+    "home": "शमन काठमाडौं, गृहपृष्ठ",
+    "myAccount": "मेरो खाता",
+    "signOut": "बाहिर निस्कनुहोस्",
+    "switchToEnglish": "अंग्रेजीमा बदल्नुहोस्",
+    "switchToNepali": "नेपालीमा बदल्नुहोस्",
+    "language": "भाषा",
+    "more": "थप"
   },
   "whatsapp": {
     "enquire": "सोध्नुहोस्",
@@ -351,7 +377,22 @@
     "formError": "केही गडबड भयो — कृपया फेरि प्रयास गर्नुहोस्।"
   },
   "footer": {
-    "showrooms": "शोरूमहरू"
+    "showrooms": "शोरूमहरू",
+    "explore": "अन्वेषण गर्नुहोस्",
+    "support": "सहयोग",
+    "about": "हाम्रोबारे",
+    "faq": "प्रश्नोत्तर",
+    "contact": "सम्पर्क",
+    "exchange": "साट्ने नीति",
+    "privacy": "गोपनीयता",
+    "terms": "सर्तहरू",
+    "bundles": "बन्डलहरू",
+    "wholesale": "थोक बिक्री",
+    "email": "इमेल",
+    "whatsapp": "ह्वाट्सएप",
+    "whatsappShowroom": "{name} मा ह्वाट्सएप गर्नुहोस्",
+    "social": "सामाजिक सञ्जाल",
+    "legal": "कानुनी"
   },
   "homeFaq": {
     "eyebrow": "प्रश्नहरू",

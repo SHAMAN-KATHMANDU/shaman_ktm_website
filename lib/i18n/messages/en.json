@@ -301,7 +301,33 @@
     "cart": "Cart",
     "account": "Account",
     "openMenu": "Open menu",
-    "close": "Close"
+    "close": "Close",
+    "shop": "Shop",
+    "sessions": "Sessions",
+    "stories": "Stories",
+    "showrooms": "Showrooms",
+    "shopAll": "Shop everything",
+    "collections": "Collections",
+    "categories": "Categories",
+    "byMaterial": "By material",
+    "materials": {
+      "wood": "Wood",
+      "brass-metal": "Brass and metal",
+      "shell-pearl": "Shell and pearl",
+      "stone-crystal": "Stone and crystal",
+      "bamboo-rope": "Bamboo and rope",
+      "textile": "Textile",
+      "clay": "Clay"
+    },
+    "primary": "Main",
+    "menu": "Menu",
+    "home": "Shaman Kathmandu, home",
+    "myAccount": "My account",
+    "signOut": "Sign out",
+    "switchToEnglish": "Switch to English",
+    "switchToNepali": "Switch to Nepali",
+    "language": "Language",
+    "more": "More"
   },
   "whatsapp": {
     "enquire": "Enquire",
@@ -351,7 +377,22 @@
     "formError": "Something went wrong — please try again."
   },
   "footer": {
-    "showrooms": "Showrooms"
+    "showrooms": "Showrooms",
+    "explore": "Explore",
+    "support": "Help",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "exchange": "Exchange Policy",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "bundles": "Bundles",
+    "wholesale": "Wholesale",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "whatsappShowroom": "WhatsApp {name}",
+    "social": "Social media",
+    "legal": "Legal"
   },
   "homeFaq": {
     "eyebrow": "Questions",

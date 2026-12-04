@@ -59,7 +59,7 @@ export function resolveI18nField(
 }
 
 /** Locale-aware resolver that preserves `null` for optional fields. */
-function resolveNullable(
+export function resolveNullable(
   row: Record<string, unknown>,
   key: string,
   locale: Locale,
