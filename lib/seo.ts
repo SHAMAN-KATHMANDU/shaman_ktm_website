@@ -138,8 +138,8 @@ export const siteUrl = SITE_URL;
 const SEO_TITLE_MAX = 60;
 const SEO_DESCRIPTION_MAX = 155;
 
-/** Product title per brand voice 9.11: "Name | Shaman Kathmandu", 60 characters at most (a long name is cut at a word). */
-export function productSeoTitle(name: string): string {
+/** Page or product title per brand voice 9.11: "Name | Shaman Kathmandu", 60 characters at most (a long name is cut at a word). */
+export function seoTitleFor(name: string): string {
   const suffix = ` | ${SITE_NAME}`;
   const room = SEO_TITLE_MAX - suffix.length;
   const clean = name.replace(/\s+/g, " ").trim();

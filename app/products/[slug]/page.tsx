@@ -8,7 +8,7 @@ import { prisma } from "@/lib/db";
 import {
   ONLINE_STOCK_LEVEL_SELECT,
 } from "@/lib/stock/constants";
-import { buildMetadata, productSeoDescription, productSeoTitle, siteUrl } from "@/lib/seo";
+import { buildMetadata, productSeoDescription, seoTitleFor, siteUrl } from "@/lib/seo";
 import { productJsonLd as productJsonLdOf } from "@/lib/structured-data";
 import { META_AVAILABILITY, availabilityOf, productUnits } from "@/lib/stock/availability";
 import { catalogItemId } from "@/lib/catalog-id";
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: Props) {
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: productSeoTitle(name),
+    fallbackTitle: seoTitleFor(name),
     fallbackDescription: productSeoDescription(description, pick(row.material, row.materialNe)),
     fallbackImage: row.thumbnailUrl,
     path: locale === "ne" ? `/ne/products/${slug}` : `/products/${slug}`,

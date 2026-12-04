@@ -1,5 +1,6 @@
-// A real HTTP 404 for an unknown /products/<slug>, /collections/<slug> or
-// /categories/<slug>. app/loading.tsx makes every page stream, so a page-level
+// A real HTTP 404 for an unknown /products/<slug>, /collections/<slug>,
+// /categories/<slug>, /pages/<slug>, /stories/<slug>, /energy/<slug> or
+// /bundles/<slug>. app/loading.tsx makes every page stream, so a page-level
 // notFound() can only send a 200 with a noindex tag (Next docs, "Status Codes").
 // The proxy asks this before the page starts rendering.
 //
@@ -14,7 +15,14 @@
 
 import { prisma } from "@/lib/db";
 
-export type GuardedKind = "products" | "collections" | "categories";
+export type GuardedKind =
+  | "products"
+  | "collections"
+  | "categories"
+  | "pages"
+  | "stories"
+  | "energy"
+  | "bundles";
 
 const FOUND_MS = 5 * 60_000;
 const MISSING_MS = 10_000;
@@ -31,8 +39,10 @@ export function clearSlugGuard(): void {
 
 /** The kind and slug when `path` (locale already stripped) is exactly /<kind>/<slug>. */
 export function guardedSlug(path: string): { kind: GuardedKind; slug: string } | null {
-  const m = path.match(/^\/(products|collections|categories)\/([^/]+)\/?$/);
+  const m = path.match(/^\/(products|collections|categories|pages|stories|energy|bundles)\/([^/]+)\/?$/);
   if (!m) return null;
+  // /pages/faq is a route of its own, not a CMS page.
+  if (m[1] === "pages" && m[2] === "faq") return null;
   try {
     return { kind: m[1] as GuardedKind, slug: decodeURIComponent(m[2]) };
   } catch {
@@ -42,17 +52,30 @@ export function guardedSlug(path: string): { kind: GuardedKind; slug: string } |
 }
 
 async function lookup(kind: GuardedKind, slug: string): Promise<boolean> {
-  const row =
-    kind === "products"
-      ? // The same test the page uses (getProduct): published, by id or slug.
-        await prisma.product.findFirst({
+  // Each test is the one the page itself makes before it renders.
+  const select = { select: { slug: true } } as const;
+  switch (kind) {
+    case "products":
+      // getProduct: published, by id or slug.
+      return (
+        (await prisma.product.findFirst({
           where: { status: "published", OR: [{ id: slug }, { slug }] },
           select: { id: true },
-        })
-      : kind === "collections"
-        ? await prisma.collection.findUnique({ where: { slug }, select: { id: true } })
-        : await prisma.category.findUnique({ where: { slug }, select: { id: true } });
-  return row !== null;
+        })) !== null
+      );
+    case "collections":
+      return (await prisma.collection.findUnique({ where: { slug }, ...select })) !== null;
+    case "categories":
+      return (await prisma.category.findUnique({ where: { slug }, ...select })) !== null;
+    case "pages":
+      return (await prisma.page.findUnique({ where: { slug }, ...select })) !== null;
+    case "stories":
+      return (await prisma.blogPost.findFirst({ where: { slug, status: "published" }, ...select })) !== null;
+    case "energy":
+      return (await prisma.service.findUnique({ where: { slug }, ...select })) !== null;
+    case "bundles":
+      return (await prisma.bundle.findUnique({ where: { slug }, ...select })) !== null;
+  }
 }
 
 export async function slugExists(kind: GuardedKind, slug: string): Promise<boolean> {

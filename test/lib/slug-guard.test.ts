@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { collection, category, product } = vi.hoisted(() => ({
+const { collection, category, product, page, blogPost, service, bundle } = vi.hoisted(() => ({
   collection: { findUnique: vi.fn() },
   category: { findUnique: vi.fn() },
   product: { findFirst: vi.fn() },
+  page: { findUnique: vi.fn() },
+  blogPost: { findFirst: vi.fn() },
+  service: { findUnique: vi.fn() },
+  bundle: { findUnique: vi.fn() },
 }));
-vi.mock("@/lib/db", () => ({ prisma: { collection, category, product } }));
+vi.mock("@/lib/db", () => ({ prisma: { collection, category, product, page, blogPost, service, bundle } }));
 
 import { clearSlugGuard, guardedSlug, slugExists } from "@/lib/slug-guard";
 
@@ -45,6 +49,20 @@ describe("slugExists", () => {
     });
     product.findFirst.mockResolvedValueOnce(null);
     expect(await slugExists("products", "nope")).toBe(false);
+  });
+
+  it("covers CMS pages, published stories, services and bundles, with the page's own test", async () => {
+    expect(guardedSlug("/pages/about")).toEqual({ kind: "pages", slug: "about" });
+    expect(guardedSlug("/pages/faq")).toBeNull(); // a route of its own
+    page.findUnique.mockResolvedValueOnce(null);
+    expect(await slugExists("pages", "exchange")).toBe(false);
+    blogPost.findFirst.mockResolvedValueOnce({ slug: "a-story" });
+    expect(await slugExists("stories", "a-story")).toBe(true);
+    expect(blogPost.findFirst).toHaveBeenCalledWith({ where: { slug: "a-story", status: "published" }, select: { slug: true } });
+    service.findUnique.mockResolvedValueOnce(null);
+    expect(await slugExists("energy", "nope")).toBe(false);
+    bundle.findUnique.mockResolvedValueOnce({ slug: "set" });
+    expect(await slugExists("bundles", "set")).toBe(true);
   });
 
   it("remembers answers, so a repeat request does not touch the database", async () => {

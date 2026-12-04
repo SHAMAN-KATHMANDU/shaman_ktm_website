@@ -2,8 +2,9 @@
 // Product JSON-LD never says InStock for a piece that only offers Reserve.
 
 import { describe, expect, it } from "vitest";
-import { productSeoDescription, productSeoTitle } from "@/lib/seo";
-import { productJsonLd } from "@/lib/structured-data";
+import { productSeoDescription, seoTitleFor } from "@/lib/seo";
+import { buildBreadcrumbList } from "@/components/site/shared/json-ld";
+import { organizationJsonLd, productJsonLd, showroomJsonLd } from "@/lib/structured-data";
 import {
   META_AVAILABILITY,
   SCHEMA_AVAILABILITY,
@@ -11,12 +12,12 @@ import {
   productUnits,
 } from "@/lib/stock/availability";
 
-describe("productSeoTitle (9.11: Name | Shaman Kathmandu, 60 at most)", () => {
+describe("seoTitleFor (9.11: Name | Shaman Kathmandu, 60 at most)", () => {
   it("is the name, a pipe and the brand", () => {
-    expect(productSeoTitle("Ganesha Statue, Saur Wood")).toBe("Ganesha Statue, Saur Wood | Shaman Kathmandu");
+    expect(seoTitleFor("Ganesha Statue, Saur Wood")).toBe("Ganesha Statue, Saur Wood | Shaman Kathmandu");
   });
   it("cuts a long name at a word so the whole title stays within 60", () => {
-    const t = productSeoTitle("Hand-carved Wooden Ganesha Statue With Lotus Base And Brass Inlay Detail");
+    const t = seoTitleFor("Hand-carved Wooden Ganesha Statue With Lotus Base And Brass Inlay Detail");
     expect(t.length).toBeLessThanOrEqual(60);
     expect(t.endsWith(" | Shaman Kathmandu")).toBe(true);
     expect(t).not.toMatch(/\|.*\|/);
@@ -93,5 +94,33 @@ describe("productJsonLd", () => {
     expect(parsed.image).toHaveLength(1);
     expect(parsed.image[0]).toMatch(/^https?:\/\/.*\/a\.jpg$/);
     expect(parsed.offers).toMatchObject({ "@type": "Offer", price: 4500, priceCurrency: "NPR" });
+  });
+});
+
+// Structured data of the other page kinds parses and has the fields search engines need.
+describe("JSON-LD of the other page kinds", () => {
+  const roundTrip = <T,>(v: T) => JSON.parse(JSON.stringify(v).replace(/</g, "\\u003c")) as T;
+
+  it("Organization", () => {
+    const o = roundTrip(organizationJsonLd({ sameAs: [], contact: null }));
+    expect(o["@type"]).toBe("Organization");
+    expect(o.name).toBe("Shaman Kathmandu");
+    expect(o.logo).toMatch(/^https?:\/\//);
+  });
+
+  it("each showroom is a LocalBusiness (Store is its schema.org subtype) with an address and a parent", () => {
+    const s = roundTrip(
+      showroomJsonLd({ key: "thamel", name: "Thamel", address: "Mandala Street, Thamel, Kathmandu 44600", whatsapp: "9779820151135" } as never),
+    );
+    expect(["Store", "LocalBusiness"]).toContain(s["@type"]);
+    expect(s.address).toMatchObject({ "@type": "PostalAddress", postalCode: "44600", addressCountry: "NP" });
+    expect(s.parentOrganization).toBeTruthy();
+    expect(s["@id"]).toMatch(/#thamel$/);
+  });
+
+  it("BreadcrumbList numbers its items from 1", () => {
+    const b = roundTrip(buildBreadcrumbList([{ name: "Home", url: "https://x.test/" }, { name: "Shop", url: "https://x.test/products" }]));
+    expect(b["@type"]).toBe("BreadcrumbList");
+    expect(b.itemListElement.map((i: { position: number }) => i.position)).toEqual([1, 2]);
   });
 });

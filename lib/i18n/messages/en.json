@@ -600,46 +600,46 @@
   },
   "seo": {
     "home": {
-      "title": "Shaman Kathmandu | Handicraft & Wellness Store in Kathmandu, Nepal",
-      "description": "Handmade Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings. Visit our stores in Thamel, Gongabu and Bhaktapur, or book sound healing."
+      "title": "Shaman Kathmandu | Handicrafts and Sound Healing",
+      "description": "Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings from Kathmandu. Visit a showroom or book sound healing."
     },
     "products": {
-      "title": "Shop Nepali Handicrafts, Singing Bowls & Jewellery | Shaman Kathmandu",
-      "description": "Browse handicrafts from Kathmandu: Tibetan singing bowls, crystal bracelets, rings, statues, dreamcatchers, wood carvings and home décor. Shop online or in our stores."
+      "title": "Nepali Handicrafts and Singing Bowls | Shaman Kathmandu",
+      "description": "Tibetan singing bowls, crystal jewellery, statues, dreamcatchers, wood carvings and home décor from Kathmandu. Shop online or visit a showroom."
     },
     "category": {
       "title": "{name} in Kathmandu, Nepal | Shaman Kathmandu",
-      "description": "Shop handcrafted {name} at Shaman Kathmandu — curated in Kathmandu, delivered across Nepal. See them in person at our showrooms in Thamel, Gongabu and Bhaktapur."
+      "description": "Shop {name} curated in Kathmandu and delivered across Nepal. See them in person at a showroom."
     },
     "energy": {
-      "title": "Sound Healing & Singing Bowl Therapy in Kathmandu | Shaman Kathmandu",
-      "description": "Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm wellness session in the heart of the city, booked over WhatsApp."
+      "title": "Sound Healing in Kathmandu | Shaman Kathmandu",
+      "description": "Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm session, booked over WhatsApp."
     },
     "service": {
       "title": "{name} in Kathmandu | Shaman Kathmandu"
     },
     "stories": {
-      "title": "Stories on Nepali Craft, Crystals & Wellness | Shaman Kathmandu",
+      "title": "Stories on Nepali Craft and Wellness | Shaman Kathmandu",
       "description": "Guides and stories from Kathmandu: singing bowls, crystals, Himalayan craft traditions, sound healing and the elements of nature."
     },
     "bundles": {
-      "title": "Gift Sets & Curated Bundles from Kathmandu | Shaman Kathmandu",
+      "title": "Gift Sets from Kathmandu | Shaman Kathmandu",
       "description": "Ready-to-gift sets of singing bowls, crystals, jewellery and décor, curated in Kathmandu across the elements of nature."
     },
     "wholesale": {
-      "title": "Wholesale Nepali Handicrafts & Singing Bowls | Shaman Kathmandu",
+      "title": "Wholesale Nepali Handicrafts | Shaman Kathmandu",
       "description": "Trade pricing on Nepali handicrafts, singing bowls and décor for hotels, spas, interior studios and retailers. Sourced in Kathmandu. Enquire for rates."
     },
     "contact": {
-      "title": "Our Stores in Kathmandu & Bhaktapur | Shaman Kathmandu",
-      "description": "Visit Shaman Kathmandu in Thamel, Gongabu and Bhaktapur for handicrafts, singing bowls and jewellery, or message us on WhatsApp."
+      "title": "Showrooms and Contact | Shaman Kathmandu",
+      "description": "Visit a Shaman Kathmandu showroom for handicrafts, singing bowls and jewellery, or message us on WhatsApp."
     },
     "search": {
       "title": "Search | Shaman Kathmandu"
     },
     "faq": {
-      "title": "FAQ — Ordering, Delivery, Showrooms & Singing Bowls | Shaman Kathmandu",
-      "description": "Answers on ordering online, cash on delivery, delivery in Kathmandu and across Nepal, international shipping, exchanges, our three showrooms, singing bowls and sound healing."
+      "title": "FAQ: Ordering, Delivery, Showrooms | Shaman Kathmandu",
+      "description": "Answers on ordering online, cash on delivery, delivery across Nepal, international shipping, exchanges, our showrooms, singing bowls and sound healing."
     }
   },
   "faqPage": {

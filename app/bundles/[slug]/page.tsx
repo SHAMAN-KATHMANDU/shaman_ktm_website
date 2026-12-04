@@ -53,12 +53,8 @@ export default async function BundlePage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
   const t = getDictionary(locale);
-  let bundle;
-  try {
-    bundle = await getBundle(slug, locale);
-  } catch {
-    notFound();
-  }
+  const bundle = await getBundle(slug, locale).catch(() => null);
+  if (!bundle) notFound();
   return (
     <SiteProviders>
       <SiteShell>
