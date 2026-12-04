@@ -85,7 +85,7 @@ function LoginInner() {
             reset flow is unreachable. */}
         <Link
           href="/sysuser/reset"
-          className="block py-2 text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
+          className="flex items-center justify-center py-2 pointer-coarse:min-h-11 text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
         >
           Forgot your password?
         </Link>
