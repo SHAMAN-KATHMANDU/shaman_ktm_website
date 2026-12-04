@@ -41,10 +41,10 @@ export function StickySaveBar({
     <div
       role="region"
       aria-label="Unsaved changes"
-      className="sticky bottom-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bone/95 px-3 py-2.5 text-ink shadow-lift backdrop-blur sm:px-4 sm:py-3"
+      className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 lg:bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bone/95 px-3 py-2.5 text-ink shadow-lift backdrop-blur sm:px-4 sm:py-3"
       style={{
         animation: "sk-slide-up 200ms ease-out both",
-        paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))",
+        // Below 1024px the admin's fixed bottom bar sits under this one (see bottom offset).
       }}
     >
       <div className="flex min-w-0 items-center gap-2 text-sm">
