@@ -20,7 +20,8 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
-import { readApiError } from "@/components/sysuser/people-api";
+import { readApiError, confirmDiscard } from "@/components/sysuser/people-api";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 
 interface StaffRow {
   id: string;
@@ -90,13 +91,16 @@ function StaffPage() {
   }, [reload]);
 
   // Only owners may list logins; the Web login field is theirs alone.
-  useEffect(() => {
+  const loadLogins = useCallback(() => {
     if (!isOwner) return;
     fetch("/api/sysuser/users")
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => setLogins(j?.users ?? []))
       .catch(() => setLogins([]));
   }, [isOwner]);
+  useEffect(() => {
+    loadLogins();
+  }, [loadLogins]);
 
   useScrollRestore(!loading);
 
@@ -104,8 +108,17 @@ function StaffPage() {
   const creating = params.get("new") === "1";
   const editing = editId ? rows.find((r) => r.id === editId) ?? null : null;
   const drawerOpen = canEdit && (creating || !!editing);
-  const close = () => router.replace(pathname, { scroll: false });
-  const openNew = () => router.push(`${pathname}?new=1`, { scroll: false });
+  // Keep the list filter in the URL while the drawer opens and closes.
+  const urlWith = (key: "new" | "edit" | null, value = "1") => {
+    const q = new URLSearchParams(params.toString());
+    q.delete("new");
+    q.delete("edit");
+    if (key) q.set(key, value);
+    const qs = q.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
+  };
+  const close = () => router.replace(urlWith(null), { scroll: false });
+  const openNew = () => router.push(urlWith("new"), { scroll: false });
 
   const shown = rows.filter((r) =>
     state.status === "active" ? r.active : state.status === "inactive" ? !r.active : true,
@@ -191,7 +204,7 @@ function StaffPage() {
         columns={columns}
         rows={shown}
         rowKey={(r) => r.id}
-        rowHref={canEdit ? (r) => `${pathname}?edit=${r.id}` : undefined}
+        rowHref={canEdit ? (r) => urlWith("edit", r.id) : undefined}
       />
     );
   };
@@ -228,6 +241,7 @@ function StaffPage() {
           onSaved={(created) => {
             close();
             reload();
+            loadLogins();
             if (created)
               toast.toast({
                 title: "Staff created",
@@ -268,6 +282,12 @@ function StaffDrawer({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
+  const initial = useRef(JSON.stringify(form));
+  const dirty = JSON.stringify(form) !== initial.current;
+  useUnsavedGuard(dirty);
+  const requestClose = async () => {
+    if (await confirmDiscard(dirty)) onClose();
+  };
 
   // A login can belong to one staff record only, so hide the ones already taken.
   const loginOptions = [
@@ -320,11 +340,11 @@ function StaffDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && onClose()}
+      onOpenChange={(o) => !o && requestClose()}
       title={editing ? `Edit ${editing.name}` : "New staff"}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={requestClose}>
             Cancel
           </Button>
           <Button variant="primary" onClick={save} disabled={saving}>
@@ -334,7 +354,7 @@ function StaffDrawer({
       }
     >
       <div className="space-y-4">
-        {error && Object.keys(fields).length === 0 && <Banner tone="error" title={error} />}
+        {error && !Object.keys(fields).some((k) => ["name", "phone", "telegramUserId", "adminUserId"].includes(k)) && <Banner tone="error" title={error} />}
         <Field label="Name" required error={fields.name}>
           <TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Sanu" autoComplete="off" />
         </Field>
