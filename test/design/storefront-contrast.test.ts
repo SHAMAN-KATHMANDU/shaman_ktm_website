@@ -5,6 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { EMAIL_COLORS, orderConfirmationEmail } from "@/lib/email";
 
 const css = readFileSync(join(__dirname, "..", "..", "app", "globals.css"), "utf8");
 
@@ -105,6 +106,23 @@ describe("kept status text shades stay readable on the new ground", () => {
       });
     }
   }
+});
+
+describe("order emails (D-113)", () => {
+  it("mirror the Gallery plaster tokens and carry no gold", () => {
+    for (const [name, hex] of Object.entries(EMAIL_COLORS)) {
+      expect(hex.toUpperCase(), name).toBe(token(name).toUpperCase());
+    }
+    const { html } = orderConfirmationEmail({
+      name: "A", number: "SK-1", items: [], total: 0, deliveryAddress: "x", orderUrl: "https://x.test",
+    });
+    expect(html).not.toMatch(/#c4a35a|#0a0806/i);
+  });
+  it("text and link colours pass AA on the card", () => {
+    for (const fg of ["ink", "mute", "accent"] as const) {
+      expect(contrast(EMAIL_COLORS[fg], EMAIL_COLORS.surface)).toBeGreaterThanOrEqual(AA);
+    }
+  });
 });
 
 describe("pure functions", () => {

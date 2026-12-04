@@ -22,12 +22,12 @@ export function ElementCard({
       href={localizeHref(`/products?element=${element.slug}`, locale)}
       data-element={element.slug}
       className="group relative block aspect-[4/5] border border-line bg-surface overflow-hidden transition-all hover:-translate-y-1"
-      style={{ borderColor: element.accent + "55" }}
+      style={{ borderColor: "color-mix(in srgb, var(--el) 33%, transparent)" }}
     >
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 py-10">
         <span
           className="text-7xl mb-4 transition-transform group-hover:scale-110"
-          style={{ color: element.accent }}
+          style={{ color: "var(--el-text)" }}
           aria-hidden
         >
           {element.icon}
@@ -37,7 +37,7 @@ export function ElementCard({
         </h3>
         <p
           className="label-eyebrow mb-4"
-          style={{ color: element.accent }}
+          style={{ color: "var(--el-text)" }}
         >
           {pickLocalized(element, "natureSource", locale)}
         </p>
@@ -47,7 +47,7 @@ export function ElementCard({
       </div>
       <span
         className="absolute bottom-4 left-1/2 -translate-x-1/2 label-nav text-[10px] whitespace-nowrap"
-        style={{ color: element.accent }}
+        style={{ color: "var(--el-text)" }}
       >
         {t.elements.explore.replace("{name}", name)}
       </span>

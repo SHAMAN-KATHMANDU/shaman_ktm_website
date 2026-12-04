@@ -27,13 +27,13 @@ export function ServiceCard({
     >
       <div
         className="w-1 self-stretch transition-all group-hover:w-2"
-        style={{ background: meta.accent }}
+        style={{ background: "var(--el)" }}
         aria-hidden
       />
       <div className="flex-1 p-6">
         <p
           className="label-eyebrow mb-2"
-          style={{ color: meta.accent }}
+          style={{ color: "var(--el-text)" }}
         >
           {pickLocalized(meta, "name", locale)} · {service.duration}
         </p>

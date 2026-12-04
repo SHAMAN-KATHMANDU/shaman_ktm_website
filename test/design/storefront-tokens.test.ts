@@ -80,6 +80,16 @@ describe("storefront theme tokens (WP-01)", () => {
     expect(css).not.toMatch(/\[data-reveal|\.hero-load|\.sk-rv|\.js \[/);
   });
 
+  it("element hues come from the AA-checked --el tokens, not data hex", () => {
+    expect(offenders(/(?:meta|element)\.accent\b/)).toEqual([]);
+  });
+
+  it("the root error boundary only marks storefront paths", () => {
+    const src = readFileSync(join(ROOT, "app/error.tsx"), "utf8");
+    expect(src).not.toMatch(/<section\s+data-storefront/);
+    expect(src).toContain('startsWith("/sysuser")');
+  });
+
   it("the storefront scope is keyed to data-storefront and rendered by SiteShell", () => {
     const css = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
     expect(css).toMatch(/:root:has\(\[data-storefront\]\)\s*{/);

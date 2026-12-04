@@ -148,11 +148,29 @@ function esc(v: string): string {
     .replaceAll('"', "&quot;");
 }
 
+// Email clients cannot read CSS variables, so the Gallery plaster tokens from
+// app/globals.css are mirrored here (test/design/storefront-contrast.test.ts
+// checks they stay equal). Fonts fall back to system faces: mail clients do
+// not load web fonts.
+export const EMAIL_COLORS = {
+  ground: "#ECEBE6",
+  surface: "#F8F7F3",
+  ink: "#161714",
+  mute: "#65665F",
+  line: "#D0CFC7",
+  accent: "#2F4A3E",
+} as const;
+const C = EMAIL_COLORS;
+const BODY_FONT = "Mulish,Helvetica,Arial,sans-serif";
+const DISPLAY_FONT = "Marcellus,Georgia,serif";
+
 function shell(title: string, body: string): string {
-  return `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#0a0806;color:#f5efe3">
-  <h1 style="color:#c4a35a;font-size:22px;font-weight:normal;letter-spacing:0.05em">${esc(title)}</h1>
+  return `<div style="background:${C.ground};padding:24px 12px">
+<div style="font-family:${BODY_FONT};max-width:560px;margin:0 auto;padding:32px 24px;background:${C.surface};border:1px solid ${C.line};color:${C.ink};font-size:16px;line-height:26px">
+  <h1 style="font-family:${DISPLAY_FONT};color:${C.ink};font-size:26px;line-height:34px;font-weight:400;margin:0 0 16px">${esc(title)}</h1>
   ${body}
-  <p style="margin-top:32px;color:#8a7a55;font-size:12px">Shaman Kathmandu</p>
+  <p style="margin-top:32px;color:${C.mute};font-size:13px;line-height:20px">Shaman Kathmandu</p>
+</div>
 </div>`;
 }
 
@@ -166,7 +184,7 @@ export function passwordResetEmail(args: {
       "Reset your password",
       `<p>Hi ${esc(args.name)},</p>
   <p>We received a request to reset your password. The link below is valid for 30 minutes:</p>
-  <p style="margin:24px 0"><a href="${esc(args.resetUrl)}" style="color:#c4a35a">${esc(args.resetUrl)}</a></p>
+  <p style="margin:24px 0"><a href="${esc(args.resetUrl)}" style="color:${C.accent}">${esc(args.resetUrl)}</a></p>
   <p>If you didn't request this, you can safely ignore this email.</p>`,
     ),
   };
@@ -191,11 +209,11 @@ export function orderConfirmationEmail(args: {
     html: shell(
       `Order ${args.number} confirmed`,
       `<p>Hi ${esc(args.name)}, thank you for your order.</p>
-  <table style="width:100%;border-collapse:collapse;margin:16px 0;color:#f5efe3">${rows}
-    <tr><td style="padding:10px 0;border-top:1px solid #2b2318"><strong>Total (cash on delivery)</strong></td><td style="padding:10px 0;border-top:1px solid #2b2318;text-align:right"><strong>NPR ${args.total.toLocaleString("en-US")}</strong></td></tr>
+  <table style="width:100%;border-collapse:collapse;margin:16px 0;color:${C.ink}">${rows}
+    <tr><td style="padding:10px 0;border-top:1px solid ${C.line}"><strong>Total (cash on delivery)</strong></td><td style="padding:10px 0;border-top:1px solid ${C.line};text-align:right"><strong>NPR ${args.total.toLocaleString("en-US")}</strong></td></tr>
   </table>
   <p>Delivery to: ${esc(args.deliveryAddress)}</p>
-  <p>We'll confirm your order shortly. Track it any time: <a href="${esc(args.orderUrl)}" style="color:#c4a35a">${esc(args.orderUrl)}</a></p>`,
+  <p>We'll confirm your order shortly. Track it any time: <a href="${esc(args.orderUrl)}" style="color:${C.accent}">${esc(args.orderUrl)}</a></p>`,
     ),
   };
 }
@@ -214,7 +232,7 @@ export function orderStatusEmail(args: {
       `<p>Hi ${esc(args.name)},</p>
   <p>Your order <strong>${esc(args.number)}</strong> is now <strong>${esc(args.status)}</strong>.</p>
   ${args.notes ? `<p>${esc(args.notes)}</p>` : ""}
-  <p>Track it any time: <a href="${esc(args.orderUrl)}" style="color:#c4a35a">${esc(args.orderUrl)}</a></p>`,
+  <p>Track it any time: <a href="${esc(args.orderUrl)}" style="color:${C.accent}">${esc(args.orderUrl)}</a></p>`,
     ),
   };
 }
