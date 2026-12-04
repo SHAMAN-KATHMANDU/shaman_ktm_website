@@ -10,6 +10,7 @@ export function MaterialPanel({
   text,
   imageUrl,
   linkLabel,
+  linked,
   locale,
 }: {
   family: string;
@@ -17,10 +18,12 @@ export function MaterialPanel({
   text: string;
   imageUrl: string | null;
   linkLabel: string;
+  /** False until the shop has pieces for this family: the panel is then plain text, not a link to an empty page. */
+  linked: boolean;
   locale: Locale;
 }) {
-  return (
-    <Link href={localizeHref(`/products?material=${family}`, locale)} className="group block h-full bg-surface">
+  const body = (
+    <>
       <div className="relative aspect-[16/10] overflow-hidden bg-ground">
         {imageUrl && (
           <Image
@@ -36,8 +39,17 @@ export function MaterialPanel({
       <div className="p-4">
         <h3 className="font-display text-h3 text-ink">{heading}</h3>
         <p className="mt-2 text-small text-ink-soft">{text}</p>
-        <span className="mt-3 inline-block text-small text-accent underline underline-offset-4">{linkLabel}</span>
+        {linked && (
+          <span className="mt-3 inline-block text-small text-accent underline underline-offset-4">{linkLabel}</span>
+        )}
       </div>
+    </>
+  );
+  return linked ? (
+    <Link href={localizeHref(`/products?material=${family}`, locale)} className="group block h-full bg-surface">
+      {body}
     </Link>
+  ) : (
+    <div className="block h-full bg-surface">{body}</div>
   );
 }

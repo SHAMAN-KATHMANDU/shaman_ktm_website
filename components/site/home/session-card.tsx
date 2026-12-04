@@ -9,7 +9,7 @@ export function SessionCard({ service, locale }: { service: Service; locale: Loc
   return (
     <Link
       href={localizeHref(`/energy/${service.slug}`, locale)}
-      className="block h-full border border-band-mute/30 bg-surface p-4 transition md:p-5-colors hover:border-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-ink"
+      className="block h-full border border-band-mute/30 bg-surface p-4 transition-colors md:p-5 hover:border-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-band-ink"
     >
       <h3 className="font-display text-h3 text-ink">{service.name}</h3>
       <p className="text-small text-mute">{service.duration}</p>

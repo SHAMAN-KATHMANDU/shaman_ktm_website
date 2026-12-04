@@ -65,7 +65,10 @@ export function Rail({
   }, [update]);
 
   const page = (dir: 1 | -1) =>
-    track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: "smooth" });
+    track.current?.scrollBy({
+      left: dir * track.current.clientWidth * 0.8,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -81,7 +84,7 @@ export function Rail({
   };
 
   const band = tone === "band";
-  const btn = `inline-flex h-11 w-11 items-center justify-center border text-body leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-35 disabled:cursor-default ${
+  const btn = `inline-flex h-11 w-11 items-center justify-center border text-body leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:opacity-35 aria-disabled:cursor-default ${
     band
       ? "border-band-mute/50 text-band-ink hover:border-band-ink focus-visible:outline-band-ink"
       : "border-line text-ink hover:border-ink focus-visible:outline-accent"
@@ -104,10 +107,10 @@ export function Rail({
           <div className="flex shrink-0 items-center gap-3">
             {action}
             <div className={`flex gap-2 ${hide} ${overflowing ? "" : "hidden"}`}>
-              <button type="button" className={btn} onClick={() => page(-1)} disabled={!canPrev} aria-label={`${prevLabel}: ${title}`}>
+              <button type="button" className={btn} onClick={() => canPrev && page(-1)} aria-disabled={!canPrev} aria-label={`${prevLabel}: ${title}`}>
                 <span aria-hidden>←</span>
               </button>
-              <button type="button" className={btn} onClick={() => page(1)} disabled={!canNext} aria-label={`${nextLabel}: ${title}`}>
+              <button type="button" className={btn} onClick={() => canNext && page(1)} aria-disabled={!canNext} aria-label={`${nextLabel}: ${title}`}>
                 <span aria-hidden>→</span>
               </button>
             </div>
@@ -116,7 +119,7 @@ export function Rail({
       )}
       <ul
         ref={track}
-        className={`flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${trackClassName}`}
+        className={`-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 pt-1 scroll-px-1 md:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${trackClassName}`}
       >
         {Children.map(children, (c) => (
           <li className={`shrink-0 snap-start ${itemClassName}`}>{c}</li>

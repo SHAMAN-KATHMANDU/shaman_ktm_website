@@ -160,6 +160,7 @@ export async function HomePage({ locale }: Props) {
                   text={m.text || d?.text || ""}
                   imageUrl={m.imageUrl}
                   linkLabel={t.materialLink}
+                  linked={m.linked}
                   locale={locale}
                 />
               );

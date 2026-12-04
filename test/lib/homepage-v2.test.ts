@@ -51,7 +51,7 @@ import {
   pickMaterialPhoto,
   pickNewArrivals,
   resolveWallAndSignature,
-  takeUnseen,
+  interleaveUnseen,
   wallColumns,
 } from "@/lib/home-v2";
 
@@ -206,10 +206,30 @@ describe("page rules", () => {
     expect(resolveWallAndSignature(shop, shop.slice(0, 12), sig).signature).toEqual(sig);
   });
 
-  it("takeUnseen prefers unseen pieces and still returns n", () => {
+  it("interleaveUnseen prefers unseen pieces and still returns n", () => {
     const used = new Set(["s0", "s1"]);
-    expect(takeUnseen(shop.slice(0, 6), used, 4).map((x) => x.id)).toEqual(["s2", "s3", "s4", "s5"]);
-    expect(takeUnseen(shop.slice(0, 5), used, 4).map((x) => x.id)).toEqual(["s2", "s3", "s4", "s0"]);
+    expect(interleaveUnseen([shop.slice(0, 6)], used, 4).map((x) => x.id)).toEqual(["s2", "s3", "s4", "s5"]);
+    expect(interleaveUnseen([shop.slice(0, 5)], used, 4).map((x) => x.id)).toEqual(["s2", "s3", "s4", "s0"]);
+  });
+
+  it("interleaveUnseen takes one from each collection in turn", () => {
+    const a = shop.slice(0, 4);
+    const b = shop.slice(4, 8);
+    const c = shop.slice(8, 12);
+    expect(interleaveUnseen([a, b, c], new Set(), 4).map((x) => x.id)).toEqual(["s0", "s4", "s8", "s1"]);
+    // a piece in two collections shows once; a collection with nothing unseen is skipped
+    expect(interleaveUnseen([a, [a[0], ...b]], new Set(["s1", "s2", "s3"]), 3).map((x) => x.id)).toEqual(["s0", "s4", "s5"]);
+    expect(interleaveUnseen([[], c], new Set(), 2).map((x) => x.id)).toEqual(["s8", "s9"]);
+  });
+
+  it("signature: owner picks stay when one is unpublished, topped up from the default order", () => {
+    const wall = shop.slice(0, 12);
+    const picks = shop.slice(20, 27); // 7 resolved of 8
+    const r = resolveWallAndSignature(shop, wall, picks).signature;
+    expect(r).toHaveLength(8);
+    expect(r.slice(0, 7).map((x) => x.id)).toEqual(picks.map((x) => x.id));
+    expect(r.some((x) => wall.some((w) => w.id === x.id))).toBe(false);
+    expect(new Set(r.map((x) => x.id)).size).toBe(8);
   });
 
   it("new arrivals: last 30 days, at least 8 (else the 8 newest), at most 12", () => {

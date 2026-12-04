@@ -16,7 +16,7 @@ export function ProductWall({
   showPrice: boolean;
 }) {
   const cols = wallColumns(products.length);
-  // First row only loads eagerly; at three across that is the first three tiles.
+  // First row only loads eagerly; at six across (lg) that is the first six tiles.
   return (
     <section aria-label={label}>
       <ul className={`grid gap-x-0.5 gap-y-3 ${cols}`}>
@@ -26,7 +26,7 @@ export function ProductWall({
               product={p}
               showPrice={showPrice}
               compact
-              eager={i < 3}
+              eager={i < 6}
               sizes="(max-width: 640px) 34vw, (max-width: 1024px) 25vw, 17vw"
             />
           </li>

@@ -6,9 +6,16 @@ import { materialFamiliesOf, type MaterialFamily } from "@/lib/catalogue/filters
 
 /** The three magazine blocks in page order, and the collection each falls back to. */
 export const MAGAZINE_DEFAULTS = [
-  { key: "magazineA", collectionSlug: "ganesha-wooden-statues" },
-  { key: "magazineB", collectionSlug: "the-furniture-room" },
-  { key: "magazineC", collectionSlug: "gem-rings" },
+  // `slugs`: the collections the four default pieces are drawn from, one each in turn,
+  // so the pieces match the text (A: Ganesha and Buddha; B: chairs, walls, light).
+  // `collectionSlug` is the first, used for the block's link.
+  { key: "magazineA", collectionSlug: "ganesha-wooden-statues", slugs: ["ganesha-wooden-statues", "buddha-in-wood"] },
+  {
+    key: "magazineB",
+    collectionSlug: "the-furniture-room",
+    slugs: ["the-furniture-room", "walls-and-mirrors", "shell-and-light"],
+  },
+  { key: "magazineC", collectionSlug: "gem-rings", slugs: ["gem-rings"] },
 ] as const;
 export type MagazineKey = (typeof MAGAZINE_DEFAULTS)[number]["key"];
 
@@ -55,25 +62,37 @@ export function uniqueById<T extends { id: string }>(items: readonly T[]): T[] {
 }
 
 /**
- * `n` items from `list`, preferring ones not in `used`; if fewer than `n` are
- * unseen the seen ones fill the rest in list order, so a block is never short.
+ * `n` pieces from several lists, one from each in turn (skipping ones in `used`
+ * or already taken), so a block shows every collection it names. If the unseen pieces run out, seen ones fill in.
  */
-export function takeUnseen<T extends { id: string }>(
-  list: readonly T[],
+export function interleaveUnseen<T extends { id: string }>(
+  lists: readonly (readonly T[])[],
   used: ReadonlySet<string>,
   n: number,
 ): T[] {
-  const fresh = list.filter((i) => !used.has(i.id));
-  if (fresh.length >= n) return fresh.slice(0, n);
-  const picked = new Set(fresh.map((i) => i.id));
-  return [...fresh, ...list.filter((i) => !picked.has(i.id))].slice(0, n);
+  const taken = new Set<string>();
+  const out: T[] = [];
+  const queues = lists.map((l) => l.filter((i) => !used.has(i.id)));
+  while (out.length < n && queues.some((q) => q.length > 0)) {
+    for (const q of queues) {
+      let item = q.shift();
+      while (item && taken.has(item.id)) item = q.shift();
+      if (item && out.length < n) {
+        taken.add(item.id);
+        out.push(item);
+      }
+    }
+  }
+  if (out.length >= n) return out;
+  const rest = lists.flat().filter((i) => !taken.has(i.id));
+  return uniqueById([...out, ...rest]).slice(0, n);
 }
 
 /**
  * Wall and signature lists. A configured list is used in its order (pieces
- * that are no longer published drop out; the wall is topped up to 8 from the
- * shop's default order so the hero is never thin). Unconfigured, the wall is
- * the shop's first 12 and the signature list the next 8 not already on the wall.
+ * that are no longer published drop out; the wall is topped up to 8, and the
+ * signature list to 8, from the shop's default order so neither is ever
+ * thin). Unconfigured, the wall is the shop's first 12 and the signature list the next 8 not already on the wall.
  */
 export function resolveWallAndSignature<T extends { id: string }>(
   defaultOrder: readonly T[],
@@ -89,10 +108,14 @@ export function resolveWallAndSignature<T extends { id: string }>(
         : w;
   const onWall = new Set(finalWall.map((p) => p.id));
   const s = uniqueById(signature).slice(0, SIGNATURE_SIZE);
+  // Owner picks first; any that are no longer published are replaced from the default order.
   const finalSignature =
     s.length === SIGNATURE_SIZE
       ? s
-      : defaultOrder.filter((p) => !onWall.has(p.id)).slice(0, SIGNATURE_SIZE);
+      : [...s, ...defaultOrder.filter((p) => !onWall.has(p.id) && !s.some((x) => x.id === p.id))].slice(
+          0,
+          SIGNATURE_SIZE,
+        );
   return { wall: finalWall, signature: finalSignature };
 }
 

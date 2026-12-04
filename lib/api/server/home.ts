@@ -27,7 +27,7 @@ import {
   pickMaterialPhoto,
   pickNewArrivals,
   resolveWallAndSignature,
-  takeUnseen,
+  interleaveUnseen,
   uniqueById,
   type MagazineKey,
 } from "@/lib/home-v2";
@@ -58,6 +58,8 @@ export interface HomeMaterial {
   imageUrl: string | null;
   /** True when heading and text are drafted defaults the dictionary supplies. */
   defaultKey: string | null;
+  /** The shop has pieces for this family, so the panel can link to them. */
+  linked: boolean;
 }
 
 export interface HomeData {
@@ -95,7 +97,9 @@ const imageOk = (u: string | null) => {
 async function section<T>(fallback: T, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
-  } catch {
+  } catch (err) {
+    // A broken section drops out of the page; say so in the server log.
+    console.error("[home] section failed", err);
     return fallback;
   }
 }
@@ -141,14 +145,15 @@ async function collectionWithPieces(slug: string, locale: Locale, take: number) 
 async function load(locale: Locale): Promise<HomeData> {
   const cfg = await getHomepageConfig();
 
-  const [defaultPage, wallCfg, signatureCfg] = await Promise.all([
-    section([] as ProductSummary[], async () =>
-      (await listCatalogue({}, parseCatalogueQuery({}), locale)).products,
-    ),
+  const [shop, wallCfg, signatureCfg] = await Promise.all([
+    section({ products: [] as ProductSummary[], materialCounts: {} as Record<string, number> }, async () => {
+      const r = await listCatalogue({}, parseCatalogueQuery({}), locale);
+      return { products: r.products, materialCounts: r.facets.material };
+    }),
     section([] as ProductSummary[], () => summariesByIds(cfg.wallProductIds ?? [], locale)),
     section([] as ProductSummary[], () => summariesByIds(cfg.signatureProductIds ?? [], locale)),
   ]);
-  const { wall, signature } = resolveWallAndSignature(defaultPage, wallCfg, signatureCfg);
+  const { wall, signature } = resolveWallAndSignature(shop.products, wallCfg, signatureCfg);
   const used = new Set([...wall, ...signature].map((p) => p.id));
 
   // Magazine blocks: configured picks or the block's collection (next 4 pieces
@@ -159,16 +164,22 @@ async function load(locale: Locale): Promise<HomeData> {
     const def = MAGAZINE_DEFAULTS[i];
     const c = cfg.magazineBlocks?.[i];
     const picked = c?.productIds?.length ? c.productIds : null;
+    // A configured collection shows alone; the default draws across the block's collections.
     const slug = picked ? null : c?.collectionSlug || def.collectionSlug;
+    const slugs: readonly string[] = c?.collectionSlug ? [c.collectionSlug] : def.slugs;
     const block = await section<HomeMagazine | null>(null, async () => {
       let products: ProductSummary[] = [];
       let cover: string | null = null;
       if (picked) {
         products = (await summariesByIds(picked, locale)).slice(0, MAGAZINE_PIECES);
       } else if (slug) {
-        const col = await collectionWithPieces(slug, locale, 24);
-        cover = col?.heroImageUrl ?? null;
-        products = takeUnseen(col?.products ?? [], used, MAGAZINE_PIECES);
+        const cols = await Promise.all(slugs.map((sl) => collectionWithPieces(sl, locale, 24)));
+        cover = cols.find((x) => x?.slug === slug)?.heroImageUrl ?? null;
+        products = interleaveUnseen(
+          cols.map((x) => x?.products ?? []),
+          used,
+          MAGAZINE_PIECES,
+        );
       }
       products.forEach((p) => used.add(p.id));
       const en = (k: "heading" | "text") => c?.[k]?.trim() || "";
@@ -272,6 +283,8 @@ async function load(locale: Locale): Promise<HomeData> {
     text: c ? (locale === "ne" ? c.textNe?.trim() || c.text?.trim() || "" : c.text?.trim() || "") : "",
     imageUrl: c?.imageUrl || photoFor(family),
     defaultKey,
+    // The shop filter only has pieces for a family once products carry a Material (WP-05).
+    linked: (shop.materialCounts[family] ?? 0) > 0,
   }));
 
   return {
