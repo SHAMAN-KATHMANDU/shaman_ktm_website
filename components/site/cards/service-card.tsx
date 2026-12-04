@@ -7,7 +7,7 @@ import {
   DEFAULT_LOCALE,
   type Locale,
 } from "@/lib/i18n/locale";
-import { formatNpr } from "@/lib/format";
+import { PriceDual } from "@/components/site/shared/price-dual";
 
 export function ServiceCard({
   service,
@@ -45,7 +45,7 @@ export function ServiceCard({
         </p>
         {service.pricePerSession && service.pricePerSession > 0 && (
           <p className="font-display text-lg text-ink tabular-nums mb-4">
-            {formatNpr(service.pricePerSession)}
+            <PriceDual npr={service.pricePerSession} />
           </p>
         )}
         <span className="text-accent text-sm">

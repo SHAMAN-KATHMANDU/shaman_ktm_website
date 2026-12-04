@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { splitLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { trackSearch } from "@/lib/pixel";
+import { PriceDual } from "@/components/site/shared/price-dual";
 
 export interface SearchEntry {
   type: "product" | "story";
@@ -13,6 +14,7 @@ export interface SearchEntry {
   href: string;
   tags: string[];
   thumbnail: string;
+  price?: number;
 }
 
 interface Props {
@@ -102,6 +104,7 @@ export function SearchClient({ entries }: Props) {
                   <p className="font-display font-medium text-lg text-ink group-hover:text-accent line-clamp-2 leading-tight">
                     {r.title}
                   </p>
+                  {r.price != null && <PriceDual npr={r.price} className="mt-1 text-small text-ink" />}
                 </div>
               </Link>
             </li>

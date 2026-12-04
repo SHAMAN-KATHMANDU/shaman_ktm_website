@@ -9,7 +9,7 @@ import { buildMetadata, metaDescription, siteUrl } from "@/lib/seo";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { serviceJsonLd } from "@/lib/structured-data";
 import { ELEMENT_BY_SLUG } from "@/data/mock/elements";
-import { formatNpr } from "@/lib/format";
+import { PriceDual } from "@/components/site/shared/price-dual";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
@@ -191,7 +191,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <p className="label-eyebrow mb-3">{t.services.perSession}</p>
               <p className="font-display text-2xl text-ink tabular-nums mb-6 leading-snug">
                 {service.pricePerSession && service.pricePerSession > 0
-                  ? formatNpr(service.pricePerSession)
+                  ? <PriceDual npr={service.pricePerSession} />
                   : t.product.priceOnEnquiry}
               </p>
               <Button

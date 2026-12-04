@@ -50,6 +50,23 @@ model PasswordResetToken {
   @@index([userId])
 }
 
+// ─── FX rates (WP-07) ────────────────────────────────────────────────────────
+
+/// One published daily rate per currency, kept so the last good rate survives
+/// the source being down. `rate` is NPR per 1 unit of `currency`; `date` is the
+/// day the source published it for (UTC midnight of that calendar date).
+model FxRate {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  currency  String
+  rate      Float
+  source    String
+  fetchedAt DateTime @default(now())
+
+  @@unique([date, currency])
+  @@index([currency, date])
+}
+
 // ─── Site / Homepage singletons ──────────────────────────────────────────────
 
 model SiteConfig {
