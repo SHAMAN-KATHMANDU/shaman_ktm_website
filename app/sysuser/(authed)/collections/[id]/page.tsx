@@ -1,12 +1,22 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Field, TextInput } from "@/components/sysuser/form";
-import { ProductPicker } from "@/components/sysuser/product-picker";
-import { ImageUploader } from "@/components/sysuser/image-uploader";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
+import { ImageField } from "@/components/sysuser/image-uploader";
+import { ProductPicker } from "@/components/sysuser/product-picker";
+import { SeoPanel, emptySeo, type SeoState } from "@/components/sysuser/seo-panel";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { Banner } from "@/components/ui/banner";
 import { confirm } from "@/components/ui/confirm";
+import { ErrorState } from "@/components/ui/error-state";
+import { Field } from "@/components/ui/field";
+import { Menu } from "@/components/ui/menu";
+import { PageHeader } from "@/components/ui/page-header";
+import { Section } from "@/components/ui/section";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SlugInput } from "@/components/ui/slug-input";
+import { StickySaveBar } from "@/components/ui/sticky-save-bar";
 import { useToast } from "@/components/ui/toast";
 
 interface State {
@@ -18,156 +28,311 @@ interface State {
   heroImageUrl: string;
   position: number;
   productIds: string[];
+  seo: SeoState;
+  // Nepali SEO text has no field in SeoPanel; carried through so a save never wipes it.
+  seoTitleNe: string | null;
+  seoDescriptionNe: string | null;
 }
 
-export default function CollectionEditorPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+const BLANK: State = {
+  slug: "",
+  title: "",
+  titleNe: null,
+  subtitle: "",
+  subtitleNe: null,
+  heroImageUrl: "",
+  position: 0,
+  productIds: [],
+  seo: emptySeo(),
+  seoTitleNe: null,
+  seoDescriptionNe: null,
+};
+
+interface Loaded {
+  slug: string;
+  title: string;
+  titleNe?: string | null;
+  subtitle?: string | null;
+  subtitleNe?: string | null;
+  heroImageUrl?: string | null;
+  position?: number;
+  products?: { productId: string }[];
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  seoTitleNe?: string | null;
+  seoDescriptionNe?: string | null;
+  ogImageUrl?: string | null;
+  canonicalUrl?: string | null;
+  noindex?: boolean;
+  twitterCard?: "summary" | "summary_large_image" | null;
+}
+
+function fromServer(c: Loaded): State {
+  return {
+    slug: c.slug,
+    title: c.title,
+    titleNe: c.titleNe ?? null,
+    subtitle: c.subtitle ?? "",
+    subtitleNe: c.subtitleNe ?? null,
+    heroImageUrl: c.heroImageUrl ?? "",
+    position: c.position ?? 0,
+    productIds: (c.products ?? []).map((p) => p.productId),
+    seo: {
+      seoTitle: c.seoTitle ?? "",
+      seoDescription: c.seoDescription ?? "",
+      ogImageUrl: c.ogImageUrl ?? "",
+      canonicalUrl: c.canonicalUrl ?? "",
+      noindex: c.noindex ?? false,
+      twitterCard: c.twitterCard ?? "summary_large_image",
+    },
+    seoTitleNe: c.seoTitleNe ?? null,
+    seoDescriptionNe: c.seoDescriptionNe ?? null,
+  };
+}
+
+export default function CollectionEditorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const toast = useToast();
-  const [state, setState] = useState<State>({
-    slug: "",
-    title: "",
-    titleNe: null,
-    subtitle: "",
-    subtitleNe: null,
-    heroImageUrl: "",
-    position: 0,
-    productIds: [],
-  });
+  const [state, setState] = useState<State>(BLANK);
+  const [saved, setSaved] = useState<string>(JSON.stringify(BLANK));
+  const [loadedSlug, setLoadedSlug] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; slug?: string }>({});
 
-  useEffect(() => {
-    fetch(`/api/sysuser/collections/${id}`)
-      .then((r) => r.json())
-      .then((j) => {
-        const c = j.collection;
-        if (c) {
-          setState({
-            slug: c.slug,
-            title: c.title,
-            titleNe: c.titleNe ?? null,
-            subtitle: c.subtitle ?? "",
-            subtitleNe: c.subtitleNe ?? null,
-            heroImageUrl: c.heroImageUrl ?? "",
-            position: c.position ?? 0,
-            productIds: (c.products ?? []).map(
-              (p: { productId: string }) => p.productId,
-            ),
-          });
-        }
-        setLoading(false);
-      });
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await fetch(`/api/sysuser/collections/${id}`);
+      if (res.status === 404) {
+        setLoadError("This collection does not exist (it may have been deleted).");
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      const j = await res.json();
+      const next = fromServer(j.collection);
+      setState(next);
+      setSaved(JSON.stringify(next));
+      setLoadedSlug(next.slug);
+    } catch {
+      setLoadError("Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const dirty = useMemo(() => !loading && JSON.stringify(state) !== saved, [state, saved, loading]);
+  useUnsavedGuard(dirty);
+
+  const patch = (p: Partial<State>) => setState((s) => ({ ...s, ...p }));
+
   const save = async () => {
-    setSaving(true);
+    const errs: typeof fieldErrors = {};
+    if (!state.title.trim()) errs.title = "Give the collection a title.";
+    if (!state.slug.trim()) errs.slug = "The address is needed (lowercase letters, numbers and dashes).";
+    setFieldErrors(errs);
     setError(null);
-    const res = await fetch(`/api/sysuser/collections/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        slug: state.slug,
-        title: state.title,
-        titleNe: state.titleNe || null,
-        subtitle: state.subtitle || null,
-        subtitleNe: state.subtitleNe || null,
-        heroImageUrl: state.heroImageUrl || null,
-        position: state.position,
-        productIds: state.productIds,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      setError(j?.message ?? "Save failed");
+    if (errs.title || errs.slug) {
+      setError("Fix the highlighted fields and save again.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/sysuser/collections/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        // Every field the GET returns and the PUT accepts, so a save never
+        // wipes what was set over MCP (SEO, Nepali text).
+        body: JSON.stringify({
+          slug: state.slug,
+          title: state.title.trim(),
+          titleNe: state.titleNe || null,
+          subtitle: state.subtitle || null,
+          subtitleNe: state.subtitleNe || null,
+          heroImageUrl: state.heroImageUrl || null,
+          position: state.position,
+          productIds: state.productIds,
+          seoTitle: state.seo.seoTitle || null,
+          seoDescription: state.seo.seoDescription || null,
+          seoTitleNe: state.seoTitleNe || null,
+          seoDescriptionNe: state.seoDescriptionNe || null,
+          ogImageUrl: state.seo.ogImageUrl || null,
+          canonicalUrl: state.seo.canonicalUrl || null,
+          noindex: state.seo.noindex,
+          twitterCard: state.seo.twitterCard,
+        }),
+      });
+      if (!res.ok) {
+        const j = (await res.json().catch(() => null)) as { message?: string } | null;
+        setError(j?.message && j.message !== "ok" ? j.message : "The collection was not saved. Try again.");
+        return;
+      }
+      setSaved(JSON.stringify(state));
+      setLastSavedAt(new Date());
+      toast.success("Saved", state.title);
+    } catch {
+      setError("The collection was not saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const remove = async () => {
     const ok = await confirm({
-      title: `Delete "${state.title}"?`,
-      description: "This cannot be undone.",
+      title: `Delete collection "${state.title}"?`,
+      description: "The products stay in the catalog. The collection's page is removed.",
       variant: "danger",
-      confirmLabel: "Delete",
+      confirmLabel: `Delete "${state.title}"`,
     });
     if (!ok) return;
     const res = await fetch(`/api/sysuser/collections/${id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error("Delete failed");
+      toast.error(`Could not delete "${state.title}"`, "Nothing was removed. Try again.");
       return;
     }
-    toast.success("Deleted");
+    toast.success(`Deleted "${state.title}"`);
+    // The page is no longer dirty from the user's point of view.
+    setSaved(JSON.stringify(state));
     router.push("/sysuser/collections");
   };
 
-  if (loading) return <div className="text-ink-soft">Loading…</div>;
+  const back = { href: "/sysuser/collections", label: "Collections" };
+
+  if (loadError) {
+    return (
+      <div>
+        <PageHeader title="Collection" back={back} />
+        <ErrorState
+          title="Could not open this collection"
+          description={loadError}
+          onRetry={loadError.startsWith("This") ? undefined : () => void load()}
+        />
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div role="status" aria-label="Loading collection">
+        <PageHeader title="Collection" back={back} />
+        <div className="space-y-4">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl sm:text-3xl">Edit collection</h1>
-        <div className="flex gap-2">
-          <Button variant="danger" onClick={remove}>
-            Delete
-          </Button>
-          <Button onClick={save} disabled={saving}>
-            {saving ? "Saving…" : "Save"}
-          </Button>
-        </div>
-      </div>
-      {error && (
-        <div className="bg-rakta-tint p-3 text-sm text-rakta">
-          {error}
-        </div>
-      )}
-      <div className="grid gap-4 md:grid-cols-2">
-        <BilingualField
-          label="Title"
-          enValue={state.title}
-          neValue={state.titleNe}
-          onEnChange={(v) => setState({ ...state, title: v })}
-          onNeChange={(v) => setState({ ...state, titleNe: v })}
-        />
-        <Field label="Slug">
-          <TextInput
-            value={state.slug}
-            onChange={(e) => setState({ ...state, slug: e.target.value })}
-          />
-        </Field>
-      </div>
-      <BilingualField
-        label="Subtitle"
-        enValue={state.subtitle}
-        neValue={state.subtitleNe}
-        onEnChange={(v) => setState({ ...state, subtitle: v })}
-        onNeChange={(v) => setState({ ...state, subtitleNe: v })}
-        multiline
+    <div className="max-w-5xl">
+      <PageHeader
+        title={state.title || "Collection"}
+        back={back}
+        actions={
+          <Menu items={[{ label: "Delete collection", danger: true, onSelect: () => void remove() }]} />
+        }
       />
-      <Field label="Hero image">
-        <div className="flex gap-2">
-          <TextInput
+
+      <div className="space-y-8 pb-6">
+        {error && (
+          <Banner tone="error" title="Not saved">
+            {error}
+          </Banner>
+        )}
+
+        <Section title="Basics">
+          <div className="space-y-4">
+            <div>
+              <BilingualField
+                label="Title"
+                required
+                enValue={state.title}
+                neValue={state.titleNe}
+                onEnChange={(v) => {
+                  patch({ title: v });
+                  setFieldErrors((e) => ({ ...e, title: undefined }));
+                }}
+                onNeChange={(v) => patch({ titleNe: v })}
+              />
+              {fieldErrors.title && (
+                <div role="alert" className="mt-1 text-xs text-rakta">
+                  {fieldErrors.title}
+                </div>
+              )}
+            </div>
+            <BilingualField
+              label="Subtitle"
+              multiline
+              enValue={state.subtitle}
+              neValue={state.subtitleNe}
+              onEnChange={(v) => patch({ subtitle: v })}
+              onNeChange={(v) => patch({ subtitleNe: v })}
+            />
+            <Field
+              label="Address"
+              required
+              hint="Part of the web address (/collections/…). Changing it breaks old links."
+              error={fieldErrors.slug}
+            >
+              {/* Tied to the loaded address, so editing the title never moves the URL. */}
+              <SlugInput
+                value={state.slug}
+                onChange={(v) => {
+                  patch({ slug: v });
+                  setFieldErrors((e) => ({ ...e, slug: undefined }));
+                }}
+                source={loadedSlug}
+              />
+            </Field>
+          </div>
+        </Section>
+
+        <Section title="Hero image" description="Shown at the top of the collection page.">
+          <ImageField
+            label="Hero image"
+            aspect="aspect-[16/7]"
             value={state.heroImageUrl}
-            onChange={(e) =>
-              setState({ ...state, heroImageUrl: e.target.value })
-            }
+            onChange={(url) => patch({ heroImageUrl: url })}
           />
-          <ImageUploader
-            onUploaded={(url) => setState({ ...state, heroImageUrl: url })}
+        </Section>
+
+        <Section title="Products" description="Shown in this order on the collection page.">
+          <ProductPicker selectedIds={state.productIds} onChange={(ids) => patch({ productIds: ids })} />
+        </Section>
+
+        <Section title="Search and sharing" description="How this collection looks in Google and in link previews.">
+          <SeoPanel
+            state={state.seo}
+            onChange={(seo) => patch({ seo })}
+            pathPrefix="/collections"
+            slug={state.slug}
+            fallbackTitle={state.title}
+            fallbackDescription={state.subtitle}
           />
-        </div>
-      </Field>
-      <Field label="Products">
-        <ProductPicker
-          selectedIds={state.productIds}
-          onChange={(ids) => setState({ ...state, productIds: ids })}
-        />
-      </Field>
+        </Section>
+      </div>
+
+      <StickySaveBar
+        visible={dirty}
+        saving={saving}
+        onSave={() => void save()}
+        onDiscard={() => {
+          setState(JSON.parse(saved) as State);
+          setFieldErrors({});
+          setError(null);
+        }}
+        lastSavedAt={lastSavedAt}
+      />
     </div>
   );
 }
