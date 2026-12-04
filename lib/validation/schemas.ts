@@ -1045,6 +1045,8 @@ export const ShowroomSchema = z.object({
   whatsapp: z.string().min(1),
   mapEmbedUrl: z.string().nullable().optional(),
   position: z.number().int().nonnegative().default(0),
+  /** Open (listed on the website) or closed. Omitted = unchanged. */
+  active: z.boolean().optional(),
 });
 
 // ─── Reviews ─────────────────────────────────────────────────────────────────

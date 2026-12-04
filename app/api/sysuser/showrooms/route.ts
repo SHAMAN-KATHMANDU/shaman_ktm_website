@@ -35,6 +35,7 @@ export async function POST(req: Request) {
       whatsapp: d.whatsapp,
       mapEmbedUrl: d.mapEmbedUrl ?? null,
       position: d.position,
+      ...(d.active !== undefined && { active: d.active }),
     },
   });
   logAction({

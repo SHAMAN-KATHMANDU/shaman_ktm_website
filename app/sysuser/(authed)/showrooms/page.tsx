@@ -3,7 +3,9 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, MapPin, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { IconButton } from "@/components/ui/icon-button";
 import { Field, TextInput, Textarea } from "@/components/ui/field";
 import { SlugInput } from "@/components/ui/slug-input";
@@ -29,6 +31,8 @@ interface Row {
   whatsapp: string;
   mapEmbedUrl: string | null;
   position: number;
+  /** false = closed: not listed on the website. */
+  active?: boolean;
 }
 
 interface Form {
@@ -40,6 +44,7 @@ interface Form {
   whatsapp: string;
   mapEmbedUrl: string;
   position: number;
+  active: boolean;
 }
 
 // Every save sends the whole showroom: the route replaces all fields, the
@@ -53,6 +58,7 @@ const payload = (f: Form) => ({
   whatsapp: f.whatsapp.trim(),
   mapEmbedUrl: f.mapEmbedUrl.trim() || null,
   position: f.position,
+  active: f.active,
 });
 
 const toForm = (r: Row): Form => ({
@@ -64,6 +70,7 @@ const toForm = (r: Row): Form => ({
   whatsapp: r.whatsapp,
   mapEmbedUrl: r.mapEmbedUrl ?? "",
   position: r.position,
+  active: r.active !== false,
 });
 
 export default function ShowroomsPage() {
@@ -122,6 +129,7 @@ function Showrooms() {
       whatsapp: "",
       mapEmbedUrl: "",
       position: sorted.length ? Math.max(...sorted.map((r) => r.position)) + 1 : 0,
+      active: true,
     }),
   });
   useUnsavedGuard(d.dirty);
@@ -182,6 +190,15 @@ function Showrooms() {
       setError("Fill in the highlighted fields and save again.");
       return;
     }
+    // Closing takes it off the website: ask first, naming the showroom.
+    if (d.record && d.record.active !== false && !form.active) {
+      const ok = await confirm({
+        title: `Close showroom "${form.name.trim()}"?`,
+        description: "It is taken off the website. Its stock, sales and staff history stay, and you can open it again.",
+        confirmLabel: "Close showroom",
+      });
+      if (!ok) return;
+    }
     setSaving(true);
     const res = await fetch(d.record ? `/api/sysuser/showrooms/${d.record.key}` : "/api/sysuser/showrooms", {
       method: d.record ? "PUT" : "POST",
@@ -240,7 +257,10 @@ function Showrooms() {
       mobile: "title",
       render: (r) => (
         <div>
-          <div className="font-medium text-ink">{r.name}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-ink">{r.name}</span>
+            {r.active === false && <Badge tone="muted">Closed</Badge>}
+          </div>
           <div className="text-xs font-normal text-ink-soft">{r.key}</div>
         </div>
       ),
@@ -387,6 +407,12 @@ function Showrooms() {
                 onChange={(e) => patch({ whatsapp: e.target.value })}
               />
             </Field>
+            <Checkbox
+              checked={form.active}
+              onChange={(v) => patch({ active: v })}
+              label="Open (shown on the website)"
+              description="Untick when this showroom has closed. It stays here with its history."
+            />
             <Field label="Google Maps embed link" error={fieldErrors.mapEmbedUrl} hint="Google Maps, Share, Embed a map: paste the link.">
               <Textarea rows={3} value={form.mapEmbedUrl} onChange={(e) => patch({ mapEmbedUrl: e.target.value })} />
             </Field>
