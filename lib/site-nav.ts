@@ -4,6 +4,7 @@
 // string has an English and a Nepali form. To rename or reorder the main
 // navigation (D-83) edit PRIMARY_NAV here and the labels in en.json / ne.json.
 
+import { MATERIAL_FAMILIES, type MaterialFamily } from "@/lib/catalogue/filters";
 import type { Messages } from "@/lib/i18n/types";
 
 type StringKeys<T> = { [K in keyof T]: T[K] extends string ? K : never }[keyof T];
@@ -33,18 +34,9 @@ export const PRIMARY_NAV: readonly PrimaryNavItem[] = [
   { key: "showrooms", href: "/contact", sections: ["/contact"] },
 ] as const;
 
-// D-106: the seven material families. The slug is the link contract with
-// WP-08: the Shop panel links to /products?material=<slug>.
-export const MATERIAL_FAMILIES = [
-  "wood",
-  "brass-metal",
-  "shell-pearl",
-  "stone-crystal",
-  "bamboo-rope",
-  "textile",
-  "clay",
-] as const;
-export type MaterialFamily = (typeof MATERIAL_FAMILIES)[number];
+// D-106: the seven material families (defined once in lib/catalogue/filters).
+// The slug is the link contract: the Shop panel links to /products?material=<slug>.
+export { MATERIAL_FAMILIES, type MaterialFamily };
 
 export const materialHref = (family: MaterialFamily) =>
   `/products?material=${family}`;
