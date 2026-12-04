@@ -57,6 +57,7 @@ interface SaleDetail {
   voidedAt: string | null;
   notes: string | null;
   showroomKey: string | null;
+  b2bAccountId: string | null;
   showroom: { key: string; name: string } | null;
   paymentMethod: { id: string; label: string; channel: string } | null;
   enteredByStaff: { id: string; name: string } | null;
@@ -82,6 +83,7 @@ export default function SaleDetailPage() {
   const [showrooms, setShowrooms] = useState<{ key: string; name: string; active?: boolean }[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<{ id: string; label: string }[]>([]);
   const [listQuery, setListQuery] = useState("");
+  const [accountName, setAccountName] = useState<string | null>(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [form, setForm] = useState({ showroomKey: "", paymentMethodId: "", paymentRef: "", closeCrmLead: true });
@@ -128,6 +130,19 @@ export default function SaleDetailPage() {
     } catch {}
   }, []);
 
+  const accountId = sale?.b2bAccountId ?? null;
+  useEffect(() => {
+    if (!accountId) return;
+    let live = true;
+    fetch(`/api/sysuser/b2b/accounts/${accountId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => live && setAccountName(j?.account?.companyName ?? null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [accountId]);
+
   const back = { href: `/sysuser/sales${listQuery ? `?${listQuery}` : ""}`, label: "Sales" };
 
   // Confirms the draft. Only fields the person set are sent: an untouched
@@ -143,7 +158,8 @@ export default function SaleDetailPage() {
       setError(j?.message ?? "Could not confirm the sale.");
       return false;
     }
-    toast.success(`Confirmed ${j.sale.saleNo}. Stock moved out of ${j.sale.showroomKey}.`);
+    const outletName = showrooms.find((x) => x.key === j.sale.showroomKey)?.name ?? j.sale.showroomKey;
+    toast.success(`Confirmed ${j.sale.saleNo}. Stock moved out of ${outletName}.`);
     return true;
   };
 
@@ -166,10 +182,15 @@ export default function SaleDetailPage() {
     }
     setConfirming(true);
     setError(null);
+    // Send a field only when it differs from what the sale holds, and null
+    // when the person emptied it: an untouched field is never cleared, a
+    // cleared one really is.
+    const ref = form.paymentRef.trim();
     const ok = await postConfirm({
       showroomKey: form.showroomKey,
-      paymentMethodId: form.paymentMethodId || undefined,
-      paymentRef: form.paymentRef.trim() || undefined,
+      paymentMethodId:
+        form.paymentMethodId === (sale?.paymentMethod?.id ?? "") ? undefined : form.paymentMethodId || null,
+      paymentRef: ref === (sale?.paymentRef ?? "") ? undefined : ref || null,
       closeCrmLead: sale?.crmLead ? form.closeCrmLead : undefined,
     });
     setConfirming(false);
@@ -184,6 +205,12 @@ export default function SaleDetailPage() {
     if (!sale) return;
     setError(null);
     if (to === "confirm") {
+      // The record-a-sale page needs the trade account to confirm a wholesale
+      // sale, and a saved draft cannot take one afterwards.
+      if (sale.channel === "wholesale_b2b" && !sale.b2bAccountId) {
+        setError("This wholesale draft has no trade account, and one cannot be added to a saved draft. Discard it and record the sale again with the account.");
+        return;
+      }
       // One tap when outlet and payment are already on the draft; a linked
       // lead is decided in the drawer, so it is never closed silently.
       if (sale.showroomKey && sale.paymentMethod && !sale.crmLead) {
@@ -405,6 +432,13 @@ export default function SaleDetailPage() {
                     {sale.crmLead.name} ({sale.crmLead.status})
                   </Link>,
                 )}
+              {sale.b2bAccountId &&
+                detail(
+                  "Trade account",
+                  <Link href={`/sysuser/b2b/${sale.b2bAccountId}`} className="underline">
+                    {accountName ?? "Open the account"}
+                  </Link>,
+                )}
               {sale.customer && detail("Customer", sale.customer.name)}
               {sale.orderId &&
                 detail(
@@ -457,6 +491,7 @@ export default function SaleDetailPage() {
               ))}
             </ul>
           </div>
+          {showrooms.length === 0 && <Banner tone="warning" title="Outlets did not load. Close this and reopen it, or reload the page." />}
           <Field label="Outlet" required hint="The stock comes out of this outlet.">
             {showrooms.length >= 2 && showrooms.length <= 5 ? (
               <SegmentedControl
