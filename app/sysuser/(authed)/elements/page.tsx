@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Sparkles } from "lucide-react";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
@@ -53,6 +53,14 @@ const putBody = (r: Row) => ({
 });
 
 export default function ElementsPage() {
+  return (
+    <Suspense fallback={null}>
+      <Elements />
+    </Suspense>
+  );
+}
+
+function Elements() {
   const toast = useToast();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -217,7 +225,7 @@ export default function ElementsPage() {
               icon={<Sparkles size={20} />}
               title="No elements yet"
               description="Elements group products by their nature (metal, earth, wood…)."
-              action={<Button onClick={() => setCreating(true)}>New element</Button>}
+              action={<Button variant="secondary" onClick={() => setCreating(true)}>New element</Button>}
             />
           }
         />
@@ -283,7 +291,24 @@ function ElementDrawer({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [start] = useState(() => JSON.stringify(v));
-  useUnsavedGuard(JSON.stringify(v) !== start);
+  const dirty = JSON.stringify(v) !== start;
+  useUnsavedGuard(dirty);
+
+  // Closing with unsaved edits asks first (the unsaved guard only covers reloads and links).
+  const requestClose = async () => {
+    if (
+      dirty &&
+      !saving &&
+      !(await confirm({
+        title: "Discard your changes?",
+        description: "What you typed here has not been saved.",
+        confirmLabel: "Discard",
+        variant: "danger",
+      }))
+    )
+      return;
+    onClose();
+  };
 
   const patch = (p: Partial<Row>) => {
     setV((cur) => ({ ...cur, ...p }));
@@ -332,7 +357,7 @@ function ElementDrawer({
     <Drawer
       open
       onOpenChange={(next) => {
-        if (!next) onClose();
+        if (!next) void requestClose();
       }}
       title={row ? `Edit ${row.name}` : "New element"}
       width="xl"
@@ -343,7 +368,7 @@ function ElementDrawer({
               Delete
             </Button>
           )}
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={() => void requestClose()}>
             Cancel
           </Button>
           <Button onClick={() => void save()} loading={saving}>
