@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Banner } from "@/components/ui/banner";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -396,12 +396,9 @@ export default function NewSalePage() {
             </Banner>
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={newSale}>New sale</Button>
-              <Link
-                href={`/sysuser/sales/${done.id}`}
-                className="inline-flex h-9 items-center justify-center border border-line bg-bone px-4 text-sm font-medium text-ink transition hover:border-ink hover:bg-surface pointer-coarse:h-11"
-              >
+              <ButtonLink href={`/sysuser/sales/${done.id}`} variant="secondary">
                 Open sale
-              </Link>
+              </ButtonLink>
             </div>
           </div>
         </Card>

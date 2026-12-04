@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DateInput } from "@/components/ui/date-input";
 import { Drawer } from "@/components/ui/drawer";
@@ -183,9 +183,9 @@ function DrawerBody({
             <Button variant="secondary" onClick={onClose}>
               Done
             </Button>
-            <Button variant="secondary" onClick={() => router.push(`/sysuser/crm/${saved.id}`)}>
+            <ButtonLink href={`/sysuser/crm/${saved.id}`} variant="secondary">
               Open lead
-            </Button>
+            </ButtonLink>
             <Button onClick={addAnother}>Add another</Button>
           </>
         ) : (

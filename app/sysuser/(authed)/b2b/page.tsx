@@ -1,11 +1,10 @@
 "use client";
 
 import { Suspense, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Building2, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -46,7 +45,6 @@ const STATUS_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "m
 const DEFAULTS = { status: "all", type: "", tier: "", q: "", page: "1", size: "50" };
 
 function WholesaleList() {
-  const router = useRouter();
   const { state, set, clear } = useListState(DEFAULTS);
   const isFiltered = state.status !== "all" || !!state.type || !!state.tier || !!state.q;
   const page = Math.max(1, Number(state.page) || 1);
@@ -166,9 +164,9 @@ function WholesaleList() {
   ];
 
   const newAccount = (variant: "primary" | "secondary") => (
-    <Button variant={variant} icon={<Plus size={14} />} onClick={() => router.push("/sysuser/b2b/new")}>
+    <ButtonLink href="/sysuser/b2b/new" variant={variant} icon={<Plus size={14} />}>
       New account
-    </Button>
+    </ButtonLink>
   );
 
   return (

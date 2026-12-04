@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
+import { ButtonLink } from "@/components/ui/button";
 import { PHYSICAL_SHOWROOM_WHERE } from "@/lib/stock/constants";
 import { getPageRole } from "@/lib/auth/page-guard";
 import { roleAtLeast } from "@/lib/auth/roles";
@@ -157,12 +158,6 @@ const TILES = [
   { href: "/sysuser/media", label: "Media", icon: ImageIcon, key: "media" as const },
 ];
 
-// Same look as Button; these are links, so they cannot be <button>s.
-const ACTION_BASE =
-  "inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-medium transition";
-const ACTION_PRIMARY = `${ACTION_BASE} bg-metal-ink text-bone hover:brightness-95 active:scale-[0.98]`;
-const ACTION_SECONDARY = `${ACTION_BASE} border border-line bg-bone text-ink hover:border-ink hover:bg-surface`;
-
 export default async function DashboardPage() {
   const role = await getPageRole();
   const canOperate = !!role && roleAtLeast(role, "staff");
@@ -191,9 +186,9 @@ export default async function DashboardPage() {
           tone="error"
           title={today ? "Could not load the website content figures" : "Could not load today's figures"}
           action={
-            <Link href="/sysuser" className="inline-flex h-9 items-center border border-line bg-bone px-3 text-sm text-ink hover:border-ink pointer-coarse:h-11">
+            <ButtonLink href="/sysuser" variant="secondary">
               Try again
-            </Link>
+            </ButtonLink>
           }
         >
           Check your connection and try again.
@@ -202,18 +197,18 @@ export default async function DashboardPage() {
 
       {canOperate && (
         <div className="flex flex-wrap gap-2">
-          <Link href="/sysuser/sales/new" className={ACTION_PRIMARY}>
-            <Plus size={14} aria-hidden /> Record sale
-          </Link>
-          <Link href="/sysuser/footfall?new=1" className={ACTION_SECONDARY}>
+          <ButtonLink href="/sysuser/sales/new" size="lg" icon={<Plus size={14} aria-hidden />}>
+            Record sale
+          </ButtonLink>
+          <ButtonLink href="/sysuser/footfall?new=1" variant="secondary" size="lg">
             Record walk-ins
-          </Link>
-          <Link href="/sysuser/crm?new=1" className={ACTION_SECONDARY}>
+          </ButtonLink>
+          <ButtonLink href="/sysuser/crm?new=1" variant="secondary" size="lg">
             New lead
-          </Link>
-          <Link href="/sysuser/stock?move=1" className={ACTION_SECONDARY}>
+          </ButtonLink>
+          <ButtonLink href="/sysuser/stock?move=1" variant="secondary" size="lg">
             Move stock
-          </Link>
+          </ButtonLink>
         </div>
       )}
 

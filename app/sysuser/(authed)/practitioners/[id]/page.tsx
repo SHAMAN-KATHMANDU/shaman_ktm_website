@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Menu } from "@/components/ui/menu";
 import { Field } from "@/components/ui/field";
@@ -165,7 +165,7 @@ export default function PractitionerPage({ params }: { params: Promise<{ id: str
         <ErrorState
           title="This practitioner does not exist"
           description="They may have been deleted."
-          action={<Button variant="secondary" onClick={() => router.push(back.href)}>Back to practitioners</Button>}
+          action={<ButtonLink href={back.href} variant="secondary">Back to practitioners</ButtonLink>}
         />
       </div>
     );

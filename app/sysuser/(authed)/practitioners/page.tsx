@@ -1,10 +1,9 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -61,7 +60,6 @@ export default function PractitionersPage() {
 
 function Practitioners() {
   const toast = useToast();
-  const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -158,9 +156,9 @@ function Practitioners() {
         description="Who leads each service. A practitioner shows on the page of every service they are linked to."
         actions={
           rows.length > 0 && (
-            <Button onClick={() => router.push(newHref)} icon={<Plus size={14} />}>
+            <ButtonLink href={newHref} icon={<Plus size={14} />}>
               New practitioner
-            </Button>
+            </ButtonLink>
           )
         }
       />
@@ -181,9 +179,9 @@ function Practitioners() {
               title="No practitioners yet"
               description="Add the people who lead your sessions: a photo, a short bio and their training."
               action={
-                <Button onClick={() => router.push(newHref)} icon={<Plus size={14} />}>
+                <ButtonLink href={newHref} icon={<Plus size={14} />}>
                   New practitioner
-                </Button>
+                </ButtonLink>
               }
             />
           }

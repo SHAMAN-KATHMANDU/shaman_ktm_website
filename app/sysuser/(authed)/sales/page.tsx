@@ -1,10 +1,10 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -40,7 +40,6 @@ const PAGE_SIZES = [10, 25, 50, 100];
 const DEFAULTS = { q: "", status: "all", channel: "", showroomKey: "", period: "all", page: "1", limit: "50" };
 
 function SalesList() {
-  const router = useRouter();
   const params = useSearchParams();
   const { state, set, clear } = useListState(DEFAULTS);
   const page = Math.max(1, Number(state.page) || 1);
@@ -196,9 +195,9 @@ function SalesList() {
       <PageHeader
         title="Sales"
         actions={
-          <Button icon={<Plus size={14} />} onClick={() => router.push("/sysuser/sales/new")}>
+          <ButtonLink href="/sysuser/sales/new" icon={<Plus size={14} />}>
             Record sale
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -272,7 +271,7 @@ function SalesList() {
                 <EmptyState
                   title="No sales yet"
                   description="Every sale you record lands here, on every channel."
-                  action={<Button variant="secondary" onClick={() => router.push("/sysuser/sales/new")}>Record the first sale</Button>}
+                  action={<ButtonLink href="/sysuser/sales/new" variant="secondary">Record the first sale</ButtonLink>}
                 />
               )
             }

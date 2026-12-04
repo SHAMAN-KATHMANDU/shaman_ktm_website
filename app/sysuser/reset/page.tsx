@@ -21,9 +21,9 @@
 
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
 
 const FULL = "w-full";
@@ -162,7 +162,6 @@ function RequestForm() {
 
 /** Mode B — a link was followed; set the new password. */
 function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -210,9 +209,9 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
           Every other reset link for this account has been invalidated. Sign in
           with your new password.
         </p>
-        <Button variant="primary" className={FULL} onClick={() => router.push("/sysuser/login")}>
+        <ButtonLink href="/sysuser/login" className={FULL}>
           Go to sign in
-        </Button>
+        </ButtonLink>
       </Shell>
     );
   }
@@ -271,7 +270,6 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
 }
 
 function ResetInner() {
-  const router = useRouter();
   const params = useSearchParams();
   const uid = params.get("uid");
   const token = params.get("token");
@@ -285,9 +283,9 @@ function ResetInner() {
         <Banner tone="error" title="Part of the link is missing">
           Request a new reset link to continue.
         </Banner>
-        <Button variant="primary" className={FULL} onClick={() => router.push("/sysuser/reset")}>
+        <ButtonLink href="/sysuser/reset" className={FULL}>
           Request a new link
-        </Button>
+        </ButtonLink>
         <BackToLogin />
       </Shell>
     );

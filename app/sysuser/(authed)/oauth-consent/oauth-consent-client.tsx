@@ -5,11 +5,10 @@
 // code and sends the browser back to the connector's redirect_uri.
 
 import { Suspense, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -119,12 +118,9 @@ function ConsentInner() {
           description={error}
           onRetry={requestId ? () => setAttempt((n) => n + 1) : undefined}
           action={
-            <Link
-              href="/sysuser/mcp-tokens"
-              className="inline-flex h-9 items-center border border-line bg-bone px-4 text-sm text-ink hover:border-ink pointer-coarse:h-11"
-            >
+            <ButtonLink href="/sysuser/mcp-tokens" variant="secondary">
               Open AI connections
-            </Link>
+            </ButtonLink>
           }
         />
       </div>

@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
 import { Banner } from "@/components/ui/banner";
 import { ErrorState } from "@/components/ui/error-state";
@@ -158,7 +158,7 @@ export default function ServiceEditorPage({ params }: { params: Promise<{ slug: 
         <ErrorState
           title="This service does not exist"
           description="It may have been deleted or renamed."
-          action={<Button variant="secondary" onClick={() => router.push(back.href)}>Back to services</Button>}
+          action={<ButtonLink href={back.href} variant="secondary">Back to services</ButtonLink>}
         />
       </div>
     );
