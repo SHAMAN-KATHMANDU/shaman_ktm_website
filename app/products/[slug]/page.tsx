@@ -92,7 +92,6 @@ export default async function ProductPage({ params }: Props) {
   }
 
   const primaryElement = product.elementSlugs?.[0] as ElementSlug | undefined;
-  const elementMeta = primaryElement ? ELEMENT_BY_SLUG[primaryElement] : undefined;
   const [modules, showrooms, uniqueSkus] = await Promise.all([
     getSiteModules(),
     listShowrooms(locale).catch(() => []),
@@ -202,14 +201,6 @@ export default async function ProductPage({ params }: Props) {
   const breadcrumbJsonLd = buildBreadcrumbList([
     { name: t.breadcrumbs.home, url: `${siteUrl}/` },
     { name: t.breadcrumbs.ourProducts, url: `${siteUrl}/products` },
-    ...(primaryElement && elementMeta
-      ? [
-          {
-            name: elementMeta.name,
-            url: `${siteUrl}/products?element=${primaryElement}`,
-          },
-        ]
-      : []),
     ...(product.category?.slug && product.category.name
       ? [
           {
@@ -264,12 +255,6 @@ export default async function ProductPage({ params }: Props) {
               items={[
                 { href: "/", label: t.breadcrumbs.home },
                 { href: "/products", label: t.breadcrumbs.ourProducts },
-                primaryElement
-                  ? {
-                      href: `/products?element=${primaryElement}`,
-                      label: elementMeta?.name ?? primaryElement,
-                    }
-                  : { label: t.breadcrumbs.catalog },
                 ...(product.category?.slug && product.category.name
                   ? [
                       {
