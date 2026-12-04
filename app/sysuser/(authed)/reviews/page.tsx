@@ -343,6 +343,7 @@ function ReviewsList() {
     const p = new URLSearchParams();
     if (tab !== "pending") p.set("status", tab);
     if (page > 1) p.set("page", String(page));
+    if (pageSize !== 25) p.set("size", String(pageSize));
     p.set("open", r.id);
     return `/sysuser/reviews?${p}`;
   };
