@@ -9,12 +9,13 @@ import { roleAtLeast, type AdminRole } from "@/lib/auth/roles";
 export function ProductTabs() {
   const role = useMe()?.user?.role as AdminRole | undefined;
   const canArrange = !!role && roleAtLeast(role, "editor");
+  if (!canArrange) return null; // a single view needs no tab bar
   return (
     <TabLinks
       label="Products views"
       tabs={[
         { href: "/sysuser/products", label: "All products", exact: true },
-        ...(canArrange ? [{ href: "/sysuser/products/arrange", label: "Arrange order" }] : []),
+        { href: "/sysuser/products/arrange", label: "Arrange order" },
       ]}
     />
   );

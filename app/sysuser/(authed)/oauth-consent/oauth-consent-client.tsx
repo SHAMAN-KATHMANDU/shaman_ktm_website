@@ -108,7 +108,7 @@ function ConsentInner() {
           } | null;
           setDecisionError(
             res.status === 400 && role === "staff"
-              ? "This version cannot give the Staff role yet. Choose Viewer or Editor."
+              ? "The server did not accept the Staff role. This version may not support it yet; choose another role."
               : (j?.message ?? "The decision was not saved. Try again."),
           );
           return;
@@ -210,7 +210,7 @@ function ConsentInner() {
               />
             </div>
             <p className="text-xs text-ink-soft">
-              {ROLES.find((r) => r.value === role)?.label} is selected unless you change it. A connection can never do more than you can. You can revoke it any time under AI connections.
+              Selected: {ROLES.find((r) => r.value === role)?.label}. A connection can never do more than you can. You can revoke it any time under AI connections.
             </p>
           </div>
 

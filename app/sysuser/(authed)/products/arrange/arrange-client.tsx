@@ -57,8 +57,9 @@ export default function ArrangeClient() {
   const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  // The working order of the products on screen; null = untouched.
-  const [order, setOrder] = useState<string[] | null>(null);
+  // The working order of the products on screen, with the category it belongs to
+  // (so a stale order is never shown under another category); null = untouched.
+  const [order, setOrder] = useState<{ category: string; ids: string[] } | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
@@ -84,17 +85,21 @@ export default function ArrangeClient() {
   }, [load]);
 
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+  // Two published products on the same position cannot carry an order. Saving one
+  // category then would put it behind the rest of the shop, so arrange all once first.
+  const needsFullOrder = useMemo(() => new Set(rows.map((r) => r.position)).size !== rows.length, [rows]);
+  const category = needsFullOrder ? "all" : state.category;
   // Saved order of the products in this category: position, then name.
   const viewIds = useMemo(
     () =>
       rows
-        .filter((r) => state.category === "all" || (state.category === NONE ? !r.categoryId : r.categoryId === state.category))
+        .filter((r) => category === "all" || (category === NONE ? !r.categoryId : r.categoryId === category))
         .sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))
         .map((r) => r.id),
-    [rows, state.category],
+    [rows, category],
   );
-  const current = order ?? viewIds;
-  const dirty = order !== null && !same(order, viewIds);
+  const current = order && order.category === category ? order.ids : viewIds;
+  const dirty = !same(current, viewIds);
   useUnsavedGuard(dirty);
 
   const categoryOptions = useMemo(() => {
@@ -108,17 +113,17 @@ export default function ArrangeClient() {
   }, [rows, categories]);
 
   // Handlers that outlive a render (window pointer listeners) read these.
-  const live = useRef({ current, byId });
+  const live = useRef({ current, byId, viewIds, category });
   useEffect(() => {
-    live.current = { current, byId };
+    live.current = { current, byId, viewIds, category };
   });
 
   const place = useCallback((id: string, to: number, say = true) => {
-    const { current: cur, byId: map } = live.current;
+    const { current: cur, byId: map, viewIds: saved, category: cat } = live.current;
     const next = moveTo(cur, id, Math.max(0, Math.min(cur.length - 1, to)));
     if (next === cur) return;
     live.current.current = next;
-    setOrder(next);
+    setOrder(same(next, saved) ? null : { category: cat, ids: next });
     if (say) setAnnounce(`${map.get(id)?.name ?? "Product"} moved to place ${next.indexOf(id) + 1} of ${next.length}`);
   }, []);
 
@@ -221,10 +226,10 @@ export default function ArrangeClient() {
             filters={
               <FilterField label="Category">
                 <Select
-                  value={state.category}
+                  value={category}
                   onChange={(category) => set({ category })}
                   options={categoryOptions}
-                  disabled={dirty}
+                  disabled={dirty || needsFullOrder}
                   aria-label="Category"
                 />
               </FilterField>
@@ -232,7 +237,9 @@ export default function ArrangeClient() {
             count={
               dirty
                 ? "Save or discard your changes to switch category."
-                : `${current.length} published product${current.length === 1 ? "" : "s"} · row 1 is shown first in the shop`
+                : needsFullOrder
+                  ? "Some products share a place. Move any product and Save to number them all; then you can arrange one category."
+                  : `${current.length} published product${current.length === 1 ? "" : "s"} · row 1 is shown first ${category === "all" ? "in the shop" : "in this category"}`
             }
           />
 
@@ -259,6 +266,7 @@ export default function ArrangeClient() {
                   <button
                     type="button"
                     aria-label={`Drag ${p.name} to a new place`}
+                    tabIndex={-1}
                     onPointerDown={(e) => startDrag(e, id)}
                     className="flex h-9 w-9 shrink-0 cursor-grab touch-none select-none items-center justify-center text-ink-soft hover:bg-surface active:cursor-grabbing pointer-coarse:h-11 pointer-coarse:w-11"
                   >

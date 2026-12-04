@@ -90,3 +90,11 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 - **Until the server change is live:** a 403 (on opening the request or on Approve) shows "Only the owner can approve AI connections on this version. Ask the owner to approve it." instead of a generic error. The screen has no Nepali strings, so the message is English only like the rest of it. If the server rejects the Staff role (400), the banner says this version cannot give it yet.
 - `test/lib/page-role-gates.test.ts` now expects the oauth-consent page to gate at staff and no longer requires the API to be owner-only for that section, so it passes before and after the MCP branch merges.
 
+## Shop order, review fixes (2026-12-05)
+
+- **Stale list on category switch (fixed):** the working order now carries its category, so an order is never shown under another category, and a move that lands back on the saved order is no unsaved change.
+- **Arranging one category first (decided, option a):** while two published products share a position (today every product is at 0, or an older product was left at 0 beside an arranged catalogue), the category filter is locked to "All categories" with a one-line hint. The first Save numbers every published product; then a category can be arranged without moving the rest. The API and the MCP tool keep the spec rule; the MCP description tells an AI to pass the whole catalogue first on an unarranged shop.
+- **`position` is optional (D-101 parity):** `ProductSchema.position` has no default. An update that omits it keeps the shop place (MCP `update_product` and the PUT route), so an AI editing a description no longer sends the product to the top. The admin editor still sends it.
+- **New products go last (decided):** a product created without a position gets `max(position) + 1`, so it does not jump to the top of an arranged shop; the owner moves it from Arrange order. A product created before this change and still at 0 beside an arranged catalogue shows the "share a place" hint until the next full Save.
+- Small: the drag handle is no tab stop (the Move menu is the keyboard path), Products shows no tab bar when only one view exists (staff, viewer), category-view copy says "first in this category", the consent hint says "Selected: Staff", and the staff-role 400 message no longer names roles.
+

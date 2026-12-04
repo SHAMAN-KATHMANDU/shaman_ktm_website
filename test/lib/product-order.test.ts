@@ -111,3 +111,13 @@ describe("reorder_products MCP tool", () => {
     expect(updates).toEqual([]);
   });
 });
+
+describe("product position on create and update", () => {
+  it("is optional, so an update that omits it keeps the shop place", async () => {
+    const { ProductSchema, ProductUpdateSchema } = await import("@/lib/validation/schemas");
+    const body = { slug: "a", name: "A", description: "", price: 1, currency: "NPR" };
+    expect(ProductSchema.parse(body).position).toBeUndefined();
+    expect(ProductUpdateSchema.parse(body).position).toBeUndefined();
+    expect(ProductUpdateSchema.parse({ ...body, position: 5 }).position).toBe(5);
+  });
+});
