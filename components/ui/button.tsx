@@ -96,6 +96,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
+      data-button
       {...rest}
       className={`inline-flex items-center justify-center gap-2 font-medium transition ${VARIANT[variant]} ${SIZE[size]} ${className}`}
     >

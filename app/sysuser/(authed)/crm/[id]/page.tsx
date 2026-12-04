@@ -297,7 +297,7 @@ export default function CrmLeadDetailPage() {
 
   const detail = (label: string, value: React.ReactNode) => (
     <div>
-      <dt className="text-[10px] uppercase tracking-wider text-ink-soft">{label}</dt>
+      <dt className="text-xs text-ink-soft">{label}</dt>
       <dd className="mt-0.5 text-sm">{value}</dd>
     </div>
   );
@@ -384,13 +384,13 @@ export default function CrmLeadDetailPage() {
           </dl>
           {lead.notes && (
             <div className="mt-4 border-t border-line pt-4">
-              <div className="text-[10px] uppercase tracking-wider text-ink-soft">Notes</div>
+              <div className="text-xs text-ink-soft">Notes</div>
               <p className="mt-0.5 whitespace-pre-wrap text-sm">{lead.notes}</p>
             </div>
           )}
           {lead.evidenceUrl && (
             <div className="mt-4 border-t border-line pt-4">
-              <div className="text-[10px] uppercase tracking-wider text-ink-soft">Evidence</div>
+              <div className="text-xs text-ink-soft">Evidence</div>
               <a href={lead.evidenceUrl} target="_blank" rel="noreferrer" className="text-sm underline">
                 View screenshot
               </a>

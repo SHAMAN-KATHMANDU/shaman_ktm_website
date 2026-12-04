@@ -277,7 +277,7 @@ function FootfallScreen() {
         {statCards.map((s) => (
           <Card key={s.label}>
             <div className="p-3 sm:p-4">
-              <div className="text-[10px] uppercase tracking-wider text-ink-soft">{s.label}</div>
+              <div className="text-xs text-ink-soft">{s.label}</div>
               <div className="font-display text-xl tabular-nums sm:text-2xl">{loading || error ? "—" : s.value}</div>
               {s.hint && <div className="hidden text-[11px] text-ink-soft sm:block">{s.hint}</div>}
             </div>
@@ -528,7 +528,7 @@ function RecordDrawer({
         </div>
 
         <div className="space-y-3 border-t border-line pt-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Asked about</div>
+          <div className="text-xs font-medium text-ink-soft">Asked about</div>
           {inquiries.length > 0 && (
             <ul className="divide-y divide-line border border-line">
               {inquiries.map((q, i) => (

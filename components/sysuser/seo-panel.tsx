@@ -128,7 +128,7 @@ export function SeoPanel({
           />
         </Field>
 
-        <div className="border border-line bg-bone p-4">
+        <div data-panel className="border border-line bg-bone p-4">
           <Checkbox
             checked={state.noindex}
             onChange={(v) => set("noindex", v)}
@@ -140,7 +140,7 @@ export function SeoPanel({
 
       <aside className="space-y-4">
         <Section eyebrow="Live preview" title="Google result">
-          <div className="border border-line bg-white p-4 text-black">
+          <div data-panel className="border border-line bg-white p-4 text-black">
             <div className="text-xs text-[#202124]">
               {url
                 .replace(/^https?:\/\//, "")
@@ -165,7 +165,7 @@ export function SeoPanel({
         </Section>
 
         <Section eyebrow="Live preview" title="Social card">
-          <div className="overflow-hidden border border-line bg-bone">
+          <div data-panel className="overflow-hidden border border-line bg-bone">
             {state.ogImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -179,7 +179,7 @@ export function SeoPanel({
               </div>
             )}
             <div className="p-3">
-              <div className="text-[10px] uppercase tracking-wider opacity-50">
+              <div className="text-xs opacity-50">
                 shamankathmandu.com
               </div>
               <div className="mt-0.5 line-clamp-2 text-sm font-medium">

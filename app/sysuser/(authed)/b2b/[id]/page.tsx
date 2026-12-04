@@ -299,16 +299,16 @@ function AccountPage() {
           },
         ].map((s) => (
           <Card key={s.label}>
-            <div className="text-[10px] uppercase tracking-wider text-ink-soft">{s.label}</div>
+            <div className="text-xs text-ink-soft">{s.label}</div>
             <div className="font-display text-xl">{s.value}</div>
           </Card>
         ))}
       </div>
 
-      <section className="border border-line bg-bone">
+      <section data-panel className="border border-line bg-bone">
         <dl className="grid gap-4 p-4 sm:grid-cols-3">
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-ink-soft">Tier terms</dt>
+            <dt className="text-xs text-ink-soft">Tier terms</dt>
             <dd className="text-sm">
               {account.tierData
                 ? `${account.tierData.label} · ${account.tierData.discountPct}% off · ${account.tierData.commissionPct}% commission · target ${account.tierData.targetMarginPct}% margin`
@@ -316,18 +316,18 @@ function AccountPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-ink-soft">Owner</dt>
+            <dt className="text-xs text-ink-soft">Owner</dt>
             <dd className="text-sm">{account.ownerStaff?.name ?? "Unassigned"}</dd>
           </div>
           {account.panNo && (
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-ink-soft">PAN</dt>
+              <dt className="text-xs text-ink-soft">PAN</dt>
               <dd className="text-sm">{account.panNo}</dd>
             </div>
           )}
           {account.sourceCrmLead && (
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-ink-soft">Converted from lead</dt>
+              <dt className="text-xs text-ink-soft">Converted from lead</dt>
               <dd>
                 <Link href={`/sysuser/crm/${account.sourceCrmLead.id}`} className="text-sm underline">
                   {account.sourceCrmLead.name}
@@ -337,14 +337,14 @@ function AccountPage() {
           )}
           {account.address && (
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-ink-soft">Address</dt>
+              <dt className="text-xs text-ink-soft">Address</dt>
               <dd className="text-sm">{account.address}</dd>
             </div>
           )}
         </dl>
         {account.notes && (
           <div className="border-t border-line p-4">
-            <div className="text-[10px] uppercase tracking-wider text-ink-soft">Notes</div>
+            <div className="text-xs text-ink-soft">Notes</div>
             <p className="whitespace-pre-wrap text-sm">{account.notes}</p>
           </div>
         )}
@@ -369,7 +369,7 @@ function AccountPage() {
               // One primary button per screen: only the first open deal's next move is primary.
               const primaryDeal = d.id === account.deals.find((x) => !CLOSED_STAGES.includes(x.stage))?.id;
               return (
-                <section key={d.id} className="border border-line bg-bone">
+                <section key={d.id} data-panel className="border border-line bg-bone">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -411,7 +411,7 @@ function AccountPage() {
                   </div>
 
                   <div className="p-4">
-                    <div className="mb-2 text-[10px] uppercase tracking-wider text-ink-soft">Stage history (append-only)</div>
+                    <div className="mb-2 text-xs text-ink-soft">Stage history (append-only)</div>
                     <ol className="space-y-1 text-sm">
                       {d.stageHistory.map((h) => (
                         <li key={h.id} className="flex flex-wrap items-center gap-2">
@@ -433,8 +433,8 @@ function AccountPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="border border-line bg-bone">
-          <div className="border-b border-line p-4 text-xs font-medium uppercase tracking-wider text-ink-soft">
+        <section data-panel className="border border-line bg-bone">
+          <div className="border-b border-line p-4 text-xs font-medium text-ink-soft">
             Payments ({account.payments.length})
           </div>
           {account.payments.length === 0 ? (
@@ -463,8 +463,8 @@ function AccountPage() {
           )}
         </section>
 
-        <section className="border border-line bg-bone">
-          <div className="border-b border-line p-4 text-xs font-medium uppercase tracking-wider text-ink-soft">
+        <section data-panel className="border border-line bg-bone">
+          <div className="border-b border-line p-4 text-xs font-medium text-ink-soft">
             Invoiced sales ({account.sales.length})
           </div>
           {account.sales.length === 0 ? (

@@ -342,9 +342,9 @@ export function NavEditor({ nav, onChange }: Props) {
             return (
               <div
                 key={key}
-                className="flex min-w-0 items-center gap-3 border border-line bg-bone p-2"
+                data-panel className="flex min-w-0 items-center gap-3 border border-line bg-bone p-2"
               >
-                <span className="w-20 text-xs uppercase tracking-wider text-ink-soft">
+                <span className="w-20 text-xs text-ink-soft">
                   {key}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -520,7 +520,7 @@ function SortableLinkRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="grid grid-cols-[minmax(0,1fr)] items-center gap-2 border border-line bg-bone p-2 md:grid-cols-[auto_1fr_2fr_auto_auto]"
+      data-panel className="grid grid-cols-[minmax(0,1fr)] items-center gap-2 border border-line bg-bone p-2 md:grid-cols-[auto_1fr_2fr_auto_auto]"
     >
       <button
         type="button"
@@ -639,7 +639,7 @@ function SortableColumn({
     <div
       ref={setNodeRef}
       style={style}
-      className="border border-line bg-bone p-3"
+      data-panel className="border border-line bg-bone p-3"
     >
       <div className="mb-3 flex items-center gap-2">
         <button
@@ -723,8 +723,8 @@ function CtaPair({
   onChange: (next: NavLink) => void;
 }) {
   return (
-    <div className="border border-line bg-bone p-3">
-      <div className="mb-2 text-[10px] uppercase tracking-wider text-ink-soft">
+    <div data-panel className="border border-line bg-bone p-3">
+      <div className="mb-2 text-xs text-ink-soft">
         {label}
       </div>
       <FieldGrid cols={2}>

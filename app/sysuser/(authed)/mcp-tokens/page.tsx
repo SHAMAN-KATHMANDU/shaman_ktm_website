@@ -305,7 +305,7 @@ export default function AiConnectionsPage() {
 
       <Card>
         <div className="space-y-2 p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Address to add in your AI app</div>
+          <div className="text-xs font-medium text-ink-soft">Address to add in your AI app</div>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 break-all border border-line bg-bone px-3 py-2 font-mono text-xs">{mcpUrl || "…"}</code>
             <Button variant="secondary" icon={<Copy size={14} />} onClick={copyUrl} disabled={!mcpUrl}>

@@ -220,8 +220,8 @@ function DeliveryLog() {
       {shown && !failed && (
         <div className="mb-4 flex flex-wrap gap-2">
           {DELIVERY_EVENTS.filter((e) => counts[e]).map((e) => (
-            <div key={e} className="flex items-baseline gap-2 border border-line bg-bone px-3 py-1.5">
-              <span className="text-xs uppercase tracking-wide text-ink-soft">{DELIVERY_EVENT_LABELS[e]}</span>
+            <div key={e} data-panel className="flex items-baseline gap-2 border border-line bg-bone px-3 py-1.5">
+              <span className="text-xs text-ink-soft">{DELIVERY_EVENT_LABELS[e]}</span>
               <span className="font-mono text-base tabular-nums text-metal-text">{counts[e]}</span>
             </div>
           ))}

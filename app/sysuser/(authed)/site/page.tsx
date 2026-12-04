@@ -665,9 +665,9 @@ function ItemList<T>({
         <EmptyState title={`No ${noun}s yet`} description="This band is hidden on the website until it has at least one." />
       )}
       {items.map((it, i) => (
-        <div key={i} className="space-y-2 border border-line p-3">
+        <div key={i} data-panel className="space-y-2 border border-line p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+            <span className="text-xs font-medium text-ink-soft">
               {noun} {i + 1}
             </span>
             <div className="flex items-center">
@@ -766,7 +766,7 @@ function CopyTab({
       {fields.length > 0 && <BiFields specs={fields} copy={copy} setCopy={setCopy} />}
       {key === "hero" && (
         <div className="space-y-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Hero stats</div>
+          <div className="text-xs font-medium text-ink-soft">Hero stats</div>
           <ItemList
             noun="stat"
             items={copy.heroStats}
@@ -1031,7 +1031,7 @@ function SiteEditor() {
                   <TextInput value={site.name} onChange={(e) => setSite({ ...site, name: e.target.value })} />
                 </Field>
                 <div>
-                  <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-soft">Brand colours</div>
+                  <div className="mb-2 text-xs font-medium text-ink-soft">Brand colours</div>
                   <FieldGrid cols={3}>
                     {(["primary", "secondary", "accent"] as const).map((k) => (
                       <Field key={k} label={k} hint={UNUSED_HINT}>

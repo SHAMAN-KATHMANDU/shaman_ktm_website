@@ -206,7 +206,7 @@ export function QuoteDrawer({
               const mrp = v ? (v.mrp ?? v.price) : p?.price;
               const err = submitted ? lineError(l) : null;
               return (
-                <div key={l.key} className="space-y-3 border border-line bg-surface p-3">
+                <div key={l.key} data-panel className="space-y-3 border border-line bg-surface p-3">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
                       <Field label={`Line ${i + 1}: product`} error={err && !l.productId ? err : null}>

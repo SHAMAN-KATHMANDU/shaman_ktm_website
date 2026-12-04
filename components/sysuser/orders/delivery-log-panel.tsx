@@ -297,7 +297,7 @@ export function DeliveryLogPanel({
               {error && <Banner tone="error" title="Not recorded">{error}</Banner>}
 
               <div role="group" aria-label="What happened" className="space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+                <div className="text-xs font-medium text-ink-soft">
                   What happened
                 </div>
                 <RadioGroup
@@ -397,7 +397,7 @@ export function DeliveryLogPanel({
           )}
 
           <div>
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+            <h3 className="mb-2 text-xs font-medium text-ink-soft">
               History
             </h3>
             {events.length === 0 ? (

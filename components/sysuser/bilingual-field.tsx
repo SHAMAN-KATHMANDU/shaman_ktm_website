@@ -4,6 +4,8 @@
 // bordered group with a surface header strip. Missing Nepali wears the rakta
 // "NE missing" badge until filled; complete pairs wear the jade "NE ✓" pill.
 
+import { Badge } from "@/components/ui/badge";
+
 const INPUT_CLS =
   "w-full border border-line-strong bg-bone px-3 text-sm text-ink outline-none transition focus:border-metal focus:ring-[3px] focus:ring-metal/20 disabled:opacity-50 aria-invalid:border-rakta pointer-coarse:text-base";
 
@@ -44,13 +46,9 @@ export function BilingualField({
           </span>
         </span>
         {hasNe ? (
-          <span data-tag className="inline-flex items-center bg-accent-tint px-2 py-0.5 text-[11px] font-medium text-accent-deep">
-            NE ✓
-          </span>
+<Badge tone="success">NE ✓</Badge>
         ) : (
-          <span data-tag className="inline-flex items-center bg-rakta-tint px-2 py-0.5 text-[11px] font-medium text-rakta-deep">
-            NE missing
-          </span>
+<Badge tone="danger">NE missing</Badge>
         )}
       </div>
       <div className="grid gap-2.5 p-3.5">

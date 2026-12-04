@@ -165,7 +165,7 @@ function CurationStatus({ count, fallback, curated }: { count: number; fallback:
       {count} picked. {curated}
     </div>
   ) : (
-    <div className="border border-line bg-surface px-3 py-2 text-xs text-ink-soft">
+    <div data-panel className="border border-line bg-surface px-3 py-2 text-xs text-ink-soft">
       Nothing picked. {fallback}
     </div>
   );
@@ -500,9 +500,9 @@ function HomepageEditor() {
                 {state.heroTiles.map((tile, i) => {
                   const preview = tile.imageUrl || collectionHeroImage(tile.collectionSlug);
                   return (
-                    <div key={i} className="space-y-3 border border-line p-3">
+                    <div key={i} data-panel className="space-y-3 border border-line p-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Tile {i + 1}</span>
+                        <span className="text-xs font-medium text-ink-soft">Tile {i + 1}</span>
                         <div className="flex items-center">
                           <IconButton
                             icon={<ArrowUp size={14} />}
@@ -529,7 +529,7 @@ function HomepageEditor() {
 
                       {/* Not a <Field>: its <label> would forward stray clicks to the picker's buttons. */}
                       <div>
-                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-ink-soft">Product</div>
+                        <div className="mb-1 text-xs font-medium text-ink-soft">Product</div>
                         <ProductPicker
                           max={1}
                           selectedIds={tile.productId ? [tile.productId] : []}
@@ -596,9 +596,9 @@ function HomepageEditor() {
             ) : (
               <div className="space-y-4">
                 {state.offersCards.map((card, i) => (
-                  <div key={i} className="space-y-3 border border-line p-3">
+                  <div key={i} data-panel className="space-y-3 border border-line p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Card {i + 1}</span>
+                      <span className="text-xs font-medium text-ink-soft">Card {i + 1}</span>
                       <div className="flex items-center">
                         <IconButton
                           icon={<ArrowUp size={14} />}

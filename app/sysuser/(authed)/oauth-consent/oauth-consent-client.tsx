@@ -156,7 +156,7 @@ function ConsentInner() {
           </dl>
 
           <div role="group" aria-labelledby="consent-role" className="space-y-1.5">
-            <div id="consent-role" className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+            <div id="consent-role" className="text-xs font-medium text-ink-soft">
               What can it do?
             </div>
             {/* RadioGroup's card grid is 2 columns on phones; one column fits the descriptions. */}

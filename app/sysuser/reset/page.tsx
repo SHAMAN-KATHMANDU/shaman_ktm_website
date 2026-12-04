@@ -45,7 +45,7 @@ const RULES: { label: string; ok: (v: string) => boolean }[] = [
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bone px-4 text-ink">
-      <div className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card">
+      <div data-panel className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card">
         {children}
       </div>
     </div>

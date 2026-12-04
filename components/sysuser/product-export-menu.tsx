@@ -173,7 +173,7 @@ export function ProductExportDialog({
           />
         </div>
         {search ? (
-          <div className="border border-line bg-surface px-2 py-1.5 text-xs text-ink-soft">
+          <div data-panel className="border border-line bg-surface px-2 py-1.5 text-xs text-ink-soft">
             Also filtering by search: “{search}”
           </div>
         ) : null}

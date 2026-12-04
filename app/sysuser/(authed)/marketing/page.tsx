@@ -644,7 +644,7 @@ function MarketingPage() {
               />
             </Field>
           </div>
-          <div className="border border-line p-3 text-sm">
+          <div data-panel className="border border-line p-3 text-sm">
             <span className="text-ink-soft">Files as: </span>
             {previewNpr === null ? (
               <span className="text-ink-soft">needs an amount and a rate</span>
@@ -862,7 +862,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Card>
       <div className="p-3 sm:p-4">
-        <div className="text-[10px] uppercase tracking-wider text-ink-soft">{label}</div>
+        <div className="text-xs text-ink-soft">{label}</div>
         <div className="font-display text-lg sm:text-2xl">{value}</div>
       </div>
     </Card>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link2, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, TextInput } from "@/components/ui/field";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -99,11 +100,9 @@ export function LinkDestinationPicker({
           )}
         </span>
         {value.external && (
-          <span className="bg-cream px-1.5 py-0.5 text-[10px] uppercase tracking-wider opacity-70">
-            ext
-          </span>
+          <Badge>ext</Badge>
         )}
-        <span className="text-[10px] uppercase tracking-wider opacity-60">
+        <span className="text-xs opacity-60">
           {triggerLabel}
         </span>
       </button>
@@ -370,9 +369,7 @@ function PickerDialog({
                               </span>
                             </span>
                             {isActive && (
-                              <span className="bg-metal-ink px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-bone">
-                                current
-                              </span>
+                              <Badge tone="success">current</Badge>
                             )}
                           </button>
                         </li>

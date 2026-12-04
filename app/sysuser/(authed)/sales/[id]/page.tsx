@@ -326,7 +326,7 @@ export default function SaleDetailPage() {
 
   const detail = (label: string, value: React.ReactNode) => (
     <div>
-      <dt className="text-[10px] uppercase tracking-wider text-ink-soft">{label}</dt>
+      <dt className="text-xs text-ink-soft">{label}</dt>
       <dd className="text-sm">{value}</dd>
     </div>
   );
@@ -474,8 +474,8 @@ export default function SaleDetailPage() {
       >
         <div className="space-y-4">
           {error && <Banner tone="error" title={error} />}
-          <div className="border border-line p-3 text-sm">
-            <div className="mb-1 text-[10px] uppercase tracking-wider text-ink-soft">Stock impact</div>
+          <div data-panel className="border border-line p-3 text-sm">
+            <div className="mb-1 text-xs text-ink-soft">Stock impact</div>
             <ul className="space-y-0.5">
               {sale.lines.map((l) => (
                 <li key={l.id}>

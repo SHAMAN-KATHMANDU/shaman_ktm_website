@@ -174,7 +174,7 @@ export function ProductPicker({
             return (
               <div
                 key={id}
-                className="flex flex-wrap items-center gap-3 border border-line bg-bone p-2"
+                data-panel className="flex flex-wrap items-center gap-3 border border-line bg-bone p-2"
               >
                 <span className="w-5 text-right font-mono text-[10px] text-ink-soft">{i + 1}</span>
                 {p?.thumbnailUrl ? (

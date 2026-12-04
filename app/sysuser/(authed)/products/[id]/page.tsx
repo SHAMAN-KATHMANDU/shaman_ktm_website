@@ -130,21 +130,17 @@ function NepaliPair({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-hidden border border-line">
+    <div data-panel className="overflow-hidden border border-line">
       <div className="flex items-center justify-between gap-2 bg-surface px-3.5 py-2">
-        <span className="text-[10.5px] font-bold uppercase tracking-wider text-ink-soft">
+        <span className="text-xs font-medium text-ink-soft">
           {label}
           <span className="mx-1 font-normal">·</span>EN /{" "}
           <span className="font-devanagari normal-case tracking-normal">नेपाली</span>
         </span>
         {hasNe ? (
-          <span className="inline-flex items-center bg-accent-tint px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-deep">
-            NE ✓
-          </span>
+<Badge tone="success">NE ✓</Badge>
         ) : (
-          <span className="inline-flex items-center bg-rakta-tint px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rakta-deep">
-            NE missing
-          </span>
+<Badge tone="danger">NE missing</Badge>
         )}
       </div>
       <div className="space-y-4 p-3.5">{children}</div>
@@ -534,7 +530,7 @@ export default function ProductEditorPage({
                         return (
                           <div
                             key={`${img.url}-${i}`}
-                            className="flex flex-wrap items-center gap-3 border border-line bg-bone p-2"
+                            data-panel className="flex flex-wrap items-center gap-3 border border-line bg-bone p-2"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={img.url} alt="" className="h-14 w-14 shrink-0 object-cover" />
@@ -691,7 +687,7 @@ export default function ProductEditorPage({
                 ) : (
                   <div className="space-y-3">
                     {state.variations.map((v, i) => (
-                      <div key={v.id ?? `new-${i}`} className="space-y-3 border border-line bg-bone p-3">
+                      <div key={v.id ?? `new-${i}`} data-panel className="space-y-3 border border-line bg-bone p-3">
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_160px]">
                           <Field label="SKU">
                             <TextInput value={v.sku} onChange={(e) => patchVariation(i, { sku: e.target.value })} />
@@ -705,7 +701,7 @@ export default function ProductEditorPage({
                           </Field>
                           {v.id ? (
                             <Field label="Stock">
-                              <div className="border border-line bg-surface px-3 py-2 text-xs">
+                              <div data-panel className="border border-line bg-surface px-3 py-2 text-xs">
                                 <div>
                                   Online: <strong>{v.onlineStock}</strong>
                                   <span className="text-ink-soft"> · all outlets {v.aggregateStock}</span>
@@ -744,7 +740,7 @@ export default function ProductEditorPage({
 
                         <div className="space-y-2 border-t border-line pt-3">
                           <div className="flex items-center justify-between gap-2">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+                            <div className="text-xs font-medium text-ink-soft">
                               Attributes
                             </div>
                             <Button
@@ -925,7 +921,7 @@ export default function ProductEditorPage({
                   </Field>
                   {(state.legacyImsCode || state.qrPayload) && (
                     <Field label="IMS and QR codes" hint="Set by the reporting system. Kept as they are when you save.">
-                      <div className="border border-line bg-surface px-3 py-2 font-mono text-xs">
+                      <div data-panel className="border border-line bg-surface px-3 py-2 font-mono text-xs">
                         {state.legacyImsCode && <div>IMS {state.legacyImsCode}</div>}
                         {state.qrPayload && <div>QR {state.qrPayload}</div>}
                       </div>
@@ -1040,7 +1036,7 @@ export default function ProductEditorPage({
         <aside className="hidden space-y-4 lg:block">
           <div className="sticky top-20 space-y-4">
             <Card title="Live preview">
-              <div className="overflow-hidden border border-line bg-bone">
+              <div data-panel className="overflow-hidden border border-line bg-bone">
                 {state.thumbnailUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={state.thumbnailUrl} alt="" className="aspect-square w-full object-cover" />

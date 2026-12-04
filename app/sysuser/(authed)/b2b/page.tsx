@@ -179,7 +179,7 @@ function WholesaleList() {
 
       <Card>
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-ink-soft">Outstanding on this page</div>
+          <div className="text-xs text-ink-soft">Outstanding on this page</div>
           <div className="font-display text-2xl">{formatNpr(totalOutstanding)}</div>
           <p className="mt-1 text-xs text-ink-soft">Sales booked to the account minus money received. Advances count as received.</p>
         </div>

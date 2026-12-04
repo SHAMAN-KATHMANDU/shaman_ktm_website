@@ -293,7 +293,7 @@ function MediaLibrary() {
             className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
           >
             {rows.map((m) => (
-              <li key={m.id} className="overflow-hidden border border-line bg-bone transition hover:border-metal">
+              <li key={m.id} data-panel className="overflow-hidden border border-line bg-bone transition hover:border-metal">
                 <button
                   type="button"
                   onClick={() => setSelected(m)}
@@ -449,7 +449,7 @@ function DetailDrawer({
             {error}
           </div>
         )}
-        <div className="overflow-hidden border border-line bg-surface">
+        <div data-panel className="overflow-hidden border border-line bg-surface">
           {row.mime.startsWith("image/") ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={row.url} alt={alt} className="max-h-[50vh] w-full object-contain" />
@@ -506,7 +506,7 @@ function DetailDrawer({
 function Stat({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">{label}</dt>
+      <dt className="text-xs font-medium text-ink-soft">{label}</dt>
       <dd className={`mt-0.5 break-all text-ink ${mono ? "font-mono" : ""}`}>{value}</dd>
     </div>
   );

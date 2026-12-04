@@ -342,7 +342,7 @@ function NewLoginDrawer({
         <PasswordRules value={f.password} />
 
         <div className="space-y-4 border-t border-line pt-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Staff record</div>
+          <div className="text-xs font-medium text-ink-soft">Staff record</div>
           <p className="text-xs text-ink-soft">
             {staffWillBeCreated
               ? "A staff record is created and linked, so their sales, leads and stock entries carry their name."

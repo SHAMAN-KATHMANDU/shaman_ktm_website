@@ -284,10 +284,10 @@ export default async function DashboardPage() {
                 <Link
                   key={t.href}
                   href={t.href}
-                  className="group border border-line bg-bone p-4 transition hover:border-metal"
+                  data-panel className="group border border-line bg-bone p-4 transition hover:border-metal"
                 >
                   <div className="flex items-start justify-between">
-                    <div className="text-[10px] uppercase tracking-wider text-ink-soft">
+                    <div className="text-xs text-ink-soft">
                       {t.label}
                     </div>
                     <Icon size={14} className="opacity-30 group-hover:opacity-100 group-hover:text-metal-text" />
@@ -375,7 +375,7 @@ function Stat({
         emphasis ? "border-metal" : "border-line"
       }`}
     >
-      <div className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">{label}</div>
+      <div className="text-xs font-medium text-ink-soft">{label}</div>
       <div className="mt-2 font-display text-xl text-ink sm:text-2xl">{value}</div>
       <div className="mt-0.5 text-xs text-ink-soft">{note}</div>
     </Link>
@@ -394,7 +394,7 @@ function Row({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between border border-line bg-bone px-3 py-2 text-sm">
+    <div data-panel className="flex items-center justify-between border border-line bg-bone px-3 py-2 text-sm">
       <span className="text-ink-soft">{label}</span>
       <Badge tone={tone} icon={icon}>
         {value}

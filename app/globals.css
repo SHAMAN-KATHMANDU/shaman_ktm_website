@@ -163,11 +163,11 @@
    admin only. Set here and nowhere else (no rounded* classes, no inline radius);
    the storefront stays square. test/design/no-border-radius.test.ts allows
    non-zero radii only in rules under :root:has([data-admin-theme]). */
-:root:has([data-admin-theme]) :is(button, select, textarea, kbd, [data-tag], [data-control],
+:root:has([data-admin-theme]) :is(button, select, textarea, kbd, [data-tag], [data-control], [data-button],
   input:not([type="checkbox"]):not([type="radio"])) {
   border-radius: 4px !important;
 }
-:root:has([data-admin-theme]) :is([data-control], [data-panel], [data-popover], [data-dialog]) {
+:root:has([data-admin-theme]) :is([data-control], [data-panel], [data-popover], [data-dialog]):not(:has([data-popover])) {
   overflow: hidden;
 }
 :root:has([data-admin-theme]) :is([data-control] input, [data-control] button) {

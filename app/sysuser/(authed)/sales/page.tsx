@@ -131,7 +131,7 @@ function SalesList() {
       render: (r) => (
         <div className="flex flex-col items-start gap-1">
           <Badge tone={STATUS_TONE[r.status] ?? "neutral"}>{STATUS_LABEL[r.status] ?? r.status}</Badge>
-          {r.reversesSaleId && <span className="text-[10px] uppercase tracking-wider text-ink-soft">reversal</span>}
+          {r.reversesSaleId && <Badge tone="muted">Reversal</Badge>}
         </div>
       ),
     },
@@ -181,9 +181,9 @@ function SalesList() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border border-line bg-bone px-4 py-3">
+      <div data-panel className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border border-line bg-bone px-4 py-3">
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Net revenue, drafts excluded</div>
+          <div className="text-xs font-medium text-ink-soft">Net revenue, drafts excluded</div>
           <div className="font-display text-2xl tabular-nums">{loading && rows.length === 0 ? "…" : formatNpr(netRevenue)}</div>
         </div>
         <p className="text-xs text-ink-soft">Follows period, channel, outlet and search. A void keeps its month; its reversal subtracts it today.</p>

@@ -44,10 +44,10 @@ function LoginInner() {
     <div className="flex min-h-screen items-center justify-center bg-bone px-4 text-ink">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card"
+        data-panel className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card"
       >
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+          <div className="text-xs font-medium text-ink-soft">
             Shaman CMS
           </div>
           <h1 className="font-display text-2xl text-ink">Sign in</h1>

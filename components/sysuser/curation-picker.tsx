@@ -75,7 +75,7 @@ export function CurationPicker({
     <div className="space-y-3">
       {selectedIds.length > 0 && (
         <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Picked, in the order shown</div>
+          <div className="text-xs font-medium text-ink-soft">Picked, in the order shown</div>
           {selectedIds.map((id, i) => {
             const name = byId.get(id)?.label ?? id;
             return (
