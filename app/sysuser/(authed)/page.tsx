@@ -41,13 +41,21 @@ async function getToday() {
     select: { key: true, name: true },
   });
 
-  // One listSales call gives both figures: `total` counts confirmed sales
-  // (the status filter) and netRevenue is lib/sales' own figure (every
-  // non-draft row, reversals included, whatever the filter). Run one scope at a
-  // time so the page does not open a burst of database connections.
+  // netRevenue is lib/sales' own figure (every non-draft row, reversals
+  // included). The count skips reversal rows: a void appends a confirmed
+  // negative row that is not a sale. One scope at a time so the page does not
+  // open a burst of database connections.
   const salesFor = async (showroomKey?: string) => {
     const r = await listSales({ ...range, showroomKey, status: "confirmed" });
-    return { net: r.netRevenue, count: r.total };
+    const count = await prisma.sale.count({
+      where: {
+        status: "confirmed",
+        reversesSaleId: null,
+        dateAd: { gte: start, lte: end },
+        ...(showroomKey ? { showroomKey } : {}),
+      },
+    });
+    return { net: r.netRevenue, count };
   };
   const sales = async () => {
     const overall = await salesFor();
@@ -217,8 +225,8 @@ export default async function DashboardPage() {
           </h2>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat
-              href="/sysuser/sales?period=today"
-              label="All outlets"
+              href="/sysuser/sales?period=today&status=confirmed"
+              label="All sales"
               value={formatNpr(today.overall.net)}
               note={`${today.overall.count} ${today.overall.count === 1 ? "sale" : "sales"}`}
               emphasis
@@ -226,7 +234,7 @@ export default async function DashboardPage() {
             {today.perOutlet.map((o) => (
               <Stat
                 key={o.key}
-                href={`/sysuser/sales?period=today&showroomKey=${encodeURIComponent(o.key)}`}
+                href={`/sysuser/sales?period=today&status=confirmed&showroomKey=${encodeURIComponent(o.key)}`}
                 label={o.name}
                 value={formatNpr(o.net)}
                 note={`${o.count} ${o.count === 1 ? "sale" : "sales"}`}
