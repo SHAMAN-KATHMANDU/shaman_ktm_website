@@ -198,7 +198,7 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Unknown collection or category slug → a real 404. A page-level notFound()
+  // Unknown product, collection or category slug → a real 404. A page-level notFound()
   // would stream the shell with a 200 first (see lib/slug-guard.ts).
   const guarded = guardedSlug(normalized);
   if (guarded && !(await slugExists(guarded.kind, guarded.slug))) {
