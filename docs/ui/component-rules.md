@@ -103,3 +103,20 @@ Every field sits in a `Field` with a visible label. Required fields are marked. 
 2. If the job is new, extend an existing component before adding one. Add a new one only once, in `components/ui/`, and add its row here.
 3. Do not add a UI library for something these components can do. If a rule truly cannot be met, record why in `decisions.md`.
 4. Corners stay square (`test/design/no-border-radius.test.ts`).
+
+## 7. The public site (WP-14)
+
+Checkout, the account and the public pages use the same rows. The shared components take `variant="storefront"` (or `tone="storefront"` on `RadioGroup`): 48 px fields at 16 px, surface ground, pine focus, 44 px or larger targets on every device, square corners. Extra rows for public pages:
+
+| Job | Use | Never |
+|---|---|---|
+| Delivery zone, payment method (2 to 5 options with long labels or a hint) | `RadioGroup variant="card" tone="storefront"` | A native `<select>`, bare radios |
+| Quantity in the cart, quantity in a form | `NumberInput variant="storefront"` with `min` and `max` (cart max is `MAX_QUANTITY`) | Hand-made − and + buttons |
+| Site search, filter by type | `SearchInput variant="storefront"` plus `SegmentedControl variant="storefront"`; query and filter in the URL | A box without a label, state kept only in memory |
+| Views of a signed-in account | `AccountNav` (`TabLinks`) | Links in a paragraph |
+| Submit button in a form | `<Button type="submit">` (the shared `Button` defaults to `type="button"`) | A bare `<Button>` in a form |
+| A refused order, login or save | `Banner tone="error"` at the top of the form, field errors under the fields, values kept | A toast that fades |
+| A page that loads data | `loading.tsx` with `PageSkeleton`, `EmptyState surface`, `ErrorState retryLabel=` | A bare "Loading…" line, an error that looks like "nothing found" |
+| A link that looks like a button | `Button href` | `<a><button>` |
+
+Forms on the public site are `noValidate` and say what is wrong next to the field; the server still validates. `test/design/storefront-forms.test.ts` guards the habits above.
