@@ -29,7 +29,7 @@ export function registerOrderTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const page = args.page ?? 1;
         const limit = args.limit ?? 25;
         const where = args.status ? { status: args.status } : {};
@@ -80,7 +80,7 @@ export function registerOrderTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const order = await prisma.order.findUnique({
           where: { number: args.number },
           include: {
@@ -118,7 +118,7 @@ export function registerOrderTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "editor");
+        requireMcpRole(ctx, "staff");
         const existing = await prisma.order.findUnique({
           where: { number: args.number },
           select: { id: true },

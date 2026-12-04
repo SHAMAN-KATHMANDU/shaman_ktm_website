@@ -65,10 +65,14 @@ describe("owner-only admin pages are gated on the server", () => {
 
   it("finds the owner-only sections it expects", () => {
     // Guards against the derivation silently matching nothing.
-    expect(sections).toEqual(["activity", "oauth-consent", "users"]);
+    // oauth-consent left this list in WP-13 (D-101): its API is now staff+, so a
+    // staff member can connect an AI client with exactly their own rights. The
+    // /sysuser/oauth-consent page still says owner; that UI change is another
+    // branch's (see docs/rebuild/WP-13.md).
+    expect(sections).toEqual(["activity", "users"]);
   });
 
-  for (const section of ["activity", "oauth-consent", "users"]) {
+  for (const section of ["activity", "users"]) {
     const page = join(PAGES_ROOT, section, "page.tsx");
 
     it(`${section}: page.tsx exists and is a Server Component`, () => {

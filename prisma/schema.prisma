@@ -622,7 +622,7 @@ model OAuthAuthorizationRequest {
   codeUsedAt       DateTime?
   approvedBy       String? // approving admin email (audit)
   approvedByUserId String? // AdminUser.id — the grant acts as this admin
-  grantRole        String? // "owner" | "editor" | "viewer", chosen at consent
+  grantRole        String? // "owner" | "editor" | "staff" | "viewer", chosen at consent
   approvedAt       DateTime?
   expiresAt        DateTime // 10 min from creation; tightened to 60s at approval
   createdAt        DateTime  @default(now())
@@ -1219,7 +1219,7 @@ model Sale {
   reverses       Sale?   @relation("saleReversal", fields: [reversesSaleId], references: [id], onDelete: SetNull)
   reversedBy     Sale?   @relation("saleReversal")
 
-  inputSource      String // telegram | web_form | import
+  inputSource      String // telegram | web_form | import | mcp | website
   enteredByStaffId String?
   enteredByStaff   Staff?    @relation("saleEnteredBy", fields: [enteredByStaffId], references: [id], onDelete: SetNull)
   enteredAt        DateTime  @default(now()) // server-generated
