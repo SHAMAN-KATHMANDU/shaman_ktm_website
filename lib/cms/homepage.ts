@@ -2,22 +2,39 @@
 // slug and collection slug it names must exist, or the save fails with
 // availableOptions. The admin PUT and the MCP update_homepage_config both run
 // this, so neither can store a dangling reference.
+//
+// `stored` is the config already saved. A reference that is already in it is
+// not checked again: if its product, post, service or collection was deleted
+// later, the admin editor cannot show or untick it, and checking it would lock
+// every save. Only references the save adds are checked. The MCP tool passes
+// nothing and stays strict.
 
 import { prisma } from "@/lib/db";
 import { CmsError } from "@/lib/cms/errors";
 import type { HomepageConfigSchema } from "@/lib/validation/schemas";
 import type { z } from "zod";
 
+function stringLeaves(v: unknown, out = new Set<string>()): Set<string> {
+  if (typeof v === "string") out.add(v);
+  else if (Array.isArray(v)) v.forEach((x) => stringLeaves(x, out));
+  else if (v && typeof v === "object")
+    Object.values(v).forEach((x) => stringLeaves(x, out));
+  return out;
+}
+
 export async function assertHomepageReferences(
   d: z.output<typeof HomepageConfigSchema>,
+  stored?: unknown,
 ): Promise<void> {
+  const old = stringLeaves(stored);
+  const isNew = (x: string) => !old.has(x);
   // Validate that referenced product ids exist (new releases + hero tiles)
   const productIds = [
     ...(d.newReleasesProductIds ?? []),
     ...d.heroTiles
       .map((t) => t.productId)
       .filter((id): id is string => !!id),
-  ];
+  ].filter(isNew);
   if (productIds.length > 0) {
     const products = await prisma.product.findMany({
       where: { id: { in: productIds } },
@@ -45,13 +62,14 @@ export async function assertHomepageReferences(
   }
 
   // Validate that referenced post ids exist
-  if (d.featuredPostIds && d.featuredPostIds.length > 0) {
+  const postIds = (d.featuredPostIds ?? []).filter(isNew);
+  if (postIds.length > 0) {
     const posts = await prisma.blogPost.findMany({
-      where: { id: { in: d.featuredPostIds } },
+      where: { id: { in: postIds } },
       select: { id: true },
     });
     const foundIds = posts.map((p) => p.id);
-    const missing = d.featuredPostIds.filter(
+    const missing = postIds.filter(
       (id) => !foundIds.includes(id),
     );
     if (missing.length > 0) {
@@ -75,7 +93,9 @@ export async function assertHomepageReferences(
   ) {
     const allProductIds = Object.values(
       d.elementSpotlightProductIds,
-    ).flat();
+    )
+      .flat()
+      .filter(isNew);
     if (allProductIds.length > 0) {
       const products = await prisma.product.findMany({
         where: { id: { in: allProductIds } },
@@ -104,13 +124,14 @@ export async function assertHomepageReferences(
   }
 
   // Validate services preview slugs
-  if (d.servicesPreviewSlugs && d.servicesPreviewSlugs.length > 0) {
+  const serviceSlugs = (d.servicesPreviewSlugs ?? []).filter(isNew);
+  if (serviceSlugs.length > 0) {
     const services = await prisma.service.findMany({
-      where: { slug: { in: d.servicesPreviewSlugs } },
+      where: { slug: { in: serviceSlugs } },
       select: { slug: true },
     });
     const foundSlugs = services.map((s) => s.slug);
-    const missing = d.servicesPreviewSlugs.filter(
+    const missing = serviceSlugs.filter(
       (slug) => !foundSlugs.includes(slug),
     );
     if (missing.length > 0) {
@@ -141,7 +162,7 @@ export async function assertHomepageReferences(
       .filter((s): s is string => !!s),
     ...(d.campaignRail ? [d.campaignRail.collectionSlug] : []),
     ...(d.clearance ? [d.clearance.collectionSlug] : []),
-  ];
+  ].filter(isNew);
   if (collectionSlugs.length > 0) {
     const found = await prisma.collection.findMany({
       where: { slug: { in: collectionSlugs } },

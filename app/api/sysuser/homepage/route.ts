@@ -23,7 +23,8 @@ export async function PUT(req: Request) {
   const parsed = await parseJson(req, HomepageConfigSchema);
   if (!parsed.ok) return parsed.response;
   try {
-    await assertHomepageReferences(parsed.data);
+    const stored = await prisma.homepageConfig.findUnique({ where: { id: 1 } });
+    await assertHomepageReferences(parsed.data, stored?.data);
   } catch (err) {
     if (err instanceof CmsError) return cmsErrorResponse(err);
     throw err;

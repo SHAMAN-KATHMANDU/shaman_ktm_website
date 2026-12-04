@@ -20,6 +20,7 @@ vi.mock("@/lib/db", () => ({
       }),
     },
     homepageConfig: {
+      findUnique: vi.fn(async () => db.homepage),
       upsert: vi.fn(async ({ update }: { update: { data: unknown } }) => {
         db.homepage = { data: update.data };
         return db.homepage;
@@ -124,5 +125,22 @@ describe("homepage reference checks", () => {
     const ok = await PUT(new Request("http://x", { method: "PUT", body: JSON.stringify(home(["p1"])) }));
     expect(ok.status).toBe(200);
     expect(db.homepage).not.toBeNull();
+  });
+
+  it("tolerates a reference that is already stored (deleted later), still refuses new ones", async () => {
+    const stored = home(["gone"]);
+    await expect(assertHomepageReferences(stored, stored)).resolves.toBeUndefined();
+    await expect(assertHomepageReferences(home(["gone", "nope"]), stored)).rejects.toMatchObject({
+      message: expect.stringContaining("nope"),
+    });
+  });
+
+  it("the admin PUT can save a page whose stored reference was deleted", async () => {
+    const { PUT } = await import("@/app/api/sysuser/homepage/route");
+    db.homepage = { data: home(["gone"]) };
+    const ok = await PUT(new Request("http://x", { method: "PUT", body: JSON.stringify(home(["gone", "p1"])) }));
+    expect(ok.status).toBe(200);
+    const bad = await PUT(new Request("http://x", { method: "PUT", body: JSON.stringify(home(["gone", "p1", "new-bad"])) }));
+    expect(bad.status).toBe(404);
   });
 });

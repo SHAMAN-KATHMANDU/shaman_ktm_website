@@ -43,6 +43,7 @@ async function connect(adminUserId: string | null, role: "owner" | "staff" | "vi
 }
 
 async function main() {
+  const startedAt = new Date();
   const staff = await prisma.staff.findFirst({ where: { active: true, adminUserId: { not: null } }, include: { adminUser: true } });
   if (!staff?.adminUser) throw new Error("No active staff row linked to an admin user in the throwaway DB.");
   const call = await connect(staff.adminUserId, "owner", staff.adminUser.email);
@@ -141,7 +142,7 @@ async function main() {
   const viewer = await (await connect(staff.adminUserId, "viewer", null))("list_customers");
   check(viewer.isError && viewer.body.statusCode === 403, "a viewer token cannot read customers (403)", viewer.body);
 
-  const logs = await prisma.adminLog.count({ where: { actor: "mcp:smoke" } });
+  const logs = await prisma.adminLog.count({ where: { actor: "mcp:smoke", createdAt: { gte: startedAt } } });
   check(logs >= 15, `audit log has the writes as actor mcp:smoke (${logs} rows)`);
 
   console.log(failures ? `\n${failures} FAILED` : "\nall passed");
