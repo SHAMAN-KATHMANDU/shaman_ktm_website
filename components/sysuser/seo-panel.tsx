@@ -4,8 +4,8 @@
 // Used inside Page / BlogPost / Product / Bundle / Collection / Service editors.
 
 import { Field, TextInput, Textarea } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
-import { RadioGroup } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Section } from "@/components/ui/section";
 import { ImageUploader } from "@/components/sysuser/image-uploader";
 
@@ -62,32 +62,26 @@ export function SeoPanel({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
-        <Field
-          label="SEO title"
-          hint={`${state.seoTitle.length} / 60 chars · ${state.seoTitle.length === 0 ? "Falls back to entity title." : ""}`}
-        >
+        <Field label="SEO title" hint="Empty uses the title.">
           <TextInput
             value={state.seoTitle}
             onChange={(e) => set("seoTitle", e.target.value)}
             placeholder={fallbackTitle}
           />
-          <div className={`mt-1 text-[10px] ${tone(state.seoTitle.length, [40, 60])}`}>
-            Target: 40–60 chars
+          <div className={`mt-1 text-[11px] ${tone(state.seoTitle.length, [40, 60])}`}>
+            {state.seoTitle.length} / 60 characters · aim for 40–60
           </div>
         </Field>
 
-        <Field
-          label="SEO description"
-          hint={`${state.seoDescription.length} / 160 chars`}
-        >
+        <Field label="SEO description">
           <Textarea
             rows={3}
             value={state.seoDescription}
             onChange={(e) => set("seoDescription", e.target.value)}
             placeholder={fallbackDescription}
           />
-          <div className={`mt-1 text-[10px] ${tone(state.seoDescription.length, [120, 160])}`}>
-            Target: 120–160 chars
+          <div className={`mt-1 text-[11px] ${tone(state.seoDescription.length, [120, 160])}`}>
+            {state.seoDescription.length} / 160 characters · aim for 120–160
           </div>
         </Field>
 
@@ -95,7 +89,7 @@ export function SeoPanel({
           label="Social / OG image"
           hint="Used by Facebook, Twitter, LinkedIn, WhatsApp link previews."
         >
-          <div className="flex items-center gap-2">
+          <div className="space-y-2">
             <TextInput
               value={state.ogImageUrl}
               onChange={(e) => set("ogImageUrl", e.target.value)}
@@ -112,14 +106,14 @@ export function SeoPanel({
           label="Twitter card"
           hint="Layout used when this page is shared on Twitter / X."
         >
-          <RadioGroup
+          <SegmentedControl
+            aria-label="Twitter card"
             value={state.twitterCard}
             onChange={(v) => set("twitterCard", v)}
             options={[
               { value: "summary", label: "Summary (small)" },
               { value: "summary_large_image", label: "Large image" },
             ]}
-            variant="segmented"
           />
         </Field>
 
@@ -135,7 +129,7 @@ export function SeoPanel({
         </Field>
 
         <div className="border border-line bg-bone p-4">
-          <Switch
+          <Checkbox
             checked={state.noindex}
             onChange={(v) => set("noindex", v)}
             label="Hide from search engines"

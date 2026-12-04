@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Textarea } from "@/components/ui/field";
+import { Field, TextInput, Textarea } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { Drawer } from "@/components/ui/drawer";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { renderMarkdown } from "@/lib/markdown";
 import { prompt as askPrompt } from "@/components/ui/prompt";
+import { ImageUploader } from "@/components/sysuser/image-uploader";
 
 interface Props {
   value: string;
@@ -72,20 +76,34 @@ export function MarkdownEditor({
     replaceSelection(() => `\n\n:::video[${url.trim()}]:::\n\n`);
   };
 
-  const insertImage = async () => {
-    const url = await askPrompt({
-      title: "Insert image",
-      label: "Image URL",
-      placeholder: "https://media.shamankathmandu.com/…",
+  const insertLink = async () => {
+    const href = await askPrompt({
+      title: "Add link",
+      label: "Where should it go?",
+      description: "A page on this site such as /pages/about, or a full address such as https://…",
+      placeholder: "/pages/about or https://…",
+      confirmLabel: "Add link",
+      validate: (v) => (v ? null : "Enter an address"),
     });
-    if (!url) return;
-    const alt = await askPrompt({
-      title: "Alt text",
-      label: "Description for screen readers",
-    });
-    replaceSelection(
-      () => `\n\n<img src="${url}" alt="${(alt ?? "").replace(/"/g, "")}" />\n\n`,
-    );
+    if (!href) return;
+    replaceSelection((s) => `[${s || "link text"}](${href})`);
+  };
+
+  const [imageOpen, setImageOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageAlt, setImageAlt] = useState("");
+  const openImage = () => {
+    setImageUrl("");
+    setImageAlt("");
+    setImageOpen(true);
+  };
+  const insertImage = () => {
+    if (!imageUrl.trim()) return;
+    // Brackets and parentheses would end the image syntax early.
+    const url = imageUrl.trim().replace(/\(/g, "%28").replace(/\)/g, "%29");
+    const alt = imageAlt.replace(/[[\]]/g, "");
+    setImageOpen(false);
+    replaceSelection(() => `\n\n![${alt}](${url})\n\n`);
   };
 
   const editor = (
@@ -110,29 +128,33 @@ export function MarkdownEditor({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2 text-xs">
-        <ToolbarBtn onClick={() => replaceSelection((s) => `**${s || "bold"}**`)}>
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <ToolbarBtn label="Bold" onClick={() => replaceSelection((s) => `**${s || "bold"}**`)}>
           B
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => replaceSelection((s) => `_${s || "italic"}_`)}>
+        <ToolbarBtn label="Italic" onClick={() => replaceSelection((s) => `_${s || "italic"}_`)}>
           I
         </ToolbarBtn>
         <ToolbarBtn
+          label="Heading 1"
           onClick={() => replaceSelection((s) => `\n\n# ${s || "Heading"}\n\n`)}
         >
           H1
         </ToolbarBtn>
         <ToolbarBtn
+          label="Heading 2"
           onClick={() => replaceSelection((s) => `\n\n## ${s || "Heading"}\n\n`)}
         >
           H2
         </ToolbarBtn>
         <ToolbarBtn
+          label="Heading 3"
           onClick={() => replaceSelection((s) => `\n\n### ${s || "Heading"}\n\n`)}
         >
           H3
         </ToolbarBtn>
         <ToolbarBtn
+          label="Bulleted list"
           onClick={() =>
             replaceSelection((s) =>
               s
@@ -143,39 +165,31 @@ export function MarkdownEditor({
         >
           • List
         </ToolbarBtn>
-        <ToolbarBtn
-          onClick={() => replaceSelection((s) => `> ${s || "Quote"}`)}
-        >
+        <ToolbarBtn label="Quote" onClick={() => replaceSelection((s) => `> ${s || "Quote"}`)}>
           “ Quote
         </ToolbarBtn>
-        <ToolbarBtn
-          onClick={() =>
-            replaceSelection((s) => `[${s || "link text"}](https://)`)
-          }
-        >
+        <ToolbarBtn label="Add link" onClick={insertLink}>
           Link
         </ToolbarBtn>
-        <ToolbarBtn onClick={insertImage}>Image</ToolbarBtn>
-        <ToolbarBtn onClick={insertVideo}>▶ Video</ToolbarBtn>
-        <div className="ml-auto" />
-        <ToolbarBtn
-          active={mode === "edit"}
-          onClick={() => setMode("edit")}
-        >
-          Edit
+        <ToolbarBtn label="Insert image" onClick={openImage}>
+          Image
         </ToolbarBtn>
-        <ToolbarBtn
-          active={mode === "split"}
-          onClick={() => setMode("split")}
-        >
-          Split
+        <ToolbarBtn label="Embed video" onClick={insertVideo}>
+          ▶ Video
         </ToolbarBtn>
-        <ToolbarBtn
-          active={mode === "preview"}
-          onClick={() => setMode("preview")}
-        >
-          Preview
-        </ToolbarBtn>
+        <div className="ml-auto">
+          <SegmentedControl
+            size="sm"
+            aria-label="Editor view"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "edit", label: "Write" },
+              { value: "split", label: "Split" },
+              { value: "preview", label: "Preview" },
+            ]}
+          />
+        </div>
       </div>
 
       {mode === "edit" && editor}
@@ -186,6 +200,85 @@ export function MarkdownEditor({
           {preview}
         </div>
       )}
+
+      <Drawer
+        open={imageOpen}
+        onOpenChange={setImageOpen}
+        title="Insert image"
+        description="Upload a photo or pick one from the library."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setImageOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={insertImage} disabled={!imageUrl.trim()}>
+              Insert image
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <ImageUploader onUploaded={setImageUrl} />
+          {imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl} alt="" className="max-h-48 w-full border border-line object-contain" />
+          )}
+          <Field label="Image address" hint="Filled in by Upload or the library. You can also paste an address.">
+            <TextInput
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://media.shamankathmandu.com/…"
+            />
+          </Field>
+          <Field label="Description for screen readers" hint="Leave empty for a purely decorative image.">
+            <TextInput value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} />
+          </Field>
+        </div>
+      </Drawer>
+    </div>
+  );
+}
+
+/**
+ * English and Nepali bodies in one place: a switch above one full editor, so
+ * the Nepali text gets the same toolbar and preview as the English.
+ */
+export function BilingualMarkdownEditor({
+  en,
+  ne,
+  onEnChange,
+  onNeChange,
+  rows,
+}: {
+  en: string;
+  ne: string | null;
+  onEnChange: (next: string) => void;
+  onNeChange: (next: string | null) => void;
+  rows?: number;
+}) {
+  const [lang, setLang] = useState<"en" | "ne">("en");
+  return (
+    <div className="space-y-3">
+      <SegmentedControl
+        aria-label="Body language"
+        value={lang}
+        onChange={setLang}
+        options={[
+          { value: "en", label: "English" },
+          { value: "ne", label: ne?.trim() ? "नेपाली" : "नेपाली (missing)" },
+        ]}
+      />
+      {lang === "en" ? (
+        <MarkdownEditor key="en" value={en} onChange={onEnChange} rows={rows} />
+      ) : (
+        <MarkdownEditor
+          key="ne"
+          value={ne ?? ""}
+          onChange={(v) => onNeChange(v || null)}
+          rows={rows}
+          placeholder="Body in Nepali (Markdown, optional). Leave empty to show the English."
+        />
+      )}
     </div>
   );
 }
@@ -193,21 +286,19 @@ export function MarkdownEditor({
 function ToolbarBtn({
   children,
   onClick,
-  active,
+  label,
 }: {
   children: React.ReactNode;
   onClick: () => void;
-  active?: boolean;
+  label: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`border px-2 py-1 transition ${
-        active
-          ? "border-metal bg-metal-ink text-bone"
-          : "border-line hover:bg-cream"
-      }`}
+      aria-label={label}
+      title={label}
+      className="min-h-8 border border-line px-2 py-1 transition hover:bg-cream pointer-coarse:min-h-11 pointer-coarse:px-3"
     >
       {children}
     </button>
