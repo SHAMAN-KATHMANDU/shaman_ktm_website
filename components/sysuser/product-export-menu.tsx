@@ -1,18 +1,19 @@
 "use client";
 
-// Export dropdown for the admin products page. Clicking "Export" opens a small
-// panel where the admin picks any combination of filters (status, category,
-// element, featured/new) and downloads a matching .xlsx. With everything left
-// on "All" and no flags ticked, it exports the whole catalog.
-//
-// The download is a plain navigation to /api/sysuser/products/export?<filters>,
-// which streams back the file as an attachment (see that route + the workbook
-// builder in lib/cms/product-export.ts).
+// Export to Excel: a rare action, opened from the list's "More" menu. The
+// dialog starts from what the list is showing (search, status, category), so
+// "export what I see" works, and lets the admin narrow further (element,
+// featured, new releases, photos). The download is a plain navigation to
+// /api/sysuser/products/export?<filters> (see that route and
+// lib/cms/product-export.ts).
 
-import { useEffect, useRef, useState } from "react";
-import { Download, ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
 import { Select, type SelectOption } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/toast";
 
@@ -26,20 +27,23 @@ interface ElementRow {
   name?: string | null;
 }
 
-const STATUS_OPTIONS: SelectOption[] = [
-  { value: "all", label: "All statuses" },
-  { value: "published", label: "Published" },
-  { value: "draft", label: "Draft" },
-  { value: "archived", label: "Archived" },
-];
-
-export function ProductExportMenu({ search }: { search?: string }) {
+export function ProductExportDialog({
+  open,
+  onOpenChange,
+  search,
+  status: listStatus = "all",
+  categoryId: listCategory = "all",
+}: {
+  open: boolean;
+  onOpenChange: (next: boolean) => void;
+  /** The list's current search, status and category: the export starts from them. */
+  search?: string;
+  status?: string;
+  categoryId?: string;
+}) {
   const toast = useToast();
-  const ref = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-
-  const [status, setStatus] = useState("all");
-  const [categoryId, setCategoryId] = useState("all");
+  const [status, setStatus] = useState(listStatus);
+  const [categoryId, setCategoryId] = useState(listCategory);
   const [element, setElement] = useState("all");
   const [featured, setFeatured] = useState(false);
   const [isNew, setIsNew] = useState(false);
@@ -49,7 +53,16 @@ export function ProductExportMenu({ search }: { search?: string }) {
   const [elements, setElements] = useState<ElementRow[]>([]);
   const [metaLoaded, setMetaLoaded] = useState(false);
 
-  // Load categories + elements once, the first time the panel opens.
+  // Each time it opens, start from the list's filters.
+  useEffect(() => {
+    if (!open) return;
+     
+    setStatus(listStatus);
+    setCategoryId(listCategory);
+     
+  }, [open, listStatus, listCategory]);
+
+  // Load categories and elements once, the first time it opens.
   useEffect(() => {
     if (!open || metaLoaded) return;
     (async () => {
@@ -61,24 +74,12 @@ export function ProductExportMenu({ search }: { search?: string }) {
         setCategories(c.categories ?? []);
         setElements(e.elements ?? []);
       } catch {
-        // Non-fatal — the export still works with "All" selections.
+        // Non-fatal: the export still works with "All" selections.
       } finally {
         setMetaLoaded(true);
       }
     })();
   }, [open, metaLoaded]);
-
-  // Close on outside click.
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (ev: MouseEvent) => {
-      if (ref.current && !ref.current.contains(ev.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, [open]);
 
   const categoryOptions: SelectOption[] = [
     { value: "all", label: "All categories" },
@@ -92,13 +93,6 @@ export function ProductExportMenu({ search }: { search?: string }) {
     ...elements.map((e) => ({ value: e.slug, label: e.name || e.slug })),
   ];
 
-  const activeCount =
-    (status !== "all" ? 1 : 0) +
-    (categoryId !== "all" ? 1 : 0) +
-    (element !== "all" ? 1 : 0) +
-    (featured ? 1 : 0) +
-    (isNew ? 1 : 0);
-
   const download = () => {
     const params = new URLSearchParams();
     if (search) params.set("q", search);
@@ -110,114 +104,80 @@ export function ProductExportMenu({ search }: { search?: string }) {
     if (!photos) params.set("photos", "0");
     const qs = params.toString();
     toast.success("Preparing export…", "Your download will start shortly.");
-    setOpen(false);
+    onOpenChange(false);
     window.location.href = `/api/sysuser/products/export${qs ? `?${qs}` : ""}`;
   };
 
-  const reset = () => {
-    setStatus("all");
-    setCategoryId("all");
-    setElement("all");
-    setFeatured(false);
-    setIsNew(false);
-    setPhotos(true);
-  };
-
   return (
-    <div className="relative" ref={ref}>
-      <Button
-        variant="secondary"
-        icon={<Download size={12} />}
-        iconRight={<ChevronDown size={12} />}
-        onClick={() => setOpen((o) => !o)}
-      >
-        Export{activeCount > 0 ? ` (${activeCount})` : ""}
-      </Button>
-
-      {open && (
-        <div className="absolute right-0 z-30 mt-2 w-72 border border-line bg-bone p-4 shadow-card">
-          <div className="mb-3 text-xs font-medium uppercase tracking-wide opacity-60">
-            Export to Excel
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <label className="mb-1 block text-xs opacity-70">Status</label>
-              <Select
-                value={status}
-                onChange={setStatus}
-                options={STATUS_OPTIONS}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs opacity-70">Category</label>
-              <Select
-                value={categoryId}
-                onChange={setCategoryId}
-                options={categoryOptions}
-                searchable
-                placeholder={metaLoaded ? "All categories" : "Loading…"}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs opacity-70">Element</label>
-              <Select
-                value={element}
-                onChange={setElement}
-                options={elementOptions}
-                placeholder={metaLoaded ? "All elements" : "Loading…"}
-              />
-            </div>
-
-            <div className="space-y-2 pt-1">
-              <Checkbox
-                checked={featured}
-                onChange={setFeatured}
-                label="Featured only"
-              />
-              <Checkbox
-                checked={isNew}
-                onChange={setIsNew}
-                label="New releases only"
-              />
-            </div>
-
-            <div className="border-t border-line pt-3">
-              <Checkbox
-                checked={photos}
-                onChange={setPhotos}
-                label="Include product photos"
-                description={
-                  photos
-                    ? "Embeds each product's photo. Slower on large catalogs."
-                    : "Data only — downloads instantly, even for 1000s of products."
-                }
-              />
-            </div>
-
-            {search ? (
-              <div className="border border-line bg-surface px-2 py-1.5 text-xs text-ink-soft">
-                Also filtering by search: “{search}”
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <Button size="sm" variant="ghost" onClick={reset}>
-              Reset
-            </Button>
-            <Button
-              size="sm"
-              icon={<Download size={12} />}
-              onClick={download}
-            >
-              Download Excel
-            </Button>
-          </div>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Export to Excel"
+      description="Starts from what the list is showing. Narrow it further if you like."
+      size="sm"
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button icon={<Download size={12} />} onClick={download}>
+            Download Excel
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="Status">
+          <SegmentedControl
+            aria-label="Status"
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: "all", label: "All" },
+              { value: "published", label: "Published" },
+              { value: "draft", label: "Draft" },
+              { value: "archived", label: "Archived" },
+            ]}
+          />
+        </Field>
+        <Field label="Category">
+          <Select
+            value={categoryId}
+            onChange={setCategoryId}
+            options={categoryOptions}
+            placeholder={metaLoaded ? "All categories" : "Loading…"}
+          />
+        </Field>
+        <Field label="Element">
+          <Select
+            value={element}
+            onChange={setElement}
+            options={elementOptions}
+            placeholder={metaLoaded ? "All elements" : "Loading…"}
+          />
+        </Field>
+        <div className="space-y-2">
+          <Checkbox checked={featured} onChange={setFeatured} label="Featured only" />
+          <Checkbox checked={isNew} onChange={setIsNew} label="New releases only" />
         </div>
-      )}
-    </div>
+        <div className="border-t border-line pt-3">
+          <Checkbox
+            checked={photos}
+            onChange={setPhotos}
+            label="Include product photos"
+            description={
+              photos
+                ? "Embeds each product's photo. Slower on large catalogs."
+                : "Data only: downloads instantly, even for thousands of products."
+            }
+          />
+        </div>
+        {search ? (
+          <div data-panel className="border border-line bg-surface px-2 py-1.5 text-xs text-ink-soft">
+            Also filtering by search: “{search}”
+          </div>
+        ) : null}
+      </div>
+    </Dialog>
   );
 }

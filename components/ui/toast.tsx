@@ -14,6 +14,8 @@ export interface ToastInput {
   description?: string;
   variant?: ToastVariant;
   durationMs?: number;
+  /** e.g. { label: "Undo", onClick: revert } — rulebook: low-stakes success offers Undo when it can. */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastEntry extends ToastInput {
@@ -33,7 +35,8 @@ const store = (() => {
       const entry: ToastEntry = { id, variant: "info", ...input };
       toasts = [...toasts, entry];
       notify();
-      const ttl = input.durationMs ?? (input.variant === "error" ? 6000 : 3500);
+      const ttl =
+        input.durationMs ?? (input.variant === "error" ? 6000 : input.action ? 7000 : 3500);
       if (ttl > 0) setTimeout(() => store.dismiss(id), ttl);
       return id;
     },
@@ -104,7 +107,8 @@ export function Toaster() {
         return (
           <div
             key={t.id}
-            role="status"
+            role={t.variant === "error" ? "alert" : "status"}
+            data-popover
             className={`pointer-events-auto border ${VARIANT_BOX[t.variant]} p-3 shadow-card`}
             style={{ animation: "sk-toast-in 200ms ease-out both" }}
           >
@@ -120,10 +124,24 @@ export function Toaster() {
                   </div>
                 )}
               </div>
+              {t.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    store.dismiss(t.id);
+                    t.action?.onClick();
+                  }}
+                  className="-my-1 h-8 shrink-0 border border-current px-3 text-xs font-medium pointer-coarse:h-11"
+                >
+                  {t.action.label}
+                </button>
+              )}
               <button
+                type="button"
                 onClick={() => store.dismiss(t.id)}
-                className="text-ink-soft transition hover:text-ink"
+                className="-m-1 inline-flex h-7 w-7 shrink-0 items-center justify-center text-ink-soft transition hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11"
                 aria-label="Dismiss"
+                title="Dismiss"
               >
                 <X size={14} />
               </button>

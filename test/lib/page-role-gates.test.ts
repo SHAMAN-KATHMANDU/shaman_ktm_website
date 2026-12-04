@@ -72,6 +72,11 @@ describe("owner-only admin pages are gated on the server", () => {
     expect(sections).toEqual(["activity", "users"]);
   });
 
+  it("oauth-consent: the page opens to staff (D-101); the API stays the real gate", () => {
+    const src = readFileSync(join(PAGES_ROOT, "oauth-consent", "page.tsx"), "utf8");
+    expect(src).toMatch(/<RoleGate\b[^>]*min="staff"/);
+  });
+
   for (const section of ["activity", "users"]) {
     const page = join(PAGES_ROOT, section, "page.tsx");
 

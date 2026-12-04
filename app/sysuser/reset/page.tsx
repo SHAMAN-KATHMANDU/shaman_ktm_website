@@ -22,13 +22,11 @@
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Banner } from "@/components/ui/banner";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Field, TextInput } from "@/components/ui/field";
 
-const FIELD_CLASS =
-  "mt-1 w-full border border-line bg-bone px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink focus:border-metal focus:outline-none focus:ring-[3px] focus:ring-metal-tint";
-const LABEL_CLASS =
-  "block text-[11px] font-bold uppercase tracking-wider text-ink-soft";
-const BUTTON_CLASS =
-  "w-full bg-metal-deep px-4 py-2 text-sm font-bold text-bone transition hover:bg-metal-ink disabled:opacity-50";
+const FULL = "w-full";
 
 /**
  * Mirrors the server-side policy in app/api/sysuser/auth/reset/route.ts
@@ -46,27 +44,11 @@ const RULES: { label: string; ok: (v: string) => boolean }[] = [
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bone text-ink">
-      <div className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card">
+    <div className="flex min-h-screen items-center justify-center bg-bone px-4 text-ink">
+      <div data-panel className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card">
         {children}
       </div>
     </div>
-  );
-}
-
-function Notice({
-  tone,
-  children,
-}: {
-  tone: "error" | "info";
-  children: React.ReactNode;
-}) {
-  const cls =
-    tone === "error"
-      ? "border-rakta/40 bg-rakta-tint text-rakta"
-      : "border-line bg-cream text-ink-soft";
-  return (
-    <div className={`border p-2 text-xs ${cls}`}>{children}</div>
   );
 }
 
@@ -74,7 +56,7 @@ function BackToLogin() {
   return (
     <Link
       href="/sysuser/login"
-      className="block text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
+      className="flex items-center justify-center py-2 pointer-coarse:min-h-11 text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
     >
       Back to sign in
     </Link>
@@ -122,7 +104,7 @@ function RequestForm() {
         );
       }
     } catch {
-      setError("Network error — try again.");
+      setError("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -137,13 +119,12 @@ function RequestForm() {
           The link is valid for 30 minutes.
         </p>
         {devLink && (
-          <Notice tone="info">
-            <span className="font-bold">Development mode</span> — no mail was
-            sent. Use this link:{" "}
+          <Banner tone="info" title="Development mode: no mail was sent">
+            Use this link:{" "}
             <Link href={devLink} className="break-all underline">
               {devLink}
             </Link>
-          </Notice>
+          </Banner>
         )}
         <BackToLogin />
       </Shell>
@@ -158,22 +139,21 @@ function RequestForm() {
           Enter the email on your admin account and we&rsquo;ll send a link to
           set a new password.
         </p>
-        <label className={LABEL_CLASS}>
-          Email
-          <input
+        {error && <Banner tone="error" title="Could not send the link">{error}</Banner>}
+        <Field label="Email" required>
+          <TextInput
             type="email"
+            inputMode="email"
             required
             autoFocus
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={FIELD_CLASS}
           />
-        </label>
-        {error && <Notice tone="error">{error}</Notice>}
-        <button type="submit" disabled={busy} className={BUTTON_CLASS}>
+        </Field>
+        <Button type="submit" variant="primary" loading={busy} className={FULL}>
           {busy ? "Sending…" : "Send reset link"}
-        </button>
+        </Button>
         <BackToLogin />
       </form>
     </Shell>
@@ -215,7 +195,7 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
       }
       setDone(true);
     } catch {
-      setError("Network error — try again.");
+      setError("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -229,9 +209,9 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
           Every other reset link for this account has been invalidated. Sign in
           with your new password.
         </p>
-        <Link href="/sysuser/login" className={`${BUTTON_CLASS} block text-center`}>
+        <ButtonLink href="/sysuser/login" className={FULL}>
           Go to sign in
-        </Link>
+        </ButtonLink>
       </Shell>
     );
   }
@@ -240,29 +220,17 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
     <Shell>
       <form onSubmit={submit} className="space-y-4">
         <h1 className="font-display text-2xl text-ink">Set a new password</h1>
-        <label className={LABEL_CLASS}>
-          New password
-          <input
+        {error && <Banner tone="error" title="Could not set the password">{error}</Banner>}
+        <Field label="New password" required>
+          <TextInput
             type="password"
             required
             autoFocus
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={FIELD_CLASS}
           />
-        </label>
-        <label className={LABEL_CLASS}>
-          Confirm new password
-          <input
-            type="password"
-            required
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            className={FIELD_CLASS}
-          />
-        </label>
+        </Field>
         <ul className="space-y-1 text-[11px] text-ink-soft">
           {RULES.map((r) => {
             const ok = r.ok(password);
@@ -273,15 +241,28 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
             );
           })}
         </ul>
-        {mismatch && <Notice tone="error">Passwords do not match.</Notice>}
-        {error && <Notice tone="error">{error}</Notice>}
-        <button
+        <Field
+          label="Confirm new password"
+          required
+          error={mismatch ? "Passwords do not match." : null}
+        >
+          <TextInput
+            type="password"
+            required
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+        </Field>
+        <Button
           type="submit"
-          disabled={busy || !canSubmit}
-          className={BUTTON_CLASS}
+          variant="primary"
+          loading={busy}
+          disabled={!canSubmit}
+          className={FULL}
         >
           {busy ? "Saving…" : "Set new password"}
-        </button>
+        </Button>
         <BackToLogin />
       </form>
     </Shell>
@@ -299,12 +280,12 @@ function ResetInner() {
     return (
       <Shell>
         <h1 className="font-display text-2xl text-ink">Link is incomplete</h1>
-        <Notice tone="error">
-          This reset link is missing part of its address. Request a new one.
-        </Notice>
-        <Link href="/sysuser/reset" className={`${BUTTON_CLASS} block text-center`}>
+        <Banner tone="error" title="Part of the link is missing">
+          Request a new reset link to continue.
+        </Banner>
+        <ButtonLink href="/sysuser/reset" className={FULL}>
           Request a new link
-        </Link>
+        </ButtonLink>
         <BackToLogin />
       </Shell>
     );

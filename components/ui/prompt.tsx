@@ -115,7 +115,12 @@ export function PromptRoot() {
               setError(null);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") submit();
+              if (e.key === "Enter") {
+                // Without this the Enter keyup re-clicks the button that
+                // opened the prompt once focus returns to it.
+                e.preventDefault();
+                submit();
+              }
             }}
             className="w-full border border-line bg-bone px-3 py-2 text-sm text-ink focus:border-metal focus:outline-none"
           />

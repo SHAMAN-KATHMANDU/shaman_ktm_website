@@ -15,6 +15,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const result = await getStockLevels({
     variationId: searchParams.get("variationId") ?? undefined,
+    q: searchParams.get("q") ?? undefined,
     showroomKey: searchParams.get("showroomKey") ?? undefined,
     page: Number(searchParams.get("page") ?? 1),
     limit: Number(searchParams.get("limit") ?? 100),

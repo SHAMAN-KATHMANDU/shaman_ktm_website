@@ -1,20 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, Trash2, UserCog, Users } from "lucide-react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Plus, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Field, TextInput } from "@/components/ui/field";
-import { FieldGrid } from "@/components/ui/section";
-import { Select } from "@/components/ui/select";
-import { Drawer } from "@/components/ui/drawer";
 import { Badge } from "@/components/ui/badge";
+import { Banner } from "@/components/ui/banner";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { Drawer } from "@/components/ui/drawer";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { Field, TextInput } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
+import { useScrollRestore } from "@/components/ui/use-list-state";
+import { useMe } from "@/components/sysuser/use-me";
+import { readApiError } from "@/components/sysuser/api-error";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { PasswordRules, passwordValid } from "@/components/sysuser/password-rules";
+import { ROLE_RANK, type AdminRole } from "@/lib/auth/roles";
 
-type Role = "owner" | "editor" | "staff" | "viewer";
+type Role = AdminRole;
 
 interface User {
   id: string;
@@ -32,51 +42,48 @@ interface User {
   } | null;
 }
 
-const roleOptions = [
-  { value: "owner", label: "Owner — full access" },
-  { value: "editor", label: "Editor — content CRUD" },
-  { value: "staff", label: "Staff — record CRM, sales, stock, footfall" },
-  { value: "viewer", label: "Viewer — read-only" },
-];
-
-interface NewUserState {
-  email: string;
+interface Showroom {
+  key: string;
   name: string;
-  role: Role;
-  password: string;
-  // Setting these here creates the linked Staff record in the same step, which
-  // is what lets the person record sales and use the Telegram bots.
-  telegramUserId: string;
-  defaultShowroomKey: string;
 }
 
-const emptyNew: NewUserState = {
-  email: "",
-  name: "",
-  role: "editor",
-  password: "",
-  telegramUserId: "",
-  defaultShowroomKey: "",
-};
+const ROLES: { value: Role; label: string; says: string }[] = [
+  { value: "owner", label: "Owner", says: "Full access, including logins, activity log and AI connections." },
+  { value: "editor", label: "Editor", says: "Edits the website and catalog, and records sales, leads and stock." },
+  { value: "staff", label: "Staff", says: "Records sales, leads, stock and walk-ins. Cannot edit the website." },
+  { value: "viewer", label: "Viewer", says: "Read-only." },
+];
+const roleOptions = ROLES.map((r) => ({ value: r.value, label: r.label }));
+const roleSays = (r: Role) => ROLES.find((x) => x.value === r)?.says ?? "";
 
-export default function UsersClient() {
+function UsersPage() {
   const toast = useToast();
-  const [rows, setRows] = useState<User[]>([]);
-  const [drawer, setDrawer] = useState<{ open: boolean; state: NewUserState }>({
-    open: false,
-    state: emptyNew,
-  });
-  const [showrooms, setShowrooms] = useState<{ key: string; name: string }[]>([]);
-  const [resetDrawer, setResetDrawer] = useState<{
-    open: boolean;
-    user: User | null;
-    password: string;
-  }>({ open: false, user: null, password: "" });
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const me = useMe();
 
-  const reload = async () => {
-    const j = await fetch("/api/sysuser/users").then((r) => r.json());
-    setRows(j.users ?? []);
-  };
+  const [rows, setRows] = useState<User[]>([]);
+  const [showrooms, setShowrooms] = useState<Showroom[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const reqId = useRef(0);
+
+  const reload = useCallback(async () => {
+    const id = ++reqId.current;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await fetch("/api/sysuser/users");
+      if (!res.ok) throw new Error((await readApiError(res, "")).message || `Request failed (${res.status})`);
+      const j = await res.json();
+      if (id === reqId.current) setRows(j.users ?? []);
+    } catch (e) {
+      if (id === reqId.current) setLoadError(e instanceof Error && e.message ? e.message : "Check your connection and try again.");
+    } finally {
+      if (id === reqId.current) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     reload();
@@ -84,350 +91,477 @@ export default function UsersClient() {
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => setShowrooms(j?.showrooms ?? []))
       .catch(() => setShowrooms([]));
-  }, []);
+  }, [reload]);
 
-  // Mirrors the server's rule, so the drawer's copy matches what will happen.
-  const staffWillBeCreated =
-    drawer.state.role === "staff" || !!drawer.state.telegramUserId.trim();
+  useScrollRestore(!loading);
 
-  const create = async () => {
-    const res = await fetch("/api/sysuser/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: drawer.state.email,
-        name: drawer.state.name || undefined,
-        role: drawer.state.role,
-        password: drawer.state.password,
-        telegramUserId: drawer.state.telegramUserId.trim() || undefined,
-        defaultShowroomKey: drawer.state.defaultShowroomKey || undefined,
-      }),
-    });
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as
-        | { message?: string; errors?: unknown }
-        | null;
-      toast.error("Could not create user", j?.message ?? undefined);
-      return;
-    }
-    toast.success("User created");
-    setDrawer({ open: false, state: emptyNew });
-    reload();
-  };
+  const outletName = (key: string | null | undefined) =>
+    key ? showrooms.find((s) => s.key === key)?.name ?? key : null;
 
-  const updateRole = async (u: User, role: Role) => {
-    const res = await fetch(`/api/sysuser/users/${u.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role }),
-    });
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Update failed", j?.message ?? undefined);
-      return;
-    }
-    toast.success(`Role set to ${role}`);
-    reload();
-  };
+  const editId = params.get("edit");
+  const editing = editId ? rows.find((r) => r.id === editId) ?? null : null;
+  const creating = params.get("new") === "1";
+  const close = () => router.replace(pathname, { scroll: false });
+  const openNew = () => router.push(`${pathname}?new=1`, { scroll: false });
 
-  const resetPassword = async () => {
-    if (!resetDrawer.user) return;
-    const res = await fetch(`/api/sysuser/users/${resetDrawer.user.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: resetDrawer.password }),
-    });
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as
-        | { message?: string }
-        | null;
-      toast.error("Password change failed", j?.message ?? undefined);
-      return;
-    }
-    toast.success("Password updated");
-    setResetDrawer({ open: false, user: null, password: "" });
-  };
+  const columns: Column<User>[] = [
+    {
+      key: "who",
+      header: "Login",
+      mobile: "title",
+      render: (u) => (
+        <div>
+          <div className="font-medium">{u.name || u.email}</div>
+          {u.name && <div className="text-xs text-ink-soft">{u.email}</div>}
+          {u.staff && !u.staff.telegramUserId && (
+            // On purpose: without an id the bots can't identify them.
+            <div className="text-xs text-metal-text">No Telegram id yet</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "role",
+      header: "Role",
+      mobile: "badge",
+      render: (u) => (
+        <Badge tone={u.role === "owner" ? "gold" : u.role === "editor" ? "success" : "muted"}>
+          {ROLES.find((r) => r.value === u.role)?.label ?? u.role}
+        </Badge>
+      ),
+    },
+    {
+      key: "outlet",
+      header: "Outlet",
+      render: (u) =>
+        u.staff ? (
+          (outletName(u.staff.defaultShowroomKey) ?? "Floater")
+        ) : (
+          <span className="text-xs text-ink-soft">no staff record</span>
+        ),
+    },
+    {
+      key: "last",
+      header: "Last login",
+      render: (u) =>
+        u.lastLoginAt ? (
+          <span className="text-xs">{new Date(u.lastLoginAt).toLocaleString()}</span>
+        ) : (
+          <span className="text-xs text-ink-soft">never</span>
+        ),
+    },
+  ];
 
-  const remove = async (u: User) => {
-    const ok = await confirm({
-      title: `Delete ${u.email}?`,
-      description: "Their access is revoked immediately.",
-      variant: "danger",
-    });
-    if (!ok) return;
-    const res = await fetch(`/api/sysuser/users/${u.id}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as
-        | { message?: string }
-        | null;
-      toast.error("Delete failed", j?.message ?? undefined);
-      return;
-    }
-    toast.success("Deleted");
-    reload();
+  const newButton = (variant: "primary" | "secondary" = "primary") => (
+    <Button variant={variant} icon={<Plus size={14} />} onClick={openNew}>
+      New login
+    </Button>
+  );
+
+  const body = () => {
+    if (loadError) return <ErrorState title="Could not load logins" description={loadError} onRetry={reload} />;
+    if (loading) return <SkeletonRows label="Loading logins" />;
+    if (rows.length === 0)
+      return (
+        <EmptyState
+          icon={<Users size={20} />}
+          title="No logins yet"
+          description="Create a login to give someone access."
+          action={newButton("secondary")}
+        />
+      );
+    return <DataTable label="Team logins" columns={columns} rows={rows} rowKey={(u) => u.id} rowHref={(u) => `${pathname}?edit=${u.id}`} />;
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Settings" }, { label: "Team" }]}
-        title="Team"
-        description="Manage admin users and their roles. Owner-only."
-        actions={
-          <Button
-            icon={<Plus size={12} />}
-            onClick={() =>
-              setDrawer({ open: true, state: { ...emptyNew } })
-            }
-          >
-            Invite user
-          </Button>
-        }
-      />
+    <div>
+      <PageHeader title="Team logins" actions={newButton()} />
+      {body()}
 
-      {rows.length === 0 ? (
-        <EmptyState
-          icon={<Users size={20} />}
-          title="No admin users"
-          description="Create an admin to grant access."
+      {/* Not while the first load runs: a portal during hydration is a mismatch (React #418). */}
+      {creating && !loading && (
+        <NewLoginDrawer
+          showrooms={showrooms}
+          onClose={close}
+          onCreated={() => {
+            close();
+            reload();
+            toast.toast({
+              title: "Login created",
+              description: "Give them the password; no email is sent.",
+              variant: "success",
+              action: { label: "Add another", onClick: openNew },
+            });
+          }}
         />
-      ) : (
-        <Card>
-          <div className="space-y-2">
-            {rows.map((u) => (
-              <div
-                key={u.id}
-                className="flex flex-wrap items-center gap-3 border border-line bg-bone p-3"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="font-display text-base">
-                    {u.name || u.email}
-                  </div>
-                  <div className="text-xs text-ink-soft">
-                    {u.email}
-                    {u.lastLoginAt && (
-                      <>
-                        {" · last login "}
-                        {new Date(u.lastLoginAt).toLocaleString()}
-                      </>
-                    )}
-                  </div>
-                  {u.staff && (
-                    <div className="mt-0.5 text-xs text-ink-soft">
-                      Staff: {u.staff.name}
-                      {u.staff.defaultShowroomKey
-                        ? ` · ${u.staff.defaultShowroomKey}`
-                        : " · floater"}
-                      {u.staff.telegramUserId ? (
-                        <>
-                          {" · Telegram "}
-                          <code>{u.staff.telegramUserId}</code>
-                        </>
-                      ) : (
-                        // Visible on purpose: without an id the bots can't
-                        // identify them, and it's the easiest thing to forget.
-                        <span className="text-metal-text">
-                          {" · no Telegram id yet"}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <Badge
-                  tone={
-                    u.role === "owner"
-                      ? "gold"
-                      : u.role === "editor"
-                        ? "success"
-                        : "muted"
-                  }
-                >
-                  {u.role}
-                </Badge>
-                <Select
-                  value={u.role}
-                  onChange={(v) => updateRole(u, v as Role)}
-                  options={roleOptions}
-                />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon={<UserCog size={12} />}
-                  onClick={() =>
-                    setResetDrawer({ open: true, user: u, password: "" })
-                  }
-                >
-                  Reset password
-                </Button>
-                <Button
-                  size="sm"
-                  variant="danger"
-                  icon={<Trash2 size={12} />}
-                  onClick={() => remove(u)}
-                >
-                  Delete
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Card>
       )}
+      {editing && !creating && (
+        <EditLoginDrawer
+          key={editing.id}
+          user={editing}
+          isSelf={!!me?.user?.email && me.user.email === editing.email}
+          outlet={outletName(editing.staff?.defaultShowroomKey)}
+          onClose={close}
+          onChanged={(msg) => {
+            toast.success(msg);
+            reload();
+          }}
+          onDeleted={() => {
+            close();
+            toast.success("Login deleted");
+            reload();
+          }}
+        />
+      )}
+    </div>
+  );
+}
 
+function OutletPicker({
+  value,
+  onChange,
+  showrooms,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  showrooms: Showroom[];
+}) {
+  const options = [{ value: "", label: "Floater (no outlet)" }, ...showrooms.map((s) => ({ value: s.key, label: s.name }))];
+  return options.length <= 5 ? (
+    <SegmentedControl aria-label="Outlet" value={value} onChange={onChange} options={options} />
+  ) : (
+    <Select value={value} onChange={onChange} options={options} />
+  );
+}
+
+function NewLoginDrawer({
+  showrooms,
+  onClose,
+  onCreated,
+}: {
+  showrooms: Showroom[];
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [f, setF] = useState({
+    email: "",
+    name: "",
+    role: "editor" as Role,
+    password: "",
+    telegramUserId: "",
+    defaultShowroomKey: "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const initial = useRef(JSON.stringify(f));
+  const dirty = JSON.stringify(f) !== initial.current;
+  useUnsavedGuard(dirty);
+
+  // Mirrors the server's rule, so the hint matches what will happen.
+  const staffWillBeCreated = f.role === "staff" || !!f.telegramUserId.trim();
+
+  const create = async () => {
+    const missing: Record<string, string> = {};
+    if (!f.email.trim()) missing.email = "Enter an email";
+    if (!passwordValid(f.password)) missing.password = "The password does not meet the rules below";
+    if (Object.keys(missing).length) return setFields(missing);
+    setSaving(true);
+    setError(null);
+    setFields({});
+    try {
+      const res = await fetch("/api/sysuser/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: f.email.trim(),
+          name: f.name.trim() || undefined,
+          role: f.role,
+          password: f.password,
+          telegramUserId: f.telegramUserId.trim() || undefined,
+          defaultShowroomKey: f.defaultShowroomKey || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const err = await readApiError(res, "Could not create the login");
+        setError(err.message);
+        setFields(err.fields);
+        return;
+      }
+      onCreated();
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Drawer
+      open
+      dirty={dirty}
+      onOpenChange={(o) => !o && onClose()}
+      title="New login"
+      description="They sign in with this email and password. No email is sent."
+      footer={(close) => (
+        <>
+          <Button variant="secondary" onClick={close}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={create} disabled={saving}>
+            {saving ? "Creating…" : "Create login"}
+          </Button>
+        </>
+      )}
+    >
+      <div className="space-y-4">
+        {error && !Object.keys(fields).some((k) => ["email", "name", "password", "telegramUserId"].includes(k)) && <Banner tone="error" title={error} />}
+        <Field label="Email" required error={fields.email}>
+          <TextInput
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            value={f.email}
+            onChange={(e) => setF({ ...f, email: e.target.value })}
+          />
+        </Field>
+        <Field label="Name" error={fields.name}>
+          <TextInput value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="off" />
+        </Field>
+        <Field label="Role" required hint={roleSays(f.role)}>
+          <SegmentedControl aria-label="Role" value={f.role} onChange={(v) => setF({ ...f, role: v })} options={roleOptions} />
+        </Field>
+        <Field label="Initial password" required error={fields.password}>
+          <TextInput
+            type="password"
+            autoComplete="new-password"
+            value={f.password}
+            onChange={(e) => setF({ ...f, password: e.target.value })}
+          />
+        </Field>
+        <PasswordRules value={f.password} />
+
+        <div className="space-y-4 border-t border-line pt-4">
+          <div className="text-xs font-medium text-ink-soft">Staff record</div>
+          <p className="text-xs text-ink-soft">
+            {staffWillBeCreated
+              ? "A staff record is created and linked, so their sales, leads and stock entries carry their name."
+              : "Add a Telegram id, or pick the Staff role, to also create a linked staff record."}
+          </p>
+          <Field label="Telegram user ID" hint="Numeric id, not the @username. Can be added later under Staff." error={fields.telegramUserId}>
+            <TextInput
+              inputMode="numeric"
+              autoComplete="off"
+              value={f.telegramUserId}
+              onChange={(e) => setF({ ...f, telegramUserId: e.target.value })}
+              placeholder="123456789"
+            />
+          </Field>
+          <Field label="Outlet">
+            <OutletPicker value={f.defaultShowroomKey} onChange={(v) => setF({ ...f, defaultShowroomKey: v })} showrooms={showrooms} />
+          </Field>
+        </div>
+      </div>
+    </Drawer>
+  );
+}
+
+function EditLoginDrawer({
+  user,
+  isSelf,
+  outlet,
+  onClose,
+  onChanged,
+  onDeleted,
+}: {
+  user: User;
+  isSelf: boolean;
+  outlet: string | null;
+  onClose: () => void;
+  onChanged: (message: string) => void;
+  onDeleted: () => void;
+}) {
+  const [mode, setMode] = useState<"edit" | "password">("edit");
+  const [name, setName] = useState(user.name ?? "");
+  const [role, setRole] = useState<Role>(user.role);
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
+
+  const nameChanged = name.trim() !== (user.name ?? "");
+  const roleChanged = role !== user.role;
+  const who = user.name || user.email;
+  const dirty = nameChanged || roleChanged || password !== "";
+  useUnsavedGuard(dirty);
+
+  const patch = async (body: Record<string, unknown>, fallback: string) => {
+    setSaving(true);
+    setError(null);
+    setFields({});
+    try {
+      const res = await fetch(`/api/sysuser/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await readApiError(res, fallback);
+        setError(err.message);
+        setFields(err.fields);
+        return false;
+      }
+      return true;
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const save = async () => {
+    if (roleChanged) {
+      const demotion = ROLE_RANK[role] < ROLE_RANK[user.role];
+      const ok = await confirm({
+        title: `Change ${who} to ${role}?`,
+        description: [
+          isSelf ? "Your own session stays signed in." : `${who} will be signed out and must sign in again.`,
+          demotion ? (isSelf ? "Your AI connections are revoked." : "Their AI connections are revoked.") : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+        confirmLabel: `Change to ${role}`,
+        variant: demotion ? "danger" : "default",
+      });
+      if (!ok) return;
+    }
+    const body: Record<string, unknown> = {};
+    if (roleChanged) body.role = role;
+    if (nameChanged) body.name = name.trim() || null;
+    if (await patch(body, "Could not save")) {
+      onChanged(roleChanged ? `${who} is now ${role}` : "Login updated");
+      onClose();
+    }
+  };
+
+  const setPw = async () => {
+    if (!passwordValid(password)) {
+      setFields({ password: "The password does not meet the rules below" });
+      return;
+    }
+    if (await patch({ password }, "Password change failed")) {
+      onChanged("Password updated");
+      onClose();
+    }
+  };
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: `Delete login ${user.email}?`,
+      description: "Their access ends now and their AI connections are revoked. Their staff record, if any, stays.",
+      confirmLabel: "Delete login",
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      const res = await fetch(`/api/sysuser/users/${user.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        setError((await readApiError(res, "Delete failed")).message);
+        return;
+      }
+      onDeleted();
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    }
+  };
+
+  const errorBanner = error && !Object.keys(fields).some((k) => ["name", "password"].includes(k)) && <Banner tone="error" title={error} />;
+
+  if (mode === "password")
+    return (
       <Drawer
-        open={drawer.open}
-        onOpenChange={(v) => setDrawer((s) => ({ ...s, open: v }))}
-        title="Invite admin user"
+        open
+        dirty={dirty}
+        onOpenChange={(o) => !o && onClose()}
+        title={`Reset password for ${who}`}
+        description={isSelf ? "Use My account to change your own." : `${who} is signed out everywhere and signs in with this password.`}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => setDrawer({ open: false, state: emptyNew })}
-            >
-              Cancel
+          <>
+            <Button variant="secondary" onClick={() => setMode("edit")}>
+              Back
             </Button>
-            <Button onClick={create}>Create</Button>
-          </div>
+            <Button variant="primary" onClick={setPw} disabled={saving}>
+              {saving ? "Saving…" : "Set password"}
+            </Button>
+          </>
         }
       >
         <div className="space-y-4">
-          <Field label="Email" required>
-            <TextInput
-              type="email"
-              value={drawer.state.email}
-              onChange={(e) =>
-                setDrawer((s) => ({
-                  ...s,
-                  state: { ...s.state, email: e.target.value },
-                }))
-              }
-            />
+          {errorBanner}
+          <Field label="New password" required error={fields.password}>
+            <TextInput type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
-          <Field label="Name (optional)">
-            <TextInput
-              value={drawer.state.name}
-              onChange={(e) =>
-                setDrawer((s) => ({
-                  ...s,
-                  state: { ...s.state, name: e.target.value },
-                }))
-              }
-            />
-          </Field>
-          <FieldGrid cols={2}>
-            <Field label="Role">
-              <Select
-                value={drawer.state.role}
-                onChange={(v) =>
-                  setDrawer((s) => ({
-                    ...s,
-                    state: { ...s.state, role: v as Role },
-                  }))
-                }
-                options={roleOptions}
-              />
-            </Field>
-            <Field
-              label="Initial password"
-              hint="12+ chars, upper, lower, digit, symbol."
-            >
-              <TextInput
-                type="password"
-                value={drawer.state.password}
-                onChange={(e) =>
-                  setDrawer((s) => ({
-                    ...s,
-                    state: { ...s.state, password: e.target.value },
-                  }))
-                }
-              />
-            </Field>
-          </FieldGrid>
-
-          <div className="border border-line p-3">
-            <div className="text-xs font-medium uppercase tracking-wider text-ink-soft">
-              Staff record
-            </div>
-            <p className="mt-1 text-xs text-ink-soft">
-              {staffWillBeCreated
-                ? "A staff record will be created and linked to this login, so their CRM leads, sales and stock entries are attributed to them."
-                : "Fill in a Telegram id, or pick the Staff role, to also create a linked staff record."}
-            </p>
-            <div className="mt-3 space-y-4">
-              <Field
-                label="Telegram user ID"
-                hint="Numeric id from Telegram (not the @username). Needed before they can use the bots — can be added later under Operations → Staff."
-              >
-                <TextInput
-                  value={drawer.state.telegramUserId}
-                  onChange={(e) =>
-                    setDrawer((s) => ({
-                      ...s,
-                      state: { ...s.state, telegramUserId: e.target.value },
-                    }))
-                  }
-                  placeholder="123456789"
-                />
-              </Field>
-              <Field
-                label="Default showroom"
-                hint="Leave blank for staff who float — the bots will ask them each time."
-              >
-                <Select
-                  value={drawer.state.defaultShowroomKey}
-                  onChange={(v) =>
-                    setDrawer((s) => ({
-                      ...s,
-                      state: { ...s.state, defaultShowroomKey: v },
-                    }))
-                  }
-                  options={[
-                    { value: "", label: "— Floater —" },
-                    ...showrooms.map((r) => ({ value: r.key, label: r.name })),
-                  ]}
-                />
-              </Field>
-            </div>
-          </div>
+          <PasswordRules value={password} />
         </div>
       </Drawer>
+    );
 
-      <Drawer
-        open={resetDrawer.open}
-        onOpenChange={(v) => setResetDrawer((s) => ({ ...s, open: v }))}
-        title={
-          resetDrawer.user
-            ? `Reset password for ${resetDrawer.user.email}`
-            : "Reset password"
-        }
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() =>
-                setResetDrawer({ open: false, user: null, password: "" })
-              }
-            >
-              Cancel
-            </Button>
-            <Button onClick={resetPassword}>Update</Button>
-          </div>
-        }
-      >
-        <Field
-          label="New password"
-          hint="12+ chars, upper, lower, digit, symbol."
-        >
-          <TextInput
-            type="password"
-            value={resetDrawer.password}
-            onChange={(e) =>
-              setResetDrawer((s) => ({ ...s, password: e.target.value }))
-            }
-          />
+  return (
+    <Drawer
+      open
+      dirty={dirty}
+      onOpenChange={(o) => !o && onClose()}
+      title={who}
+      description={user.name ? user.email : undefined}
+      footer={(close) => (
+        <>
+          <Button variant="danger" onClick={remove} disabled={saving || isSelf} className="mr-auto">
+            Delete login
+          </Button>
+          <Button variant="secondary" onClick={close}>
+            Cancel
+          </Button>
+          <Button variant="secondary" onClick={() => setMode("password")}>
+            Reset password
+          </Button>
+          <Button variant="primary" onClick={save} disabled={saving || (!roleChanged && !nameChanged)}>
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </>
+      )}
+    >
+      <div className="space-y-4">
+        {errorBanner}
+        <Field label="Name" error={fields.name}>
+          <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </Field>
-      </Drawer>
-    </div>
+        <Field
+          label="Role"
+          hint={roleChanged && !isSelf ? `${roleSays(role)} Saving signs them out.` : roleSays(role)}
+        >
+          <SegmentedControl aria-label="Role" value={role} onChange={setRole} options={roleOptions} />
+        </Field>
+        <dl className="space-y-1 border-t border-line pt-4 text-xs text-ink-soft">
+          <div>
+            Last login: {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : "never"}
+          </div>
+          {user.staff && (
+            <div>
+              Staff record: {user.staff.name} · {outlet ?? "Floater"}
+              {user.staff.telegramUserId ? <> · Telegram <code>{user.staff.telegramUserId}</code></> : " · no Telegram id yet"}
+            </div>
+          )}
+        </dl>
+      </div>
+    </Drawer>
+  );
+}
+
+export default function UsersClient() {
+  return (
+    <Suspense>
+      <UsersPage />
+    </Suspense>
   );
 }

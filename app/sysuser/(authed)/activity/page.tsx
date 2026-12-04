@@ -9,7 +9,7 @@ import ActivityClient from "./activity-client";
 
 export default function ActivityPage() {
   return (
-    <RoleGate min="owner" title="Activity">
+    <RoleGate min="owner" title="Activity log">
       <ActivityClient />
     </RoleGate>
   );

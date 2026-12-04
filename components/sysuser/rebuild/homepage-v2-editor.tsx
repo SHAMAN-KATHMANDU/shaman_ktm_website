@@ -8,7 +8,8 @@
 // schema's defaults never reset them.
 
 import { useEffect, useState } from "react";
-import { Button, Field, TextInput } from "@/components/sysuser/form";
+import { Button } from "@/components/ui/button";
+import { Field, TextInput } from "@/components/ui/field";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ProductPicker } from "@/components/sysuser/product-picker";
 import { CurationPicker } from "@/components/sysuser/curation-picker";

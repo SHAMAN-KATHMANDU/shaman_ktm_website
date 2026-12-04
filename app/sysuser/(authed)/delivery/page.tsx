@@ -1,25 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Truck } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
+import { DateInput } from "@/components/ui/date-input";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Field, TextInput } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
+import { ErrorState } from "@/components/ui/error-state";
+import { FilterField, ListToolbar } from "@/components/ui/list-toolbar";
 import { Pagination } from "@/components/ui/pagination";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Select } from "@/components/ui/select";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
 import { formatNpr, formatDate } from "@/lib/format";
 import {
   DELIVERY_EVENTS,
   DELIVERY_EVENT_LABELS,
+  isDeliveryEvent,
   type DeliveryEventName,
 } from "@/lib/fulfilment/constants";
+import { DELIVERY_EVENT_TONE } from "@/components/sysuser/orders/order-status";
+import { deliveryRange, type DeliveryPeriod } from "@/components/sysuser/orders/delivery-range";
 
 // The delivery report. Read-only by design: events are recorded against an
-// order (Orders → the order → Delivery log), so there is no way to write a
-// delivery that isn't attached to a parcel.
+// order (Online orders → the order → Delivery log), so there is no way to
+// write a delivery that isn't attached to a parcel.
 
 interface EventRow {
   id: string;
@@ -36,104 +44,107 @@ interface EventRow {
   staff: { id: string; name: string } | null;
 }
 
-const TONE: Record<DeliveryEventName, "neutral" | "gold" | "success" | "danger"> = {
-  packed: "neutral",
-  dispatched: "gold",
-  out_for_delivery: "gold",
-  failed_attempt: "danger",
-  delivered: "success",
-  returned: "danger",
-  exchanged: "neutral",
-};
+const PERIODS: { value: DeliveryPeriod; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "week", label: "This week" },
+  { value: "month", label: "This month" },
+  { value: "all", label: "All time" },
+  { value: "custom", label: "Custom" },
+];
 
 const PAGE_SIZE = 50;
+// Daily work is reconciling today's parcels, so the page opens on today.
+const DEFAULTS = { period: "today", event: "all", courier: "all", from: "", to: "", page: "1" };
 
 export default function DeliveryLogPage() {
+  return (
+    <Suspense>
+      <DeliveryLog />
+    </Suspense>
+  );
+}
+
+function DeliveryLog() {
+  const { state, set, clear, isFiltered } = useListState(DEFAULTS);
+  const query = useSearchParams().toString();
+  const period = (PERIODS.some((p) => p.value === state.period) ? state.period : "today") as DeliveryPeriod;
+  const event = isDeliveryEvent(state.event) ? state.event : "all";
+  const page = Math.max(1, Number(state.page) || 1);
+
   const [rows, setRows] = useState<EventRow[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [couriers, setCouriers] = useState<{ id: string; label: string }[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-
-  const [event, setEvent] = useState("");
-  const [courierId, setCourierId] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-
-  // No setLoading(true) here: `loading` starts true for the first paint, and a
-  // filter change refreshes in place rather than flashing a spinner over rows
-  // that are about to be replaced.
-  const load = useCallback(async () => {
-    const qs = new URLSearchParams({
-      page: String(page),
-      limit: String(PAGE_SIZE),
-    });
-    if (event) qs.set("event", event);
-    if (courierId) qs.set("courierId", courierId);
-    if (from) qs.set("from", new Date(from).toISOString());
-    if (to) qs.set("to", new Date(`${to}T23:59:59`).toISOString());
-
-    const res = await fetch(`/api/sysuser/delivery?${qs}`);
-    if (res.ok) {
-      const j = await res.json();
-      setRows(j.events ?? []);
-      setCounts(j.counts ?? {});
-      setTotal(j.total ?? 0);
-    }
-    setLoading(false);
-  }, [page, event, courierId, from, to]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     void (async () => {
-      const res = await fetch("/api/sysuser/couriers");
-      if (res.ok) setCouriers((await res.json()).couriers ?? []);
+      const res = await fetch("/api/sysuser/couriers").catch(() => null);
+      if (res?.ok) setCouriers((await res.json()).couriers ?? []);
     })();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      setLoading(true);
+      const qs = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      if (event !== "all") qs.set("event", event);
+      if (state.courier !== "all") qs.set("courierId", state.courier);
+      const r = deliveryRange(period, { from: state.from, to: state.to });
+      if (r.from) qs.set("from", r.from);
+      if (r.to) qs.set("to", r.to);
+      try {
+        const res = await fetch(`/api/sysuser/delivery?${qs}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const j = await res.json();
+        if (cancelled) return;
+        setRows(j.events ?? []);
+        setCounts(j.counts ?? {});
+        setTotal(j.total ?? 0);
+        setFailed(false);
+      } catch {
+        if (!cancelled) setFailed(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [period, event, state.courier, state.from, state.to, page, reloadKey]);
+
+  useScrollRestore(!loading);
+
+  const courierOptions = useMemo(
+    () => [{ value: "all", label: "All couriers" }, ...couriers.map((c) => ({ value: c.id, label: c.label }))],
+    [couriers],
+  );
+
   const columns: Column<EventRow>[] = [
-    {
-      key: "event",
-      header: "Event",
-      render: (r) => (
-        <Badge tone={TONE[r.event]}>
-          {DELIVERY_EVENT_LABELS[r.event] ?? r.event}
-        </Badge>
-      ),
-    },
     {
       key: "order",
       header: "Order",
-      render: (r) => (
-        <Link
-          href={`/sysuser/orders/${r.orderId}`}
-          className="text-metal-text hover:underline"
-        >
-          {r.order.number}
-        </Link>
-      ),
-    },
-    { key: "zone", header: "Zone", render: (r) => r.order.deliveryZone },
-    {
-      key: "courier",
-      header: "Courier",
-      render: (r) => r.courier?.label ?? "—",
+      mobile: "title",
+      render: (r) => <span className="font-medium text-metal-text">{r.order.number}</span>,
     },
     {
-      key: "tracking",
-      header: "Tracking",
-      render: (r) => r.trackingRef ?? "—",
+      key: "event",
+      header: "Event",
+      mobile: "badge",
+      render: (r) => <Badge tone={DELIVERY_EVENT_TONE[r.event]}>{DELIVERY_EVENT_LABELS[r.event] ?? r.event}</Badge>,
     },
+    { key: "zone", header: "Zone", mobile: "hide", render: (r) => <span className="capitalize">{r.order.deliveryZone}</span> },
+    { key: "courier", header: "Courier", render: (r) => r.courier?.label ?? "—" },
+    { key: "tracking", header: "Tracking", render: (r) => r.trackingRef ?? "—" },
     {
       key: "cod",
       header: "Collected",
       render: (r) => (r.codCollected != null ? formatNpr(r.codCollected) : "—"),
     },
-    { key: "staff", header: "By", render: (r) => r.staff?.name ?? "—" },
+    { key: "staff", header: "By", mobile: "hide", render: (r) => r.staff?.name ?? "—" },
     {
       key: "when",
       header: "When",
@@ -147,100 +158,115 @@ export default function DeliveryLogPage() {
     { key: "note", header: "Note", render: (r) => r.note ?? "—" },
   ];
 
+  const shown = Object.keys(counts).length > 0;
+  // "Today" is the default, but it still narrows the list: say so when empty.
+  const narrowed = period !== "all" || event !== "all" || state.courier !== "all";
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Delivery log"
-        description="Every real thing that happened to a parcel, newest first. Append-only — recorded against an order, never edited here."
-        crumbs={[{ label: "Delivery log" }]}
+    <div>
+      <PageHeader title="Deliveries" description="Every real thing that happened to a parcel, newest first." />
+
+      <ListToolbar
+        filters={
+          <>
+            <FilterField label="Period">
+              <SegmentedControl
+                aria-label="Period"
+                value={period}
+                onChange={(p) => set({ period: p, from: "", to: "" })}
+                options={PERIODS}
+              />
+            </FilterField>
+            {period === "custom" && (
+              <>
+                <FilterField label="From">
+                  <DateInput aria-label="From date" value={state.from} max={state.to || undefined} onChange={(v) => set({ from: v ?? "" })} />
+                </FilterField>
+                <FilterField label="To">
+                  <DateInput aria-label="To date" value={state.to} min={state.from || undefined} onChange={(v) => set({ to: v ?? "" })} />
+                </FilterField>
+              </>
+            )}
+            <FilterField label="Event">
+              <Select
+                aria-label="Event"
+                value={event}
+                onChange={(v) => set({ event: v })}
+                options={[
+                  { value: "all", label: "All events" },
+                  ...DELIVERY_EVENTS.map((e) => ({ value: e, label: DELIVERY_EVENT_LABELS[e] })),
+                ]}
+              />
+            </FilterField>
+            <FilterField label="Courier" wide={courierOptions.length <= 5}>
+              {courierOptions.length <= 5 ? (
+                <SegmentedControl
+                  aria-label="Courier"
+                  value={state.courier}
+                  onChange={(v) => set({ courier: v })}
+                  options={courierOptions}
+                />
+              ) : (
+                <Select aria-label="Courier" value={state.courier} onChange={(v) => set({ courier: v })} options={courierOptions} />
+              )}
+            </FilterField>
+          </>
+        }
+        count={failed || (loading && rows.length === 0) ? null : `${total} ${total === 1 ? "event" : "events"}`}
+        onClear={isFiltered ? clear : null}
       />
 
-      {/* The period's figures, derived rather than tallied. */}
-      <div className="flex flex-wrap gap-3">
-        {DELIVERY_EVENTS.filter((e) => counts[e]).map((e) => (
-          <Card key={e} className="px-4 py-3">
-            <div className="text-xs uppercase tracking-wide text-ink-soft">
-              {DELIVERY_EVENT_LABELS[e]}
+      {/* The period's figures, derived rather than tallied. They ignore the event filter. */}
+      {shown && !failed && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {DELIVERY_EVENTS.filter((e) => counts[e]).map((e) => (
+            <div key={e} data-panel className="flex items-baseline gap-2 border border-line bg-bone px-3 py-1.5">
+              <span className="text-xs text-ink-soft">{DELIVERY_EVENT_LABELS[e]}</span>
+              <span className="font-mono text-base tabular-nums text-metal-text">{counts[e]}</span>
             </div>
-            <div className="text-xl text-metal-text font-mono tabular-nums">{counts[e]}</div>
-          </Card>
-        ))}
-      </div>
-
-      <Card title="Filters">
-        <div className="grid gap-3 md:grid-cols-4">
-          <Field label="Event">
-            <Select
-              value={event}
-              onChange={(v) => {
-                setEvent(v);
-                setPage(1);
-              }}
-              options={[
-                { value: "", label: "All events" },
-                ...DELIVERY_EVENTS.map((e) => ({
-                  value: e,
-                  label: DELIVERY_EVENT_LABELS[e],
-                })),
-              ]}
-            />
-          </Field>
-          <Field label="Courier">
-            <Select
-              value={courierId}
-              onChange={(v) => {
-                setCourierId(v);
-                setPage(1);
-              }}
-              options={[
-                { value: "", label: "All couriers" },
-                ...couriers.map((c) => ({ value: c.id, label: c.label })),
-              ]}
-            />
-          </Field>
-          <Field label="From">
-            <TextInput
-              type="date"
-              value={from}
-              onChange={(e) => {
-                setFrom(e.target.value);
-                setPage(1);
-              }}
-            />
-          </Field>
-          <Field label="To">
-            <TextInput
-              type="date"
-              value={to}
-              onChange={(e) => {
-                setTo(e.target.value);
-                setPage(1);
-              }}
-            />
-          </Field>
+          ))}
         </div>
-      </Card>
+      )}
 
-      <Card>
-        {loading ? (
-          <div className="text-sm text-ink-soft">Loading…</div>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            title="Nothing logged for this period"
-            description="Delivery events are recorded on an order, under Orders → the order → Delivery log."
+      {failed ? (
+        <ErrorState title="Could not load deliveries" onRetry={() => setReloadKey((k) => k + 1)} />
+      ) : (
+        <div className={loading && rows.length > 0 ? "opacity-60 transition" : "transition"}>
+          <DataTable
+            label="Deliveries"
+            columns={columns}
+            rows={rows}
+            rowKey={(r) => r.id}
+            rowHref={(r) => `/sysuser/orders/${r.orderId}?from=${encodeURIComponent(`/sysuser/delivery${query ? `?${query}` : ""}`)}`}
+            loading={loading}
+            empty={
+              <EmptyState
+                icon={<Truck size={20} />}
+                title={narrowed ? "Nothing logged for these filters" : "No delivery events yet"}
+                description="Delivery events are recorded on an order, under Online orders → the order → Delivery log."
+                action={
+                  narrowed ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => set({ period: "all", event: "all", courier: "all", from: "", to: "" })}
+                    >
+                      Show all time, events and couriers
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
           />
-        ) : (
-          <>
-            <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} />
+          {total > PAGE_SIZE && (
             <Pagination
               page={page}
               pageSize={PAGE_SIZE}
               total={total}
-              onPageChange={setPage}
+              onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
             />
-          </>
-        )}
-      </Card>
+          )}
+        </div>
+      )}
     </div>
   );
 }

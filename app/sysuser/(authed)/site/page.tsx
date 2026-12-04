@@ -1,17 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { FieldGrid } from "@/components/ui/section";
 import { Field, TextInput, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { Banner } from "@/components/ui/banner";
+import { IconButton } from "@/components/ui/icon-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/tabs";
-import { ColorPicker } from "@/components/ui/color-picker";
 import { StickySaveBar } from "@/components/ui/sticky-save-bar";
-import { ImageUploader } from "@/components/sysuser/image-uploader";
-import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { ImageField } from "@/components/sysuser/image-field";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { moveBy } from "@/components/sysuser/reorder-row";
 import {
   NavEditor,
   DEFAULT_NAV,
@@ -19,6 +29,7 @@ import {
 } from "@/components/sysuser/nav-editor";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import type { SiteConfig } from "@/lib/api/types";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface BrandStripCard {
   title: string;
@@ -411,42 +422,527 @@ const DEFAULT_HOME_COPY: HomeCopy = {
   contactResponseNoteNe: "",
 };
 
-export default function SiteConfigPage() {
+type StrKey = { [K in keyof HomeCopy]: HomeCopy[K] extends string ? K : never }[keyof HomeCopy];
+type BiSpec = [key: StrKey, label: string, opts?: { multiline?: boolean; hint?: string }];
+
+interface CopySection {
+  key: string;
+  title: string;
+  description: string;
+  fields: BiSpec[];
+}
+
+// Home copy grouped the way the page reads, top to bottom. Hero stats, the
+// brand strip, trust items and the two "one per line" lists are drawn by hand
+// below because they are lists, not pairs.
+const COPY_SECTIONS: CopySection[] = [
+  {
+    key: "hero",
+    title: "Hero",
+    description: "The block at the top of the home page.",
+    fields: [
+      ["heroEyebrow", "Eyebrow"],
+      ["heroTitle", "Title"],
+      ["heroSubtitle", "Subtitle", { multiline: true }],
+      ["heroCardTitle", "Card caption title"],
+    ],
+  },
+  { key: "brandstrip", title: "Brand strip", description: "Three-column band under the hero.", fields: [] },
+  {
+    key: "tagline",
+    title: "Tagline strip",
+    description: "Full-width quote band under the hero.",
+    fields: [
+      ["taglineQuote", "Quote", { multiline: true }],
+      ["taglineSubline", "Subline"],
+    ],
+  },
+  {
+    key: "offers",
+    title: "Offers and campaign",
+    description: "Copy for the offers grid and the seasonal campaign rail. Which collections they show is set in Homepage.",
+    fields: [
+      ["offersEyebrow", "Offers eyebrow"],
+      ["offersHeading", "Offers heading"],
+      ["campaignEyebrow", "Campaign eyebrow", { hint: "e.g. the date range of the seasonal offer" }],
+      ["campaignHeading", "Campaign heading"],
+      ["campaignBlurb", "Campaign blurb", { multiline: true }],
+      ["campaignNote", "Campaign note", { multiline: true }],
+      [
+        "campaignMemberPricePrefix",
+        "Member price prefix",
+        { hint: 'Renders before the computed member price, e.g. "Members" → "Members NPR 1,480"' },
+      ],
+      ["campaignCtaLabel", "Campaign button label"],
+    ],
+  },
+  {
+    key: "clearance",
+    title: "Clearance",
+    description: "Wording of the final-sale section.",
+    fields: [
+      ["clearanceEyebrow", "Eyebrow"],
+      ["clearanceHeading", "Heading"],
+      ["clearanceBlurb", "Blurb", { multiline: true }],
+      ["clearanceNote", "Footer note", { multiline: true }],
+      ["clearancePercentPrefix", "Percent prefix", { hint: 'Small word above the banner number, e.g. "Up to"' }],
+    ],
+  },
+  { key: "trust", title: "Trust band", description: "Three short value statements.", fields: [] },
+  {
+    key: "who",
+    title: "Who we are",
+    description: "Story block beside the showroom list.",
+    fields: [
+      ["whoEyebrow", "Eyebrow"],
+      ["whoHeading", "Heading"],
+      ["whoPassportQuote", "Passport quote"],
+      ["whoCtaLabel", "Button label"],
+      ["whoWhatsappNote", "WhatsApp note", { multiline: true }],
+    ],
+  },
+  {
+    key: "member",
+    title: "Member Circle",
+    description: "Benefits band and join form.",
+    fields: [
+      ["memberCircleEyebrow", "Eyebrow"],
+      ["memberCircleHeading", "Heading"],
+      ["memberCircleLede", "Lede", { multiline: true }],
+      ["memberCircleFormHeading", "Form heading"],
+      ["memberCircleFormDescription", "Form description", { multiline: true }],
+      ["memberCircleNameLabel", "Name field label"],
+      ["memberCircleWhatsappLabel", "WhatsApp field label"],
+      ["memberCircleButtonLabel", "Submit button label"],
+      ["memberCircleFinePrint", "Fine print"],
+      ["memberCircleSuccessHeading", "Success heading", { hint: 'Shown after the form submits, e.g. "नमस्ते 🙏"' }],
+      ["memberCircleSuccessMessage", "Success message", { multiline: true }],
+    ],
+  },
+  {
+    key: "headings",
+    title: "Home section headings",
+    description: "Eyebrow, heading and subheading of each home section.",
+    fields: [
+      ["elementsHeading", "Elements heading"],
+      ["elementsSubheading", "Elements subheading"],
+      ["categoriesEyebrow", "Categories eyebrow"],
+      ["categoriesHeading", "Categories heading"],
+      ["categoriesSubheading", "Categories subheading"],
+      ["newReleasesEyebrow", "New releases eyebrow"],
+      ["newReleasesHeading", "New releases heading"],
+      ["newReleasesSubheading", "New releases subheading"],
+      ["featuredStoryEyebrow", "Featured story eyebrow"],
+      ["featuredStoryHeading", "Featured story heading"],
+      ["featuredStorySubheading", "Featured story subheading", { multiline: true }],
+      ["servicesEyebrow", "Services eyebrow"],
+      ["servicesHeading", "Services heading"],
+      ["servicesSubheading", "Services subheading", { multiline: true }],
+    ],
+  },
+  {
+    key: "pages",
+    title: "Other pages",
+    description: "Headings and intros for Nature, Energy, Stories, Bundles and Contact.",
+    fields: [
+      ["naturePageEyebrow", "Nature page eyebrow"],
+      ["energyPageEyebrow", "Energy page eyebrow"],
+      ["energyPageHeading", "Energy page heading"],
+      ["energyPageSubheading", "Energy page subheading", { multiline: true }],
+      ["energyPageEmptyState", "Energy empty state", { hint: "Shown when no services exist." }],
+      ["storiesPageEyebrow", "Stories page eyebrow"],
+      ["storiesPageHeading", "Stories page heading"],
+      ["storiesPageSubheading", "Stories page subheading", { multiline: true }],
+      ["bundlesPageEyebrow", "Bundles page eyebrow"],
+      ["bundlesPageHeading", "Bundles page heading"],
+      ["bundlesPageSubheading", "Bundles page subheading", { multiline: true }],
+      ["contactHeading", "Contact page heading"],
+      ["contactResponseNote", "Contact response note", { multiline: true }],
+    ],
+  },
+  {
+    key: "footer",
+    title: "Footer",
+    description: "Tagline and copyright line.",
+    fields: [
+      ["footerTagline", "Footer tagline", { multiline: true }],
+      ["footerCopyright", "Footer copyright line"],
+    ],
+  },
+];
+
+// Saved, but no page on the website reads them (checked against the storefront code).
+const UNUSED_COPY: BiSpec[] = [
+  ["heroCtaLabel", "Hero button label"],
+  ["heroChipTopLeft", "Floating chip (top-left)"],
+  ["heroChipBottomRight", "Floating chip (bottom-right)"],
+  ["heroCardBody", "Card caption text", { multiline: true }],
+  ["naturePageHeading", "Nature page heading"],
+  ["naturePageSubheading", "Nature page subheading", { multiline: true }],
+  ["contactSubheading", "Contact page subheading"],
+  ["newsletterHeading", "Newsletter heading"],
+  ["newsletterDescription", "Newsletter description"],
+];
+
+const UNUSED_HINT = "Saved, but the website does not show this yet.";
+
+const TAB_KEYS = ["brand", "copy", "navigation", "contact", "seo"] as const;
+type TabKey = (typeof TAB_KEYS)[number];
+
+const neKey = (k: StrKey) => `${k}Ne` as StrKey;
+const missingNe = (copy: HomeCopy, specs: BiSpec[]) =>
+  specs.filter(([k]) => copy[k].trim() && !copy[neKey(k)]?.trim()).length;
+
+function Missing({ n }: { n: number }) {
+  return n > 0 ? <span className="text-rakta-deep"> · {n} missing Nepali</span> : null;
+}
+
+// One paragraph or benefit per line. Keeps what you type (a trailing Enter must
+// survive) and only the saved list drops blank lines.
+function LinesField({ value, onChange, rows, id }: { value: string[]; onChange: (next: string[]) => void; rows: number; id?: string }) {
+  const parse = (t: string) => t.split("\n").filter((l) => l.trim() !== "");
+  const [text, setText] = useState(value.join("\n"));
+  useEffect(() => {
+    // Follow outside changes (Discard) but never fight the person typing.
+    if (parse(text).join("\n") !== value.join("\n")) setText(value.join("\n"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return (
+    <Textarea
+      id={id}
+      rows={rows}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        onChange(parse(e.target.value));
+      }}
+    />
+  );
+}
+
+// Reorderable list with Remove + Undo, shared by cards, trust items and hero stats.
+function ItemList<T>({
+  noun,
+  items,
+  onChange,
+  blank,
+  nameOf,
+  children,
+}: {
+  noun: string;
+  items: T[];
+  onChange: (next: T[]) => void;
+  blank: T;
+  nameOf: (item: T) => string;
+  children: (item: T, edit: (p: Partial<T>) => void, i: number) => ReactNode;
+}) {
   const toast = useToast();
+  const latest = useRef(items);
+  useEffect(() => {
+    latest.current = items;
+  });
+  const remove = (i: number) => {
+    const removed = items[i];
+    onChange(items.filter((_, j) => j !== i));
+    toast.toast({
+      title: `Removed ${noun} ${i + 1}`,
+      description: nameOf(removed) || undefined,
+      action: {
+        label: "Undo",
+        // Put it back where it was, onto whatever the list is by then.
+        onClick: () => {
+          const next = [...latest.current];
+          next.splice(Math.min(i, next.length), 0, removed);
+          onChange(next);
+        },
+      },
+    });
+  };
+  return (
+    <div className="space-y-3">
+      {items.length === 0 && (
+        <EmptyState title={`No ${noun}s yet`} description="This band is hidden on the website until it has at least one." />
+      )}
+      {items.map((it, i) => (
+        <div key={i} data-panel className="space-y-2 border border-line p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-ink-soft">
+              {noun} {i + 1}
+            </span>
+            <div className="flex items-center">
+              <IconButton
+                icon={<ArrowUp size={14} />}
+                label={`Move ${noun} ${i + 1} up`}
+                disabled={i === 0}
+                onClick={() => onChange(moveBy(items, i, -1))}
+              />
+              <IconButton
+                icon={<ArrowDown size={14} />}
+                label={`Move ${noun} ${i + 1} down`}
+                disabled={i === items.length - 1}
+                onClick={() => onChange(moveBy(items, i, 1))}
+              />
+              <IconButton icon={<Trash2 size={14} />} label={`Remove ${noun} ${i + 1}`} tone="danger" onClick={() => remove(i)} />
+            </div>
+          </div>
+          {children(it, (p) => onChange(items.map((c, j) => (j === i ? { ...c, ...p } : c))), i)}
+        </div>
+      ))}
+      <Button variant="secondary" size="sm" icon={<Plus size={12} />} onClick={() => onChange([...items, { ...blank }])}>
+        Add {noun}
+      </Button>
+    </div>
+  );
+}
+
+function TitleBodyList({
+  noun,
+  items,
+  onChange,
+}: {
+  noun: string;
+  items: BrandStripCard[];
+  onChange: (next: BrandStripCard[]) => void;
+}) {
+  return (
+    <ItemList noun={noun} items={items} onChange={onChange} blank={{ title: "", body: "" }} nameOf={(c) => c.title}>
+      {(it, edit) => (
+        <>
+          <Field label="Title">
+            <TextInput value={it.title} onChange={(e) => edit({ title: e.target.value })} />
+          </Field>
+          <Field label="Body">
+            <Textarea rows={2} value={it.body} onChange={(e) => edit({ body: e.target.value })} />
+          </Field>
+        </>
+      )}
+    </ItemList>
+  );
+}
+
+function BiFields({
+  specs,
+  copy,
+  setCopy,
+  unused,
+}: {
+  specs: BiSpec[];
+  copy: HomeCopy;
+  setCopy: <K extends keyof HomeCopy>(key: K, value: HomeCopy[K]) => void;
+  unused?: boolean;
+}) {
+  return (
+    <FieldGrid cols={2}>
+      {specs.map(([k, label, opts]) => (
+        <BilingualField
+          key={k}
+          label={label}
+          multiline={opts?.multiline}
+          hint={unused ? UNUSED_HINT : opts?.hint}
+          enValue={copy[k]}
+          neValue={copy[neKey(k)]}
+          onEnChange={(v) => setCopy(k, v)}
+          onNeChange={(v) => setCopy(neKey(k), v ?? "")}
+        />
+      ))}
+    </FieldGrid>
+  );
+}
+
+function CopyTab({
+  copy,
+  setCopy,
+  open,
+  setOpen,
+}: {
+  copy: HomeCopy;
+  setCopy: <K extends keyof HomeCopy>(key: K, value: HomeCopy[K]) => void;
+  open: string | null;
+  setOpen: (k: string | null) => void;
+}) {
+  const body = (key: string, fields: BiSpec[]) => (
+    <div className="space-y-4">
+      {fields.length > 0 && <BiFields specs={fields} copy={copy} setCopy={setCopy} />}
+      {key === "hero" && (
+        <div className="space-y-3">
+          <div className="text-xs font-medium text-ink-soft">Hero stats</div>
+          <ItemList
+            noun="stat"
+            items={copy.heroStats}
+            onChange={(v) => setCopy("heroStats", v)}
+            blank={{ value: "", label: "" }}
+            nameOf={(st) => [st.value, st.label].filter(Boolean).join(" ")}
+          >
+            {(stat, edit) => (
+              <FieldGrid cols={2}>
+                <Field label="Value">
+                  <TextInput value={stat.value} onChange={(e) => edit({ value: e.target.value })} />
+                </Field>
+                <Field label="Label">
+                  <TextInput value={stat.label} onChange={(e) => edit({ label: e.target.value })} />
+                </Field>
+              </FieldGrid>
+            )}
+          </ItemList>
+        </div>
+      )}
+      {key === "brandstrip" && (
+        <TitleBodyList noun="card" items={copy.brandStripCards} onChange={(v) => setCopy("brandStripCards", v)} />
+      )}
+      {key === "trust" && <TitleBodyList noun="item" items={copy.trustItems} onChange={(v) => setCopy("trustItems", v)} />}
+      {key === "who" && (
+        <Field label="Paragraphs" hint="One paragraph per line.">
+          <LinesField rows={5} value={copy.whoParagraphs} onChange={(v) => setCopy("whoParagraphs", v)} />
+        </Field>
+      )}
+      {key === "member" && (
+        <Field label="Benefits" hint="One benefit per line.">
+          <LinesField rows={6} value={copy.memberCircleBenefits} onChange={(v) => setCopy("memberCircleBenefits", v)} />
+        </Field>
+      )}
+      {key === "pages" && (
+        <Field label="Stories Nepali couplet" hint="Use line breaks for multi-line.">
+          <Textarea
+            rows={2}
+            value={copy.storiesPageNepaliCouplet}
+            onChange={(e) => setCopy("storiesPageNepaliCouplet", e.target.value)}
+          />
+        </Field>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <Accordion value={open} onValueChange={setOpen}>
+        {COPY_SECTIONS.map((sec) => (
+          <AccordionItem
+            key={sec.key}
+            itemKey={sec.key}
+            title={sec.title}
+            subtitle={
+              <>
+                {sec.description}
+                <Missing n={missingNe(copy, sec.fields)} />
+              </>
+            }
+          >
+            {open === sec.key ? body(sec.key, sec.fields) : null}
+          </AccordionItem>
+        ))}
+      </Accordion>
+
+      <Accordion value={open} onValueChange={setOpen}>
+        <AccordionItem
+          itemKey="unused"
+          title="Not used on the website yet"
+          subtitle="Saved, but no page on the website shows these. Editing them changes nothing today."
+        >
+          {open === "unused" ? (
+            <div className="space-y-4">
+              <BiFields specs={UNUSED_COPY} copy={copy} setCopy={setCopy} unused />
+              <Field label="Hero button link" hint={UNUSED_HINT}>
+                <TextInput value={copy.heroCtaHref} onChange={(e) => setCopy("heroCtaHref", e.target.value)} />
+              </Field>
+            </div>
+          ) : null}
+        </AccordionItem>
+      </Accordion>
+    </div>
+  );
+}
+
+function SiteEditor() {
+  const toast = useToast();
+  const { state: ls, set: setUrl } = useListState({ tab: "brand", s: "hero" });
+  const tab: TabKey = (TAB_KEYS as readonly string[]).includes(ls.tab) ? (ls.tab as TabKey) : "brand";
+  const openSection = ls.s === "none" ? null : ls.s;
+
   const [site, setSite] = useState<ExtendedSite | null>(null);
   const [snap, setSnap] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [noRecord, setNoRecord] = useState(false);
+  const [banner, setBanner] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoadError(false);
+    setNoRecord(false);
     fetch("/api/sysuser/site")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((j) => {
         const next = j.site as ExtendedSite | null;
-        if (next) {
-          if (!next.branding.faviconUrl) next.branding.faviconUrl = "";
-          if (!next.homeCopy) next.homeCopy = {};
-          if (!next.nav) next.nav = {};
-          setSite(next);
-          setSnap(JSON.stringify(next));
+        if (!next) {
+          setNoRecord(true);
+          return;
         }
-      });
+        if (!next.branding.faviconUrl) next.branding.faviconUrl = "";
+        if (!next.homeCopy) next.homeCopy = {};
+        if (!next.nav) next.nav = {};
+        setSite(next);
+        setSnap(JSON.stringify(next));
+      })
+      .catch(() => setLoadError(true));
   }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
+
+  useScrollRestore(!!site);
 
   const dirty = site ? JSON.stringify(site) !== snap : false;
   useUnsavedGuard(dirty);
 
-  if (!site) return <div className="text-ink-soft">Loading…</div>;
+  const header = (
+    <PageHeader
+      title="Brand & SEO"
+      description="Brand, contact, navigation and every editable string on the website."
+      actions={
+        <Button variant="secondary" icon={<ExternalLink size={14} />} onClick={() => window.open("/", "_blank", "noopener")}>
+          View live site
+        </Button>
+      }
+    />
+  );
+
+  if (noRecord)
+    return (
+      <div>
+        {header}
+        <ErrorState
+          title="No site settings are saved yet"
+          description="This database has no site record, so there is nothing to edit. Trying again will not help; ask the developer to create it."
+        />
+      </div>
+    );
+  if (loadError)
+    return (
+      <div>
+        {header}
+        <ErrorState title="Could not load the site settings" description="Nothing was changed. Check your connection and try again." onRetry={load} />
+      </div>
+    );
+  if (!site)
+    return (
+      <div>
+        {header}
+        <SkeletonRows rows={6} label="Loading site settings" />
+      </div>
+    );
 
   const copy: HomeCopy = { ...DEFAULT_HOME_COPY, ...(site.homeCopy ?? {}) };
-  const setCopy = <K extends keyof HomeCopy>(key: K, value: HomeCopy[K]) => {
-    setSite({
-      ...site,
-      homeCopy: { ...(site.homeCopy ?? {}), [key]: value },
-    });
-  };
+  const setCopy = <K extends keyof HomeCopy>(key: K, value: HomeCopy[K]) =>
+    setSite((cur) => (cur ? { ...cur, homeCopy: { ...(cur.homeCopy ?? {}), [key]: value } } : cur));
 
   const save = async () => {
     setSaving(true);
+    setBanner(null);
     const res = await fetch("/api/sysuser/site", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -454,1184 +950,114 @@ export default function SiteConfigPage() {
     });
     setSaving(false);
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Save failed", j?.message ?? undefined);
+      setBanner(`Could not save: ${await apiErrorMessage(res, `server answered ${res.status}`)}. Your changes are still here; try again.`);
       return;
     }
     setSnap(JSON.stringify(site));
-    toast.success("Site config saved");
+    setSavedAt(new Date());
+    toast.success("Brand & SEO saved", "The website shows it within a minute.");
   };
 
-  const setSocial = (key: string, value: string) => {
+  const discard = () => {
+    setSite(JSON.parse(snap) as ExtendedSite);
+    setBanner(null);
+  };
+
+  const setSocial = (key: string, value: string) =>
+    setSite({ ...site, contact: { ...site.contact, socials: { ...site.contact.socials, [key]: value } } });
+
+  const toggleLocale = (code: string, on: boolean) =>
     setSite({
       ...site,
-      contact: {
-        ...site.contact,
-        socials: { ...site.contact.socials, [key]: value },
-      },
+      locales: on ? (site.locales.includes(code) ? site.locales : [...site.locales, code]) : site.locales.filter((l) => l !== code),
     });
-  };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Site" }, { label: "Brand & SEO" }]}
-        title="Site configuration"
-        description="Brand, contact, SEO, and every editable string on the home page."
-        actions={
-          <Button onClick={save} loading={saving} disabled={!dirty}>
-            Save
-          </Button>
-        }
-      />
+    <div>
+      {header}
+      {banner && (
+        <div className="mb-4">
+          <Banner tone="error" title={banner} />
+        </div>
+      )}
 
-      <Tabs defaultValue="brand">
+      <Tabs defaultValue="brand" value={tab} onValueChange={(v) => setUrl({ tab: v })}>
         <TabList>
           <Tab value="brand">Brand</Tab>
           <Tab value="copy">Home copy</Tab>
           <Tab value="navigation">Navigation</Tab>
           <Tab value="contact">Contact</Tab>
           <Tab value="seo">SEO</Tab>
-          <Tab value="locale">Locale</Tab>
         </TabList>
 
         <TabPanel value="brand">
           <Card title="Identity">
-            <FieldGrid cols={2}>
-              <Field label="Site name">
-                <TextInput
-                  value={site.name}
-                  onChange={(e) => setSite({ ...site, name: e.target.value })}
-                />
-              </Field>
-              <Field label="Tagline">
-                <TextInput
-                  value={site.tagline}
-                  onChange={(e) => setSite({ ...site, tagline: e.target.value })}
-                />
-              </Field>
-            </FieldGrid>
+            <Field label="Tagline" hint="Used in the short site summary that search and AI tools read (llms.txt).">
+              <TextInput value={site.tagline} onChange={(e) => setSite({ ...site, tagline: e.target.value })} />
+            </Field>
           </Card>
 
           <Card title="Logo & favicon">
             <FieldGrid cols={2}>
-              <Field label="Logo URL" hint="Shown in the public header & footer.">
-                <div className="flex items-center gap-2">
-                  <TextInput
-                    value={site.branding.logoUrl}
-                    onChange={(e) =>
-                      setSite({
-                        ...site,
-                        branding: { ...site.branding, logoUrl: e.target.value },
-                      })
-                    }
-                  />
-                  <ImageUploader
-                    onUploaded={(url) =>
-                      setSite({
-                        ...site,
-                        branding: { ...site.branding, logoUrl: url },
-                      })
-                    }
-                    label="Upload"
-                  />
-                </div>
-                {site.branding.logoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={site.branding.logoUrl}
-                    alt=""
-                    className="mt-2 h-10 w-auto border border-line bg-bone p-1"
-                  />
-                )}
+              <Field
+                label="Logo"
+                hint="Used in search-engine data only. The header and footer logo is a fixed image and does not change when you set this."
+              >
+                <ImageField
+                  value={site.branding.logoUrl}
+                  onChange={(v) => setSite({ ...site, branding: { ...site.branding, logoUrl: v } })}
+                  previewClass="h-10 w-auto"
+                />
               </Field>
-              <Field label="Favicon URL" hint="Browser tab icon. PNG or ICO.">
-                <div className="flex items-center gap-2">
-                  <TextInput
-                    value={site.branding.faviconUrl ?? ""}
-                    onChange={(e) =>
-                      setSite({
-                        ...site,
-                        branding: {
-                          ...site.branding,
-                          faviconUrl: e.target.value,
-                        },
-                      })
-                    }
-                  />
-                  <ImageUploader
-                    accept="image/*"
-                    onUploaded={(url) =>
-                      setSite({
-                        ...site,
-                        branding: { ...site.branding, faviconUrl: url },
-                      })
-                    }
-                    label="Upload"
-                  />
-                </div>
-                {site.branding.faviconUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={site.branding.faviconUrl}
-                    alt=""
-                    className="mt-2 h-8 w-8 border border-line bg-bone p-1"
-                  />
-                )}
+              <Field label="Favicon" hint="The browser tab icon. PNG or ICO.">
+                <ImageField
+                  value={site.branding.faviconUrl ?? ""}
+                  onChange={(v) => setSite({ ...site, branding: { ...site.branding, faviconUrl: v } })}
+                  previewClass="h-8 w-8"
+                />
               </Field>
             </FieldGrid>
           </Card>
 
-          <Card title="Brand colors">
-            <FieldGrid cols={3}>
-              {(["primary", "secondary", "accent"] as const).map((k) => (
-                <Field key={k} label={k}>
-                  <ColorPicker
-                    value={site.branding.colors[k]}
-                    onChange={(v) =>
-                      setSite({
-                        ...site,
-                        branding: {
-                          ...site.branding,
-                          colors: { ...site.branding.colors, [k]: v },
-                        },
-                      })
-                    }
-                  />
+          <Accordion defaultOpenKey={null}>
+            <AccordionItem
+              itemKey="unused"
+              title="Not used on the website yet"
+              subtitle="Site name, language and currency: saved, but nothing on the website reads them."
+            >
+              <div className="space-y-6">
+                <Field label="Site name" hint={UNUSED_HINT}>
+                  <TextInput value={site.name} onChange={(e) => setSite({ ...site, name: e.target.value })} />
                 </Field>
-              ))}
-            </FieldGrid>
-          </Card>
+                <FieldGrid cols={3}>
+                  <Field label="Currency" hint={UNUSED_HINT}>
+                    <TextInput value={site.currency} onChange={(e) => setSite({ ...site, currency: e.target.value })} />
+                  </Field>
+                  <Field label="Default language" hint={UNUSED_HINT}>
+                    <SegmentedControl
+                      aria-label="Default language"
+                      value={site.defaultLocale}
+                      options={[
+                        { value: "en", label: "English" },
+                        { value: "ne", label: "Nepali" },
+                      ]}
+                      onChange={(v) => setSite({ ...site, defaultLocale: v })}
+                    />
+                  </Field>
+                  <Field label="Languages offered" hint={UNUSED_HINT}>
+                    <div className="space-y-2">
+                      <Checkbox checked={site.locales.includes("en")} onChange={(v) => toggleLocale("en", v)} label="English" />
+                      <Checkbox checked={site.locales.includes("ne")} onChange={(v) => toggleLocale("ne", v)} label="Nepali" />
+                    </div>
+                  </Field>
+                </FieldGrid>
+              </div>
+            </AccordionItem>
+          </Accordion>
         </TabPanel>
 
         <TabPanel value="copy">
-          <Card
-            title="Hero"
-            description="The block at the top of the home page."
-          >
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Eyebrow"
-                  enValue={copy.heroEyebrow}
-                  neValue={copy.heroEyebrowNe}
-                  onEnChange={(v) => setCopy("heroEyebrow", v)}
-                  onNeChange={(v) => setCopy("heroEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="CTA label"
-                  enValue={copy.heroCtaLabel}
-                  neValue={copy.heroCtaLabelNe}
-                  onEnChange={(v) => setCopy("heroCtaLabel", v)}
-                  onNeChange={(v) => setCopy("heroCtaLabelNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-            <div className="mt-4">
-              <BilingualField
-                label="Title"
-                enValue={copy.heroTitle}
-                neValue={copy.heroTitleNe}
-                onEnChange={(v) => setCopy("heroTitle", v)}
-                onNeChange={(v) => setCopy("heroTitleNe", v ?? "")}
-              />
-            </div>
-            <div className="mt-4">
-              <BilingualField
-                label="Subtitle"
-                multiline
-                enValue={copy.heroSubtitle}
-                neValue={copy.heroSubtitleNe}
-                onEnChange={(v) => setCopy("heroSubtitle", v)}
-                onNeChange={(v) => setCopy("heroSubtitleNe", v ?? "")}
-              />
-            </div>
-            <div className="mt-4">
-              <Field label="CTA link" hint="Path on the site, e.g. /products">
-                <TextInput
-                  value={copy.heroCtaHref}
-                  onChange={(e) => setCopy("heroCtaHref", e.target.value)}
-                />
-              </Field>
-            </div>
-            <FieldGrid cols={2}>
-              <div className="mt-4">
-                <BilingualField
-                  label="Floating chip (top-left)"
-                  enValue={copy.heroChipTopLeft}
-                  neValue={copy.heroChipTopLeftNe}
-                  onEnChange={(v) => setCopy("heroChipTopLeft", v)}
-                  onNeChange={(v) => setCopy("heroChipTopLeftNe", v ?? "")}
-                />
-              </div>
-              <div className="mt-4">
-                <BilingualField
-                  label="Floating chip (bottom-right)"
-                  enValue={copy.heroChipBottomRight}
-                  neValue={copy.heroChipBottomRightNe}
-                  onEnChange={(v) => setCopy("heroChipBottomRight", v)}
-                  onNeChange={(v) => setCopy("heroChipBottomRightNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-            <div className="mt-4">
-              <BilingualField
-                label="Card caption title"
-                enValue={copy.heroCardTitle}
-                neValue={copy.heroCardTitleNe}
-                onEnChange={(v) => setCopy("heroCardTitle", v)}
-                onNeChange={(v) => setCopy("heroCardTitleNe", v ?? "")}
-              />
-            </div>
-            <div className="mt-4">
-              <BilingualField
-                label="Card caption text"
-                multiline
-                enValue={copy.heroCardBody}
-                neValue={copy.heroCardBodyNe}
-                onEnChange={(v) => setCopy("heroCardBody", v)}
-                onNeChange={(v) => setCopy("heroCardBodyNe", v ?? "")}
-              />
-            </div>
-            <div className="mt-4 space-y-3">
-              <span className="text-xs uppercase tracking-wider text-ink-soft">
-                Hero stats
-              </span>
-              {copy.heroStats.map((stat, i) => (
-                <div key={i} className="flex flex-wrap items-end gap-2">
-                  <Field label="Value">
-                    <TextInput
-                      value={stat.value}
-                      onChange={(e) =>
-                        setCopy(
-                          "heroStats",
-                          copy.heroStats.map((s, j) =>
-                            j === i ? { ...s, value: e.target.value } : s,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-                  <Field label="Label">
-                    <TextInput
-                      value={stat.label}
-                      onChange={(e) =>
-                        setCopy(
-                          "heroStats",
-                          copy.heroStats.map((s, j) =>
-                            j === i ? { ...s, label: e.target.value } : s,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    onClick={() =>
-                      setCopy(
-                        "heroStats",
-                        copy.heroStats.filter((_, j) => j !== i),
-                      )
-                    }
-                  >
-                    Remove
-                  </Button>
-                </div>
-              ))}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  setCopy("heroStats", [
-                    ...copy.heroStats,
-                    { value: "", label: "" },
-                  ])
-                }
-              >
-                + Add stat
-              </Button>
-            </div>
-          </Card>
-
-          
-          {/* 
-            NOTE: The remaining homeCopy fields (elementsHeading/Subheading, categoriesEyebrow/Heading/Subheading, 
-            newReleasesEyebrow/Heading/Subheading, etc.) all follow the same bilingual pattern with corresponding 
-            <fieldName>Ne keys. Section headings and eyebrows support both English and Nepali translations via 
-            <fieldName> and <fieldName>Ne state properties. As needed, replace TextInput/Textarea with BilingualField 
-            for any additional fields.
-          */}
-
-          
-<Card
-            title="Brand strip"
-            description="Three-column band under the hero. Each card has a title and a short body."
-          >
-            <div className="space-y-3">
-              {copy.brandStripCards.map((card, i) => (
-                <div
-                  key={i}
-                  className="border border-line bg-bone p-3 space-y-2"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs uppercase tracking-wider text-ink-soft">
-                      Card {i + 1}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() =>
-                        setCopy(
-                          "brandStripCards",
-                          copy.brandStripCards.filter((_, j) => j !== i),
-                        )
-                      }
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                  <Field label="Title">
-                    <TextInput
-                      value={card.title}
-                      onChange={(e) =>
-                        setCopy(
-                          "brandStripCards",
-                          copy.brandStripCards.map((c, j) =>
-                            j === i ? { ...c, title: e.target.value } : c,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-                  <Field label="Body">
-                    <Textarea
-                      rows={2}
-                      value={card.body}
-                      onChange={(e) =>
-                        setCopy(
-                          "brandStripCards",
-                          copy.brandStripCards.map((c, j) =>
-                            j === i ? { ...c, body: e.target.value } : c,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-                </div>
-              ))}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  setCopy("brandStripCards", [
-                    ...copy.brandStripCards,
-                    { title: "", body: "" },
-                  ])
-                }
-              >
-                + Add card
-              </Button>
-            </div>
-          </Card>
-
-          <Card
-            title="Tagline strip"
-            description="Full-width quote band under the hero (homeTagline module)."
-          >
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Quote"
-                  multiline
-                  enValue={copy.taglineQuote}
-                  neValue={copy.taglineQuoteNe}
-                  onEnChange={(v) => setCopy("taglineQuote", v)}
-                  onNeChange={(v) => setCopy("taglineQuoteNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Subline"
-                  enValue={copy.taglineSubline}
-                  neValue={copy.taglineSublineNe}
-                  onEnChange={(v) => setCopy("taglineSubline", v)}
-                  onNeChange={(v) => setCopy("taglineSublineNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-          </Card>
-
-          <Card
-            title="Offers & campaign"
-            description="Copy for the offers grid and the seasonal campaign rail. Which collections they show is set in Homepage."
-          >
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Offers eyebrow"
-                  enValue={copy.offersEyebrow}
-                  neValue={copy.offersEyebrowNe}
-                  onEnChange={(v) => setCopy("offersEyebrow", v)}
-                  onNeChange={(v) => setCopy("offersEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Offers heading"
-                  enValue={copy.offersHeading}
-                  neValue={copy.offersHeadingNe}
-                  onEnChange={(v) => setCopy("offersHeading", v)}
-                  onNeChange={(v) => setCopy("offersHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Campaign eyebrow"
-                  hint="e.g. the date range of the seasonal offer"
-                  enValue={copy.campaignEyebrow}
-                  neValue={copy.campaignEyebrowNe}
-                  onEnChange={(v) => setCopy("campaignEyebrow", v)}
-                  onNeChange={(v) => setCopy("campaignEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Campaign heading"
-                  enValue={copy.campaignHeading}
-                  neValue={copy.campaignHeadingNe}
-                  onEnChange={(v) => setCopy("campaignHeading", v)}
-                  onNeChange={(v) => setCopy("campaignHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Campaign blurb"
-                  multiline
-                  enValue={copy.campaignBlurb}
-                  neValue={copy.campaignBlurbNe}
-                  onEnChange={(v) => setCopy("campaignBlurb", v)}
-                  onNeChange={(v) => setCopy("campaignBlurbNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Campaign note"
-                  multiline
-                  enValue={copy.campaignNote}
-                  neValue={copy.campaignNoteNe}
-                  onEnChange={(v) => setCopy("campaignNote", v)}
-                  onNeChange={(v) => setCopy("campaignNoteNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Member price prefix"
-                  hint='Renders before the computed member price, e.g. "Members" → "Members NPR 1,480"'
-                  enValue={copy.campaignMemberPricePrefix}
-                  neValue={copy.campaignMemberPricePrefixNe}
-                  onEnChange={(v) => setCopy("campaignMemberPricePrefix", v)}
-                  onNeChange={(v) =>
-                    setCopy("campaignMemberPricePrefixNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Campaign CTA label"
-                  enValue={copy.campaignCtaLabel}
-                  neValue={copy.campaignCtaLabelNe}
-                  onEnChange={(v) => setCopy("campaignCtaLabel", v)}
-                  onNeChange={(v) => setCopy("campaignCtaLabelNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-          </Card>
-
-          <Card title="Clearance">
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Eyebrow"
-                  enValue={copy.clearanceEyebrow}
-                  neValue={copy.clearanceEyebrowNe}
-                  onEnChange={(v) => setCopy("clearanceEyebrow", v)}
-                  onNeChange={(v) => setCopy("clearanceEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Heading"
-                  enValue={copy.clearanceHeading}
-                  neValue={copy.clearanceHeadingNe}
-                  onEnChange={(v) => setCopy("clearanceHeading", v)}
-                  onNeChange={(v) => setCopy("clearanceHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Blurb"
-                  multiline
-                  enValue={copy.clearanceBlurb}
-                  neValue={copy.clearanceBlurbNe}
-                  onEnChange={(v) => setCopy("clearanceBlurb", v)}
-                  onNeChange={(v) => setCopy("clearanceBlurbNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Footer note"
-                  multiline
-                  enValue={copy.clearanceNote}
-                  neValue={copy.clearanceNoteNe}
-                  onEnChange={(v) => setCopy("clearanceNote", v)}
-                  onNeChange={(v) => setCopy("clearanceNoteNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Percent prefix"
-                  hint='Small word above the banner number, e.g. "Up to"'
-                  enValue={copy.clearancePercentPrefix}
-                  neValue={copy.clearancePercentPrefixNe}
-                  onEnChange={(v) => setCopy("clearancePercentPrefix", v)}
-                  onNeChange={(v) => setCopy("clearancePercentPrefixNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-          </Card>
-
-          <Card
-            title="Trust band"
-            description="Three short value statements (homeTrustBand module)."
-          >
-            <div className="space-y-3">
-              {copy.trustItems.map((item, i) => (
-                <div
-                  key={i}
-                  className="border border-line bg-bone p-3 space-y-2"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs uppercase tracking-wider text-ink-soft">
-                      Item {i + 1}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() =>
-                        setCopy(
-                          "trustItems",
-                          copy.trustItems.filter((_, j) => j !== i),
-                        )
-                      }
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                  <Field label="Title">
-                    <TextInput
-                      value={item.title}
-                      onChange={(e) =>
-                        setCopy(
-                          "trustItems",
-                          copy.trustItems.map((c, j) =>
-                            j === i ? { ...c, title: e.target.value } : c,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-                  <Field label="Body">
-                    <Textarea
-                      rows={2}
-                      value={item.body}
-                      onChange={(e) =>
-                        setCopy(
-                          "trustItems",
-                          copy.trustItems.map((c, j) =>
-                            j === i ? { ...c, body: e.target.value } : c,
-                          ),
-                        )
-                      }
-                    />
-                  </Field>
-                </div>
-              ))}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  setCopy("trustItems", [
-                    ...copy.trustItems,
-                    { title: "", body: "" },
-                  ])
-                }
-              >
-                + Add item
-              </Button>
-            </div>
-          </Card>
-
-          <Card
-            title="Who we are"
-            description="Story block beside the showroom list (homeWhoWeAre module)."
-          >
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Eyebrow"
-                  enValue={copy.whoEyebrow}
-                  neValue={copy.whoEyebrowNe}
-                  onEnChange={(v) => setCopy("whoEyebrow", v)}
-                  onNeChange={(v) => setCopy("whoEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Heading"
-                  enValue={copy.whoHeading}
-                  neValue={copy.whoHeadingNe}
-                  onEnChange={(v) => setCopy("whoHeading", v)}
-                  onNeChange={(v) => setCopy("whoHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Passport quote"
-                  enValue={copy.whoPassportQuote}
-                  neValue={copy.whoPassportQuoteNe}
-                  onEnChange={(v) => setCopy("whoPassportQuote", v)}
-                  onNeChange={(v) => setCopy("whoPassportQuoteNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="CTA label"
-                  enValue={copy.whoCtaLabel}
-                  neValue={copy.whoCtaLabelNe}
-                  onEnChange={(v) => setCopy("whoCtaLabel", v)}
-                  onNeChange={(v) => setCopy("whoCtaLabelNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="WhatsApp note"
-                  multiline
-                  enValue={copy.whoWhatsappNote}
-                  neValue={copy.whoWhatsappNoteNe}
-                  onEnChange={(v) => setCopy("whoWhatsappNote", v)}
-                  onNeChange={(v) => setCopy("whoWhatsappNoteNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-            <div className="mt-4">
-              <Field
-                label="Paragraphs"
-                hint="One paragraph per line."
-              >
-                <Textarea
-                  rows={5}
-                  value={copy.whoParagraphs.join("\n")}
-                  onChange={(e) =>
-                    setCopy(
-                      "whoParagraphs",
-                      e.target.value.split("\n").filter((s) => s.trim() !== ""),
-                    )
-                  }
-                />
-              </Field>
-            </div>
-          </Card>
-
-          <Card
-            title="Member Circle"
-            description="Benefits band + join form (homeMemberCircle module)."
-          >
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Eyebrow"
-                  enValue={copy.memberCircleEyebrow}
-                  neValue={copy.memberCircleEyebrowNe}
-                  onEnChange={(v) => setCopy("memberCircleEyebrow", v)}
-                  onNeChange={(v) => setCopy("memberCircleEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Heading"
-                  enValue={copy.memberCircleHeading}
-                  neValue={copy.memberCircleHeadingNe}
-                  onEnChange={(v) => setCopy("memberCircleHeading", v)}
-                  onNeChange={(v) => setCopy("memberCircleHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Lede"
-                  multiline
-                  enValue={copy.memberCircleLede}
-                  neValue={copy.memberCircleLedeNe}
-                  onEnChange={(v) => setCopy("memberCircleLede", v)}
-                  onNeChange={(v) => setCopy("memberCircleLedeNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <Field label="Benefits" hint="One benefit per line.">
-                  <Textarea
-                    rows={6}
-                    value={copy.memberCircleBenefits.join("\n")}
-                    onChange={(e) =>
-                      setCopy(
-                        "memberCircleBenefits",
-                        e.target.value
-                          .split("\n")
-                          .filter((s) => s.trim() !== ""),
-                      )
-                    }
-                  />
-                </Field>
-              </div>
-              <div>
-                <BilingualField
-                  label="Form heading"
-                  enValue={copy.memberCircleFormHeading}
-                  neValue={copy.memberCircleFormHeadingNe}
-                  onEnChange={(v) => setCopy("memberCircleFormHeading", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleFormHeadingNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Form description"
-                  multiline
-                  enValue={copy.memberCircleFormDescription}
-                  neValue={copy.memberCircleFormDescriptionNe}
-                  onEnChange={(v) => setCopy("memberCircleFormDescription", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleFormDescriptionNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Name field label"
-                  enValue={copy.memberCircleNameLabel}
-                  neValue={copy.memberCircleNameLabelNe}
-                  onEnChange={(v) => setCopy("memberCircleNameLabel", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleNameLabelNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="WhatsApp field label"
-                  enValue={copy.memberCircleWhatsappLabel}
-                  neValue={copy.memberCircleWhatsappLabelNe}
-                  onEnChange={(v) => setCopy("memberCircleWhatsappLabel", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleWhatsappLabelNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Submit button label"
-                  enValue={copy.memberCircleButtonLabel}
-                  neValue={copy.memberCircleButtonLabelNe}
-                  onEnChange={(v) => setCopy("memberCircleButtonLabel", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleButtonLabelNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Fine print"
-                  enValue={copy.memberCircleFinePrint}
-                  neValue={copy.memberCircleFinePrintNe}
-                  onEnChange={(v) => setCopy("memberCircleFinePrint", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleFinePrintNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Success heading"
-                  hint='Shown after the form submits, e.g. "नमस्ते 🙏"'
-                  enValue={copy.memberCircleSuccessHeading}
-                  neValue={copy.memberCircleSuccessHeadingNe}
-                  onEnChange={(v) => setCopy("memberCircleSuccessHeading", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleSuccessHeadingNe", v ?? "")
-                  }
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Success message"
-                  multiline
-                  enValue={copy.memberCircleSuccessMessage}
-                  neValue={copy.memberCircleSuccessMessageNe}
-                  onEnChange={(v) => setCopy("memberCircleSuccessMessage", v)}
-                  onNeChange={(v) =>
-                    setCopy("memberCircleSuccessMessageNe", v ?? "")
-                  }
-                />
-              </div>
-            </FieldGrid>
-          </Card>
-
-          <Card title="Home section headings">
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Elements heading"
-                  enValue={copy.elementsHeading}
-                  neValue={copy.elementsHeadingNe}
-                  onEnChange={(v) => setCopy("elementsHeading", v)}
-                  onNeChange={(v) => setCopy("elementsHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Elements subheading"
-                  enValue={copy.elementsSubheading}
-                  neValue={copy.elementsSubheadingNe}
-                  onEnChange={(v) => setCopy("elementsSubheading", v)}
-                  onNeChange={(v) => setCopy("elementsSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Categories eyebrow"
-                  enValue={copy.categoriesEyebrow}
-                  neValue={copy.categoriesEyebrowNe}
-                  onEnChange={(v) => setCopy("categoriesEyebrow", v)}
-                  onNeChange={(v) => setCopy("categoriesEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Categories heading"
-                  enValue={copy.categoriesHeading}
-                  neValue={copy.categoriesHeadingNe}
-                  onEnChange={(v) => setCopy("categoriesHeading", v)}
-                  onNeChange={(v) => setCopy("categoriesHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Categories subheading"
-                  enValue={copy.categoriesSubheading}
-                  neValue={copy.categoriesSubheadingNe}
-                  onEnChange={(v) => setCopy("categoriesSubheading", v)}
-                  onNeChange={(v) => setCopy("categoriesSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="New releases eyebrow"
-                  enValue={copy.newReleasesEyebrow}
-                  neValue={copy.newReleasesEyebrowNe}
-                  onEnChange={(v) => setCopy("newReleasesEyebrow", v)}
-                  onNeChange={(v) => setCopy("newReleasesEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="New releases heading"
-                  enValue={copy.newReleasesHeading}
-                  neValue={copy.newReleasesHeadingNe}
-                  onEnChange={(v) => setCopy("newReleasesHeading", v)}
-                  onNeChange={(v) => setCopy("newReleasesHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="New releases subheading"
-                  enValue={copy.newReleasesSubheading}
-                  neValue={copy.newReleasesSubheadingNe}
-                  onEnChange={(v) => setCopy("newReleasesSubheading", v)}
-                  onNeChange={(v) => setCopy("newReleasesSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Featured story eyebrow"
-                  enValue={copy.featuredStoryEyebrow}
-                  neValue={copy.featuredStoryEyebrowNe}
-                  onEnChange={(v) => setCopy("featuredStoryEyebrow", v)}
-                  onNeChange={(v) => setCopy("featuredStoryEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Featured story heading"
-                  enValue={copy.featuredStoryHeading}
-                  neValue={copy.featuredStoryHeadingNe}
-                  onEnChange={(v) => setCopy("featuredStoryHeading", v)}
-                  onNeChange={(v) => setCopy("featuredStoryHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Featured story subheading"
-                  multiline
-                  enValue={copy.featuredStorySubheading}
-                  neValue={copy.featuredStorySubheadingNe}
-                  onEnChange={(v) => setCopy("featuredStorySubheading", v)}
-                  onNeChange={(v) => setCopy("featuredStorySubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Services eyebrow"
-                  enValue={copy.servicesEyebrow}
-                  neValue={copy.servicesEyebrowNe}
-                  onEnChange={(v) => setCopy("servicesEyebrow", v)}
-                  onNeChange={(v) => setCopy("servicesEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Services heading"
-                  enValue={copy.servicesHeading}
-                  neValue={copy.servicesHeadingNe}
-                  onEnChange={(v) => setCopy("servicesHeading", v)}
-                  onNeChange={(v) => setCopy("servicesHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Services subheading"
-                  multiline
-                  enValue={copy.servicesSubheading}
-                  neValue={copy.servicesSubheadingNe}
-                  onEnChange={(v) => setCopy("servicesSubheading", v)}
-                  onNeChange={(v) => setCopy("servicesSubheadingNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-          </Card>
-
-          <Card
-            title="Sub-page copy"
-            description="Headings and intros for the homepage elements section, /energy, /stories, /contact."
-          >
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Nature page eyebrow"
-                  enValue={copy.naturePageEyebrow}
-                  neValue={copy.naturePageEyebrowNe}
-                  onEnChange={(v) => setCopy("naturePageEyebrow", v)}
-                  onNeChange={(v) => setCopy("naturePageEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Nature page heading"
-                  enValue={copy.naturePageHeading}
-                  neValue={copy.naturePageHeadingNe}
-                  onEnChange={(v) => setCopy("naturePageHeading", v)}
-                  onNeChange={(v) => setCopy("naturePageHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Nature page subheading"
-                  multiline
-                  enValue={copy.naturePageSubheading}
-                  neValue={copy.naturePageSubheadingNe}
-                  onEnChange={(v) => setCopy("naturePageSubheading", v)}
-                  onNeChange={(v) => setCopy("naturePageSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Energy page eyebrow"
-                  enValue={copy.energyPageEyebrow}
-                  neValue={copy.energyPageEyebrowNe}
-                  onEnChange={(v) => setCopy("energyPageEyebrow", v)}
-                  onNeChange={(v) => setCopy("energyPageEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Energy page heading"
-                  enValue={copy.energyPageHeading}
-                  neValue={copy.energyPageHeadingNe}
-                  onEnChange={(v) => setCopy("energyPageHeading", v)}
-                  onNeChange={(v) => setCopy("energyPageHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Energy page subheading"
-                  multiline
-                  enValue={copy.energyPageSubheading}
-                  neValue={copy.energyPageSubheadingNe}
-                  onEnChange={(v) => setCopy("energyPageSubheading", v)}
-                  onNeChange={(v) => setCopy("energyPageSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Energy empty state"
-                  hint="Shown when no services exist."
-                  enValue={copy.energyPageEmptyState}
-                  neValue={copy.energyPageEmptyStateNe}
-                  onEnChange={(v) => setCopy("energyPageEmptyState", v)}
-                  onNeChange={(v) => setCopy("energyPageEmptyStateNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Stories page eyebrow"
-                  enValue={copy.storiesPageEyebrow}
-                  neValue={copy.storiesPageEyebrowNe}
-                  onEnChange={(v) => setCopy("storiesPageEyebrow", v)}
-                  onNeChange={(v) => setCopy("storiesPageEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Stories page heading"
-                  enValue={copy.storiesPageHeading}
-                  neValue={copy.storiesPageHeadingNe}
-                  onEnChange={(v) => setCopy("storiesPageHeading", v)}
-                  onNeChange={(v) => setCopy("storiesPageHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Stories page subheading"
-                  multiline
-                  enValue={copy.storiesPageSubheading}
-                  neValue={copy.storiesPageSubheadingNe}
-                  onEnChange={(v) => setCopy("storiesPageSubheading", v)}
-                  onNeChange={(v) => setCopy("storiesPageSubheadingNe", v ?? "")}
-                />
-              </div>
-              <Field
-                label="Stories Nepali couplet"
-                hint="Use line breaks for multi-line."
-              >
-                <Textarea
-                  rows={2}
-                  value={copy.storiesPageNepaliCouplet}
-                  onChange={(e) =>
-                    setCopy("storiesPageNepaliCouplet", e.target.value)
-                  }
-                />
-              </Field>
-              <div>
-                <BilingualField
-                  label="Bundles page eyebrow"
-                  enValue={copy.bundlesPageEyebrow}
-                  neValue={copy.bundlesPageEyebrowNe}
-                  onEnChange={(v) => setCopy("bundlesPageEyebrow", v)}
-                  onNeChange={(v) => setCopy("bundlesPageEyebrowNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Bundles page heading"
-                  enValue={copy.bundlesPageHeading}
-                  neValue={copy.bundlesPageHeadingNe}
-                  onEnChange={(v) => setCopy("bundlesPageHeading", v)}
-                  onNeChange={(v) => setCopy("bundlesPageHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Bundles page subheading"
-                  multiline
-                  enValue={copy.bundlesPageSubheading}
-                  neValue={copy.bundlesPageSubheadingNe}
-                  onEnChange={(v) => setCopy("bundlesPageSubheading", v)}
-                  onNeChange={(v) => setCopy("bundlesPageSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Contact page heading"
-                  enValue={copy.contactHeading}
-                  neValue={copy.contactHeadingNe}
-                  onEnChange={(v) => setCopy("contactHeading", v)}
-                  onNeChange={(v) => setCopy("contactHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Contact page subheading"
-                  enValue={copy.contactSubheading}
-                  neValue={copy.contactSubheadingNe}
-                  onEnChange={(v) => setCopy("contactSubheading", v)}
-                  onNeChange={(v) => setCopy("contactSubheadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Contact response note"
-                  multiline
-                  enValue={copy.contactResponseNote}
-                  neValue={copy.contactResponseNoteNe}
-                  onEnChange={(v) => setCopy("contactResponseNote", v)}
-                  onNeChange={(v) => setCopy("contactResponseNoteNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-          </Card>
-
-          <Card title="Newsletter & footer">
-            <FieldGrid cols={2}>
-              <div>
-                <BilingualField
-                  label="Newsletter heading"
-                  enValue={copy.newsletterHeading}
-                  neValue={copy.newsletterHeadingNe}
-                  onEnChange={(v) => setCopy("newsletterHeading", v)}
-                  onNeChange={(v) => setCopy("newsletterHeadingNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Newsletter description"
-                  enValue={copy.newsletterDescription}
-                  neValue={copy.newsletterDescriptionNe}
-                  onEnChange={(v) => setCopy("newsletterDescription", v)}
-                  onNeChange={(v) => setCopy("newsletterDescriptionNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Footer tagline"
-                  multiline
-                  enValue={copy.footerTagline}
-                  neValue={copy.footerTaglineNe}
-                  onEnChange={(v) => setCopy("footerTagline", v)}
-                  onNeChange={(v) => setCopy("footerTaglineNe", v ?? "")}
-                />
-              </div>
-              <div>
-                <BilingualField
-                  label="Footer copyright line"
-                  enValue={copy.footerCopyright}
-                  neValue={copy.footerCopyrightNe}
-                  onEnChange={(v) => setCopy("footerCopyright", v)}
-                  onNeChange={(v) => setCopy("footerCopyrightNe", v ?? "")}
-                />
-              </div>
-            </FieldGrid>
-          </Card>
+          <CopyTab copy={copy} setCopy={setCopy} open={openSection} setOpen={(k) => setUrl({ s: k ?? "none" })} />
         </TabPanel>
 
         <TabPanel value="navigation">
@@ -1642,156 +1068,102 @@ export default function SiteConfigPage() {
         </TabPanel>
 
         <TabPanel value="contact">
-          <Card>
-            <FieldGrid cols={2}>
-              <Field label="Email">
-                <TextInput
-                  value={site.contact.email}
-                  onChange={(e) =>
-                    setSite({
-                      ...site,
-                      contact: { ...site.contact, email: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Phone">
-                <TextInput
-                  value={site.contact.phone}
-                  onChange={(e) =>
-                    setSite({
-                      ...site,
-                      contact: { ...site.contact, phone: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-            </FieldGrid>
-            <div className="mt-4">
+          <Card title="Contact details" description="Shown on the Contact page.">
+            <div className="space-y-4">
+              <FieldGrid cols={2}>
+                <Field label="Email">
+                  <TextInput
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={site.contact.email}
+                    onChange={(e) => setSite({ ...site, contact: { ...site.contact, email: e.target.value } })}
+                  />
+                </Field>
+                <Field label="Phone">
+                  <TextInput
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={site.contact.phone}
+                    onChange={(e) => setSite({ ...site, contact: { ...site.contact, phone: e.target.value } })}
+                  />
+                </Field>
+              </FieldGrid>
               <Field label="Address">
                 <Textarea
                   rows={2}
                   value={site.contact.address}
-                  onChange={(e) =>
-                    setSite({
-                      ...site,
-                      contact: { ...site.contact, address: e.target.value },
-                    })
-                  }
+                  onChange={(e) => setSite({ ...site, contact: { ...site.contact, address: e.target.value } })}
                 />
               </Field>
             </div>
-            <div className="mt-4">
-              <FieldGrid cols={3}>
-                {Object.entries(site.contact.socials).map(([k, v]) => (
-                  <Field key={k} label={`Social: ${k}`}>
-                    <TextInput
-                      value={v}
-                      onChange={(e) => setSocial(k, e.target.value)}
-                    />
-                  </Field>
-                ))}
-              </FieldGrid>
-            </div>
+          </Card>
+          <Card
+            title="Social profiles"
+            description="Used in search-engine data. The footer icons are set under Navigation."
+          >
+            <FieldGrid cols={2}>
+              {Object.entries(site.contact.socials).map(([k, v]) => (
+                <Field key={k} label={k}>
+                  <TextInput
+                    type={k === "whatsapp" ? "tel" : "text"}
+                    inputMode={k === "whatsapp" ? "tel" : "url"}
+                    value={v}
+                    placeholder={k === "whatsapp" ? "+977…" : "https://… or @handle"}
+                    onChange={(e) => setSocial(k, e.target.value)}
+                  />
+                </Field>
+              ))}
+            </FieldGrid>
           </Card>
         </TabPanel>
 
         <TabPanel value="seo">
-          <Card title="Search-engine defaults">
-            <Field label="Default title">
-              <TextInput
-                value={site.seo.title}
-                onChange={(e) =>
-                  setSite({
-                    ...site,
-                    seo: { ...site.seo, title: e.target.value },
-                  })
-                }
+          <Card title="Sharing image" description="The picture shown when a page of the site is shared or found in search.">
+            <Field label="OG image">
+              <ImageField
+                value={site.seo.ogImage}
+                onChange={(v) => setSite({ ...site, seo: { ...site.seo, ogImage: v } })}
+                previewClass="h-24 w-auto"
               />
             </Field>
-            <div className="mt-4">
-              <Field label="Default description">
-                <Textarea
-                  rows={2}
-                  value={site.seo.description}
-                  onChange={(e) =>
-                    setSite({
-                      ...site,
-                      seo: { ...site.seo, description: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-            </div>
-            <div className="mt-4">
-              <Field label="OG image URL">
-                <div className="flex items-center gap-2">
-                  <TextInput
-                    value={site.seo.ogImage}
-                    onChange={(e) =>
-                      setSite({
-                        ...site,
-                        seo: { ...site.seo, ogImage: e.target.value },
-                      })
-                    }
-                  />
-                  <ImageUploader
-                    onUploaded={(url) =>
-                      setSite({
-                        ...site,
-                        seo: { ...site.seo, ogImage: url },
-                      })
-                    }
-                    label="Upload"
-                  />
-                </div>
-              </Field>
-            </div>
           </Card>
-        </TabPanel>
-
-        <TabPanel value="locale">
-          <Card>
-            <FieldGrid cols={3}>
-              <Field label="Currency">
-                <TextInput
-                  value={site.currency}
-                  onChange={(e) =>
-                    setSite({ ...site, currency: e.target.value })
-                  }
-                />
-              </Field>
-              <Field label="Default locale">
-                <TextInput
-                  value={site.defaultLocale}
-                  onChange={(e) =>
-                    setSite({ ...site, defaultLocale: e.target.value })
-                  }
-                />
-              </Field>
-              <Field
-                label="Locales"
-                hint="Comma-separated language codes."
-              >
-                <TextInput
-                  value={site.locales.join(", ")}
-                  onChange={(e) =>
-                    setSite({
-                      ...site,
-                      locales: e.target.value
-                        .split(",")
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                />
-              </Field>
-            </FieldGrid>
-          </Card>
+          <Accordion defaultOpenKey={null}>
+            <AccordionItem
+              itemKey="unused"
+              title="Not used on the website yet"
+              subtitle="Default title and description: saved, but each page sets its own."
+            >
+              <div className="space-y-4">
+                <Field label="Default title" hint={UNUSED_HINT}>
+                  <TextInput value={site.seo.title} onChange={(e) => setSite({ ...site, seo: { ...site.seo, title: e.target.value } })} />
+                </Field>
+                <Field label="Default description" hint={UNUSED_HINT}>
+                  <Textarea
+                    rows={2}
+                    value={site.seo.description}
+                    onChange={(e) => setSite({ ...site, seo: { ...site.seo, description: e.target.value } })}
+                  />
+                </Field>
+              </div>
+            </AccordionItem>
+          </Accordion>
         </TabPanel>
       </Tabs>
 
-      <StickySaveBar visible={dirty} saving={saving} onSave={save} />
+      {/* Sticks above the phone bottom bar (3.5rem), which would otherwise cover it. */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
+        <StickySaveBar visible={dirty} saving={saving} onSave={save} onDiscard={discard} lastSavedAt={savedAt} />
+      </div>
     </div>
+  );
+}
+
+export default function SiteConfigPage() {
+  return (
+    <Suspense fallback={<SkeletonRows rows={6} label="Loading site settings" />}>
+      <SiteEditor />
+    </Suspense>
   );
 }

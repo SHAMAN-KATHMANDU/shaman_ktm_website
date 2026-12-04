@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
-import { StickySaveBar } from "@/components/ui/sticky-save-bar";
-import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { ErrorState } from "@/components/ui/error-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
+import { confirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
+import { readApiError } from "@/components/sysuser/api-error";
 
 interface Modules {
   homeHero: boolean;
@@ -45,6 +46,13 @@ interface Group {
 }
 
 const GROUPS: Group[] = [
+  {
+    title: "Emergency switch",
+    description: "Use only when the website must come down at once.",
+    modules: [
+      { key: "comingSoonOverlay", label: "Coming-soon overlay", helper: "Replaces the whole public site with the under-construction page." },
+    ],
+  },
   {
     title: "Home page sections",
     description: "Toggle individual blocks of the public home page.",
@@ -85,93 +93,102 @@ const GROUPS: Group[] = [
       { key: "search", label: "Search", helper: "Header search + /search page." },
       { key: "reviews", label: "Product reviews", helper: "Show review block on product pages." },
       { key: "cart", label: "Cart", helper: "Header cart icon + cart UI." },
-      { key: "comingSoonOverlay", label: "Coming-soon overlay", helper: "Emergency switch — replaces the homepage with the under-construction page." },
     ],
   },
 ];
 
+// Turning these on changes what the public sees, so they ask first.
+const ASK_BEFORE_ON: Partial<Record<keyof Modules, { title: string; description: string }>> = {
+  comingSoonOverlay: {
+    title: "Put the website behind the coming-soon page?",
+    description: "Visitors will see the under-construction page instead of the site until you turn this off.",
+  },
+  homeMemberCircle: {
+    title: "Make the Member Circle live?",
+    description: "The Member Circle band and its join form become public on the home page.",
+  },
+};
+
 export default function ModulesPage() {
   const toast = useToast();
   const [modules, setModules] = useState<Modules | null>(null);
-  const [snap, setSnap] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState<Set<string>>(new Set());
+  // Saves run one after another: the server merges into one stored object, so
+  // two at once could overwrite each other.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
-  useEffect(() => {
-    fetch("/api/sysuser/modules")
-      .then((r) => r.json())
-      .then((j) => {
-        setModules(j.modules);
-        setSnap(JSON.stringify(j.modules));
-      });
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      const res = await fetch("/api/sysuser/modules");
+      if (!res.ok) throw new Error(String(res.status));
+      setModules(((await res.json()) as { modules: Modules }).modules);
+    } catch {
+      setFailed(true);
+    }
   }, []);
 
-  const dirty = modules ? JSON.stringify(modules) !== snap : false;
-  useUnsavedGuard(dirty);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  if (!modules) return <div className="text-ink-soft">Loading…</div>;
-
-  const set = (key: keyof Modules, value: boolean) => {
-    setModules({ ...modules, [key]: value });
-  };
-
-  const save = async () => {
-    setSaving(true);
-    const res = await fetch("/api/sysuser/modules", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(modules),
+  const flip = async (m: { key: keyof Modules; label: string }, value: boolean) => {
+    const ask = value ? ASK_BEFORE_ON[m.key] : undefined;
+    if (ask && !(await confirm({ ...ask, confirmLabel: "Turn on" }))) return;
+    setModules((cur) => cur && { ...cur, [m.key]: value });
+    setPending((p) => new Set(p).add(m.key));
+    queue.current = queue.current.then(async () => {
+      const res = await fetch("/api/sysuser/modules", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [m.key]: value }),
+      });
+      setPending((p) => {
+        const n = new Set(p);
+        n.delete(m.key);
+        return n;
+      });
+      if (res.ok) {
+        toast.success(`${m.label} ${value ? "on" : "off"}`, "Shows on the site within about a minute.");
+      } else {
+        setModules((cur) => cur && { ...cur, [m.key]: !value });
+        toast.error(`Could not turn ${m.label} ${value ? "on" : "off"}`, (await readApiError(res, "Try again.")).message);
+      }
     });
-    setSaving(false);
-    if (!res.ok) {
-      toast.error("Save failed");
-      return;
-    }
-    setSnap(JSON.stringify(modules));
-    toast.success("Modules updated", "Public site reflects within ~60s.");
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl">
       <PageHeader
-        crumbs={[{ label: "Workspace" }, { label: "Modules" }]}
-        title="Modules"
-        description="Turn site sections on or off without touching code."
-        actions={
-          <Button onClick={save} loading={saving} disabled={!dirty}>
-            Save
-          </Button>
-        }
+        title="Website modules"
+        description="Turn parts of the public site on or off. Each switch applies as you flip it."
       />
-
-      <div className="space-y-6">
-        {GROUPS.map((group) => (
-          <Card
-            key={group.title}
-            title={group.title}
-            description={group.description}
-          >
-            <div className="space-y-3">
-              {group.modules.map((m) => (
-                <div
-                  key={m.key}
-                  className="flex items-start justify-between gap-4 border border-line bg-bone p-3"
-                >
-                  <div className="flex-1">
-                    <div className="text-sm font-medium">{m.label}</div>
-                    <div className="text-xs text-ink-soft">{m.helper}</div>
-                  </div>
-                  <Switch
-                    checked={modules[m.key]}
-                    onChange={(v) => set(m.key, v)}
-                  />
-                </div>
-              ))}
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      <StickySaveBar visible={dirty} saving={saving} onSave={save} />
+      {failed ? (
+        <ErrorState title="Could not load the modules" onRetry={() => void load()} />
+      ) : !modules ? (
+        <SkeletonRows rows={8} label="Loading modules" />
+      ) : (
+        <div className="space-y-6">
+          {GROUPS.map((group) => (
+            <Card key={group.title} title={group.title} description={group.description}>
+              <ul className="divide-y divide-line">
+                {group.modules.map((m) => (
+                  <li key={m.key} className="py-3 first:pt-0 last:pb-0">
+                    <Switch
+                      checked={modules[m.key]}
+                      disabled={pending.has(m.key)}
+                      onChange={(v) => void flip(m, v)}
+                      label={m.label}
+                      description={m.helper}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

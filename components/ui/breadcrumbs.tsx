@@ -22,11 +22,11 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
                   {c.label}
                 </Link>
               ) : (
-                <span className={last ? "text-ink" : ""}>
+                <span className={last ? "text-ink" : ""} aria-current={last ? "page" : undefined}>
                   {c.label}
                 </span>
               )}
-              {!last && <ChevronRight size={12} />}
+              {!last && <ChevronRight size={12} aria-hidden />}
             </li>
           );
         })}

@@ -310,8 +310,19 @@ export async function transferStock(input: {
 
 const MAX_PAGE_SIZE = 500;
 
+/** Text search over product name, variation label and SKU (admin list search). */
+function variationSearch(q?: string): Prisma.ProductVariationWhereInput | undefined {
+  const text = q?.trim();
+  if (!text) return undefined;
+  const contains = { contains: text, mode: "insensitive" as const };
+  return {
+    OR: [{ sku: contains }, { label: contains }, { product: { name: contains } }],
+  };
+}
+
 export interface LedgerFilters {
   variationId?: string;
+  q?: string;
   showroomKey?: string;
   reason?: MovementReason;
   from?: Date;
@@ -328,6 +339,7 @@ export async function getLedger(filters: LedgerFilters = {}) {
     ...(filters.variationId ? { variationId: filters.variationId } : {}),
     ...(filters.showroomKey ? { showroomKey: filters.showroomKey } : {}),
     ...(filters.reason ? { reason: filters.reason } : {}),
+    ...(filters.q?.trim() ? { variation: variationSearch(filters.q) } : {}),
     ...(filters.from || filters.to
       ? {
           createdAt: {
@@ -362,6 +374,7 @@ export async function getLedger(filters: LedgerFilters = {}) {
 /** Current per-pool stock levels (admin page + MCP list_stock). */
 export async function getStockLevels(filters: {
   variationId?: string;
+  q?: string;
   showroomKey?: string;
   page?: number;
   limit?: number;
@@ -371,6 +384,7 @@ export async function getStockLevels(filters: {
   const where: Prisma.StockLevelWhereInput = {
     ...(filters.variationId ? { variationId: filters.variationId } : {}),
     ...(filters.showroomKey ? { showroomKey: filters.showroomKey } : {}),
+    ...(filters.q?.trim() ? { variation: variationSearch(filters.q) } : {}),
   };
   const [total, levels] = await Promise.all([
     prisma.stockLevel.count({ where }),

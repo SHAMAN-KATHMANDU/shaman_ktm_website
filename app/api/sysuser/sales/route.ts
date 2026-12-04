@@ -27,6 +27,7 @@ export async function GET(req: Request) {
     showroomKey: searchParams.get("showroomKey") ?? undefined,
     crmLeadId: searchParams.get("crmLeadId") ?? undefined,
     customerId: searchParams.get("customerId") ?? undefined,
+    q: searchParams.get("q")?.trim() || undefined,
     from: from ? new Date(from) : undefined,
     to: to ? new Date(to) : undefined,
     page: Number(searchParams.get("page") ?? 1),

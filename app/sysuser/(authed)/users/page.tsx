@@ -12,7 +12,7 @@ import UsersClient from "./users-client";
 
 export default function UsersPage() {
   return (
-    <RoleGate min="owner" title="Team">
+    <RoleGate min="owner" title="Team logins">
       <UsersClient />
     </RoleGate>
   );

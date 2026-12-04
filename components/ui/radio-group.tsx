@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import { SegmentedControl } from "./segmented-control";
 
 export interface RadioOption<T extends string> {
   value: T;
@@ -26,30 +27,8 @@ export function RadioGroup<T extends string>({
   cols = 3,
 }: RadioGroupProps<T>) {
   if (variant === "segmented") {
-    return (
-      <div className="inline-flex border border-line bg-bone p-1">
-        {options.map((o) => {
-          const active = value === o.value;
-          return (
-            <button
-              key={o.value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange(o.value)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition ${
-                active
-                  ? "bg-metal-tint text-metal-ink"
-                  : "text-ink-soft hover:text-ink"
-              }`}
-            >
-              {o.icon}
-              {o.label}
-            </button>
-          );
-        })}
-      </div>
-    );
+    // One implementation of the segmented look and keyboard: SegmentedControl.
+    return <SegmentedControl value={value} onChange={onChange} options={options} />;
   }
 
   // card variant
@@ -62,7 +41,7 @@ export function RadioGroup<T extends string>({
   }[cols];
 
   return (
-    <div className={`grid grid-cols-2 gap-2 ${colsClass}`}>
+    <div role="radiogroup" className={`grid grid-cols-2 gap-2 ${colsClass}`}>
       {options.map((o) => {
         const active = value === o.value;
         return (

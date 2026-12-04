@@ -1,22 +1,31 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
-import {
-  attemptBadgeLabel,
-  attemptBadgeTone,
-  paymentMethodLabel,
-} from "@/lib/orders/payment-display";
-import { ArrowLeft, Clock } from "lucide-react";
-import Link from "next/link";
+import { Suspense, use, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Clock } from "lucide-react";
+import { attemptBadgeLabel, attemptBadgeTone, paymentMethodLabel } from "@/lib/orders/payment-display";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Banner } from "@/components/ui/banner";
+import { Field, Textarea } from "@/components/ui/field";
+import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
+import { StatusActions, type StatusAction } from "@/components/ui/status-actions";
 import { useToast } from "@/components/ui/toast";
 import { DataTable, type Column } from "@/components/ui/data-table";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatNpr, formatDate } from "@/lib/format";
 import { STATUS_TRANSITIONS, type OrderStatus } from "@/lib/orders/constants";
 import { DeliveryLogPanel } from "@/components/sysuser/orders/delivery-log-panel";
+import {
+  ORDER_ACTION_LABEL,
+  ORDER_STATUS_LABEL,
+  ORDER_STATUS_TONE,
+  PAYMENT_STATUS_LABEL,
+  paymentStatusTone,
+  statusChangedMessage,
+} from "@/components/sysuser/orders/order-status";
 import type { Order, OrderItem, OrderStatusEvent } from "@/lib/api/types";
 
 interface PaymentAttempt {
@@ -34,138 +43,161 @@ interface PaymentAttempt {
 }
 
 interface OrderDetail extends Order {
-  customer: {
-    id: string;
-    email: string;
-    name: string;
-    phone?: string;
-  };
+  customer: { id: string; email: string; name: string; phone?: string };
   paymentTransactions?: PaymentAttempt[];
 }
 
-interface TimelineEvent extends OrderStatusEvent {
-  createdBy?: string;
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="mb-0.5 text-xs text-ink-soft">{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
 }
 
-const STATUS_COLORS: Record<OrderStatus, "neutral" | "gold" | "success" | "danger"> = {
-  pending: "neutral",
-  confirmed: "gold",
-  shipped: "gold",
-  delivered: "success",
-  cancelled: "danger",
-};
+function Phone({ value }: { value: string }) {
+  return (
+    <a href={`tel:${value}`} className="font-mono text-xs text-metal-text hover:underline">
+      {value}
+    </a>
+  );
+}
 
-export default function OrderDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  return (
+    <Suspense>
+      <OrderDetailView id={id} />
+    </Suspense>
+  );
+}
+
+function OrderDetailView({ id }: { id: string }) {
   const toast = useToast();
+  const from = useSearchParams().get("from");
+  // `from` is the list's query string (or the Deliveries page path), so Back
+  // returns to the same filters.
+  const back = from?.startsWith("/sysuser/delivery")
+    ? { href: from, label: "Deliveries" }
+    : { href: from ? `/sysuser/orders?${from}` : "/sysuser/orders", label: "Online orders" };
+
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [updating, setUpdating] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | null>(null);
+  const [loadError, setLoadError] = useState<"missing" | "failed" | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [deliveryDirty, setDeliveryDirty] = useState(false);
+  // On a shipped order the delivery log records "Delivered" with the cash, so the
+  // bare "Mark delivered" button would be a second, weaker way to do the same move.
+  const [logOffersDelivered, setLogOffersDelivered] = useState(false);
+  const onOfferable = useCallback((events: string[]) => setLogOffersDelivered(events.includes("delivered")), []);
 
-  const reload = async () => {
-    setLoading(true);
-    setError(null);
-    const res = await fetch(`/api/sysuser/orders/${id}`);
-    if (!res.ok) {
-      setError("Failed to load order");
+  useUnsavedGuard(notes.trim() !== "" || deliveryDirty);
+
+  const reload = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/sysuser/orders/${id}`);
+      if (res.status === 404) {
+        setLoadError("missing");
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      setOrder((await res.json()).order);
+      setLoadError(null);
+    } catch {
+      setLoadError("failed");
+    } finally {
       setLoading(false);
-      return;
     }
-    const j = await res.json();
-    setOrder(j.order);
-    setSelectedStatus(null);
-    setNotes("");
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    reload();
   }, [id]);
 
-  const handleStatusUpdate = async () => {
-    if (!selectedStatus || !order) return;
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
-    setUpdating(true);
-    setError(null);
-
+  const changeStatus = async (to: OrderStatus) => {
+    if (!order) return;
+    setActionError(null);
     const res = await fetch(`/api/sysuser/orders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        status: selectedStatus,
-        notes: notes.trim() || undefined,
-      }),
-    });
-
-    setUpdating(false);
-
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as {
-        message?: string;
-        availableOptions?: string[];
-      } | null;
-      setError(j?.message ?? "Update failed");
-      return;
-    }
-
-    toast.success(`Order updated to ${selectedStatus}`);
-    // e.g. COD delivered without the full cash recorded: payment stays pending.
-    const j = (await res.json().catch(() => null)) as {
+      body: JSON.stringify({ status: to, notes: notes.trim() || undefined }),
+    }).catch(() => null);
+    const j = (await res?.json().catch(() => null)) as {
+      message?: string;
       order?: { paymentWarning?: string | null };
     } | null;
+    if (!res || !res.ok) {
+      setActionError(j?.message ?? "Could not update the order. Check your connection and try again.");
+      return;
+    }
+    toast.success(statusChangedMessage(order.number, to));
+    // e.g. COD delivered without the full cash recorded: payment stays pending.
     if (j?.order?.paymentWarning) toast.error(j.order.paymentWarning);
+    setNotes("");
     await reload();
   };
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Loading..."
-          crumbs={[
-            { label: "Orders", href: "/sysuser/orders" },
-            { label: "Loading..." },
-          ]}
-        />
-        <div className="text-ink-soft">Loading…</div>
+      <div>
+        <PageHeader title="Order" back={back} />
+        <div className="space-y-4">
+          <Skeleton className="h-24" />
+          <SkeletonRows rows={3} label="Loading order" />
+        </div>
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Order Not Found"
-          crumbs={[
-            { label: "Orders", href: "/sysuser/orders" },
-            { label: "Not found" },
-          ]}
-        />
-        <div className="text-red-500">Order not found</div>
+      <div>
+        <PageHeader title="Order" back={back} />
+        {loadError === "missing" ? (
+          <ErrorState
+            title="Order not found"
+            description="It may have been removed, or the link is wrong."
+          />
+        ) : (
+          <ErrorState
+            title="Could not load this order"
+            onRetry={() => {
+              setLoading(true);
+              void reload();
+            }}
+          />
+        )}
       </div>
     );
   }
 
-  const availableTransitions = STATUS_TRANSITIONS[order.status] ?? [];
+  const actions: StatusAction<OrderStatus>[] = (STATUS_TRANSITIONS[order.status] ?? [])
+    .filter((to) => !(to === "delivered" && logOffersDelivered))
+    .map((to) =>
+    to === "cancelled"
+      ? {
+          to,
+          label: ORDER_ACTION_LABEL[to],
+          danger: true,
+          confirmTitle: `Cancel order ${order.number}?`,
+          confirmDescription:
+            "The stock goes back on the shelf and the customer is emailed that the order was cancelled.",
+        }
+      : { to, label: ORDER_ACTION_LABEL[to] },
+    );
+  const hasForwardMove = actions.some((a) => !a.danger);
 
   const itemColumns: Column<OrderItem>[] = [
     {
       key: "productName",
       header: "Product",
+      mobile: "title",
       render: (item) => (
         <div>
-          <div className="font-medium text-sm">{item.productName}</div>
-          {item.variationSku && (
-            <div className="text-xs text-ink-soft">SKU: {item.variationSku}</div>
-          )}
+          <div className="text-sm font-medium">{item.productName}</div>
+          {item.variationSku && <div className="text-xs text-ink-soft">SKU: {item.variationSku}</div>}
         </div>
       ),
     },
@@ -185,7 +217,7 @@ export default function OrderDetailPage({
     },
     {
       key: "lineTotal",
-      header: "Line Total",
+      header: "Line total",
       width: "140px",
       align: "right",
       render: (item) => (
@@ -196,266 +228,176 @@ export default function OrderDetailPage({
     },
   ];
 
-  const timelineEvents: TimelineEvent[] = (order.statusEvents ?? []).map((e) => ({
-    ...e,
-    createdBy: "admin",
-  }));
+  const timeline: OrderStatusEvent[] = order.statusEvents ?? [];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        crumbs={[
-          { label: "Orders", href: "/sysuser/orders" },
-          { label: order.number },
-        ]}
+        back={back}
         title={`Order ${order.number}`}
-        actions={
-          <Link href="/sysuser/orders">
-            <Button variant="secondary" icon={<ArrowLeft size={12} />}>
-              Back
-            </Button>
-          </Link>
+        meta={
+          <>
+            <Badge tone={ORDER_STATUS_TONE[order.status]}>{ORDER_STATUS_LABEL[order.status]}</Badge>
+            <Badge tone={paymentStatusTone(order.payment.status)}>
+              {PAYMENT_STATUS_LABEL[order.payment.status] ?? order.payment.status}
+            </Badge>
+            <span>{formatDate(order.createdAt)}</span>
+          </>
         }
       />
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Customer Block */}
-        <Card className="md:col-span-1">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display text-lg">Customer</h3>
-            <Badge tone="neutral">{order.status}</Badge>
-          </div>
-          <div className="space-y-3 text-sm">
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Name</div>
-              <div className="font-medium">{order.customer.name}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Email</div>
-              <div className="font-mono text-xs break-all">{order.customer.email}</div>
-            </div>
-            {order.customer.phone && (
-              <div>
-                <div className="text-ink-soft text-xs mb-1">Phone</div>
-                <div className="font-mono text-xs">{order.customer.phone}</div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        {/* Delivery Block */}
-        <Card className="md:col-span-1">
-          <h3 className="font-display text-lg mb-4">Delivery</h3>
-          <div className="space-y-3 text-sm">
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Name</div>
-              <div className="font-medium">{order.delivery.name}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Phone</div>
-              <div className="font-mono text-xs">{order.delivery.phone}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Zone</div>
-              <div className="font-medium capitalize">{order.delivery.zone}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Address</div>
-              <div className="text-xs leading-relaxed">{order.delivery.address}</div>
-            </div>
-            {order.delivery.notes && (
-              <div>
-                <div className="text-ink-soft text-xs mb-1">Delivery Notes</div>
-                <div className="text-xs leading-relaxed italic">{order.delivery.notes}</div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        {/* Order Summary Block */}
-        <Card className="md:col-span-1">
-          <h3 className="font-display text-lg mb-4">Summary</h3>
-          <div className="space-y-3 text-sm">
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Date</div>
-              <div>{formatDate(order.createdAt)}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Items</div>
-              <div>{order.items.length}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Subtotal</div>
-              <div className="font-mono tabular-nums">{formatNpr(order.subtotal)}</div>
-            </div>
-            <div className="border-t border-line pt-3">
-              <div className="text-ink-soft text-xs mb-1">Total</div>
-              <div className="font-display text-xl font-medium tabular-nums">{formatNpr(order.total)}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Payment Method</div>
-              <div>{paymentMethodLabel(order.payment.method)}</div>
-            </div>
-            <div>
-              <div className="text-ink-soft text-xs mb-1">Payment Status</div>
-              <Badge
-                tone={
-                  order.payment.status === "completed"
-                    ? "success"
-                    : order.payment.status === "refund_owed"
-                      ? "danger"
-                      : "neutral"
-                }
-              >
-                {order.payment.status}
-              </Badge>
-            </div>
-            {(order.paymentTransactions ?? []).length > 0 && (
-              <div className="border-t border-line pt-3 space-y-3">
-                <div className="text-ink-soft text-xs">Payment Attempts</div>
-                {(order.paymentTransactions ?? []).map((t) => (
-                  <div key={t.id} className="text-xs space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono">{t.referenceLabel}</span>
-                      <Badge tone={attemptBadgeTone(t.verified, t.status)}>
-                        {attemptBadgeLabel(t.verified)}
-                      </Badge>
-                      {/* The gateway word is context, never the verdict: on an
-                          amount mismatch Fonepay reports "success" while the
-                          server refuses to settle. */}
-                      {!t.verified && (
-                        <span className="text-ink-soft">gateway: {t.status}</span>
-                      )}
-                      {t.refundOwed && <Badge tone="danger">refund owed</Badge>}
-                    </div>
-                    {t.fonepayTraceId && (
-                      <div className="text-ink-soft">Trace: {t.fonepayTraceId}</div>
-                    )}
-                    {t.errorMessage && (
-                      <div className="text-rakta">{t.errorMessage}</div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
-
-      {/* Items Table */}
-      <Card>
-        <h3 className="font-display text-lg mb-4">Items</h3>
-        <DataTable columns={itemColumns} rows={order.items} rowKey={(item) => item.productId} />
-      </Card>
-
-      {/* Status Timeline */}
-      <Card>
-        <h3 className="font-display text-lg mb-6 flex items-center gap-2">
-          <Clock size={16} />
-          Timeline
-        </h3>
-        <div className="space-y-4">
-          {timelineEvents.length === 0 ? (
-            <div className="text-xs text-ink-soft">No status events recorded</div>
-          ) : (
-            timelineEvents.map((event, idx) => (
-              <div key={idx} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <div className="h-3 w-3 bg-metal" />
-                  {idx < timelineEvents.length - 1 && (
-                    <div className="w-0.5 h-12 bg-line" />
-                  )}
-                </div>
-                <div className="pb-4 pt-0.5 flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge tone={STATUS_COLORS[event.status]}>{event.status}</Badge>
-                    <span className="text-xs text-ink-soft">
-                      {new Date(event.createdAt).toLocaleString()}
-                    </span>
-                  </div>
-                  {event.notes && (
-                    <div className="text-sm italic text-ink-soft mt-2">{event.notes}</div>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </Card>
-
-      {/* Status Update Panel */}
-      {availableTransitions.length > 0 && (
-        <Card className="border-metal/30 bg-metal-tint">
-          <h3 className="font-display text-lg mb-4">Update Status</h3>
-
-          {error && (
-            <div className="mb-4 border border-rakta/30 bg-rakta-tint p-3 text-sm text-rakta">
-              {error}
-            </div>
-          )}
-
+      {actions.length > 0 && (
+        <Card title={hasForwardMove ? "Next step" : "Cancel this order"} className="border-metal/30">
           <div className="space-y-4">
-            <div className="grid gap-2">
-              <label className="text-sm font-medium">New Status</label>
-              <div className="flex flex-wrap gap-2">
-                {availableTransitions.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSelectedStatus(s)}
-                    className={`px-4 py-2 border transition text-sm font-medium ${
-                      selectedStatus === s
-                        ? "border-metal bg-metal-tint text-metal-text"
-                        : "border-line hover:bg-cream"
-                    }`}
-                  >
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="notes" className="text-sm font-medium block mb-2">
-                Notes (optional)
-              </label>
-              <textarea
-                id="notes"
+            {actionError && <Banner tone="error" title="Order not updated">{actionError}</Banner>}
+            <Field
+              label="Note (optional)"
+              hint="Saved on the timeline with the next status change. Every status change emails the customer."
+            >
+              <Textarea
+                rows={2}
                 value={notes}
+                maxLength={500}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add internal notes about this status change…"
-                className="w-full border border-line bg-bone px-3 py-2 text-sm focus:outline-none focus:border-metal resize-none"
-                rows={3}
+                placeholder="Internal note about this change"
+                className="resize-none"
               />
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={handleStatusUpdate}
-                disabled={!selectedStatus || updating}
-                className="flex-1"
-              >
-                {updating ? "Updating…" : "Update Status"}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setSelectedStatus(null);
-                  setNotes("");
-                }}
-                disabled={updating}
-              >
-                Cancel
-              </Button>
-            </div>
+            </Field>
+            <StatusActions actions={actions} onChange={changeStatus} />
           </div>
         </Card>
       )}
 
       <DeliveryLogPanel
         orderId={id}
+        orderNumber={order.number}
         orderStatus={order.status}
+        orderTotal={order.total}
         onRecorded={reload}
+        onDirtyChange={setDeliveryDirty}
+        onOfferable={onOfferable}
+        codDue={order.payment.method === "cod" && order.payment.status !== "completed" ? order.total : null}
+        primary={!hasForwardMove}
       />
+
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card title="Customer">
+          <dl className="space-y-3 text-sm">
+            <Detail label="Name">
+              <span className="font-medium">{order.customer.name}</span>
+            </Detail>
+            <Detail label="Email">
+              <span className="break-all font-mono text-xs">{order.customer.email}</span>
+            </Detail>
+            {order.customer.phone && (
+              <Detail label="Phone">
+                <Phone value={order.customer.phone} />
+              </Detail>
+            )}
+          </dl>
+        </Card>
+
+        <Card title="Ship to">
+          <dl className="space-y-3 text-sm">
+            <Detail label="Name">
+              <span className="font-medium">{order.delivery.name}</span>
+            </Detail>
+            <Detail label="Phone">
+              <Phone value={order.delivery.phone} />
+            </Detail>
+            <Detail label="Zone">
+              <span className="font-medium capitalize">{order.delivery.zone}</span>
+            </Detail>
+            <Detail label="Address">
+              <span className="text-xs leading-relaxed">{order.delivery.address}</span>
+            </Detail>
+            {order.delivery.notes && (
+              <Detail label="Delivery notes">
+                <span className="text-xs italic leading-relaxed">{order.delivery.notes}</span>
+              </Detail>
+            )}
+          </dl>
+        </Card>
+
+        <Card title="Summary">
+          <dl className="space-y-3 text-sm">
+            <Detail label="Items">{order.items.length}</Detail>
+            <Detail label="Subtotal">
+              <span className="font-mono tabular-nums">{formatNpr(order.subtotal)}</span>
+            </Detail>
+            <div className="border-t border-line pt-3">
+              <Detail label="Total">
+                <span className="font-display text-xl font-medium tabular-nums">{formatNpr(order.total)}</span>
+              </Detail>
+            </div>
+            <Detail label="Payment method">{paymentMethodLabel(order.payment.method)}</Detail>
+            <Detail label="Payment status">
+              <Badge tone={paymentStatusTone(order.payment.status)}>
+                {PAYMENT_STATUS_LABEL[order.payment.status] ?? order.payment.status}
+              </Badge>
+            </Detail>
+          </dl>
+          {(order.paymentTransactions ?? []).length > 0 && (
+            <div className="mt-3 space-y-3 border-t border-line pt-3">
+              <div className="text-xs text-ink-soft">Payment attempts</div>
+              {(order.paymentTransactions ?? []).map((t) => (
+                <div key={t.id} className="space-y-1 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono">{t.referenceLabel}</span>
+                    <Badge tone={attemptBadgeTone(t.verified, t.status)}>{attemptBadgeLabel(t.verified)}</Badge>
+                    {/* The gateway word is context, never the verdict: on an
+                        amount mismatch Fonepay reports "success" while the
+                        server refuses to settle. */}
+                    {!t.verified && <span className="text-ink-soft">gateway: {t.status}</span>}
+                    {t.refundOwed && <Badge tone="danger">refund owed</Badge>}
+                  </div>
+                  {t.fonepayTraceId && <div className="text-ink-soft">Trace: {t.fonepayTraceId}</div>}
+                  {t.errorMessage && <div className="text-rakta">{t.errorMessage}</div>}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <section aria-labelledby="order-items">
+        <h2 id="order-items" className="mb-3 font-display text-lg">
+          Items
+        </h2>
+        <DataTable
+          label="Order items"
+          columns={itemColumns}
+          rows={order.items}
+          rowKey={(item) => `${item.productId}:${item.variationId ?? item.variationSku ?? ""}`}
+        />
+      </section>
+
+      <Card
+        title="Timeline"
+        actions={<Clock size={16} className="text-ink-soft" aria-hidden />}
+      >
+        {timeline.length === 0 ? (
+          <div className="text-xs text-ink-soft">No status events recorded.</div>
+        ) : (
+          <ol className="space-y-4">
+            {timeline.map((event, idx) => (
+              <li key={idx} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <div className="h-3 w-3 bg-metal" />
+                  {idx < timeline.length - 1 && <div className="h-12 w-0.5 bg-line" />}
+                </div>
+                <div className="flex-1 pb-4 pt-0.5">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <Badge tone={ORDER_STATUS_TONE[event.status]}>{ORDER_STATUS_LABEL[event.status]}</Badge>
+                    <span className="text-xs text-ink-soft">{`${formatDate(event.createdAt)} ${new Date(event.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`}</span>
+                  </div>
+                  {event.notes && <div className="mt-2 text-sm italic text-ink-soft">{event.notes}</div>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Card>
     </div>
   );
 }

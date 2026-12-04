@@ -10,6 +10,7 @@ import {
   ProductUpdateSchema,
 } from "@/lib/validation/schemas";
 import { createProduct, updateProduct } from "@/lib/cms/products";
+import { reorderProducts } from "@/lib/cms/product-order";
 import { bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
@@ -27,7 +28,7 @@ export function registerProductTools(server: McpServer, ctx: McpContext) {
     {
       title: "List products",
       description:
-        "List products (id, slug, name, sku, price, stockQuantity, onlineStock, status, elements, tags, plus wholesale flags). `onlineStock` is the sum checkout can honour across active variations in the dedicated Online pool; physical showroom stock is intentionally excluded and is available through list_stock. Optional case-insensitive name search via `q`. Use this to find product ids/slugs before referencing them elsewhere. `legacyImsCode`, `wholesaleEnabled`, `wholesalePrice` and `moq` are admin-only fields — never surface wholesalePrice publicly (the storefront's /wholesale section shows MOQ and an Enquire CTA instead).",
+        "List products (id, slug, name, sku, price, stockQuantity, onlineStock, status, position, elements, tags, plus wholesale flags). `position` is the manual shop order, ascending (see reorder_products). `onlineStock` is the sum checkout can honour across active variations in the dedicated Online pool; physical showroom stock is intentionally excluded and is available through list_stock. Optional case-insensitive name search via `q`. Use this to find product ids/slugs before referencing them elsewhere. `legacyImsCode`, `wholesaleEnabled`, `wholesalePrice` and `moq` are admin-only fields — never surface wholesalePrice publicly (the storefront's /wholesale section shows MOQ and an Enquire CTA instead).",
       inputSchema: { q: z.string().optional() },
     },
     async (args) => {
@@ -52,6 +53,7 @@ export function registerProductTools(server: McpServer, ctx: McpContext) {
             categoryId: true,
             tags: true,
             status: true,
+            position: true,
             legacyImsCode: true,
             wholesaleEnabled: true,
             wholesalePrice: true,
@@ -158,7 +160,7 @@ export function registerProductTools(server: McpServer, ctx: McpContext) {
     {
       title: "Update product",
       description:
-        "Update a product by id. Call get_product first and send back every field you want kept. PRODUCT-LEVEL fields are still full-replace: omitting them clears them (dimensions→removed, wholesalePrice/moq→null) — except `stockQuantity`, which is left unchanged when omitted (pass null to make it untracked, a number to set it), and the details block (`material`, `materialNe`, `care`, `careNe`, `finish`), also left unchanged when omitted (pass null to clear one; `finish` is one of oiled, polished, brushed, painted, plated, natural). Images are replaced wholesale. VARIATION fields are TRI-STATE: for an existing variation (matched by SKU), omitting `attributes`, `label`, `color`, `size`, `dimensions`, `mrp`, `costPrice`, `wholesalePrice` or `active` PRESERVES its current value — pass null to clear one explicitly, or a value to set it. `price` is required. Send the same SKU to update a variation in place (its id, and therefore its stock ledger, is preserved), a new SKU to add one. A variation you omit ENTIRELY is deleted only if it has no stock history — if it does, it is retired (active=false) so the append-only ledger stays intact, and it stays retired unless you explicitly send `active: true`. A variation's `stock` is not writable once the per-showroom ledger owns it.",
+        "Update a product by id. Call get_product first and send back every field you want kept. PRODUCT-LEVEL fields are still full-replace: omitting them clears them (dimensions→removed, wholesalePrice/moq→null) — except `position` (the manual shop order; change it with reorder_products), `stockQuantity` (pass null to make it untracked, a number to set it) and the details block (`material`, `materialNe`, `care`, `careNe`, `finish`; pass null to clear one; `finish` is one of oiled, polished, brushed, painted, plated, natural), which are all left unchanged when omitted. Images are replaced wholesale. VARIATION fields are TRI-STATE: for an existing variation (matched by SKU), omitting `attributes`, `label`, `color`, `size`, `dimensions`, `mrp`, `costPrice`, `wholesalePrice` or `active` PRESERVES its current value — pass null to clear one explicitly, or a value to set it. `price` is required. Send the same SKU to update a variation in place (its id, and therefore its stock ledger, is preserved), a new SKU to add one. A variation you omit ENTIRELY is deleted only if it has no stock history — if it does, it is retired (active=false) so the append-only ledger stays intact, and it stays retired unless you explicitly send `active: true`. A variation's `stock` is not writable once the per-showroom ledger owns it.",
       inputSchema: { id: z.string(), ...ProductUpdateSchema.shape },
     },
     async (args) => {
@@ -183,6 +185,32 @@ export function registerProductTools(server: McpServer, ctx: McpContext) {
         return mcpJson({ product });
       } catch (err) {
         return mcpError(err, "update_product failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "reorder_products",
+    {
+      title: "Reorder products",
+      description:
+        "Set the owner's manual shop order (the storefront's default order). Pass `ids` in the order they should appear, first to last. Only these products' existing position values are re-dealt among themselves, so passing one category's products rearranges that category and leaves every other product where it was; pass the whole catalogue to arrange everything. Products with equal positions (new products all start at 0) get consecutive positions from the lowest one. Every id must exist (ids from list_products); duplicates are refused. On a catalogue nobody has arranged yet (products share a position), pass the whole catalogue first: a subset would be placed behind the rest. Max 1000 ids per call. Same as Products > Arrange order in the admin. Does not change prices, stock or anything else.",
+      inputSchema: { ids: z.array(z.string().min(1)).min(1).max(1000) },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "editor");
+        const result = await reorderProducts(args.ids);
+        logAction({
+          actor: ctx.actor,
+          action: "update",
+          entity: "Product",
+          summary: `Arranged shop order: ${result.total} product(s), ${result.moved} position(s) changed`,
+        });
+        bumpTags(CACHE_TAGS.products, CACHE_TAGS.homepage);
+        return mcpJson(result);
+      } catch (err) {
+        return mcpError(err, "reorder_products failed");
       }
     },
   );

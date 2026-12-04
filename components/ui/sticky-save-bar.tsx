@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Button } from "./button";
 import { Kbd } from "./kbd";
 
@@ -16,21 +17,41 @@ export function StickySaveBar({
   onDiscard?: () => void;
   lastSavedAt?: Date | null;
 }) {
+  // ⌘S / Ctrl+S saves whenever the bar is showing, on every form page that
+  // uses it (the hint below used to promise this on pages that lacked it).
+  const latest = useRef({ visible, saving, onSave });
+  useEffect(() => {
+    latest.current = { visible, saving, onSave };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        const l = latest.current;
+        if (l.visible && !l.saving) l.onSave();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!visible) return null;
 
   return (
     <div
-      className="sticky bottom-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-metal-deep/95 px-3 py-2.5 text-bone shadow-card backdrop-blur sm:px-4 sm:py-3"
+      role="region"
+      aria-label="Unsaved changes"
+      className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 lg:bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bone/95 px-3 py-2.5 text-ink shadow-lift backdrop-blur sm:px-4 sm:py-3"
       style={{
         animation: "sk-slide-up 200ms ease-out both",
-        paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))",
+        // Below 1024px the admin's fixed bottom bar sits under this one (see bottom offset).
       }}
     >
       <div className="flex min-w-0 items-center gap-2 text-sm">
-        <span className="h-2 w-2 shrink-0 bg-bone" />
-        <span className="font-semibold">Unsaved changes</span>
+        <span className="h-2 w-2 shrink-0 bg-metal" aria-hidden />
+        <span className="font-medium">Unsaved changes</span>
         {lastSavedAt && (
-          <span className="hidden text-xs text-bone/70 sm:inline">
+          <span className="hidden text-xs text-ink-soft sm:inline">
             · Last saved {timeAgo(lastSavedAt)}
           </span>
         )}
@@ -41,7 +62,7 @@ export function StickySaveBar({
             variant="secondary"
             size="sm"
             onClick={onDiscard}
-            className="border-bone/50 bg-transparent text-bone hover:border-bone hover:bg-transparent"
+            
           >
             Discard
           </Button>

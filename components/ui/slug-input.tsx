@@ -23,11 +23,13 @@ export function SlugInput({
   onChange,
   source,
   placeholder = "auto-from-title",
+  id,
 }: {
   value: string;
   onChange: (next: string) => void;
   source: string;
   placeholder?: string;
+  id?: string;
 }) {
   const linkedRef = useRef<boolean>(value === "" || value === slugifyLite(source));
 
@@ -45,6 +47,8 @@ export function SlugInput({
       <button
         type="button"
         title={linked ? "Linked to title" : "Manual"}
+        aria-label={linked ? "Address follows the title. Click to set it by hand." : "Address set by hand. Click to follow the title."}
+        aria-pressed={linked}
         onClick={() => {
           linkedRef.current = !linkedRef.current;
           if (linkedRef.current) onChange(slugifyLite(source));
@@ -58,6 +62,7 @@ export function SlugInput({
         {linked ? <Link2 size={14} /> : <Link2Off size={14} />}
       </button>
       <TextInput
+        id={id}
         value={value}
         placeholder={placeholder}
         onChange={(e) => {

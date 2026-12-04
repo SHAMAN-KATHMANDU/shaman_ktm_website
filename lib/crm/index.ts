@@ -392,6 +392,8 @@ export interface LeadFilters {
   q?: string;
   from?: Date;
   to?: Date;
+  /** Open leads (not purchased / do-not-contact) whose follow-up is due on or before this instant. */
+  followUpDueBy?: Date;
   page?: number;
   limit?: number;
 }
@@ -409,6 +411,14 @@ function whereFromFilters(f: LeadFilters): Prisma.CrmLeadWhereInput {
             { name: { contains: f.q, mode: "insensitive" as const } },
             { phone: { contains: f.q } },
             { phoneAlt: { contains: f.q } },
+          ],
+        }
+      : {}),
+    ...(f.followUpDueBy
+      ? {
+          AND: [
+            { followUpDate: { lte: f.followUpDueBy } },
+            { status: { notIn: [...TERMINAL_STATUSES] } },
           ],
         }
       : {}),
