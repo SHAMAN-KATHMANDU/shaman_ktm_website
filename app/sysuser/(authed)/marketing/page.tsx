@@ -20,8 +20,9 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tabs, TabList, Tab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
-import { lastUsed, rememberLastUsed } from "@/components/sysuser/use-me";
-import { readApiError } from "@/components/sysuser/people-api";
+import { lastUsed, rememberLastUsed, useMe } from "@/components/sysuser/use-me";
+import { readApiError, confirmDiscard } from "@/components/sysuser/people-api";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { formatNpr } from "@/lib/format";
 
 interface SpendRow {
@@ -68,7 +69,8 @@ const CONTENT_KINDS = ["Post", "Reel", "Story", "Carousel", "Video"];
 const CURRENCIES = ["AUD", "USD", "NPR"];
 const PAGE_SIZE = 50;
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const LABELS: Record<string, string> = { tiktok: "TikTok", youtube: "YouTube" };
+const cap = (s: string) => LABELS[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
 const platformOptions = (list: string[]) => list.map((p) => ({ value: p, label: cap(p) }));
 const num = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString("en-IN"));
 const day = (iso: string) => iso.slice(0, 10);
@@ -84,6 +86,9 @@ const TAB_API: Record<TabKey, string> = {
 
 function MarketingPage() {
   const toast = useToast();
+  const me = useMe();
+  // The API needs the staff role; a viewer sees the nav entry but every call is refused.
+  const canWrite = !!me?.user?.role && me.user.role !== "viewer";
   const { state, set } = useListState({ tab: "ad_spend", page: "1" });
   const tab = (["ad_spend", "social", "content"].includes(state.tab) ? state.tab : "ad_spend") as TabKey;
   const page = Math.max(1, Number(state.page) || 1);
@@ -122,7 +127,7 @@ function MarketingPage() {
     };
   };
   const [spendForm, setSpendForm] = useState(blankSpend);
-  const [socialForm, setSocialForm] = useState({
+  const blankSocial = () => ({
     periodAd: todayLocal(),
     platform: "instagram",
     followers: null as number | null,
@@ -132,7 +137,7 @@ function MarketingPage() {
     impressions: null as number | null,
     engagementRate: null as number | null,
   });
-  const [contentForm, setContentForm] = useState({
+  const blankContent = () => ({
     date: todayLocal(),
     platform: "instagram",
     contentType: "Post",
@@ -141,6 +146,8 @@ function MarketingPage() {
     likes: null as number | null,
     engagementRate: null as number | null,
   });
+  const [socialForm, setSocialForm] = useState(blankSocial);
+  const [contentForm, setContentForm] = useState(blankContent);
   const [importForm, setImportForm] = useState({ kind: "ad_spend", csv: "" });
   const [importResult, setImportResult] = useState<{ imported: number; skipped: string[] } | null>(null);
 
@@ -154,6 +161,11 @@ function MarketingPage() {
       const j = await res.json();
       if (id !== reqId.current) return;
       setTotal(j.total ?? 0);
+      // A deep link past the last page lands on the last one, not on an empty list.
+      if (page > 1 && (j.total ?? 0) > 0 && (j.spend ?? j.metrics ?? j.entries ?? []).length === 0) {
+        set({ page: String(Math.ceil(j.total / PAGE_SIZE)) });
+        return;
+      }
       if (tab === "ad_spend") {
         setSpend(j.spend ?? []);
         setSpendStats({
@@ -170,7 +182,7 @@ function MarketingPage() {
     } finally {
       if (id === reqId.current) setLoading(false);
     }
-  }, [tab, page]);
+  }, [tab, page, set]);
 
   useEffect(() => {
     load();
@@ -178,14 +190,33 @@ function MarketingPage() {
 
   useScrollRestore(!loading);
 
+  const formFor = (d: Drawers) =>
+    JSON.stringify(d === "spend" ? spendForm : d === "social" ? socialForm : d === "content" ? contentForm : d === "import" ? importForm.csv : null);
+  const initialForm = useRef("");
+  const dirty = drawer !== null && formFor(drawer) !== initialForm.current;
+  useUnsavedGuard(dirty);
+  // Backdrop tap, X, Cancel and Escape all come here: typed input is never dropped silently.
+  const closeDrawer = async () => {
+    if (await confirmDiscard(dirty)) setDrawer(null);
+  };
+
   const openDrawer = (d: Exclude<Drawers, null>) => {
     setFormError(null);
     setFieldErrors({});
-    if (d === "spend") setSpendForm(blankSpend());
+    // Every drawer opens blank: Log post is an append, so stale values would file a duplicate.
+    const sp = d === "spend" ? blankSpend() : spendForm;
+    const so = d === "social" ? blankSocial() : socialForm;
+    const co = d === "content" ? blankContent() : contentForm;
+    if (d === "spend") setSpendForm(sp);
+    if (d === "social") setSocialForm(so);
+    if (d === "content") setContentForm(co);
     if (d === "import") {
       setImportResult(null);
       setImportForm({ kind: tab === "social" ? "social_metrics" : "ad_spend", csv: "" });
     }
+    initialForm.current = JSON.stringify(
+      d === "spend" ? sp : d === "social" ? so : d === "content" ? co : d === "import" ? "" : null,
+    );
     setDrawer(d);
   };
 
@@ -195,6 +226,7 @@ function MarketingPage() {
     body: unknown,
     done: string,
     fallback: string,
+    again: Exclude<Drawers, null>,
   ) => {
     setSaving(true);
     setFormError(null);
@@ -211,7 +243,11 @@ function MarketingPage() {
         setFieldErrors(err.fields);
         return false;
       }
-      toast.success(done);
+      toast.toast({
+        title: done,
+        variant: "success",
+        action: { label: "Add another", onClick: () => openDrawer(again) },
+      });
       setDrawer(null);
       if (page !== 1) set({ page: "1" });
       else load();
@@ -252,6 +288,7 @@ function MarketingPage() {
       },
       "Ad spend recorded",
       "Could not save the spend row",
+      "spend",
     );
     if (ok) {
       rememberLastUsed("ad-platform", f.platform);
@@ -276,6 +313,7 @@ function MarketingPage() {
       },
       "Month saved",
       "Could not save the month",
+      "social",
     );
 
   const saveContent = () =>
@@ -293,6 +331,7 @@ function MarketingPage() {
       },
       "Post logged",
       "Could not save the post",
+      "content",
     );
 
   const runImport = async () => {
@@ -315,6 +354,7 @@ function MarketingPage() {
       }
       const j = await res.json();
       setImportResult({ imported: j.imported, skipped: j.skipped ?? [] });
+      initialForm.current = JSON.stringify(importForm.csv); // imported: nothing left to lose
       toast.success(`Imported ${j.imported} row${j.imported === 1 ? "" : "s"}`);
       if (page !== 1) set({ page: "1" });
       else load();
@@ -446,7 +486,7 @@ function MarketingPage() {
         <EmptyState
           title="No ad spend recorded"
           description="Record a day, or import the Meta export."
-          action={addButton("secondary")}
+          action={canWrite ? addButton("secondary") : undefined}
         />
       ) : (
         <DataTable columns={spendColumns} rows={spend} rowKey={(r) => r.id} label="Ad spend" />
@@ -456,13 +496,13 @@ function MarketingPage() {
         <EmptyState
           title="No social figures yet"
           description="Add a month by hand, or import the monthly sheet."
-          action={addButton("secondary")}
+          action={canWrite ? addButton("secondary") : undefined}
         />
       ) : (
         <DataTable columns={socialColumns} rows={social} rowKey={(r) => r.id} label="Social metrics" />
       );
     return content.length === 0 ? (
-      <EmptyState title="Nothing in the content log" description="Log what was published and how it did." action={addButton("secondary")} />
+      <EmptyState title="Nothing in the content log" description="Log what was published and how it did." action={canWrite ? addButton("secondary") : undefined} />
     ) : (
       <DataTable columns={contentColumns} rows={content} rowKey={(r) => r.id} label="Content log" />
     );
@@ -476,12 +516,12 @@ function MarketingPage() {
         title="Ads & social"
         actions={
           <>
-            {tab !== "content" && (
+            {canWrite && tab !== "content" && (
               <Button variant="secondary" icon={<Upload size={14} />} onClick={() => openDrawer("import")}>
                 Import CSV
               </Button>
             )}
-            {addButton()}
+            {canWrite && addButton()}
           </>
         }
       />
@@ -533,12 +573,12 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "spend"}
-        onOpenChange={(o) => !o && setDrawer(null)}
+        onOpenChange={(o) => !o && closeDrawer()}
         title="Record ad spend"
         description="One row per campaign per day. Recording the same day again corrects it."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDrawer(null)}>
+            <Button variant="secondary" onClick={closeDrawer}>
               Cancel
             </Button>
             <Button variant="primary" onClick={saveSpend} disabled={saving}>
@@ -628,12 +668,12 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "social"}
-        onOpenChange={(o) => !o && setDrawer(null)}
+        onOpenChange={(o) => !o && closeDrawer()}
         title="Add a month of social figures"
         description="One row per month per platform. Saving the same month again corrects it."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDrawer(null)}>
+            <Button variant="secondary" onClick={closeDrawer}>
               Cancel
             </Button>
             <Button variant="primary" onClick={saveSocial} disabled={saving}>
@@ -644,7 +684,7 @@ function MarketingPage() {
       >
         <div className="space-y-4">
           {formError && <Banner tone="error" title={formError} />}
-          <Field label="Month" required hint="Any day in the month" error={fieldErrors.periodAd}>
+          <Field label="Month" required hint={`Filed under the calendar month ${socialForm.periodAd.slice(0, 7)} (not the Nepali month)`} error={fieldErrors.periodAd}>
             <DateInput value={socialForm.periodAd} onChange={(v) => setSocialForm({ ...socialForm, periodAd: v ?? todayLocal() })} />
           </Field>
           <Field label="Platform" required>
@@ -659,7 +699,7 @@ function MarketingPage() {
             <Field label="Followers" error={fieldErrors.followers}>
               <NumberInput value={socialForm.followers} onChange={(v) => setSocialForm({ ...socialForm, followers: v })} min={0} />
             </Field>
-            <Field label="New followers" hint="Negative if they lost some" error={fieldErrors.newFollowers}>
+            <Field label="New followers" hint="Use the minus button if they lost some" error={fieldErrors.newFollowers}>
               <NumberInput value={socialForm.newFollowers} onChange={(v) => setSocialForm({ ...socialForm, newFollowers: v })} />
             </Field>
             <Field label="Posts" error={fieldErrors.posts}>
@@ -686,12 +726,12 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "content"}
-        onOpenChange={(o) => !o && setDrawer(null)}
+        onOpenChange={(o) => !o && closeDrawer()}
         title="Log a post"
         description="What was published, and how it did."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDrawer(null)}>
+            <Button variant="secondary" onClick={closeDrawer}>
               Cancel
             </Button>
             <Button variant="primary" onClick={saveContent} disabled={saving}>
@@ -750,13 +790,13 @@ function MarketingPage() {
 
       <Drawer
         open={drawer === "import"}
-        onOpenChange={(o) => !o && setDrawer(null)}
+        onOpenChange={(o) => !o && closeDrawer()}
         title="Import CSV"
         description="Paste the export. Rows that can't be trusted are skipped and listed, never guessed."
         width="xl"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDrawer(null)}>
+            <Button variant="secondary" onClick={closeDrawer}>
               Close
             </Button>
             <Button variant="primary" onClick={runImport} disabled={saving}>
