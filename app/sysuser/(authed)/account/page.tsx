@@ -1,100 +1,103 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Field, TextInput } from "@/components/sysuser/form";
+import { PageHeader } from "@/components/ui/page-header";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { Field, TextInput } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
+import { useMe } from "@/components/sysuser/use-me";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
+import { readApiError } from "@/components/sysuser/people-api";
+import { PasswordRules, passwordValid } from "@/components/sysuser/password-rules";
 
 export default function AccountPage() {
+  const toast = useToast();
+  const me = useMe();
   const [currentPassword, setCurrent] = useState("");
   const [newPassword, setNew] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [confirmPw, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(
-    null,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [done, setDone] = useState(false);
+
+  useUnsavedGuard(!!(currentPassword || newPassword || confirmPw));
+
+  const mismatch = confirmPw.length > 0 && newPassword !== confirmPw;
+  const canSubmit = !!currentPassword && passwordValid(newPassword) && newPassword === confirmPw;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg(null);
-    if (newPassword.length < 8) {
-      setMsg({ kind: "err", text: "New password must be at least 8 characters" });
-      return;
-    }
-    if (newPassword !== confirm) {
-      setMsg({ kind: "err", text: "Passwords don't match" });
-      return;
-    }
+    if (!canSubmit) return;
     setSaving(true);
+    setError(null);
+    setFields({});
+    setDone(false);
     try {
       const res = await fetch("/api/sysuser/auth/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword }),
       });
-      const j = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMsg({ kind: "err", text: j.message ?? "Failed to change password" });
-      } else {
-        setMsg({ kind: "ok", text: "Password updated." });
-        setCurrent("");
-        setNew("");
-        setConfirm("");
+        const err = await readApiError(res, "Could not change the password");
+        if (res.status === 401) setFields({ currentPassword: err.message });
+        else {
+          setError(err.message);
+          setFields(err.fields);
+        }
+        return;
       }
+      setCurrent("");
+      setNew("");
+      setConfirm("");
+      setDone(true);
+      toast.success("Password updated");
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="max-w-md">
-      <h1 className="font-display text-2xl text-metal-text">Account</h1>
-      <p className="mt-1 text-sm text-ink-soft">
-        Change your sign-in password. The bootstrap password is{" "}
-        <code>changeme</code> — replace it on first login.
-      </p>
+    <div>
+      <PageHeader
+        title="My account"
+        meta={me?.user?.email ? <span>{me.user.email}{me.user.role ? ` · ${me.user.role}` : ""}</span> : undefined}
+      />
 
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        <Field label="Current password">
+      <form onSubmit={submit} className="max-w-md space-y-4" noValidate>
+        <h2 className="font-display text-lg text-ink">Change password</h2>
+        {done && <Banner tone="success" title="Password updated">Your other devices are signed out.</Banner>}
+        {error && Object.keys(fields).length === 0 && <Banner tone="error" title={error} />}
+        <Field label="Current password" required error={fields.currentPassword}>
           <TextInput
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrent(e.target.value)}
             autoComplete="current-password"
-            required
           />
         </Field>
-        <Field label="New password">
+        <Field label="New password" required error={fields.newPassword}>
           <TextInput
             type="password"
             value={newPassword}
             onChange={(e) => setNew(e.target.value)}
             autoComplete="new-password"
-            minLength={8}
-            required
           />
         </Field>
-        <Field label="Confirm new password">
+        <PasswordRules value={newPassword} />
+        <Field label="Confirm new password" required error={mismatch ? "Passwords don't match" : undefined}>
           <TextInput
             type="password"
-            value={confirm}
+            value={confirmPw}
             onChange={(e) => setConfirm(e.target.value)}
             autoComplete="new-password"
-            required
           />
         </Field>
-
-        {msg && (
-          <p
-            className={`text-sm ${
-              msg.kind === "ok"
-                ? "text-emerald-400"
-                : "text-red-400"
-            }`}
-          >
-            {msg.text}
-          </p>
-        )}
-
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" variant="primary" disabled={saving || !canSubmit}>
           {saving ? "Saving…" : "Update password"}
         </Button>
       </form>
