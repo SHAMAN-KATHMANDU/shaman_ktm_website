@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { StatusActions, type StatusAction } from "@/components/ui/status-actions";
+import { confirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
 import { useLoad } from "@/components/sysuser/use-load";
 import { formatNpr } from "@/lib/format";
@@ -263,7 +264,7 @@ function AccountPage() {
         title={account.companyName}
         meta={
           <>
-            <Badge tone={STATUS_TONE[account.status] ?? "muted"}>{account.status}</Badge>
+            <Badge tone={STATUS_TONE[account.status] ?? "muted"}><span className="capitalize">{account.status}</span></Badge>
             <span>{typeLabel}</span>
             {account.tierData && (
               <span>
@@ -366,6 +367,8 @@ function AccountPage() {
           <div className="space-y-4">
             {account.deals.map((d) => {
               const closed = CLOSED_STAGES.includes(d.stage);
+              // One primary button per screen: only the first open deal's next move is primary.
+              const primaryDeal = d.id === account.deals.find((x) => !CLOSED_STAGES.includes(x.stage))?.id;
               return (
                 <section key={d.id} className="border border-line bg-bone">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
@@ -388,7 +391,11 @@ function AccountPage() {
                       {d.notes && <p className="mt-1 text-sm text-ink-soft">{d.notes}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <StatusActions size="sm" actions={dealActions(d)} onChange={(to) => onDealAction(d, to)} />
+                      {primaryDeal ? (
+                        <StatusActions size="sm" actions={dealActions(d)} onChange={(to) => onDealAction(d, to)} />
+                      ) : (
+                        <SecondaryActions actions={dealActions(d)} onChange={(to) => onDealAction(d, to)} />
+                      )}
                       <Menu items={dealMenu(d)} label="More" />
                     </div>
                   </div>
@@ -556,5 +563,31 @@ export default function B2bAccountPage() {
     <Suspense>
       <AccountPage />
     </Suspense>
+  );
+}
+
+// Same moves as StatusActions, but never a primary button (shared request: a `variant` prop on StatusActions).
+function SecondaryActions({ actions, onChange }: { actions: StatusAction<string>[]; onChange: (to: string) => Promise<void> | void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const run = async (a: StatusAction<string>) => {
+    if (a.danger) {
+      const ok = await confirm({ title: a.confirmTitle ?? `${a.label}?`, description: a.confirmDescription, confirmLabel: a.label, cancelLabel: "Keep as is", variant: "danger" });
+      if (!ok) return;
+    }
+    setBusy(a.to);
+    try {
+      await onChange(a.to);
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {actions.map((a) => (
+        <Button key={a.to} size="sm" variant={a.danger ? "danger" : "secondary"} loading={busy === a.to} disabled={busy !== null && busy !== a.to} onClick={() => run(a)}>
+          {a.label}
+        </Button>
+      ))}
+    </div>
   );
 }
