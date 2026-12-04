@@ -16,5 +16,20 @@ export async function GET(req: Request) {
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json({ message: "ok", leads });
+  // Additive: which CRM lead (if any) each sign-up was promoted to. Promotion
+  // stamps "member-lead:<id>" in the CRM lead's notes (lib/crm promoteMemberLead).
+  const promoted = await prisma.crmLead.findMany({
+    where: { notes: { contains: "member-lead:" } },
+    select: { id: true, notes: true },
+  });
+  const crmByMember = new Map<string, string>();
+  for (const c of promoted) {
+    const m = c.notes?.match(/member-lead:([A-Za-z0-9]+)/);
+    if (m) crmByMember.set(m[1], c.id);
+  }
+
+  return NextResponse.json({
+    message: "ok",
+    leads: leads.map((l) => ({ ...l, crmLeadId: crmByMember.get(l.id) ?? null })),
+  });
 }
