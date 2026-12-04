@@ -14,12 +14,10 @@ interface Props {
   className?: string;
   /** Render the price (the showPrices module flag). */
   showPrice?: boolean;
-  /** Today's rate is WP-07's; until it passes a figure only NPR shows. */
-  usd?: number | null;
 }
 
 /** D-50 to D-52: a 4:5 tile with the photo, then name and price. Nothing else. */
-export function ProductCard({ product, className = "", showPrice = false, usd }: Props) {
+export function ProductCard({ product, className = "", showPrice = false }: Props) {
   const { locale } = splitLocale(usePathname());
   const t = getDictionary(locale);
   const onSale = product.compareAtPrice != null && product.compareAtPrice > product.price;
@@ -56,7 +54,7 @@ export function ProductCard({ product, className = "", showPrice = false, usd }:
                   {formatNpr(product.compareAtPrice!)}
                 </span>
               )}
-              <PriceDual npr={product.price} usd={usd} />
+              <PriceDual npr={product.price} />
             </>
           )}
         </p>

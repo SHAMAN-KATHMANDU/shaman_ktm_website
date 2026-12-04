@@ -33,6 +33,8 @@ export interface Messages {
     members: string;
     /** "approx. USD {n}" — the dollar figure beside the NPR price. */
     approxUsd: string;
+    /** Rate note: {date} the rate is for, {rate} NPR per USD. */
+    fxNote: string;
     showroomOnlyNote: string;
     addToCart: string;
     aboutTab: string;

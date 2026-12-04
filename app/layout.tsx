@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, DM_Sans, Marcellus, Mukta, Mulish } from "next/font/google";
 import Script from "next/script";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import "./globals.css";
 import { IS_COMING_SOON } from "@/lib/site-mode";
 import { META_PIXEL_ID_DEFAULT } from "@/lib/env";
@@ -17,6 +18,8 @@ import { siteUrl } from "@/lib/site-url";
 import { getBrandingExtras } from "@/lib/site-content";
 import { localeFromValue, LOCALE_HEADER } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { FxProvider } from "@/components/site/shared/fx-context";
+import { getFxRate, refreshFxRate } from "@/lib/fx/rate";
 
 // next/font/google self-hosts every family at build (served from our own
 // domain). Storefront: Marcellus (display, 400 only) and Mulish (text, variable
@@ -149,6 +152,12 @@ export default async function RootLayout({
   const locale = localeFromValue(h.get(LOCALE_HEADER));
   const pathname = h.get("x-pathname") || "";
   const isUpload = pathname.startsWith("/upload/") || pathname === "/upload";
+  // WP-07: the last good USD rate is a cached one-row read; the daily NRB fetch
+  // runs after the response is sent, so it never holds up a page. Neither runs
+  // during `next build` (the Docker build has no database).
+  const building = process.env.NEXT_PHASE === "phase-production-build";
+  const fx = building ? null : await getFxRate().catch(() => null);
+  if (!building) after(() => refreshFxRate());
   return (
     <html
       lang={locale}
@@ -187,7 +196,7 @@ export default async function RootLayout({
           </>
         )}
         <ScrollToTopOnNavigate />
-        {children}
+        <FxProvider value={fx}>{children}</FxProvider>
       </body>
     </html>
   );

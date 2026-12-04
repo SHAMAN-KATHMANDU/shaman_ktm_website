@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { FxNote, PriceDual } from "@/components/site/shared/price-dual";
 import type {
   Dimensions,
   ProductDetail,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/product-images";
 import { Badge } from "@/components/site/shared/badge";
 import { Button } from "@/components/site/shared/button";
+import { formatNpr } from "@/lib/format";
 import { buildEnquireUrl } from "@/lib/whatsapp";
 import { siteUrl } from "@/lib/site-url";
 import { splitLocale } from "@/lib/i18n/locale";
@@ -316,15 +318,20 @@ export function ProductInfo({
       )}
 
       {showPrices && !product.priceOnEnquiry && (
-        <div className="mb-6 flex items-baseline gap-3">
-          <span className="font-display text-3xl text-ink tabular-nums">
-            {product.currency} {displayPrice.toLocaleString()}
-          </span>
-          {product.compareAtPrice && (
-            <span className="text-lg text-ink-soft line-through tabular-nums">
-              {product.currency} {product.compareAtPrice.toLocaleString()}
-            </span>
-          )}
+        <div className="mb-6">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <PriceDual
+              npr={displayPrice}
+              className="font-display text-3xl text-ink"
+              usdClassName="font-sans text-base"
+            />
+            {product.compareAtPrice && (
+              <span className="text-lg text-ink-soft line-through tabular-nums">
+                {formatNpr(product.compareAtPrice)}
+              </span>
+            )}
+          </div>
+          <FxNote className="mt-2" />
         </div>
       )}
 

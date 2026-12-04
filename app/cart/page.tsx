@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/site/shared/button";
 import { useCart } from "@/context/cart-context";
-import { formatNpr } from "@/lib/format";
+import { FxNote, PriceDual } from "@/components/site/shared/price-dual";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { splitLocale } from "@/lib/i18n/locale";
 import { LocaleLink } from "@/components/site/locale-link";
@@ -94,10 +94,11 @@ function CartPageInner() {
               </div>
               <div className="text-right">
                 <p className="text-ink font-display tabular-nums">
-                  {formatNpr(item.priceAtAdd * item.quantity)}
+                  <PriceDual npr={item.priceAtAdd * item.quantity} stacked usdClassName="font-sans text-small" />
                 </p>
                 <p className="text-xs text-ink-soft mb-3 tabular-nums">
-                  {formatNpr(item.priceAtAdd)} {t.cart.perUnit}
+                  <PriceDual npr={item.priceAtAdd} stacked />
+                  <span className="block">{t.cart.perUnit}</span>
                 </p>
                 <button
                   onClick={() => remove(item.productId, item.variationId)}
@@ -115,10 +116,9 @@ function CartPageInner() {
             <h3 className="label-eyebrow">{t.cart.summary}</h3>
             <div className="flex justify-between text-sm">
               <span className="text-ink-soft">{t.cart.subtotal}</span>
-              <span className="text-ink tabular-nums">
-                {formatNpr(subtotal)}
-              </span>
+              <PriceDual npr={subtotal} className="justify-end text-ink" />
             </div>
+            <FxNote />
             <div className="pt-4 border-t border-line">
               <LocaleLink href="/checkout" className="block">
                 <Button variant="primary" size="lg" className="w-full">
