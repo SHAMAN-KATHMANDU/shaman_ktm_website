@@ -27,9 +27,7 @@ export async function GET(req: Request) {
       ? Math.min(limitRaw, PAGE_SIZE_MAX)
       : 25;
 
-  const where = {
-    ...(status ? { status } : {}),
-    ...(search
+  const searchWhere = search
       ? {
           OR: [
             { number: { contains: search, mode: "insensitive" as const } },
@@ -45,9 +43,9 @@ export async function GET(req: Request) {
             },
           ],
         }
-      : {}),
-  };
-  const [rows, total] = await Promise.all([
+      : {};
+  const where = { ...(status ? { status } : {}), ...searchWhere };
+  const [rows, total, grouped] = await Promise.all([
     prisma.order.findMany({
       where,
       include: {
@@ -59,7 +57,15 @@ export async function GET(req: Request) {
       take: limit,
     }),
     prisma.order.count({ where }),
+    // Per-status counts for the list's tabs. They follow the search but not the
+    // status filter, so every tab shows its own number.
+    prisma.order.groupBy({
+      by: ["status"],
+      where: searchWhere,
+      _count: { _all: true },
+    }),
   ]);
+  const counts = Object.fromEntries(grouped.map((g) => [g.status, g._count._all]));
 
   return NextResponse.json({
     message: "ok",
@@ -76,6 +82,7 @@ export async function GET(req: Request) {
       createdAt: o.createdAt.toISOString(),
     })),
     total,
+    counts,
     page,
     limit,
   });

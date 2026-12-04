@@ -1,139 +1,187 @@
 "use client";
 
-import Link from "next/link";
-import { paymentMethodLabel } from "@/lib/orders/payment-display";
-import { useEffect, useState } from "react";
-import { ShoppingCart, Search } from "lucide-react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ShoppingCart } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Card } from "@/components/ui/card";
-import { RadioGroup } from "@/components/ui/radio-group";
+import { ErrorState } from "@/components/ui/error-state";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
-import { formatNpr, formatDate } from "@/lib/format";
+import { SearchInput } from "@/components/ui/search-input";
+import { Tab, TabList, Tabs } from "@/components/ui/tabs";
+import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { formatDate, formatNpr } from "@/lib/format";
+import { paymentMethodLabel } from "@/lib/orders/payment-display";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/orders/constants";
+import {
+  ORDER_ACTION_LABEL,
+  ORDER_STATUS_LABEL,
+  ORDER_STATUS_TONE,
+  PAYMENT_STATUS_LABEL,
+  nextOrderStatus,
+  paymentStatusTone,
+  statusChangedMessage,
+} from "@/components/sysuser/orders/order-status";
 
 interface OrderRow {
   id: string;
   number: string;
-  customer: {
-    id: string;
-    email: string;
-    name: string;
-  };
+  customer: { id: string; email: string; name: string };
   status: OrderStatus;
   paymentMethod: string;
-  paymentStatus: "pending" | "completed" | "refund_owed";
+  paymentStatus: string;
   total: number;
   itemCount: number;
   deliveryZone: string;
   createdAt: string;
 }
 
-const STATUS_COLORS: Record<OrderStatus, "neutral" | "gold" | "success" | "danger"> = {
-  pending: "neutral",
-  confirmed: "gold",
-  shipped: "gold",
-  delivered: "success",
-  cancelled: "danger",
-};
+const PAGE_SIZE = 25;
+const DEFAULTS = { q: "", status: "all", page: "1" };
 
 export default function OrdersListPage() {
+  return (
+    <Suspense>
+      <OrdersList />
+    </Suspense>
+  );
+}
+
+function OrdersList() {
+  const toast = useToast();
+  const { state, set, clear, isFiltered } = useListState(DEFAULTS);
+  const status = (ORDER_STATUSES as readonly string[]).includes(state.status)
+    ? (state.status as OrderStatus)
+    : "all";
+  const page = Math.max(1, Number(state.page) || 1);
+
   const [rows, setRows] = useState<OrderRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 200);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  // Server-side pagination + search — orders are unbounded, so the API
-  // filters and pages (unlike small fixed lists such as elements).
   useEffect(() => {
     let cancelled = false;
-    const reload = async () => {
+    void (async () => {
       setLoading(true);
-      const params = new URLSearchParams();
-      if (statusFilter !== "all") params.set("status", statusFilter);
-      if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
-      params.set("page", String(page));
-      params.set("limit", String(pageSize));
-
-      const res = await fetch(`/api/sysuser/orders?${params}`);
-      const j = await res.json();
-      if (cancelled) return;
-      setRows(j.orders ?? []);
-      setTotal(j.total ?? 0);
-      setLoading(false);
-    };
-    void reload();
+      const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      if (status !== "all") params.set("status", status);
+      if (state.q.trim()) params.set("search", state.q.trim());
+      try {
+        const res = await fetch(`/api/sysuser/orders?${params}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const j = await res.json();
+        if (cancelled) return;
+        setRows(j.orders ?? []);
+        setTotal(j.total ?? 0);
+        setCounts(j.counts ?? {});
+        setFailed(false);
+      } catch {
+        if (!cancelled) setFailed(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
     return () => {
       cancelled = true;
     };
-  }, [statusFilter, debouncedSearch, page, pageSize]);
+  }, [status, state.q, page, reloadKey]);
 
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, statusFilter, pageSize]);
+  useScrollRestore(!loading);
 
-  const statusOptions = [
-    { value: "all", label: "All" },
-    ...ORDER_STATUSES.map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })),
-  ];
+  // The detail page's back link returns to this exact list (filters and page).
+  const query = useSearchParams().toString();
+  const rowHref = useCallback(
+    (o: OrderRow) => `/sysuser/orders/${o.id}${query ? `?from=${encodeURIComponent(query)}` : ""}`,
+    [query],
+  );
+
+  const advance = async (o: OrderRow, to: OrderStatus) => {
+    setBusyId(o.id);
+    try {
+      const res = await fetch(`/api/sysuser/orders/${o.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: to }),
+      });
+      const j = (await res.json().catch(() => null)) as {
+        message?: string;
+        order?: { paymentWarning?: string | null };
+      } | null;
+      if (!res.ok) {
+        toast.error(`Could not update order ${o.number}`, j?.message ?? "Try again.");
+        return;
+      }
+      toast.success(statusChangedMessage(o.number, to));
+      if (j?.order?.paymentWarning) toast.error(j.order.paymentWarning);
+      setReloadKey((k) => k + 1);
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const columns: Column<OrderRow>[] = [
     {
       key: "number",
       header: "Order",
-      render: (o) => (
-        <Link
-          href={`/sysuser/orders/${o.id}`}
-          className="text-metal-text hover:underline font-medium"
-        >
-          {o.number}
-        </Link>
-      ),
+      mobile: "title",
+      render: (o) => <span className="font-medium text-metal-text">{o.number}</span>,
     },
     {
       key: "customer",
       header: "Customer",
       render: (o) => (
         <div>
-          <div className="font-medium text-sm">{o.customer.name}</div>
-          <div className="text-xs text-ink-soft">{o.customer.email}</div>
+          <div className="text-sm font-medium">{o.customer.name}</div>
+          <div className="break-all text-xs text-ink-soft">{o.customer.email}</div>
         </div>
       ),
     },
     {
       key: "status",
       header: "Status",
-      width: "120px",
-      render: (o) => (
-        <Badge tone={STATUS_COLORS[o.status]}>
-          {o.status}
-        </Badge>
-      ),
+      width: "110px",
+      mobile: "badge",
+      render: (o) => <Badge tone={ORDER_STATUS_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</Badge>,
     },
     {
-      key: "paymentStatus",
+      key: "next",
+      header: "Next step",
+      width: "150px",
+      mobile: "badge",
+      render: (o) => {
+        const next = nextOrderStatus(o.status);
+        if (!next) return null;
+        return (
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={busyId === o.id}
+            disabled={busyId !== null && busyId !== o.id}
+            onClick={() => void advance(o, next)}
+          >
+            {ORDER_ACTION_LABEL[next]}
+          </Button>
+        );
+      },
+    },
+    {
+      key: "payment",
       header: "Payment",
-      width: "120px",
+      width: "150px",
+      mobile: "hide",
       render: (o) => (
         <div className="space-y-1">
-          <Badge
-            tone={
-              o.paymentStatus === "completed"
-                ? "success"
-                : o.paymentStatus === "refund_owed"
-                  ? "danger"
-                  : "neutral"
-            }
-          >
-            {o.paymentStatus}
+          <Badge tone={paymentStatusTone(o.paymentStatus)}>
+            {PAYMENT_STATUS_LABEL[o.paymentStatus] ?? o.paymentStatus}
           </Badge>
           <div className="text-[10px] uppercase tracking-wide text-ink-soft">
             {paymentMethodLabel(o.paymentMethod)}
@@ -144,16 +192,16 @@ export default function OrdersListPage() {
     {
       key: "total",
       header: "Total",
-      width: "140px",
+      width: "130px",
       align: "right",
-      render: (o) => <span className="font-mono">{formatNpr(o.total)}</span>,
-    },
-    {
-      key: "itemCount",
-      header: "Items",
-      width: "70px",
-      align: "center",
-      render: (o) => <span className="text-sm">{o.itemCount}</span>,
+      render: (o) => (
+        <div>
+          <span className="font-mono">{formatNpr(o.total)}</span>
+          <span className="block text-xs text-ink-soft">
+            {o.itemCount} {o.itemCount === 1 ? "item" : "items"}
+          </span>
+        </div>
+      ),
     },
     {
       key: "deliveryZone",
@@ -164,66 +212,96 @@ export default function OrdersListPage() {
     {
       key: "createdAt",
       header: "Date",
-      width: "120px",
+      width: "110px",
       render: (o) => <span className="text-sm">{formatDate(o.createdAt)}</span>,
     },
   ];
 
+  const allCount = Object.values(counts).reduce((a, b) => a + b, 0);
+  const tabCount = (n: number | undefined) =>
+    n === undefined ? null : <span className="text-xs font-normal tabular-nums text-ink-soft">{n}</span>;
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Orders" }]}
-        title="Orders"
-        description="View and manage all customer orders."
-      />
+    <div>
+      <PageHeader title="Online orders" />
 
-      <Card>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-1 items-center gap-2 border border-line bg-bone px-3 py-1.5">
-            <Search size={14} className="opacity-50" />
-            <input
-              placeholder="Search by order number, name, or email…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-transparent text-sm focus:outline-none"
+      <Tabs
+        defaultValue="all"
+        value={status}
+        onValueChange={(v) => set({ status: v })}
+      >
+        <TabList>
+          <Tab value="all" badge={tabCount(Object.keys(counts).length ? allCount : undefined)}>
+            All
+          </Tab>
+          {ORDER_STATUSES.map((s) => (
+            <Tab key={s} value={s} badge={tabCount(Object.keys(counts).length ? (counts[s] ?? 0) : undefined)}>
+              {ORDER_STATUS_LABEL[s]}
+            </Tab>
+          ))}
+        </TabList>
+      </Tabs>
+
+      <div className="mt-4">
+        <ListToolbar
+          search={
+            <SearchInput
+              value={state.q}
+              onChange={(q) => set({ q })}
+              placeholder="Search order number, name or email"
+              aria-label="Search orders"
             />
-          </div>
-          <RadioGroup
-            value={statusFilter}
-            onChange={(v) => setStatusFilter(v as OrderStatus | "all")}
-            options={statusOptions}
-            variant="segmented"
-          />
-        </div>
-      </Card>
+          }
+          count={failed || (loading && rows.length === 0) ? null : `${total} ${total === 1 ? "order" : "orders"}`}
+          onClear={isFiltered ? clear : null}
+        />
 
-      {loading ? (
-        <div className="text-ink-soft">Loading…</div>
-      ) : (
-        <div>
-          <DataTable
-            columns={columns}
-            rows={rows}
-            rowKey={(o) => o.id}
-            empty={
-              <EmptyState
-                icon={<ShoppingCart size={20} />}
-                title="No orders yet"
-                description="Orders from customers will appear here."
+        {failed ? (
+          <ErrorState
+            title="Could not load orders"
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
+        ) : (
+          <div className={loading && rows.length > 0 ? "opacity-60 transition" : "transition"}>
+            <DataTable
+              label="Online orders"
+              columns={columns}
+              rows={rows}
+              rowKey={(o) => o.id}
+              rowHref={rowHref}
+              loading={loading}
+              empty={
+                isFiltered ? (
+                  <EmptyState
+                    icon={<ShoppingCart size={20} />}
+                    title="No orders match these filters"
+                    description="Try another status or search."
+                    action={
+                      <Button variant="secondary" onClick={clear}>
+                        Clear filters
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    icon={<ShoppingCart size={20} />}
+                    title="No online orders yet"
+                    description="Orders placed on the website appear here, newest first."
+                  />
+                )
+              }
+            />
+            {total > PAGE_SIZE && (
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={total}
+                onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
               />
-            }
-          />
-          {total > 0 && (
-            <Pagination
-              page={page}
-              pageSize={pageSize}
-              total={total}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-            />
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
