@@ -129,7 +129,7 @@ export function CatalogueView({
         <li className="pt-1">
           <LocaleLink
             href="/nature"
-            className="text-small text-mute underline underline-offset-4 hover:text-ink"
+            className="inline-flex min-h-11 items-center text-small text-mute underline underline-offset-4 hover:text-ink"
           >
             {f.aboutElements}
           </LocaleLink>

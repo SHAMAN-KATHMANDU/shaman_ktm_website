@@ -179,6 +179,9 @@ describe("material families (D-106)", () => {
     expect(materialFamiliesOf("Tiger's eye, freshwater pearl")).toEqual(["shell-pearl", "stone-crystal"]);
     expect(materialFamiliesOf("Polymer clay, glass")).toEqual([]);
     expect(materialFamiliesOf("Coconut shell")).toEqual([]);
+    expect(materialFamiliesOf("Coconut-shell, polymer-clay")).toEqual([]);
+    expect(materialFamiliesOf("Eggshell-white ceramic")).toEqual(["clay"]);
+    expect(materialFamiliesOf("Rhinestones, brass")).toEqual(["brass-metal"]);
     expect(materialFamiliesOf("Natural shell, woven cord")).toEqual(["shell-pearl"]);
     expect(materialFamiliesOf("Cotton, feathers")).toEqual(["textile"]);
     expect(materialFamiliesOf(null)).toEqual([]);

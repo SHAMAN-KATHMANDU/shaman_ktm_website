@@ -17,6 +17,11 @@ describe("guardedSlug", () => {
     expect(guardedSlug("/categories/rings/")).toEqual({ kind: "categories", slug: "rings" });
   });
 
+  it("keeps a malformed percent-encoded slug instead of throwing", () => {
+    expect(guardedSlug("/collections/%E0%A4")).toEqual({ kind: "collections", slug: "%E0%A4" });
+    expect(guardedSlug("/categories/%")).toEqual({ kind: "categories", slug: "%" });
+  });
+
   it("leaves everything else alone", () => {
     for (const p of ["/collections", "/categories", "/collections/a/b", "/products/x", "/nature/water", "/"])
       expect(guardedSlug(p)).toBeNull();

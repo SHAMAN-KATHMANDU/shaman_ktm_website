@@ -65,7 +65,6 @@ export default async function NaturePage() {
                     <p className="text-body text-ink-soft">
                       {pickLocalized(el, "energyDescription", locale)}
                     </p>
-                    <p className="mt-2 text-small text-mute">{t.nature.made[el.slug]}</p>
                   </div>
                   <LocaleLink
                     href={`/products?element=${el.slug}`}
@@ -73,9 +72,12 @@ export default async function NaturePage() {
                   >
                     {t.elements.explore.replace("{name}", pickLocalized(el, "name", locale))}
                     {n != null && (
-                      <span className="ml-3 text-mute tabular-nums">
-                        {n} {n === 1 ? t.common.object : t.common.objects}
-                      </span>
+                      <>
+                        {" "}
+                        <span className="ml-3 text-mute tabular-nums">
+                          {n} {n === 1 ? t.common.object : t.common.objects}
+                        </span>
+                      </>
                     )}
                   </LocaleLink>
                 </li>

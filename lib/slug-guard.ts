@@ -11,7 +11,13 @@ export type GuardedKind = "collections" | "categories";
 /** The kind and slug when `path` (locale already stripped) is exactly /<kind>/<slug>. */
 export function guardedSlug(path: string): { kind: GuardedKind; slug: string } | null {
   const m = path.match(/^\/(collections|categories)\/([^/]+)\/?$/);
-  return m ? { kind: m[1] as GuardedKind, slug: decodeURIComponent(m[2]) } : null;
+  if (!m) return null;
+  try {
+    return { kind: m[1] as GuardedKind, slug: decodeURIComponent(m[2]) };
+  } catch {
+    // Malformed percent-encoding can match no slug: keep the raw segment so the lookup misses and the guard answers 404.
+    return { kind: m[1] as GuardedKind, slug: m[2] };
+  }
 }
 
 export async function slugExists(kind: GuardedKind, slug: string): Promise<boolean> {

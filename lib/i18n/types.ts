@@ -341,15 +341,6 @@ export interface Messages {
     title: string;
     intro: string;
     seoDescription: string;
-    /** What each element usually means in material terms (brand voice section 6). */
-    made: {
-      metal: string;
-      earth: string;
-      wood: string;
-      plant: string;
-      water: string;
-      air: string;
-    };
   };
   pagination: {
     previous: string;

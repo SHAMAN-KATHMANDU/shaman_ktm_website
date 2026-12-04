@@ -60,12 +60,12 @@ export const MATERIAL_KEY = {
 const FAMILY_WORDS: Record<MaterialFamily, RegExp> = {
   wood: /\b(\w*wood\w*|saur|teak\w*|rosewood|sheesham|walnut|mango|timber|acacia)\b/i,
   "brass-metal": /\b(brass|bronze|copper|metal|silver|steel|iron|alloy|plated|plating|wire)\b/i,
-  "shell-pearl": /(?<!coconut )\b(\w*shell\w*|cowrie|conch|pearls?|capiz|abalone|nacre)\b/i,
+  "shell-pearl": /(?<!coconut[ -])\b(?!eggshell)(\w*shell\w*|cowrie|conch|pearls?|capiz|abalone|nacre)\b/i,
   "stone-crystal":
-    /\b(\w*stones?|gem\w*|crystals?|quartz|agate|jade|onyx|jasper|obsidian|turquoise|lapis|carnelian|citrine|amethyst|aventurine|howlite|prehnite|chalcedony|sodalite|topaz|spinel|garnet|ruby|sapphire|emerald|aquamarine|fluorite|flourite|diopside|hematite|opal|tourmaline|labradorite|malachite|marble|granite|slate|tiger'?s'? eye)\b/i,
+    /\b(?!rhinestone)(\w*stones?|gem\w*|crystals?|quartz|agate|jade|onyx|jasper|obsidian|turquoise|lapis|carnelian|citrine|amethyst|aventurine|howlite|prehnite|chalcedony|sodalite|topaz|spinel|garnet|ruby|sapphire|emerald|aquamarine|fluorite|flourite|diopside|hematite|opal|tourmaline|labradorite|malachite|marble|granite|slate|tiger'?s'? eye)\b/i,
   "bamboo-rope": /\b(bamboo|rattan|cane|wicker|rope|jute|raffia|hemp|sisal|seagrass|hyacinth)\b/i,
   textile: /\b(cotton|silk|wool|cloth|textile|felt|fabric|yak|linen)\b/i,
-  clay: /(?<!polymer )\b(clay|terracotta|ceramic|pottery|porcelain)\b/i,
+  clay: /(?<!polymer[ -])\b(clay|terracotta|ceramic|pottery|porcelain)\b/i,
 };
 
 /** Families a free-text Material value belongs to (a piece can span several). */
