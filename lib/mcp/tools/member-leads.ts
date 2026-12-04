@@ -1,6 +1,7 @@
 // MCP tools for Member Circle join requests (homepage opt-in form).
-// Leads are created by the storefront only; MCP can list them and move them
-// through the outreach workflow (new → contacted → activated / rejected).
+// Leads are created by the storefront only; MCP can list them, move them
+// through the outreach workflow (new → contacted → activated / rejected) and
+// promote one into the CRM (staff-attributed, once). All staff+.
 // No delete surface, matching the rest of the MCP toolset.
 
 import { z } from "zod";
@@ -8,7 +9,10 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { prisma } from "@/lib/db";
 import { logAction } from "@/lib/audit";
 import { CmsError } from "@/lib/cms/errors";
+import { promoteMemberLead } from "@/lib/crm";
+import { MemberLeadPromoteSchema } from "@/lib/validation/schemas";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
+import { requireMcpStaff } from "../staff";
 import type { McpContext } from "../auth";
 
 const LEAD_STATUSES = ["new", "contacted", "activated", "rejected"] as const;
@@ -28,7 +32,7 @@ export function registerMemberLeadTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const page = args.page ?? 1;
         const limit = args.limit ?? 25;
         const where = args.status ? { status: args.status } : {};
@@ -77,7 +81,7 @@ export function registerMemberLeadTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "editor");
+        requireMcpRole(ctx, "staff");
         const existing = await prisma.memberLead.findUnique({
           where: { id: args.id },
         });
@@ -104,6 +108,40 @@ export function registerMemberLeadTools(server: McpServer, ctx: McpContext) {
         return mcpJson({ lead });
       } catch (err) {
         return mcpError(err, "update_member_lead_status failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "promote_member_lead",
+    {
+      title: "Promote a Member Circle lead to the CRM",
+      description:
+        "Copy a Member Circle signup forward into the CRM pipeline as a CRM lead. One-way and one-time (a second promotion of the same signup is refused with the existing lead id), and the member lead keeps its own status. Optional sourceId (list_lead_sources; defaults to \"Website\") and interest. Recorded against the staff member behind this connection.",
+      inputSchema: { id: z.string().min(1), ...MemberLeadPromoteSchema.shape },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const { id, ...rest } = args;
+        const d = MemberLeadPromoteSchema.parse(rest);
+        const staff = await requireMcpStaff(ctx);
+        const lead = await promoteMemberLead({
+          memberLeadId: id,
+          createdByStaffId: staff.id,
+          sourceId: d.sourceId,
+          interest: d.interest,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "create",
+          entity: "CrmLead",
+          entityId: lead.id,
+          summary: `Promoted member lead ${id} → CRM (${lead.name})`,
+        });
+        return mcpJson({ lead });
+      } catch (err) {
+        return mcpError(err, "promote_member_lead failed");
       }
     },
   );
