@@ -330,7 +330,7 @@ export function NavEditor({ nav, onChange }: Props) {
 
       <Card
         title="Social links"
-        description="Paste each profile link in the Custom URL tab. An icon with no link here shows the shop's default profile instead."
+        description="Paste each profile link, or empty it to show the shop's default profile for that icon."
       >
         <div className="space-y-2">
           {SOCIAL_KEYS.map((key) => {
@@ -348,19 +348,22 @@ export function NavEditor({ nav, onChange }: Props) {
                   {key}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <HrefPicker
-                    href={existing.href}
-                    defaultKind="__custom"
+                  <TextInput
+                    type="url"
+                    inputMode="url"
+                    aria-label={`${key} profile link`}
                     placeholder="https://…"
-                    onChange={(href) =>
+                    value={existing.href}
+                    onChange={(e) => {
+                      const href = e.target.value;
                       // Edit in place: the footer draws icons in array order.
                       onChange({
                         ...nav,
                         footerSocials: nav.footerSocials.some((s) => s.key === key)
                           ? nav.footerSocials.map((s) => (s.key === key ? { ...s, href } : s))
                           : [...nav.footerSocials, { ...existing, href }],
-                      })
-                    }
+                      });
+                    }}
                   />
                 </div>
               </div>

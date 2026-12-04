@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
@@ -620,27 +620,33 @@ function LinesField({ value, onChange, rows, id }: { value: string[]; onChange: 
   );
 }
 
-function TitleBodyList({
+// Reorderable list with Remove + Undo, shared by cards, trust items and hero stats.
+function ItemList<T>({
   noun,
   items,
   onChange,
+  blank,
+  nameOf,
+  children,
 }: {
   noun: string;
-  items: BrandStripCard[];
-  onChange: (next: BrandStripCard[]) => void;
+  items: T[];
+  onChange: (next: T[]) => void;
+  blank: T;
+  nameOf: (item: T) => string;
+  children: (item: T, edit: (p: Partial<T>) => void, i: number) => ReactNode;
 }) {
   const toast = useToast();
   const latest = useRef(items);
   useEffect(() => {
     latest.current = items;
   });
-  const edit = (i: number, p: Partial<BrandStripCard>) => onChange(items.map((c, j) => (j === i ? { ...c, ...p } : c)));
   const remove = (i: number) => {
     const removed = items[i];
     onChange(items.filter((_, j) => j !== i));
     toast.toast({
       title: `Removed ${noun} ${i + 1}`,
-      description: removed.title || undefined,
+      description: nameOf(removed) || undefined,
       action: {
         label: "Undo",
         // Put it back where it was, onto whatever the list is by then.
@@ -679,18 +685,38 @@ function TitleBodyList({
               <IconButton icon={<Trash2 size={14} />} label={`Remove ${noun} ${i + 1}`} tone="danger" onClick={() => remove(i)} />
             </div>
           </div>
-          <Field label="Title">
-            <TextInput value={it.title} onChange={(e) => edit(i, { title: e.target.value })} />
-          </Field>
-          <Field label="Body">
-            <Textarea rows={2} value={it.body} onChange={(e) => edit(i, { body: e.target.value })} />
-          </Field>
+          {children(it, (p) => onChange(items.map((c, j) => (j === i ? { ...c, ...p } : c))), i)}
         </div>
       ))}
-      <Button variant="secondary" size="sm" icon={<Plus size={12} />} onClick={() => onChange([...items, { title: "", body: "" }])}>
+      <Button variant="secondary" size="sm" icon={<Plus size={12} />} onClick={() => onChange([...items, { ...blank }])}>
         Add {noun}
       </Button>
     </div>
+  );
+}
+
+function TitleBodyList({
+  noun,
+  items,
+  onChange,
+}: {
+  noun: string;
+  items: BrandStripCard[];
+  onChange: (next: BrandStripCard[]) => void;
+}) {
+  return (
+    <ItemList noun={noun} items={items} onChange={onChange} blank={{ title: "", body: "" }} nameOf={(c) => c.title}>
+      {(it, edit) => (
+        <>
+          <Field label="Title">
+            <TextInput value={it.title} onChange={(e) => edit({ title: e.target.value })} />
+          </Field>
+          <Field label="Body">
+            <Textarea rows={2} value={it.body} onChange={(e) => edit({ body: e.target.value })} />
+          </Field>
+        </>
+      )}
+    </ItemList>
   );
 }
 
@@ -740,49 +766,24 @@ function CopyTab({
       {key === "hero" && (
         <div className="space-y-3">
           <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Hero stats</div>
-          {copy.heroStats.map((stat, i) => (
-            <div key={i} className="flex flex-wrap items-end gap-2">
-              <div className="w-28">
-                <Field label="Value">
-                  <TextInput
-                    value={stat.value}
-                    onChange={(e) =>
-                      setCopy("heroStats", copy.heroStats.map((s, j) => (j === i ? { ...s, value: e.target.value } : s)))
-                    }
-                  />
-                </Field>
-              </div>
-              <div className="min-w-0 flex-1 basis-40">
-                <Field label="Label">
-                  <TextInput
-                    value={stat.label}
-                    onChange={(e) =>
-                      setCopy("heroStats", copy.heroStats.map((s, j) => (j === i ? { ...s, label: e.target.value } : s)))
-                    }
-                  />
-                </Field>
-              </div>
-              <IconButton
-                icon={<Trash2 size={14} />}
-                label={`Remove stat ${i + 1}`}
-                tone="danger"
-                onClick={() =>
-                  setCopy(
-                    "heroStats",
-                    copy.heroStats.filter((_, j) => j !== i),
-                  )
-                }
-              />
-            </div>
-          ))}
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Plus size={12} />}
-            onClick={() => setCopy("heroStats", [...copy.heroStats, { value: "", label: "" }])}
+          <ItemList
+            noun="stat"
+            items={copy.heroStats}
+            onChange={(v) => setCopy("heroStats", v)}
+            blank={{ value: "", label: "" }}
+            nameOf={(st) => [st.value, st.label].filter(Boolean).join(" ")}
           >
-            Add stat
-          </Button>
+            {(stat, edit) => (
+              <FieldGrid cols={2}>
+                <Field label="Value">
+                  <TextInput value={stat.value} onChange={(e) => edit({ value: e.target.value })} />
+                </Field>
+                <Field label="Label">
+                  <TextInput value={stat.label} onChange={(e) => edit({ label: e.target.value })} />
+                </Field>
+              </FieldGrid>
+            )}
+          </ItemList>
         </div>
       )}
       {key === "brandstrip" && (
@@ -861,11 +862,13 @@ function SiteEditor() {
   const [snap, setSnap] = useState("");
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [noRecord, setNoRecord] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
 
   const load = useCallback(() => {
     setLoadError(false);
+    setNoRecord(false);
     fetch("/api/sysuser/site")
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
@@ -873,7 +876,10 @@ function SiteEditor() {
       })
       .then((j) => {
         const next = j.site as ExtendedSite | null;
-        if (!next) throw new Error("empty");
+        if (!next) {
+          setNoRecord(true);
+          return;
+        }
         if (!next.branding.faviconUrl) next.branding.faviconUrl = "";
         if (!next.homeCopy) next.homeCopy = {};
         if (!next.nav) next.nav = {};
@@ -905,6 +911,16 @@ function SiteEditor() {
     />
   );
 
+  if (noRecord)
+    return (
+      <div>
+        {header}
+        <ErrorState
+          title="No site settings are saved yet"
+          description="This database has no site record, so there is nothing to edit. Trying again will not help; ask the developer to create it."
+        />
+      </div>
+    );
   if (loadError)
     return (
       <div>
@@ -1109,7 +1125,13 @@ function SiteEditor() {
             <FieldGrid cols={2}>
               {Object.entries(site.contact.socials).map(([k, v]) => (
                 <Field key={k} label={k}>
-                  <TextInput type="url" inputMode="url" value={v} placeholder="https://…" onChange={(e) => setSocial(k, e.target.value)} />
+                  <TextInput
+                    type={k === "whatsapp" ? "tel" : "text"}
+                    inputMode={k === "whatsapp" ? "tel" : "url"}
+                    value={v}
+                    placeholder={k === "whatsapp" ? "+977…" : "https://… or @handle"}
+                    onChange={(e) => setSocial(k, e.target.value)}
+                  />
                 </Field>
               ))}
             </FieldGrid>
@@ -1149,7 +1171,8 @@ function SiteEditor() {
         </TabPanel>
       </Tabs>
 
-      <div className="mt-8">
+      {/* Sticks above the phone bottom bar (3.5rem), which would otherwise cover it. */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
         <StickySaveBar visible={dirty} saving={saving} onSave={save} onDiscard={discard} lastSavedAt={savedAt} />
       </div>
     </div>

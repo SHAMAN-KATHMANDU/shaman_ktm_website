@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link2, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, TextInput } from "@/components/ui/field";
@@ -142,9 +142,16 @@ function PickerDialog({
   hideLabel?: boolean;
   hideExternal?: boolean;
 }) {
+  // Open on the kind the current value belongs to; a value that is in no list is a custom URL.
+  const kindOf = (t: Record<string, NavTarget[]> | null) => {
+    if (!value.href || !t) return null;
+    const hit = KIND_ORDER.find(({ key }) => t[key]?.some((x) => x.href === value.href));
+    return hit?.key ?? "__custom";
+  };
   const [activeKind, setActiveKind] = useState<string>(
-    defaultKind ?? "sections",
+    kindOf(cachedTargets) ?? defaultKind ?? "sections",
   );
+  const settled = useRef(kindOf(cachedTargets) !== null || !value.href);
   const [targets, setTargets] = useState<Record<string, NavTarget[]> | null>(
     cachedTargets,
   );
@@ -171,17 +178,27 @@ function PickerDialog({
     };
   }, [targets, attempt]);
 
-  const items = useMemo<NavTarget[]>(() => {
-    const list = targets?.[activeKind] ?? [];
-    const q = search.toLowerCase().trim();
-    if (!q) return list;
-    return list.filter(
-      (it) =>
-        it.label.toLowerCase().includes(q) ||
-        it.href.toLowerCase().includes(q) ||
-        (it.hint?.toLowerCase().includes(q) ?? false),
+  // Targets arrive after the dialog opens on a cold cache: jump to the right kind once, unless the person already chose one.
+  useEffect(() => {
+    if (!targets || settled.current) return;
+    settled.current = true;
+    const k = kindOf(targets);
+    if (k) setActiveKind(k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targets]);
+
+  const q = search.toLowerCase().trim();
+  // Typing searches every kind at once; the kind shows next to each result.
+  const items = useMemo<(NavTarget & { kind?: string })[]>(() => {
+    const match = (it: NavTarget) =>
+      it.label.toLowerCase().includes(q) ||
+      it.href.toLowerCase().includes(q) ||
+      (it.hint?.toLowerCase().includes(q) ?? false);
+    if (!q) return targets?.[activeKind] ?? [];
+    return KIND_ORDER.flatMap(({ key, label }) =>
+      (targets?.[key] ?? []).filter(match).map((it) => ({ ...it, kind: label })),
     );
-  }, [targets, activeKind, search]);
+  }, [targets, activeKind, q]);
 
   const pick = (t: NavTarget) => {
     onChange({
@@ -217,6 +234,7 @@ function PickerDialog({
             aria-label="Kind of destination"
             value={activeKind}
             onChange={(k) => {
+              settled.current = true;
               setActiveKind(k);
               setSearch("");
             }}
@@ -238,6 +256,7 @@ function PickerDialog({
                 key={key}
                 type="button"
                 onClick={() => {
+                  settled.current = true;
                   setActiveKind(key);
                   setSearch("");
                 }}
@@ -255,7 +274,10 @@ function PickerDialog({
           <div className="my-1 border-t border-line" />
           <button
             type="button"
-            onClick={() => setActiveKind("__custom")}
+            onClick={() => {
+              settled.current = true;
+              setActiveKind("__custom");
+            }}
             className={`px-2 py-1.5 text-left text-xs ${
               activeKind === "__custom" ? "bg-metal-ink text-bone" : "hover:bg-cream"
             }`}
@@ -303,7 +325,7 @@ function PickerDialog({
                   value={search}
                   onChange={setSearch}
                   autoFocus
-                  placeholder={`Search ${KIND_ORDER.find((k) => k.key === activeKind)?.label.toLowerCase() ?? ""}…`}
+                  placeholder="Search all destinations…"
                 />
               </div>
               <div className="max-h-[50vh] flex-1 overflow-y-auto border border-line sm:max-h-none">
@@ -332,7 +354,7 @@ function PickerDialog({
                     {items.map((it) => {
                       const isActive = it.href === value.href;
                       return (
-                        <li key={it.href}>
+                        <li key={`${it.kind ?? ""}${it.href}`}>
                           <button
                             type="button"
                             onClick={() => pick(it)}
@@ -342,7 +364,10 @@ function PickerDialog({
                           >
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-ink">{it.label}</span>
-                              <span className="block truncate font-mono text-[11px] text-ink-soft">{it.href}</span>
+                              <span className="block truncate font-mono text-[11px] text-ink-soft">
+                                {it.kind ? `${it.kind} · ` : ""}
+                                {it.href}
+                              </span>
                             </span>
                             {isActive && (
                               <span className="bg-metal-ink px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-bone">
