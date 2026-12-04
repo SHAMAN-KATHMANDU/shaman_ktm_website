@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/api";
+import { getProduct, listShowrooms } from "@/lib/api";
+import { getUniqueSkus } from "@/lib/api/server/products";
+import { WA_NUMBER } from "@/lib/contact";
 import { getSiteModules } from "@/lib/site-modules";
-import { getNavConfig } from "@/lib/site-content";
 import { getLocale } from "@/lib/i18n/server";
 import { prisma } from "@/lib/db";
 import {
@@ -92,9 +93,12 @@ export default async function ProductPage({ params }: Props) {
 
   const primaryElement = product.elementSlugs?.[0] as ElementSlug | undefined;
   const elementMeta = primaryElement ? ELEMENT_BY_SLUG[primaryElement] : undefined;
-  const [modules, nav] = await Promise.all([
+  const [modules, showrooms, uniqueSkus] = await Promise.all([
     getSiteModules(),
-    getNavConfig(),
+    listShowrooms(locale).catch(() => []),
+    getUniqueSkus(product.id, [product.sku, ...product.variations.map((v) => v.sku)]).catch(
+      () => [],
+    ),
   ]);
 
   // Description text and the details list (D-75). Listings written before the
@@ -285,7 +289,13 @@ export default async function ProductPage({ params }: Props) {
             }
             showPrices={modules.showPrices}
             cartEnabled={modules.cart}
-            enquireLabel={nav.ctaProductEnquireLabel}
+            concierge={{
+              // Absolute, on the canonical host (SITE_ORIGIN); this locale's path.
+              productUrl: `${siteUrl}${locale === "ne" ? "/ne" : ""}/products/${product.slug}`,
+              uniqueSkus,
+              showrooms: showrooms.map((r) => ({ key: r.key, name: r.name, whatsapp: r.whatsapp })),
+              mainNumber: WA_NUMBER,
+            }}
           >
             {descriptionText && (
               <div

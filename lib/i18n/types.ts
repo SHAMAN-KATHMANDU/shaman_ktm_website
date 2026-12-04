@@ -35,6 +35,24 @@ export interface Messages {
     approxUsd: string;
     /** Rate note: {date} the rate is for, {rate} NPR per USD. */
     fxNote: string;
+    reserve: string;
+    reserveShowroom: string;
+    reserveShowroomAny: string;
+    reserveNotePriced: string;
+    reserveNoteEnquiry: string;
+    viewingLink: string;
+    viewingBody: string;
+    viewingCta: string;
+    deliveryLink: string;
+    deliveryBody: string;
+    deliveryCta: string;
+    msgReserve: string;
+    msgViewing: string;
+    msgDelivery: string;
+    msgPrice: string;
+    msgPriceOnEnquiry: string;
+    msgSku: string;
+    msgShowroom: string;
     showroomOnlyNote: string;
     addToCart: string;
     aboutTab: string;

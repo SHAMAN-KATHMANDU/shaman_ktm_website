@@ -178,3 +178,28 @@ async function approvedReviews(
     limit,
   };
 }
+
+/**
+ * Which of a product's own SKUs (its own and its variations') no other product
+ * or variation shares. The "Reserve this piece" message names a SKU only when
+ * it is unique (D-107); variation SKUs are not unique in the schema.
+ */
+export async function getUniqueSkus(
+  productId: string,
+  skus: (string | null | undefined)[],
+): Promise<string[]> {
+  const own = [...new Set(skus.filter((s): s is string => !!s?.trim()))];
+  if (own.length === 0) return [];
+  const [products, variations] = await Promise.all([
+    prisma.product.findMany({
+      where: { sku: { in: own }, id: { not: productId } },
+      select: { sku: true },
+    }),
+    prisma.productVariation.findMany({
+      where: { sku: { in: own }, productId: { not: productId } },
+      select: { sku: true },
+    }),
+  ]);
+  const shared = new Set([...products, ...variations].map((r) => r.sku));
+  return own.filter((s) => !shared.has(s));
+}

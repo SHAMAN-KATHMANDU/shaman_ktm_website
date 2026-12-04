@@ -14,7 +14,8 @@ import {
   variationImages,
   variationThumbnail,
 } from "@/lib/product-images";
-import { ProductActions } from "./product-actions";
+import { ProductActions, type ConciergeData } from "./product-actions";
+import { canBuyOnline, onlineUnits } from "@/lib/stock/buyable";
 import { WishlistButton } from "./wishlist-button";
 import { formatNpr } from "@/lib/format";
 import { splitLocale } from "@/lib/i18n/locale";
@@ -28,8 +29,8 @@ interface Props {
   showPrices?: boolean;
   /** Module flag from CMS — when true (and prices show), add-to-cart renders. */
   cartEnabled?: boolean;
-  /** CMS-driven label for the WhatsApp CTA. */
-  enquireLabel?: string;
+  /** Server-computed inputs of the concierge message and panels (WP-06). */
+  concierge: ConciergeData;
   /** Emitted when the selected variant's photos change, so a parent can swap
    *  the gallery. Receives the variant's images (real rows, else the single
    *  legacy attributes photo), or an empty list when it has none. */
@@ -90,7 +91,7 @@ export function ProductInfo({
   product,
   showPrices = false,
   cartEnabled = false,
-  enquireLabel,
+  concierge,
   onVariantImagesChange,
 }: Props) {
   const pathname = usePathname();
@@ -129,17 +130,17 @@ export function ProductInfo({
   // public price reflects the base so price edits always show through.
   const displayPrice = product.price;
 
-  // Reconciled availability: variant products use the selected variant's stock;
-  // variation-less products fall back to the product-level stockQuantity. null
-  // means "untracked" → always available (no count shown).
-  const availableStock: number | null =
-    variations.length > 0
-      ? (selectedVariant?.stock ?? 0)
-      : (product.stockQuantity ?? null);
-  const inStock = availableStock === null || availableStock > 0;
+  // Units checkout can honour: the selected variation's Online pool, else the
+  // product count. null = untracked, which is reserved, not bought (D-85).
+  const availableStock = onlineUnits({
+    hasVariations: variations.length > 0,
+    stockQuantity: product.stockQuantity,
+    variationStock: selectedVariant?.stock,
+  });
+  const canBuy = canBuyOnline(availableStock);
   const stockLabel =
     availableStock === null
-      ? t.common.inStock
+      ? null
       : availableStock === 0
         ? t.common.outOfStock
         : availableStock <= LOW_STOCK_THRESHOLD
@@ -348,28 +349,23 @@ export function ProductInfo({
         </div>
       )}
 
-      {/* Availability — always shown, for both variant and single-item
-          products. Count + low-stock warning; untracked products show a plain
-          "In stock". */}
-      <div className="mb-6 flex items-center gap-3 text-xs text-ink-soft">
-        <span
-          className={
-            availableStock === null || (availableStock > LOW_STOCK_THRESHOLD)
-              ? "text-accent-deep"
-              : "text-rakta"
-          }
-        >
-          {stockLabel}
-        </span>
-      </div>
+      {/* Availability: a count and a low-stock warning. An untracked piece has
+          no count to show (it is reserved, D-85). */}
+      {stockLabel && (
+        <div className="mb-6 flex items-center gap-3 text-xs text-ink-soft">
+          <span className={(availableStock ?? 0) > LOW_STOCK_THRESHOLD ? "text-accent-deep" : "text-rakta"}>
+            {stockLabel}
+          </span>
+        </div>
+      )}
 
       <ProductActions
         product={product}
         selectedVariant={selectedVariant}
-        inStock={inStock}
+        canBuy={canBuy}
         showPrices={showPrices}
         cartEnabled={cartEnabled}
-        enquireLabel={enquireLabel}
+        concierge={concierge}
       />
     </div>
   );

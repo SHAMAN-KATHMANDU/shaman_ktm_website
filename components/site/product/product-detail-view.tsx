@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { ProductDetail, ProductImageRef } from "@/lib/api/types";
 import { ProductGallery } from "./product-gallery";
+import type { ConciergeData } from "./product-actions";
 import { ProductInfo } from "./product-info";
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
   images: string[];
   showPrices?: boolean;
   cartEnabled?: boolean;
-  enquireLabel?: string;
+  concierge: ConciergeData;
   /** Description and details list, rendered on the server. Sits under the gallery. */
   children?: ReactNode;
 }
@@ -29,7 +30,7 @@ export function ProductDetailView({
   images,
   showPrices,
   cartEnabled,
-  enquireLabel,
+  concierge,
   children,
 }: Props) {
   // The product-level gallery carries no alt text of its own — `ProductDetail`
@@ -61,7 +62,7 @@ export function ProductDetailView({
           product={product}
           showPrices={showPrices}
           cartEnabled={cartEnabled}
-          enquireLabel={enquireLabel}
+          concierge={concierge}
           onVariantImagesChange={handleVariantImages}
         />
       </div>

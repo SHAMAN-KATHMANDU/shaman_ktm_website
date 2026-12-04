@@ -11,6 +11,7 @@ import { prisma } from "@/lib/db";
 import { productSummaryFromRow } from "./dto";
 import { SUMMARY_INCLUDE } from "./products";
 import { ONLINE_STOCK_LEVEL_SELECT, onlineStockOf } from "@/lib/stock/constants";
+import { productReady } from "@/lib/stock/buyable";
 import {
   facetCounts,
   matches,
@@ -89,12 +90,11 @@ export async function listCatalogue(
       createdAt: r.createdAt.getTime(),
       price: r.price,
       priceOnEnquiry: r.priceOnEnquiry,
-      // Variant products: any active variation with Online stock. Others: the
-      // product-level count; null (untracked) is not ready (D-85).
-      ready:
-        r.variations.length > 0
-          ? r.variations.some((v) => onlineStockOf(v) > 0)
-          : (r.stockQuantity ?? 0) > 0,
+      // lib/stock/buyable: the same rule the product page and checkout use.
+      ready: productReady(
+        r.stockQuantity,
+        r.variations.map((v) => onlineStockOf(v)),
+      ),
       elementSlugs: r.elementSlugs,
       categorySlug: r.category?.slug ?? "",
       materials: materialFamiliesOf(r.material),
