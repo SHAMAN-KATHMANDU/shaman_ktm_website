@@ -41,8 +41,7 @@ interface OrderRow {
   createdAt: string;
 }
 
-const PAGE_SIZE = 25;
-const DEFAULTS = { q: "", status: "all", page: "1" };
+const DEFAULTS = { q: "", status: "all", page: "1", limit: "25" };
 
 export default function OrdersListPage() {
   return (
@@ -59,6 +58,7 @@ function OrdersList() {
     ? (state.status as OrderStatus)
     : "all";
   const page = Math.max(1, Number(state.page) || 1);
+  const pageSize = [10, 25, 50, 100].includes(Number(state.limit)) ? Number(state.limit) : 25;
 
   const [rows, setRows] = useState<OrderRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -72,7 +72,7 @@ function OrdersList() {
     let cancelled = false;
     void (async () => {
       setLoading(true);
-      const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
       if (status !== "all") params.set("status", status);
       if (state.q.trim()) params.set("search", state.q.trim());
       try {
@@ -93,7 +93,7 @@ function OrdersList() {
     return () => {
       cancelled = true;
     };
-  }, [status, state.q, page, reloadKey]);
+  }, [status, state.q, page, pageSize, reloadKey]);
 
   useScrollRestore(!loading);
 
@@ -132,8 +132,16 @@ function OrdersList() {
     {
       key: "number",
       header: "Order",
+      width: "130px",
       mobile: "title",
-      render: (o) => <span className="font-medium text-metal-text">{o.number}</span>,
+      render: (o) => (
+        <div className="whitespace-nowrap">
+          <div className="font-medium text-metal-text">{o.number}</div>
+          <div className="text-xs font-normal text-ink-soft">
+            {formatDate(o.createdAt)} · <span className="capitalize">{o.deliveryZone}</span>
+          </div>
+        </div>
+      ),
     },
     {
       key: "customer",
@@ -155,65 +163,44 @@ function OrdersList() {
     {
       key: "next",
       header: "Next step",
-      width: "150px",
+      width: "160px",
       mobile: "badge",
       render: (o) => {
         const next = nextOrderStatus(o.status);
         if (!next) return null;
         return (
-          <Button
-            size="sm"
-            variant="secondary"
-            loading={busyId === o.id}
-            disabled={busyId !== null && busyId !== o.id}
-            onClick={() => void advance(o, next)}
-          >
-            {ORDER_ACTION_LABEL[next]}
-          </Button>
+          <span className="whitespace-nowrap">
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={busyId === o.id}
+              disabled={busyId !== null && busyId !== o.id}
+              onClick={() => void advance(o, next)}
+            >
+              {ORDER_ACTION_LABEL[next]}
+            </Button>
+          </span>
         );
       },
     },
     {
-      key: "payment",
-      header: "Payment",
+      key: "total",
+      header: "Total",
       width: "150px",
-      mobile: "hide",
+      align: "right",
       render: (o) => (
         <div className="space-y-1">
+          <div>
+            <span className="whitespace-nowrap font-mono">{formatNpr(o.total)}</span>
+            <span className="block text-xs text-ink-soft">
+              {o.itemCount} {o.itemCount === 1 ? "item" : "items"} · {paymentMethodLabel(o.paymentMethod)}
+            </span>
+          </div>
           <Badge tone={paymentStatusTone(o.paymentStatus)}>
             {PAYMENT_STATUS_LABEL[o.paymentStatus] ?? o.paymentStatus}
           </Badge>
-          <div className="text-[10px] uppercase tracking-wide text-ink-soft">
-            {paymentMethodLabel(o.paymentMethod)}
-          </div>
         </div>
       ),
-    },
-    {
-      key: "total",
-      header: "Total",
-      width: "130px",
-      align: "right",
-      render: (o) => (
-        <div>
-          <span className="font-mono">{formatNpr(o.total)}</span>
-          <span className="block text-xs text-ink-soft">
-            {o.itemCount} {o.itemCount === 1 ? "item" : "items"}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: "deliveryZone",
-      header: "Zone",
-      width: "100px",
-      render: (o) => <span className="text-sm capitalize">{o.deliveryZone}</span>,
-    },
-    {
-      key: "createdAt",
-      header: "Date",
-      width: "110px",
-      render: (o) => <span className="text-sm">{formatDate(o.createdAt)}</span>,
     },
   ];
 
@@ -291,12 +278,13 @@ function OrdersList() {
                 )
               }
             />
-            {total > PAGE_SIZE && (
+            {total > 10 && (
               <Pagination
                 page={page}
-                pageSize={PAGE_SIZE}
+                pageSize={pageSize}
                 total={total}
                 onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+                onPageSizeChange={(n) => set({ limit: String(n) })}
               />
             )}
           </div>
