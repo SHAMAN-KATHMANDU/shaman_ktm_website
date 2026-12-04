@@ -25,11 +25,14 @@ export function StatusActions<T extends string>({
   onChange,
   disabled,
   size = "md",
+  primary = true,
 }: {
   actions: StatusAction<T>[];
   onChange: (to: T) => Promise<void> | void;
   disabled?: boolean;
   size?: "sm" | "md";
+  /** false when the screen already has its one primary action elsewhere. */
+  primary?: boolean;
 }) {
   const [busy, setBusy] = useState<T | null>(null);
   if (actions.length === 0) return null;
@@ -60,7 +63,7 @@ export function StatusActions<T extends string>({
         <Button
           key={a.to}
           size={size}
-          variant={a.danger ? "danger" : a.to === firstSafe ? "primary" : "secondary"}
+          variant={a.danger ? "danger" : primary && a.to === firstSafe ? "primary" : "secondary"}
           loading={busy === a.to}
           disabled={disabled || (busy !== null && busy !== a.to)}
           onClick={() => run(a)}

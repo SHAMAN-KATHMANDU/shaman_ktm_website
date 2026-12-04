@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, createContext, useContext, useState } from "react";
+import { ReactNode, createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -31,12 +31,33 @@ export function Tabs({
   return <Ctx.Provider value={{ value, setValue }}>{children}</Ctx.Provider>;
 }
 
+// Fades the cut-off edge when tabs overflow, so phones show there is more.
+function useOverflowFade() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setFade(el.scrollWidth - el.scrollLeft - el.clientWidth > 4);
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      el.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+  return { ref, fadeClass: fade ? "[mask-image:linear-gradient(to_right,black_85%,transparent)]" : "" };
+}
+
 export function TabList({ children }: { children: ReactNode }) {
+  const { ref, fadeClass } = useOverflowFade();
   return (
     <div
+      ref={ref}
       // position:relative keeps visually-hidden children inside the scroller
       // (otherwise they widen the whole page on phones).
-      className="relative flex max-w-full flex-nowrap gap-0 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className={`relative flex max-w-full flex-nowrap gap-0 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fadeClass}`}
       role="tablist"
     >
       {children}

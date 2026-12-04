@@ -138,7 +138,7 @@ export function DataTable<T>({
                     )}
                   </div>
                   {badgeCols.length > 0 && (
-                    <div className="relative z-10 flex shrink-0 flex-wrap justify-end gap-1">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-1 [&_:is(a,button,input,select,textarea,[role=switch])]:relative [&_:is(a,button,input,select,textarea,[role=switch])]:z-10">
                       {badgeCols.map((c) => (
                         <span key={c.key}>{c.render(r)}</span>
                       ))}
@@ -150,7 +150,7 @@ export function DataTable<T>({
                     {metaCols.map((c) => (
                       <div key={c.key} className="flex gap-1.5">
                         <dt className="shrink-0">{c.header}:</dt>
-                        <dd className="relative z-10 min-w-0 text-ink">{c.render(r)}</dd>
+                        <dd className="min-w-0 text-ink [&_:is(a,button,input,select,textarea,[role=switch])]:relative [&_:is(a,button,input,select,textarea,[role=switch])]:z-10">{c.render(r)}</dd>
                       </div>
                     ))}
                   </dl>

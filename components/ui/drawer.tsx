@@ -4,6 +4,7 @@ import { useId } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useOverlay } from "./use-overlay";
+import { confirm } from "./confirm";
 
 // Record drawer. Rulebook: short create/edit (up to ~6 fields) and quick edits
 // of 1-3 fields, with the list still visible behind it. A right-hand panel from
@@ -16,6 +17,7 @@ export function Drawer({
   children,
   footer,
   width = "lg",
+  dirty = false,
 }: {
   open: boolean;
   onOpenChange: (next: boolean) => void;
@@ -24,8 +26,23 @@ export function Drawer({
   children?: React.ReactNode;
   footer?: React.ReactNode;
   width?: "md" | "lg" | "xl";
+  /** Ask before a backdrop tap, Escape or the close button throws away typed input. */
+  dirty?: boolean;
 }) {
-  const { panelRef, onKeyDown } = useOverlay(open, () => onOpenChange(false));
+  const requestClose = async () => {
+    if (dirty) {
+      const ok = await confirm({
+        title: "Discard your changes?",
+        description: "What you typed in this panel has not been saved.",
+        confirmLabel: "Discard",
+        cancelLabel: "Keep editing",
+        variant: "danger",
+      });
+      if (!ok) return;
+    }
+    onOpenChange(false);
+  };
+  const { panelRef, onKeyDown } = useOverlay(open, () => void requestClose());
   const titleId = useId();
 
   if (!open || typeof document === "undefined") return null;
@@ -41,7 +58,7 @@ export function Drawer({
     <div className="fixed inset-0 z-[800]" onKeyDown={onKeyDown}>
       <div
         className="absolute inset-0 bg-ink/55 backdrop-blur-sm"
-        onClick={() => onOpenChange(false)}
+        onClick={() => void requestClose()}
         style={{ animation: "sk-fade-in 200ms ease-out both" }}
         aria-hidden
       />
@@ -67,7 +84,7 @@ export function Drawer({
             </div>
             <button
               type="button"
-              onClick={() => onOpenChange(false)}
+              onClick={() => void requestClose()}
               className="-m-1 inline-flex h-9 w-9 shrink-0 items-center justify-center text-ink-soft hover:bg-cream hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11"
               aria-label="Close"
               title="Close"

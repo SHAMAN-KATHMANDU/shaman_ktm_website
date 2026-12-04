@@ -48,7 +48,7 @@ export function useListState<T extends Record<string, string>>(defaults: T) {
 
   const d = JSON.parse(defaultsKey) as T;
   const isFiltered = (Object.keys(d) as (keyof T)[]).some(
-    (k) => k !== "page" && state[k] !== d[k],
+    (k) => k !== "page" && k !== "size" && k !== "limit" && state[k] !== d[k],
   );
 
   return { state, set, clear, isFiltered };
