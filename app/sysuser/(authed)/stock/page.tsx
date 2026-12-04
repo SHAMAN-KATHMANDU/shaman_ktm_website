@@ -1,22 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRightLeft, SlidersHorizontal } from "lucide-react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowRightLeft, ClipboardCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
+import { Banner } from "@/components/ui/banner";
+import { Drawer } from "@/components/ui/drawer";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Field, TextInput, Textarea } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
+import { ErrorState } from "@/components/ui/error-state";
+import { Field, Textarea } from "@/components/ui/field";
+import { ListToolbar, FilterField } from "@/components/ui/list-toolbar";
+import { NumberInput } from "@/components/ui/number-input";
 import { Pagination } from "@/components/ui/pagination";
+import { SearchInput } from "@/components/ui/search-input";
+import { Select } from "@/components/ui/select";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { Tabs, TabList, Tab } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { useMe } from "@/components/sysuser/use-me";
+import { ONLINE_POOL_KEY } from "@/lib/stock/constants";
+import { PoolPicker, type Pool } from "./pool-picker";
 
 interface VariationRef {
-  id?: string;
   sku: string;
   label: string | null;
   product: { name: string; slug: string };
@@ -24,7 +33,6 @@ interface VariationRef {
 
 interface MovementRow {
   id: string;
-  variationId: string;
   showroomKey: string;
   delta: number;
   reason: string;
@@ -38,22 +46,27 @@ interface MovementRow {
 
 interface LevelRow {
   id: string;
-  variationId: string;
   showroomKey: string;
   qty: number;
   updatedAt: string;
   variation: VariationRef;
 }
 
-const REASONS = [
-  "sale",
-  "order",
-  "transfer",
-  "adjustment",
-  "return",
-  "correction",
-  "initial_seed",
-] as const;
+interface VariationOption {
+  id: string;
+  label: string;
+}
+
+const REASONS: { value: string; label: string }[] = [
+  { value: "sale", label: "Sale" },
+  { value: "order", label: "Online order" },
+  { value: "transfer", label: "Transfer" },
+  { value: "adjustment", label: "Count correction" },
+  { value: "return", label: "Return" },
+  { value: "correction", label: "Reversal" },
+  { value: "initial_seed", label: "Opening stock" },
+];
+const reasonLabel = (r: string) => REASONS.find((x) => x.value === r)?.label ?? r;
 
 const REASON_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "muted"> = {
   sale: "gold",
@@ -65,136 +78,124 @@ const REASON_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "m
   initial_seed: "neutral",
 };
 
+const DEFAULTS = { view: "movements", showroomKey: "", reason: "", q: "", page: "1", limit: "50" };
+
+const variationText = (v: { sku: string; label: string | null }, product: string) =>
+  `${product} — ${v.label ? `${v.label} · ` : ""}${v.sku}`;
+
+async function errorMessage(res: Response, fallback: string) {
+  const j = await res.json().catch(() => null);
+  return (j?.message as string | undefined) ?? fallback;
+}
+
 export default function StockPage() {
-  const toast = useToast();
-  const [tab, setTab] = useState<"ledger" | "levels">("ledger");
-  const [showrooms, setShowrooms] = useState<{ key: string; name: string; type: string }[]>([]);
-  const [showroomKey, setShowroomKey] = useState("");
-  const [reason, setReason] = useState("");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(50);
-  const [total, setTotal] = useState(0);
+  return (
+    <Suspense fallback={<SkeletonRows label="Loading stock" />}>
+      <StockScreen />
+    </Suspense>
+  );
+}
+
+function StockScreen() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const me = useMe();
+  const { state, set } = useListState(DEFAULTS);
+  const view = state.view === "levels" ? "levels" : "movements";
+  const page = Math.max(1, Number(state.page) || 1);
+  const limit = Number(state.limit) || 50;
+
+  const [pools, setPools] = useState<Pool[]>([]);
+  const [variations, setVariations] = useState<VariationOption[]>([]);
+  const [variationsFailed, setVariationsFailed] = useState(false);
   const [movements, setMovements] = useState<MovementRow[]>([]);
   const [levels, setLevels] = useState<LevelRow[]>([]);
-  const [variations, setVariations] = useState<(VariationRef & { id: string })[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [countOpen, setCountOpen] = useState(false);
 
-  const [adjustOpen, setAdjustOpen] = useState(false);
-  const [adjust, setAdjust] = useState({
-    variationId: "",
-    showroomKey: "",
-    countedQty: "",
-    note: "",
-  });
-  const [saving, setSaving] = useState(false);
-  const [transferOpen, setTransferOpen] = useState(false);
-  const [transfer, setTransfer] = useState({ variationId: "", toShowroomKey: "", qty: "", note: "" });
+  const role = me?.user?.role;
+  const canCount = role === "editor" || role === "owner";
+  const poolName = (key: string) => pools.find((p) => p.key === key)?.name ?? key;
 
+  const fetchId = useRef(0);
   const load = useCallback(async () => {
+    const id = ++fetchId.current;
     setLoading(true);
-    const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
-    if (showroomKey) qs.set("showroomKey", showroomKey);
-    if (tab === "ledger" && reason) qs.set("reason", reason);
-    const path = tab === "ledger" ? "movements" : "levels";
-    const j = await fetch(`/api/sysuser/stock/${path}?${qs}`).then((r) =>
-      r.json(),
-    );
-    if (tab === "ledger") setMovements(j.movements ?? []);
-    else setLevels(j.levels ?? []);
-    setTotal(j.total ?? 0);
-    setLoading(false);
-  }, [tab, showroomKey, reason, page, limit]);
+    setError(null);
+    try {
+      const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
+      if (state.showroomKey) qs.set("showroomKey", state.showroomKey);
+      if (state.q) qs.set("q", state.q);
+      if (view === "movements" && state.reason) qs.set("reason", state.reason);
+      const res = await fetch(`/api/sysuser/stock/${view}?${qs}`);
+      if (!res.ok) throw new Error(await errorMessage(res, "The server could not load stock."));
+      const j = await res.json();
+      if (id !== fetchId.current) return;
+      if (view === "movements") setMovements(j.movements ?? []);
+      else setLevels(j.levels ?? []);
+      setTotal(j.total ?? 0);
+    } catch (e) {
+      if (id === fetchId.current) setError(e instanceof Error ? e.message : "Could not load stock.");
+    } finally {
+      if (id === fetchId.current) setLoading(false);
+    }
+  }, [view, state.showroomKey, state.reason, state.q, page, limit]);
 
   useEffect(() => {
-    // load() flips the loading flag before fetching — that's the spinner.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
+
+  useScrollRestore(!loading && !error);
 
   useEffect(() => {
     // Inventory operations include the non-public Online warehouse pool.
     fetch("/api/sysuser/stock/pools")
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setShowrooms(j?.pools ?? []))
-      .catch(() => setShowrooms([]));
+      .then((j) => setPools(j?.pools ?? []))
+      .catch(() => setPools([]));
   }, []);
 
-  useEffect(() => {
+  const loadVariations = useCallback(() => {
+    setVariationsFailed(false);
     fetch("/api/sysuser/products")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) =>
         setVariations(
-          (j?.products ?? []).flatMap((product: { name: string; slug: string; variations: { id: string; sku: string; label: string | null }[] }) =>
-            product.variations.map((variation) => ({ ...variation, product: { name: product.name, slug: product.slug } })),
+          (j.products ?? []).flatMap(
+            (p: { name: string; variations: { id: string; sku: string; label: string | null }[] }) =>
+              p.variations.map((v) => ({ id: v.id, label: variationText(v, p.name) })),
           ),
         ),
       )
-      .catch(() => setVariations([]));
+      .catch(() => setVariationsFailed(true));
   }, []);
+  useEffect(() => {
+    loadVariations();
+  }, [loadVariations]);
 
-  const variationOptions = variations.map((v) => ({
-    value: v.id,
-    label: `${v.product.name} — ${v.label ? `${v.label} · ` : ""}${v.sku}`,
-  }));
+  // ?move=1 and ?count=1 open the drawers, then leave the URL so Back does not reopen them.
+  const wantMove = params.get("move") === "1";
+  const wantCount = params.get("count") === "1";
+  useEffect(() => {
+    if ((!wantMove && !wantCount) || !me || pools.length === 0) return;
+    const next = new URLSearchParams(params.toString());
+    next.delete("move");
+    next.delete("count");
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    if (wantMove) setMoveOpen(true);
+    else if (canCount) setCountOpen(true);
+  }, [wantMove, wantCount, me, pools.length, canCount, params, pathname, router]);
 
-  const submitAdjustment = async () => {
-    const countedQty = Number(adjust.countedQty);
-    if (!adjust.variationId || !adjust.showroomKey || !Number.isInteger(countedQty) || countedQty < 0) {
-      toast.error("Variation, showroom and a non-negative whole-number count are required");
-      return;
-    }
-    setSaving(true);
-    const res = await fetch("/api/sysuser/stock/movements", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        variationId: adjust.variationId.trim(),
-        showroomKey: adjust.showroomKey,
-        countedQty,
-        note: adjust.note.trim() || null,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Adjustment failed");
-      return;
-    }
-    toast.success("Adjustment recorded");
-    setAdjustOpen(false);
-    setAdjust({ variationId: "", showroomKey: "", countedQty: "", note: "" });
-    load();
-  };
+  // Where a new move or count most likely happens: the page's pool, else the person's own outlet.
+  const preferredPool = state.showroomKey || me?.staff?.defaultShowroomKey || "";
 
-  const submitTransfer = async () => {
-    const qty = Number(transfer.qty);
-    if (!transfer.variationId || !transfer.toShowroomKey || !Number.isInteger(qty) || qty <= 0) {
-      toast.error("Variation, destination and a positive whole-number quantity are required");
-      return;
-    }
-    setSaving(true);
-    const res = await fetch("/api/sysuser/stock/transfers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        variationId: transfer.variationId.trim(),
-        fromShowroomKey: "online",
-        toShowroomKey: transfer.toShowroomKey,
-        qty,
-        note: transfer.note.trim() || null,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Transfer failed");
-      return;
-    }
-    toast.success("Stock moved from Online to showroom");
-    setTransferOpen(false);
-    setTransfer({ variationId: "", toShowroomKey: "", qty: "", note: "" });
-    load();
-  };
+  const filtered = !!(state.showroomKey || state.reason || state.q);
+  const clearFilters = () => set({ showroomKey: "", reason: "", q: "" });
 
   const variationCell = (v: VariationRef) => (
     <div>
@@ -211,25 +212,18 @@ export default function StockPage() {
       key: "createdAt",
       header: "When",
       render: (r) => (
-        <span className="text-xs text-ink-soft">
-          {new Date(r.createdAt).toLocaleString()}
-        </span>
+        <span className="text-xs text-ink-soft">{new Date(r.createdAt).toLocaleString()}</span>
       ),
     },
-    { key: "variation", header: "Item", render: (r) => variationCell(r.variation) },
-    { key: "showroom", header: "Showroom", render: (r) => r.showroomKey },
+    { key: "variation", header: "Item", mobile: "title", render: (r) => variationCell(r.variation) },
+    { key: "pool", header: "Where", render: (r) => poolName(r.showroomKey) },
     {
       key: "delta",
-      header: "Delta",
+      header: "Change",
       align: "right",
+      mobile: "badge",
       render: (r) => (
-        <span
-          className={`font-mono tabular-nums ${
-            r.delta > 0
-              ? "text-accent-deep"
-              : "text-rakta"
-          }`}
-        >
+        <span className={`font-mono font-medium tabular-nums ${r.delta > 0 ? "text-accent-deep" : "text-rakta"}`}>
           {r.delta > 0 ? "+" : ""}
           {r.delta}
         </span>
@@ -238,11 +232,13 @@ export default function StockPage() {
     {
       key: "reason",
       header: "Reason",
-      render: (r) => <Badge tone={REASON_TONE[r.reason] ?? "neutral"}>{r.reason}</Badge>,
+      mobile: "badge",
+      render: (r) => <Badge tone={REASON_TONE[r.reason] ?? "neutral"}>{reasonLabel(r.reason)}</Badge>,
     },
     {
       key: "ref",
       header: "Ref",
+      mobile: "hide",
       render: (r) =>
         r.refType ? (
           <span className="text-xs text-ink-soft">
@@ -256,228 +252,473 @@ export default function StockPage() {
     {
       key: "staff",
       header: "By",
-      render: (r) =>
-        r.staff?.name ?? <span className="text-xs text-ink-soft">system</span>,
+      render: (r) => r.staff?.name ?? <span className="text-xs text-ink-soft">system</span>,
     },
     {
       key: "note",
       header: "Note",
-      render: (r) => <span className="text-xs text-ink-soft">{r.note ?? ""}</span>,
+      render: (r) => <span className="text-xs text-ink-soft">{r.note || "—"}</span>,
     },
   ];
 
   const levelColumns: Column<LevelRow>[] = [
-    { key: "variation", header: "Item", render: (r) => variationCell(r.variation) },
-    { key: "showroom", header: "Showroom", render: (r) => r.showroomKey },
-    { key: "qty", header: "In stock", align: "right", render: (r) => r.qty },
+    { key: "variation", header: "Item", mobile: "title", render: (r) => variationCell(r.variation) },
+    { key: "pool", header: "Where", render: (r) => poolName(r.showroomKey) },
+    {
+      key: "qty",
+      header: "In stock",
+      align: "right",
+      mobile: "badge",
+      render: (r) => <span className="font-mono font-medium tabular-nums">{r.qty}</span>,
+    },
     {
       key: "updatedAt",
       header: "Updated",
       render: (r) => (
-        <span className="text-xs text-ink-soft">
-          {new Date(r.updatedAt).toLocaleString()}
-        </span>
+        <span className="text-xs text-ink-soft">{new Date(r.updatedAt).toLocaleString()}</span>
       ),
     },
   ];
 
+  const rows = view === "movements" ? movements : levels;
+  const noun = view === "movements" ? "movement" : "level";
+
+  const moveButton = (
+    <Button variant="secondary" icon={<ArrowRightLeft size={14} />} onClick={() => setMoveOpen(true)}>
+      Move stock
+    </Button>
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
-        crumbs={[{ label: "Operations" }, { label: "Stock ledger" }]}
-        title="Stock ledger"
-        description="Append-only movement history and the per-showroom balances derived from it. Pools are separate per showroom — a mistake is fixed with a reversing entry, never an edit."
-        actions={<div className="flex gap-2">
-          <Button icon={<ArrowRightLeft size={14} />} onClick={() => setTransferOpen(true)}>
-            Receive from Online
-          </Button>
-          <Button variant="secondary" icon={<SlidersHorizontal size={14} />} onClick={() => setAdjustOpen(true)}>
-            Count correction
-          </Button>
-        </div>}
+        title="Stock"
+        actions={
+          <>
+            {canCount && (
+              <Button variant="secondary" icon={<ClipboardCheck size={14} />} onClick={() => setCountOpen(true)}>
+                Correct a count
+              </Button>
+            )}
+            <Button icon={<ArrowRightLeft size={14} />} onClick={() => setMoveOpen(true)}>
+              Move stock
+            </Button>
+          </>
+        }
       />
 
-      <Tabs
-        defaultValue="ledger"
-        value={tab}
-        onValueChange={(v) => {
-          setTab(v as "ledger" | "levels");
-          setPage(1);
-        }}
-      >
+      <Tabs defaultValue="movements" value={view} onValueChange={(v) => set({ view: v })}>
         <TabList>
-          <Tab value="ledger">Movements</Tab>
-          <Tab value="levels">Current levels</Tab>
+          <Tab value="movements">Movements</Tab>
+          <Tab value="levels">Levels</Tab>
         </TabList>
       </Tabs>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[12rem]">
-          <Field label="Showroom">
-            <Select
-              value={showroomKey}
-              onChange={(v) => {
-                setShowroomKey(v);
-                setPage(1);
-              }}
-              options={[
-                { value: "", label: "All showrooms" },
-                ...showrooms.map((s) => ({ value: s.key, label: s.name })),
-              ]}
+      <div>
+        <ListToolbar
+          search={
+            <SearchInput
+              value={state.q}
+              onChange={(q) => set({ q })}
+              placeholder="Search product, variation or SKU"
             />
-          </Field>
-        </div>
-        {tab === "ledger" && (
-          <div className="min-w-[12rem]">
-            <Field label="Reason">
-              <Select
-                value={reason}
-                onChange={(v) => {
-                  setReason(v);
-                  setPage(1);
-                }}
-                options={[
-                  { value: "", label: "All reasons" },
-                  ...REASONS.map((r) => ({ value: r, label: r })),
-                ]}
-              />
-            </Field>
-          </div>
-        )}
-      </div>
+          }
+          filters={
+            <>
+              <FilterField label="Where" wide>
+                <PoolPicker
+                  label="Where"
+                  value={state.showroomKey}
+                  onChange={(showroomKey) => set({ showroomKey })}
+                  pools={pools}
+                  allLabel="All"
+                />
+              </FilterField>
+              {view === "movements" && (
+                <FilterField label="Reason">
+                  <Select
+                    aria-label="Reason"
+                    value={state.reason}
+                    onChange={(reason) => set({ reason })}
+                    options={[{ value: "", label: "All reasons" }, ...REASONS]}
+                  />
+                </FilterField>
+              )}
+            </>
+          }
+          count={!loading && !error ? `${total} ${noun}${total === 1 ? "" : "s"}` : undefined}
+          onClear={filtered ? clearFilters : null}
+        />
 
-      <Card>
         {loading ? (
-          <div className="p-6 text-sm text-ink-soft">Loading…</div>
-        ) : tab === "ledger" ? (
-          movements.length === 0 ? (
+          <SkeletonRows label="Loading stock" />
+        ) : error ? (
+          <ErrorState title="Could not load stock" description={error} onRetry={load} />
+        ) : rows.length === 0 ? (
+          filtered ? (
             <EmptyState
-              title="No movements yet"
-              description="Move existing goods from Online into a showroom. Use adjustments only for a verified count correction."
+              title={`No ${noun}s match`}
+              description="Try another outlet, reason or search."
+              action={
+                <Button variant="secondary" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : view === "movements" ? (
+            <EmptyState
+              title="No stock movements yet"
+              description="Every sale, transfer and count shows up here. Move goods from Online into an outlet to start."
+              action={moveButton}
             />
           ) : (
-            <>
-              <DataTable
-                columns={movementColumns}
-                rows={movements}
-                rowKey={(r) => r.id}
-              />
-              <Pagination
-                page={page}
-                pageSize={limit}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(n) => {
-                  setLimit(n);
-                  setPage(1);
-                }}
-              />
-            </>
+            <EmptyState
+              title="No stock levels yet"
+              description="A level appears once an item has a movement in an outlet or Online."
+              action={moveButton}
+            />
           )
-        ) : levels.length === 0 ? (
-          <EmptyState
-            title="No stock levels yet"
-            description="Levels appear once the ledger has movements for a variation and showroom."
-          />
         ) : (
           <>
-            <DataTable columns={levelColumns} rows={levels} rowKey={(r) => r.id} />
+            {view === "movements" ? (
+              <DataTable label="Stock movements" columns={movementColumns} rows={movements} rowKey={(r) => r.id} />
+            ) : (
+              <DataTable label="Stock levels" columns={levelColumns} rows={levels} rowKey={(r) => r.id} />
+            )}
             <Pagination
               page={page}
               pageSize={limit}
               total={total}
-              onPageChange={setPage}
-              onPageSizeChange={(n) => {
-                setLimit(n);
-                setPage(1);
-              }}
+              onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              onPageSizeChange={(n) => set({ limit: String(n) })}
             />
           </>
         )}
-      </Card>
+      </div>
 
-      <Dialog
-        open={adjustOpen}
-        onOpenChange={setAdjustOpen}
-        title="Record stock adjustment"
-        description="Count correction only: writes an append-only adjustment after a physical count. To place existing goods in a showroom, use Receive from Online instead."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setAdjustOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={submitAdjustment} disabled={saving}>
-              {saving ? "Recording…" : "Record"}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <Field label="Product variation" required>
-            <Select
-              value={adjust.variationId}
-              onChange={(variationId) => setAdjust({ ...adjust, variationId })}
-              options={variationOptions}
-              searchable
-              placeholder="Search product, label, or SKU…"
-            />
-          </Field>
-          <Field label="Showroom" required>
-            <Select
-              value={adjust.showroomKey}
-              onChange={(v) => setAdjust({ ...adjust, showroomKey: v })}
-              options={showrooms.map((s) => ({ value: s.key, label: s.name }))}
-              placeholder="Select showroom…"
-            />
-          </Field>
-          <Field label="Counted quantity" required hint="The total units physically counted in this pool, not units to add.">
-            <TextInput
-              value={adjust.countedQty}
-              onChange={(e) => setAdjust({ ...adjust, countedQty: e.target.value })}
-              placeholder="5"
-            />
-          </Field>
-          <Field label="Note">
-            <Textarea
-              value={adjust.note}
-              onChange={(e) => setAdjust({ ...adjust, note: e.target.value })}
-              rows={3}
-              placeholder="Physical count on 2083-04-24 found 2 fewer."
-            />
-          </Field>
-        </div>
-      </Dialog>
-
-      <Dialog
-        open={transferOpen}
-        onOpenChange={setTransferOpen}
-        title="Receive stock from Online"
-        description="Moves existing units out of checkout availability and into one physical showroom without changing total inventory."
-        footer={<>
-          <Button variant="secondary" onClick={() => setTransferOpen(false)}>Cancel</Button>
-          <Button onClick={submitTransfer} disabled={saving}>{saving ? "Moving…" : "Move stock"}</Button>
-        </>}
-      >
-        <div className="space-y-4">
-          <Field label="Product variation" required>
-            <Select value={transfer.variationId} onChange={(variationId) => setTransfer({ ...transfer, variationId })} options={variationOptions} searchable placeholder="Search product, label, or SKU…" />
-          </Field>
-          <Field label="Destination showroom" required>
-            <Select
-              value={transfer.toShowroomKey}
-              onChange={(v) => setTransfer({ ...transfer, toShowroomKey: v })}
-              options={showrooms.filter((room) => room.type === "showroom").map((room) => ({ value: room.key, label: room.name }))}
-              placeholder="Select physical showroom…"
-            />
-          </Field>
-          <Field label="Quantity" required hint="Positive whole units moved from Online.">
-            <TextInput value={transfer.qty} onChange={(e) => setTransfer({ ...transfer, qty: e.target.value })} placeholder="5" />
-          </Field>
-          <Field label="Note">
-            <Textarea value={transfer.note} onChange={(e) => setTransfer({ ...transfer, note: e.target.value })} rows={3} placeholder="Moved to Thamel display stock." />
-          </Field>
-        </div>
-      </Dialog>
+      {moveOpen && (
+        <MoveDrawer
+          pools={pools}
+          variations={variations}
+          variationsFailed={variationsFailed}
+          onRetryVariations={loadVariations}
+          preferredPool={preferredPool}
+          onSaved={load}
+          onClose={() => setMoveOpen(false)}
+        />
+      )}
+      {countOpen && canCount && (
+        <CountDrawer
+          pools={pools}
+          variations={variations}
+          variationsFailed={variationsFailed}
+          onRetryVariations={loadVariations}
+          preferredPool={preferredPool}
+          onSaved={load}
+          onClose={() => setCountOpen(false)}
+        />
+      )}
     </div>
+  );
+}
+
+interface DrawerProps {
+  pools: Pool[];
+  variations: VariationOption[];
+  variationsFailed: boolean;
+  onRetryVariations: () => void;
+  preferredPool: string;
+  onSaved: () => void;
+  onClose: () => void;
+}
+
+function ItemField({
+  value,
+  onChange,
+  variations,
+  failed,
+  onRetry,
+  error,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  variations: VariationOption[];
+  failed: boolean;
+  onRetry: () => void;
+  error?: string;
+}) {
+  return (
+    <>
+      {failed && (
+        <Banner
+          tone="error"
+          title="Could not load the item list"
+          action={
+            <Button size="sm" variant="secondary" onClick={onRetry}>
+              Try again
+            </Button>
+          }
+        />
+      )}
+      <Field label="Item" required error={error}>
+        <Select
+          value={value}
+          onChange={onChange}
+          searchable
+          options={variations.map((v) => ({ value: v.id, label: v.label }))}
+          placeholder="Search product, variation or SKU…"
+        />
+      </Field>
+    </>
+  );
+}
+
+function MoveDrawer({
+  pools,
+  variations,
+  variationsFailed,
+  onRetryVariations,
+  preferredPool,
+  onSaved,
+  onClose,
+}: DrawerProps) {
+  const toast = useToast();
+  const physical = pools.filter((p) => p.type === "showroom");
+  const from0 = pools.some((p) => p.key === ONLINE_POOL_KEY) ? ONLINE_POOL_KEY : (pools[0]?.key ?? "");
+  const pickTo = (from: string, want: string) =>
+    pools.find((p) => p.key === want && p.key !== from)?.key ??
+    physical.find((p) => p.key !== from)?.key ??
+    pools.find((p) => p.key !== from)?.key ??
+    "";
+
+  const [variationId, setVariationId] = useState("");
+  const [from, setFrom] = useState(from0);
+  const [to, setTo] = useState(() => pickTo(from0, preferredPool));
+  const [qty, setQty] = useState<number | null>(1);
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ item?: string; qty?: string }>({});
+
+  const name = (k: string) => pools.find((p) => p.key === k)?.name ?? k;
+
+  const submit = async () => {
+    const errs: { item?: string; qty?: string } = {};
+    if (!variationId) errs.item = "Pick the item to move.";
+    if (qty === null || !Number.isInteger(qty) || qty < 1) errs.qty = "Enter 1 or more.";
+    setFieldErrors(errs);
+    if (errs.item || errs.qty || qty === null) return;
+    setSaving(true);
+    setError(null);
+    setDone(null);
+    try {
+      const res = await fetch("/api/sysuser/stock/transfers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          variationId,
+          fromShowroomKey: from,
+          toShowroomKey: to,
+          qty,
+          note: note.trim() || null,
+        }),
+      });
+      if (!res.ok) {
+        setError(await errorMessage(res, "The move failed."));
+        return;
+      }
+      const item = variations.find((v) => v.id === variationId)?.label ?? "item";
+      const msg = `Moved ${qty} × ${item} from ${name(from)} to ${name(to)}.`;
+      setDone(msg);
+      toast.success("Stock moved", msg);
+      setVariationId("");
+      setQty(1);
+      setNote("");
+      onSaved();
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Drawer
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title="Move stock"
+      description="Goods change pool; total stock stays the same."
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Done
+          </Button>
+          <Button onClick={submit} loading={saving} disabled={saving}>
+            {saving ? "Moving…" : "Move stock"}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {done && <Banner tone="success" title={done}>Pick the next item to move another, or press Done.</Banner>}
+        {error && <Banner tone="error" title="Could not move the stock">{error}</Banner>}
+        <ItemField
+          value={variationId}
+          onChange={(v) => {
+            setVariationId(v);
+            setDone(null);
+            setFieldErrors((e) => ({ ...e, item: undefined }));
+          }}
+          variations={variations}
+          failed={variationsFailed}
+          onRetry={onRetryVariations}
+          error={fieldErrors.item}
+        />
+        <Field label="From">
+          <PoolPicker
+            label="From"
+            value={from}
+            pools={pools}
+            onChange={(k) => {
+              setFrom(k);
+              setTo((t) => pickTo(k, t));
+            }}
+          />
+        </Field>
+        <Field label="To outlet">
+          <PoolPicker label="To" value={to} pools={pools.filter((p) => p.key !== from)} onChange={setTo} />
+        </Field>
+        <Field label="Quantity" required error={fieldErrors.qty}>
+          <NumberInput value={qty} onChange={setQty} min={1} />
+        </Field>
+        <Field label="Note">
+          <Textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            placeholder="Moved to Thamel display stock."
+          />
+        </Field>
+      </div>
+    </Drawer>
+  );
+}
+
+function CountDrawer({
+  pools,
+  variations,
+  variationsFailed,
+  onRetryVariations,
+  preferredPool,
+  onSaved,
+  onClose,
+}: DrawerProps) {
+  const toast = useToast();
+  const [variationId, setVariationId] = useState("");
+  const [pool, setPool] = useState(() => pools.find((p) => p.key === preferredPool)?.key ?? "");
+  const [counted, setCounted] = useState<number | null>(null);
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ item?: string; pool?: string; count?: string }>({});
+
+  const name = (k: string) => pools.find((p) => p.key === k)?.name ?? k;
+
+  const submit = async () => {
+    const errs: { item?: string; pool?: string; count?: string } = {};
+    if (!variationId) errs.item = "Pick the item you counted.";
+    if (!pool) errs.pool = "Pick where you counted.";
+    if (counted === null || !Number.isInteger(counted) || counted < 0) errs.count = "Enter the number counted (0 or more).";
+    setFieldErrors(errs);
+    if (errs.item || errs.pool || errs.count || counted === null) return;
+    setSaving(true);
+    setError(null);
+    setDone(null);
+    try {
+      const res = await fetch("/api/sysuser/stock/movements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variationId, showroomKey: pool, countedQty: counted, note: note.trim() || null }),
+      });
+      if (!res.ok) {
+        setError(await errorMessage(res, "The count could not be saved."));
+        return;
+      }
+      const j = await res.json().catch(() => null);
+      const delta: number | undefined = j?.movement?.delta;
+      const item = variations.find((v) => v.id === variationId)?.label ?? "item";
+      const change = delta === undefined ? "" : delta === 0 ? " (no change)" : ` (${delta > 0 ? "+" : ""}${delta})`;
+      const msg = `${item}: ${counted} at ${name(pool)}${change}.`;
+      setDone(msg);
+      toast.success("Count saved", msg);
+      setVariationId("");
+      setCounted(null);
+      setNote("");
+      onSaved();
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Drawer
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title="Correct a count"
+      description="Enter the total you counted on the shelf, not units to add."
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Done
+          </Button>
+          <Button onClick={submit} loading={saving} disabled={saving}>
+            {saving ? "Saving…" : "Save count"}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {done && <Banner tone="success" title={`Count saved: ${done}`}>Pick the next item to count another, or press Done.</Banner>}
+        {error && <Banner tone="error" title="Could not save the count">{error}</Banner>}
+        <ItemField
+          value={variationId}
+          onChange={(v) => {
+            setVariationId(v);
+            setDone(null);
+            setFieldErrors((e) => ({ ...e, item: undefined }));
+          }}
+          variations={variations}
+          failed={variationsFailed}
+          onRetry={onRetryVariations}
+          error={fieldErrors.item}
+        />
+        <Field label="Counted at" required error={fieldErrors.pool}>
+          <PoolPicker label="Counted at" value={pool} pools={pools} onChange={setPool} />
+        </Field>
+        <Field label="Counted quantity" required error={fieldErrors.count}>
+          <NumberInput
+            value={counted}
+            onChange={(n) => {
+              setCounted(n);
+              setFieldErrors((e) => ({ ...e, count: undefined }));
+            }}
+            min={0}
+            placeholder="0"
+          />
+        </Field>
+        <Field label="Note">
+          <Textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            placeholder="Shelf count found 2 fewer."
+          />
+        </Field>
+      </div>
+    </Drawer>
   );
 }

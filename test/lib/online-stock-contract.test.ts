@@ -68,10 +68,10 @@ describe("Online stock contract", () => {
       "/api/sysuser/stock/pools",
     );
     expect(source("app/sysuser/(authed)/stock/page.tsx")).toContain(
-      "Receive from Online",
+      "Move stock",
     );
     expect(source("app/sysuser/(authed)/stock/page.tsx")).toContain(
-      'fromShowroomKey: "online"',
+      "ONLINE_POOL_KEY",
     );
   });
 
