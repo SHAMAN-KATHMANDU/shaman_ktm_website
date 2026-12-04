@@ -1,27 +1,16 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { requireRole } from "@/lib/auth/guard";
 import { parseJson } from "@/lib/api/server/respond";
 import { recordDeliveryEvent, listDeliveryLog } from "@/lib/fulfilment";
-import { DELIVERY_EVENTS } from "@/lib/fulfilment/constants";
+import { DeliveryEventSchema } from "@/lib/validation/schemas";
 import { findActingStaff } from "@/lib/staff";
 import { logAction } from "@/lib/audit";
 import { CmsError, cmsErrorResponse } from "@/lib/cms/errors";
 
 // One parcel's delivery log. Staff+ may read and append; nothing here can edit
 // or remove an event, because a parcel's history is what it is.
-
-const BodySchema = z.object({
-  event: z.enum(DELIVERY_EVENTS),
-  courierId: z.string().min(1).nullable().optional(),
-  trackingRef: z.string().trim().max(120).nullable().optional(),
-  codCollected: z.number().int().nonnegative().nullable().optional(),
-  landmark: z.string().trim().max(200).nullable().optional(),
-  recipientPhone: z.string().trim().max(30).nullable().optional(),
-  note: z.string().trim().max(1000).nullable().optional(),
-});
 
 export async function GET(
   _req: Request,
@@ -43,7 +32,7 @@ export async function POST(
   if (!g.ok) return g.response;
 
   const { id } = await ctx.params;
-  const parsed = await parseJson(req, BodySchema);
+  const parsed = await parseJson(req, DeliveryEventSchema);
   if (!parsed.ok) return parsed.response;
   const d = parsed.data;
 

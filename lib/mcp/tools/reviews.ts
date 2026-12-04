@@ -8,6 +8,8 @@ import { prisma } from "@/lib/db";
 import { bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
+import { createStaffReview } from "@/lib/cms/reviews";
+import { StaffReviewBaseSchema, StaffReviewSchema } from "@/lib/validation/schemas";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
 import type { McpContext } from "../auth";
 
@@ -101,6 +103,26 @@ export function registerReviewTools(server: McpServer, ctx: McpContext) {
         return mcpJson({ review: updated });
       } catch (err) {
         return mcpError(err, "set_review_approval failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "create_review",
+    {
+      title: "Create a staff testimonial",
+      description:
+        "Add a customer testimonial a staff member received (WhatsApp, Google, in person, email, other) for exactly one product (productId) or one service (serviceSlug). It is saved APPROVED, with its source recorded so it is never mistaken for a website submission, and appears on the storefront at once. rating 1-5, title, body and authorName are required; use the customer's own words, only with their permission. Website visitor reviews are not created here: approve those with set_review_approval.",
+      inputSchema: StaffReviewBaseSchema.shape,
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "editor");
+        const d = StaffReviewSchema.parse(args);
+        const review = await createStaffReview(d, ctx.actor);
+        return mcpJson({ review });
+      } catch (err) {
+        return mcpError(err, "create_review failed");
       }
     },
   );

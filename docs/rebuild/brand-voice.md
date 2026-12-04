@@ -83,7 +83,7 @@ Every listing ends with these five lines, in this order. Leave a line out when t
 - [ ] Details block present, unknown lines left out
 - [ ] Element is one of the six
 - [ ] Nepali fields filled
-- [ ] SEO title, SEO description and image alt follow 9.11
+- [ ] SEO title, SEO description and image alt follow section 11
 
 ## 13. Worked examples (facts taken from the live listings only)
 

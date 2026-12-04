@@ -21,7 +21,7 @@ export function registerActivityTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "owner");
         const take = Math.min(200, Math.max(1, args.limit ?? 50));
 
         const entries = await prisma.adminLog.findMany({

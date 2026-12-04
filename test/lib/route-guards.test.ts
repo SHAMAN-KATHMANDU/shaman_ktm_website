@@ -51,6 +51,13 @@ const OPERATIONS = [
   "member-leads",
 ];
 
+/**
+ * Approving an AI connection (D-101): the grant is capped at the approver's own
+ * role, so staff and above may connect a client with exactly their own rights.
+ * It writes a grant, not content, so the editor+ rule does not apply.
+ */
+const CONNECTION_APPROVAL = ["oauth-consent"];
+
 /** Anything about admin accounts or the audit trail is owner-only. */
 const OWNER_ONLY = ["users", "activity"];
 
@@ -125,6 +132,7 @@ describe("admin route guards", () => {
         h.role !== null &&
         (WRITE_METHODS as readonly string[]).includes(h.method) &&
         !inGroup(h.route, OPERATIONS) &&
+        !inGroup(h.route, CONNECTION_APPROVAL) &&
         // Every role may change its own password.
         !PUBLIC_AUTH_ROUTES.has(h.route) &&
         RANK[h.role] < RANK.editor,
