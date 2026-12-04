@@ -356,6 +356,41 @@ export const SectionAccentsSchema = z.object({
   memberCircle: HomeAccentSchema.optional(),
 });
 
+// WP-04 homepage blocks. Every field is optional with no default: an empty
+// field falls back to the drafted copy, the block's collection or the shop's
+// default order, and an ABSENT top-level key keeps its stored value on save
+// (see saveHomepageConfig), so an older client that does not know these fields
+// cannot wipe them.
+//
+// Magazine block: a large photograph, a heading and two or three sentences
+// (English + Nepali), then 4 pieces from a collection OR 4 picked products.
+export const MagazineBlockSchema = z
+  .object({
+    imageUrl: optionalPathOrUrl,
+    heading: z.string().max(120).nullable().optional(),
+    headingNe: neString,
+    text: z.string().max(600).nullable().optional(),
+    textNe: neString,
+    collectionSlug: z.string().nullable().optional(),
+    productIds: z.array(z.string().min(1)).max(4).nullable().optional(),
+  })
+  .refine((b) => !(b.collectionSlug && (b.productIds?.length ?? 0) > 0), {
+    message: "Use a collection or picked products for a magazine block, not both",
+    path: ["productIds"],
+  });
+
+// Material panel: `family` is one of the D-106 slugs in lib/catalogue/filters
+// (checked against availableOptions by assertHomepageReferences). The panel
+// links to /products?material=<family>.
+export const MaterialPanelSchema = z.object({
+  family: z.string().min(1),
+  imageUrl: optionalPathOrUrl,
+  heading: z.string().max(120).nullable().optional(),
+  headingNe: neString,
+  text: z.string().max(600).nullable().optional(),
+  textNe: neString,
+});
+
 export const HomepageConfigSchema = z.object({
   heroImage: z.string().nullable().optional(),
   heroVideoEmbedUrl: videoEmbedUrl,
@@ -370,6 +405,21 @@ export const HomepageConfigSchema = z.object({
   campaignRail: CampaignRailSchema.nullable().optional(),
   clearance: ClearanceConfigSchema.nullable().optional(),
   sectionAccents: SectionAccentsSchema.default({}),
+  // WP-04 (nullable + optional, never default: see the note above).
+  /** Product wall hero, 8 to 12 pieces in order. Empty = the shop's first 12. */
+  wallProductIds: z.array(z.string().min(1)).max(12).nullable().optional(),
+  /** Signature pieces on the dark band: exactly 8, or none to use the next 8. */
+  signatureProductIds: z
+    .array(z.string().min(1))
+    .refine((a) => a.length === 0 || a.length === 8, "Pick exactly 8 signature pieces, or none")
+    .nullable()
+    .optional(),
+  /** The three magazine blocks, in page order A, B, C. */
+  magazineBlocks: z.array(MagazineBlockSchema).max(3).nullable().optional(),
+  /** Up to four material panels. */
+  materialPanels: z.array(MaterialPanelSchema).max(4).nullable().optional(),
+  /** Story slugs for the homepage Stories strip (D-110), up to 2. */
+  storySlugs: z.array(z.string().min(1)).max(2).nullable().optional(),
 });
 
 // ─── Member Circle join form ────────────────────────────────────────────────
