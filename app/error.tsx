@@ -5,9 +5,9 @@
 // this must be a client component.
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { splitLocale } from "@/lib/i18n/locale";
+import { localizeHref, splitLocale } from "@/lib/i18n/locale";
+import { Button } from "@/components/site/shared/button";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 export default function GlobalRouteError({
@@ -40,18 +40,12 @@ export default function GlobalRouteError({
           {t.errors.body}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            onClick={reset}
-            className="px-8 py-3 border border-line text-ink label-nav hover:bg-surface transition-colors"
-          >
+          <Button onClick={reset} variant="primary">
             {t.errors.retry}
-          </button>
-          <Link
-            href="/"
-            className="px-8 py-3 border border-line text-ink label-nav hover:bg-surface transition-colors"
-          >
+          </Button>
+          <Button href={localizeHref("/", locale)} variant="outline">
             {t.errors.backHome}
-          </Link>
+          </Button>
         </div>
         {error.digest && (
           <p className="mt-8 text-xs text-ink-soft opacity-50">

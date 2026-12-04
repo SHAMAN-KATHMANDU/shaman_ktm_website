@@ -165,9 +165,9 @@ export default async function StoryPage({ params }: Props) {
 
           {related.length > 0 && (
             <section className="mt-20 border-t border-line pt-12">
-              <p className="label-eyebrow mb-3">More stories</p>
+              <p className="label-eyebrow mb-3">{t.blog.moreStories}</p>
               <h2 className="font-display text-3xl text-ink mb-8">
-                Other <em className="text-accent not-italic">{post.category.name}</em> pieces
+                {t.blog.moreFrom.replace("{name}", post.category.name)}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {related.slice(0, 3).map((p) => (
@@ -180,7 +180,7 @@ export default async function StoryPage({ params }: Props) {
           <div className="mt-16 text-center pb-20">
             <LocaleLink
               href="/stories"
-              className="label-nav text-xs text-ink-soft hover:text-accent"
+              className="inline-flex min-h-11 items-center label-nav text-xs text-ink-soft hover:text-accent"
             >
               {t.blog.backToStories}
             </LocaleLink>

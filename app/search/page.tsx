@@ -6,6 +6,7 @@ import { getSiteModules } from "@/lib/site-modules";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
+import { Suspense } from "react";
 import { SearchClient, type SearchEntry } from "./search-client";
 import {
   fetchAllPages,
@@ -76,7 +77,9 @@ export default async function SearchPage() {
             ]}
           />
         </section>
-        <SearchClient entries={entries} />
+        <Suspense fallback={null}>
+          <SearchClient entries={entries} />
+        </Suspense>
       </SiteShell>
     </SiteProviders>
   );

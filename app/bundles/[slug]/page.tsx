@@ -118,7 +118,7 @@ export default async function BundlePage({ params }: Props) {
 
           <div className="mt-12 pb-20 text-center">
             <Button
-              href={buildEnquireUrl({ message: `Hi, I'd like to enquire about the ${bundle.title} bundle.` })}
+              href={buildEnquireUrl({ message: t.pages.bundleEnquiryMessage.replace("{title}", bundle.title) })}
               external
               variant="jade"
               size="lg"
