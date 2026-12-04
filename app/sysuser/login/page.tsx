@@ -4,6 +4,9 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth/safe-next";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { Field, TextInput } from "@/components/ui/field";
 
 function LoginInner() {
   const router = useRouter();
@@ -17,71 +20,72 @@ function LoginInner() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/sysuser/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    setBusy(false);
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      setError(j?.message ?? "Login failed");
-      return;
+    try {
+      const res = await fetch("/api/sysuser/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const j = (await res.json().catch(() => null)) as { message?: string } | null;
+        setError(j?.message ?? "Check your email and password and try again.");
+        return;
+      }
+      router.push(safeNext(params.get("from"), "/sysuser"));
+      router.refresh();
+    } catch {
+      setError("Network error. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    router.push(safeNext(params.get("from"), "/sysuser"));
-    router.refresh();
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bone text-ink">
+    <div className="flex min-h-screen items-center justify-center bg-bone px-4 text-ink">
       <form
         onSubmit={submit}
         className="w-full max-w-sm space-y-4 border border-line bg-bone p-6 shadow-card"
       >
-        <h1 className="font-display text-2xl text-ink">
-          Shaman CMS
-        </h1>
-        <p className="text-xs text-ink-soft">Sign in to manage content.</p>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-ink-soft">
-          Email
-          <input
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+            Shaman CMS
+          </div>
+          <h1 className="font-display text-2xl text-ink">Sign in</h1>
+        </div>
+        {error && <Banner tone="error" title="Could not sign in">{error}</Banner>}
+        <Field label="Email" required>
+          <TextInput
             type="email"
+            inputMode="email"
             required
             autoFocus
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full border border-line bg-bone px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink focus:border-metal focus:outline-none focus:ring-[3px] focus:ring-metal-tint"
           />
-        </label>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-ink-soft">
-          Password
-          <input
+        </Field>
+        <Field label="Password" required>
+          <TextInput
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full border border-line bg-bone px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink focus:border-metal focus:outline-none focus:ring-[3px] focus:ring-metal-tint"
           />
-        </label>
-        {error && (
-          <div className="border border-rakta/40 bg-rakta-tint p-2 text-xs text-rakta">
-            {error}
-          </div>
-        )}
-        <button
+        </Field>
+        <Button
           type="submit"
-          disabled={busy}
-          className="w-full bg-metal-deep px-4 py-2 text-sm font-bold text-bone transition hover:bg-metal-ink disabled:opacity-50"
+          variant="primary"
+          loading={busy}
+          className="w-full pointer-coarse:h-11"
         >
           {busy ? "Signing in…" : "Sign in"}
-        </button>
-        {/* The only entry point into /sysuser/reset. Without it the reset
-            flow is unreachable — which is exactly the state this repo was in:
-            proxy.ts allow-listed the path and both API halves existed, but
-            nothing ever linked to them. */}
+        </Button>
+        {/* The only entry point into /sysuser/reset: without this link the
+            reset flow is unreachable. */}
         <Link
           href="/sysuser/reset"
-          className="block text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
+          className="block py-2 text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
         >
           Forgot your password?
         </Link>
@@ -92,9 +96,7 @@ function LoginInner() {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={<div className="min-h-screen bg-bone" />}
-    >
+    <Suspense fallback={<div className="min-h-screen bg-bone" />}>
       <LoginInner />
     </Suspense>
   );
