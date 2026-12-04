@@ -6,7 +6,7 @@ New decisions by the owner, dated, with a D- id, continuing the spec's numbering
 
 | ID | Answers | Decision |
 |---|---|---|
-| D-80 | Q-01 | Claude picks the 8 signature pieces and the 8 to 12 wall pieces from the live catalogue (statues and home objects first, D-44). The owner changes them later in the admin. |
+| D-80 | Q-01 | Claude picks the 8 signature pieces and the 8 to 12 wall pieces from the live catalogue (statues and home objects first, D-44) and sends them as a picker page with the picks pre-ticked; the owner adjusts there, and later in the admin. (Updated in round 2: "picker" with the note "You pick".) |
 | D-81 | Q-02 | Claude reviews the 21 category covers and 9 collection covers and swaps any where a better existing product photo fits ("You do it"). Image-field changes only; logged per change. |
 | D-82 | Q-03 | The daily NPR→USD rate comes from Nepal Rastra Bank's published daily rate. |
 | D-83 | Q-04 | Main navigation: Shop · Sessions · Stories · Showrooms (section 4 proposal accepted). |
@@ -21,7 +21,7 @@ New decisions by the owner, dated, with a D- id, continuing the spec's numbering
 | D-92 | Q-12 | No fixed launch date. |
 | D-93 | Q-13 | Claude drafts the four material stories (saur wood, brass, cowrie, bamboo) from facts already on the listings; the owner approves before they go live. |
 | D-94 | Q-14 | Magazine blocks use the best existing product photos for now. |
-| D-95 | Q-16 | Three showrooms: Thamel, Gongabu, Gatthaghar. Jhamsikhel is closed (the spec's F-01 and section 4 "four showrooms" are superseded). |
+| D-95 | Q-16 | Superseded by D-103: Q-16 said the site had removed Jhamsikhel, which was wrong (only the demo data had). Re-asked as Q-21. |
 | D-96 | Q-19 | Default shop order is a manual order the owner sets in the admin (drag to sort), statues and home objects first. |
 | D-97 | Q-20 | Products get Material, Care and Finish fields, in English and Nepali; "By material" browsing uses the Material field. |
 | D-98 | Q-17 | The unused theme mode and brand-colour settings are hidden in the admin; the tokens in code decide the look. |
@@ -29,3 +29,19 @@ New decisions by the owner, dated, with a D- id, continuing the spec's numbering
 | D-100 | A-1 | The admin uses small Notion-like corner radii; the storefront stays square. |
 | D-101 | A-2 | AI connections (MCP) get exactly the rights of the person's admin role. |
 | D-102 | A-3 | AI connections may record sales, move stock and log payments for staff and above, recorded against the staff member. |
+
+## 2026-12-04, round 2 (answers to Q-21 to Q-31)
+
+| ID | Answers | Decision |
+|---|---|---|
+| D-103 | Q-21 | Jhamsikhel (Ruby's Collection) is closed. Unpublish it (kept in the CMS, never deleted) and say three showrooms everywhere. Note: nothing can mark a showroom closed today (the `active` field exists and the storefront honours it, but neither the admin nor MCP can set it); WP-13 and the admin add it, then it is switched off. Copy that says "four showrooms" (the 16 Nov blog post, the homepage stats row, `contact.address`) goes to the owner in a text batch. |
+| D-104 | Q-22 | "Showrooms" in the main navigation opens the existing Contact page (which lists the showrooms). |
+| D-105 | Q-23 | Finish is one of a fixed list: oiled, polished, brushed, painted, plated, natural. |
+| D-106 | Q-24 | Material families for browsing: wood; brass and metal; shell and pearl; stone and crystal; bamboo and rope; textile; clay. |
+| D-107 | Q-25 | "Reserve this piece" message: product name, link and price, plus the SKU only when it is unique. |
+| D-108 | Q-26 | An optional "Preferred showroom" choice next to Reserve, remembered for the visit, added to the message when chosen. |
+| D-109 | Q-27 | Rename the services to the spec's names (Tibetan Bowl Therapy, Private Sound Healing, Stupa Sound Healing) and order them by price. Not yet applied: the live write was stopped by the session's safety check, and both sound-healing services link to a related product `singing-bowl` that no longer exists, so the CMS refuses any full save of them until that link is changed. Needs the owner (see STATUS.md). |
+| D-110 | Q-28 | Homepage stories are curated in the admin (the two Episodes for now). |
+| D-111 | Q-29 | Claude drafts Nepali in batches; the owner or a Nepali reader approves each batch before it is written. |
+| D-112 | Q-30 | Pages may cache catalogue and homepage reads and refresh on every save (tag-based revalidation). |
+| D-113 | Q-31 | Keep Fonepay's red (their brand); restyle the order emails to the new look; leave the dormant coming-soon page and the crash page as they are. |
