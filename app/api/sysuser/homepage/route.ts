@@ -7,6 +7,8 @@ import { HomepageConfigSchema } from "@/lib/validation/schemas";
 import { parseJson, bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
+import { assertHomepageReferences } from "@/lib/cms/homepage";
+import { CmsError, cmsErrorResponse } from "@/lib/cms/errors";
 
 export async function GET() {
   const g = await requireRole("viewer");
@@ -20,6 +22,12 @@ export async function PUT(req: Request) {
   if (!g.ok) return g.response;
   const parsed = await parseJson(req, HomepageConfigSchema);
   if (!parsed.ok) return parsed.response;
+  try {
+    await assertHomepageReferences(parsed.data);
+  } catch (err) {
+    if (err instanceof CmsError) return cmsErrorResponse(err);
+    throw err;
+  }
   const row = await prisma.homepageConfig.upsert({
     where: { id: 1 },
     update: { data: parsed.data },

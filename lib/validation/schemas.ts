@@ -969,6 +969,7 @@ export const ModulesSchema = z.object({
   showPrices: z.boolean().optional(),
   announcementBar: z.boolean().optional(),
   comingSoonOverlay: z.boolean().optional(),
+  wholesale: z.boolean().optional(),
 });
 
 export const AnnouncementSchema = z.object({
