@@ -392,6 +392,22 @@ function DetailDrawer({
   const dirty = useMemo(() => alt !== (row.alt ?? ""), [alt, row.alt]);
   useUnsavedGuard(dirty);
 
+  // Closing with unsaved edits asks first (the unsaved guard only covers reloads and links).
+  const requestClose = async () => {
+    if (
+      dirty &&
+      !saving &&
+      !(await confirm({
+        title: "Discard your changes?",
+        description: "What you typed here has not been saved.",
+        confirmLabel: "Discard",
+        variant: "danger",
+      }))
+    )
+      return;
+    onClose();
+  };
+
   const save = async () => {
     setSaving(true);
     setError(null);
@@ -426,7 +442,7 @@ function DetailDrawer({
     <Drawer
       open
       onOpenChange={(next) => {
-        if (!next) onClose();
+        if (!next) void requestClose();
       }}
       title={fileName(row.key)}
       description={row.mime}

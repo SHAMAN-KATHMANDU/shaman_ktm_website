@@ -299,11 +299,13 @@ export function ImageUploader({
     };
     const drop = (e: DragEvent) => {
       if (!hasFiles(e)) return;
+      // A dropzone inside the page already took this drop (it calls preventDefault): don't upload twice.
+      const handled = e.defaultPrevented;
       e.preventDefault();
       depth = 0;
       setDragOver(false);
       const dropped = Array.from(e.dataTransfer?.files ?? []);
-      if (dropped.length > 0) void handleFilesRef.current(dropped);
+      if (!handled && dropped.length > 0) void handleFilesRef.current(dropped);
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragover", over);
