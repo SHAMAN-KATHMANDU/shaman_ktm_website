@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Sparkles } from "lucide-react";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ReorderControls, moveAndRenumber } from "@/components/sysuser/reorder-row";
@@ -56,8 +57,19 @@ export default function ElementsPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [editing, setEditing] = useState<Row | "new" | null>(null);
   const [reordering, setReordering] = useState(false);
+
+  // A row opens its drawer through ?edit=<slug>: a real link, and Back closes it.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const editSlug = searchParams.get("edit");
+  const [creating, setCreating] = useState(false);
+  const closeEdit = () => {
+    setCreating(false);
+    if (!editSlug) return;
+    router.replace(pathname, { scroll: false });
+  };
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -83,6 +95,7 @@ export default function ElementsPage() {
     () => rows.map((r, i) => [r, i] as const).sort((a, b) => a[0].position - b[0].position || a[1] - b[1]).map(([r]) => r),
     [rows],
   );
+  const editingRow = editSlug ? (rows.find((r) => r.slug === editSlug) ?? null) : null;
   const indexBySlug = useMemo(() => new Map(sorted.map((r, i) => [r.slug, i])), [sorted]);
 
   const move = async (row: Row, dir: -1 | 1) => {
@@ -184,7 +197,7 @@ export default function ElementsPage() {
       <PageHeader
         title="Elements"
         actions={
-          <Button icon={<Plus size={14} />} onClick={() => setEditing("new")}>
+          <Button icon={<Plus size={14} />} onClick={() => setCreating(true)}>
             New element
           </Button>
         }
@@ -197,40 +210,41 @@ export default function ElementsPage() {
           columns={columns}
           rows={sorted}
           rowKey={(r) => r.slug}
-          onRowClick={(r) => setEditing(r)}
+          rowHref={(r) => `${pathname}?edit=${encodeURIComponent(r.slug)}`}
           loading={loading}
           empty={
             <EmptyState
               icon={<Sparkles size={20} />}
               title="No elements yet"
               description="Elements group products by their nature (metal, earth, wood…)."
-              action={<Button onClick={() => setEditing("new")}>New element</Button>}
+              action={<Button onClick={() => setCreating(true)}>New element</Button>}
             />
           }
         />
       )}
 
-      {editing && (
+      {(creating || editingRow) && (
         <ElementDrawer
-          row={editing === "new" ? null : editing}
-          nextPosition={rows.length}
-          onClose={() => setEditing(null)}
+          key={creating ? "new" : editingRow!.slug}
+          row={creating ? null : editingRow!}
+          nextPosition={rows.reduce((m, r) => Math.max(m, r.position + 1), 0)}
+          onClose={closeEdit}
           onSaved={(created, name) => {
-            setEditing(null);
+            closeEdit();
             void load();
             if (created) {
               toast.toast({
                 title: "Element created",
                 description: name,
                 variant: "success",
-                action: { label: "Add another", onClick: () => setEditing("new") },
+                action: { label: "Add another", onClick: () => setCreating(true) },
               });
             } else {
               toast.success("Saved", name);
             }
           }}
           onDelete={async (r) => {
-            if (await remove(r)) setEditing(null);
+            if (await remove(r)) closeEdit();
           }}
         />
       )}

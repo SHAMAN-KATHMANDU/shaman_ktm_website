@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ListTree, Plus } from "lucide-react";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { ImageField } from "@/components/sysuser/image-uploader";
@@ -65,8 +66,22 @@ function Categories() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [editing, setEditing] = useState<Row | "new" | null>(null);
   const [reordering, setReordering] = useState(false);
+
+  // A row opens its drawer through ?edit=<id>, so it is a real link (keyboard,
+  // middle-click) and Back closes the drawer.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const [creating, setCreating] = useState(false);
+  const closeEdit = () => {
+    setCreating(false);
+    if (!editId) return;
+    const p = new URLSearchParams(searchParams.toString());
+    p.delete("edit");
+    router.replace(p.toString() ? `${pathname}?${p}` : pathname, { scroll: false });
+  };
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -93,6 +108,7 @@ function Categories() {
     () => rows.map((r, i) => [r, i] as const).sort((a, b) => a[0].position - b[0].position || a[1] - b[1]).map(([r]) => r),
     [rows],
   );
+  const editingRow = editId ? (rows.find((r) => r.id === editId) ?? null) : null;
   const indexById = useMemo(() => new Map(sorted.map((r, i) => [r.id, i])), [sorted]);
 
   const q = state.q.trim().toLowerCase();
@@ -215,7 +231,7 @@ function Categories() {
       <PageHeader
         title="Categories"
         actions={
-          <Button icon={<Plus size={14} />} onClick={() => setEditing("new")}>
+          <Button icon={<Plus size={14} />} onClick={() => setCreating(true)}>
             New category
           </Button>
         }
@@ -238,7 +254,11 @@ function Categories() {
             columns={columns}
             rows={paged}
             rowKey={(r) => r.id}
-            onRowClick={(r) => setEditing(r)}
+            rowHref={(r) => {
+              const p = new URLSearchParams(searchParams.toString());
+              p.set("edit", r.id);
+              return `${pathname}?${p}`;
+            }}
             loading={loading}
             empty={
               isFiltered ? (
@@ -252,7 +272,7 @@ function Categories() {
                   icon={<ListTree size={20} />}
                   title="No categories yet"
                   description="Categories group products on the storefront."
-                  action={<Button onClick={() => setEditing("new")}>New category</Button>}
+                  action={<Button onClick={() => setCreating(true)}>New category</Button>}
                 />
               )
             }
@@ -268,27 +288,28 @@ function Categories() {
         </>
       )}
 
-      {editing && (
+      {(creating || editingRow) && (
         <CategoryDrawer
-          row={editing === "new" ? null : editing}
-          nextPosition={rows.length}
-          onClose={() => setEditing(null)}
+          key={creating ? "new" : editingRow!.id}
+          row={creating ? null : editingRow!}
+          nextPosition={rows.reduce((m, r) => Math.max(m, r.position + 1), 0)}
+          onClose={closeEdit}
           onSaved={(created, name) => {
-            setEditing(null);
+            closeEdit();
             void load();
             if (created) {
               toast.toast({
                 title: "Category created",
                 description: name,
                 variant: "success",
-                action: { label: "Add another", onClick: () => setEditing("new") },
+                action: { label: "Add another", onClick: () => setCreating(true) },
               });
             } else {
               toast.success("Saved", name);
             }
           }}
           onDelete={async (r) => {
-            if (await remove(r)) setEditing(null);
+            if (await remove(r)) closeEdit();
           }}
         />
       )}
