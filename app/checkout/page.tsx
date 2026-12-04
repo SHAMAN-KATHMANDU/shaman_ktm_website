@@ -64,9 +64,13 @@ function CheckoutPageInner() {
     }
   }, [hydrated, user, router, locale]);
 
+  // Set when an order is placed: clear() empties the cart, and the redirect
+  // below must not beat router.push to the order (or pay) page.
+  const placedRef = useRef(false);
+
   // Redirect if no items in cart
   useEffect(() => {
-    if (hydrated && items.length === 0) {
+    if (hydrated && items.length === 0 && !placedRef.current) {
       router.replace(localizeHref("/cart", locale));
     }
   }, [hydrated, items, router, locale]);
@@ -135,6 +139,7 @@ function CheckoutPageInner() {
         if (paymentMethod === "fonepay") {
           // The order isn't a purchase until Fonepay confirms the payment —
           // the Purchase pixel fires on the pay page after settlement.
+          placedRef.current = true;
           clear();
           router.push(localizeHref(`/checkout/pay/${orderNumber}`, locale));
           return;
@@ -159,6 +164,7 @@ function CheckoutPageInner() {
             value: order.total,
           });
         }
+        placedRef.current = true;
         clear();
         toast.show(t.checkout.orderPlaced, { variant: "success" });
         router.push(localizeHref(`/account/orders/${orderNumber}?placed=1`, locale));

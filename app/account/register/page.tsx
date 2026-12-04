@@ -121,7 +121,7 @@ function RegisterForm() {
           type="password"
           disabled={loading}
         />
-        <Button variant="primary" size="lg" className="w-full" disabled={loading}>
+        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
           {loading ? t.common.loading : t.account.register.submit}
         </Button>
       </form>
