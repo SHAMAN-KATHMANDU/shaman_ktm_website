@@ -17,7 +17,7 @@ import OAuthConsentClient from "./oauth-consent-client";
 
 export default function OAuthConsentPage() {
   return (
-    <RoleGate min="owner" title="Connection request">
+    <RoleGate min="owner" title="AI connection request">
       <OAuthConsentClient />
     </RoleGate>
   );
