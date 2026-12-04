@@ -65,3 +65,19 @@ export function bsToAd(dateBs: string): Date {
 export function bsPeriod(instant: Date = new Date()): string {
   return adToBs(instant).slice(0, 7);
 }
+
+const KATHMANDU_OFFSET_MS = (5 * 60 + 45) * 60_000;
+
+/**
+ * The Nepal-local calendar day containing `instant`, as two instants: its
+ * first millisecond and its last. Nepal has no daylight saving, so the offset
+ * is fixed.
+ */
+export function kathmanduDayBounds(instant: Date = new Date()): {
+  start: Date;
+  end: Date;
+} {
+  const { y, m, d } = kathmanduYmd(instant);
+  const start = new Date(Date.UTC(y, m - 1, d) - KATHMANDU_OFFSET_MS);
+  return { start, end: new Date(start.getTime() + 86_400_000 - 1) };
+}
