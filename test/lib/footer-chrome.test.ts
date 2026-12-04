@@ -69,7 +69,7 @@ describe("footer (WP-02)", () => {
 
   it("renders Nepali labels on /ne", () => {
     const html = render(three, { locale: "ne" });
-    expect(html).toContain("साट्ने नीति");
+    expect(html).toContain("साटफेर नीति");
     expect(html).toContain('href="/ne/pages/exchange"');
   });
 });

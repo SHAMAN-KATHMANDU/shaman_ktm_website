@@ -1,0 +1,682 @@
+[
+  {
+    "entityType": "Category",
+    "slug": "boxes-and-storage",
+    "field": "nameNe",
+    "english": "Boxes & Storage",
+    "nepaliCurrent": "बाकस र भण्डारण",
+    "nepaliProposed": "बाकस र भण्डारण",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "coconut-items",
+    "field": "nameNe",
+    "english": "Coconut Items",
+    "nepaliCurrent": "नरिवलका सामान",
+    "nepaliProposed": "नरिवलका सामान",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "dreamcatchers",
+    "field": "nameNe",
+    "english": "Dreamcatchers",
+    "nepaliCurrent": "ड्रिमक्याचर",
+    "nepaliProposed": "ड्रिमक्याचर",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "furniture",
+    "field": "nameNe",
+    "english": "Furniture",
+    "nepaliCurrent": "फर्निचर",
+    "nepaliProposed": "फर्निचर",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "hanging-decoration",
+    "field": "nameNe",
+    "english": "Hanging Decoration",
+    "nepaliCurrent": null,
+    "nepaliProposed": "झुन्ड्याउने सजावट",
+    "action": "fill",
+    "note": "Describes a thing that hangs. One product today."
+  },
+  {
+    "entityType": "Category",
+    "slug": "mirrors",
+    "field": "nameNe",
+    "english": "Mirrors",
+    "nepaliCurrent": "ऐना",
+    "nepaliProposed": "ऐना",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "necklace",
+    "field": "nameNe",
+    "english": "Necklace",
+    "nepaliCurrent": null,
+    "nepaliProposed": "हार",
+    "action": "fill",
+    "note": "Native word, like औंठी for Rings. The English label is singular; Nepali reads the same either way."
+  },
+  {
+    "entityType": "Category",
+    "slug": "seashell-items",
+    "field": "nameNe",
+    "english": "Seashell Items",
+    "nepaliCurrent": null,
+    "nepaliProposed": "सिपीका सामान",
+    "action": "fill",
+    "note": "Same pattern as the existing नरिवलका सामान (Coconut Items)."
+  },
+  {
+    "entityType": "Category",
+    "slug": "seashell-lamp-covers",
+    "field": "nameNe",
+    "english": "Seashell Lamp Covers",
+    "nepaliCurrent": null,
+    "nepaliProposed": "सिपीका ल्याम्प कभरहरू",
+    "action": "fill",
+    "note": "Follows the existing ल्याम्प कभरहरू (Lamp Covers)."
+  },
+  {
+    "entityType": "Category",
+    "slug": "singing-bowls",
+    "field": "nameNe",
+    "english": "Singing Bowls",
+    "nepaliCurrent": "गायनकटोरा",
+    "nepaliProposed": "गायनकटोरा",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "table-decor",
+    "field": "nameNe",
+    "english": "Table Decor",
+    "nepaliCurrent": null,
+    "nepaliProposed": "टेबल सजावट",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "wall-decor",
+    "field": "nameNe",
+    "english": "Wall Decor",
+    "nepaliCurrent": null,
+    "nepaliProposed": "भित्ता सजावट",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "windchimes",
+    "field": "nameNe",
+    "english": "Windchimes",
+    "nepaliCurrent": null,
+    "nepaliProposed": "विन्डचाइम",
+    "action": "fill",
+    "note": "One word, as already written in ne.json. The legacy FAQ page writes it as two words (विन्ड चाइम)."
+  },
+  {
+    "entityType": "Category",
+    "slug": "wooden-sculptors",
+    "field": "nameNe",
+    "english": "Wooden Sculptors",
+    "nepaliCurrent": null,
+    "nepaliProposed": "काठका कलाकृति",
+    "action": "fill",
+    "note": "The English label looks like a slip for Sculptures (spec F-13). The Nepali is drafted for the objects (carved wooden pieces), not for people who sculpt, and reuses the wording already in the site's shop description (काठका कलाकृति). Avoids मूर्ति, which is the Statues category."
+  },
+  {
+    "entityType": "Category",
+    "slug": "bracelets",
+    "field": "nameNe",
+    "english": "Bracelets",
+    "nepaliCurrent": "ब्रेसलेट",
+    "nepaliProposed": "ब्रेसलेट",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "earrings",
+    "field": "nameNe",
+    "english": "Earrings",
+    "nepaliCurrent": null,
+    "nepaliProposed": "कानका गहना",
+    "action": "fill",
+    "note": "Native phrase. Alternative: इयररिङ (transliterated, like ब्रेसलेट). Reader to choose."
+  },
+  {
+    "entityType": "Category",
+    "slug": "rings",
+    "field": "nameNe",
+    "english": "Rings",
+    "nepaliCurrent": null,
+    "nepaliProposed": "औंठी",
+    "action": "fill",
+    "note": "Already used in ne.json (रत्नका औंठी)."
+  },
+  {
+    "entityType": "Category",
+    "slug": "lamp-covers",
+    "field": "nameNe",
+    "english": "Lamp Covers",
+    "nepaliCurrent": "ल्याम्प कभरहरू",
+    "nepaliProposed": "ल्याम्प कभरहरू",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "statues",
+    "field": "nameNe",
+    "english": "Statues",
+    "nepaliCurrent": "मूर्तिहरू",
+    "nepaliProposed": "मूर्तिहरू",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "wellness",
+    "field": "nameNe",
+    "english": "Wellness",
+    "nepaliCurrent": "सुस्वास्थ्य",
+    "nepaliProposed": "सुस्वास्थ्य",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Category",
+    "slug": "home-and-altar",
+    "field": "nameNe",
+    "english": "Home & altar",
+    "nepaliCurrent": "घर र पूजाकोठा",
+    "nepaliProposed": "घर र पूजाकोठा",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "ganesha-wooden-statues",
+    "field": "titleNe",
+    "english": "Ganesha Wooden Statues",
+    "nepaliCurrent": null,
+    "nepaliProposed": "काठका गणेश",
+    "action": "fill",
+    "note": "Mirrors the existing काठका बुद्ध (Buddha in Wood). Fits the English too if it is later renamed Ganesha in Wood."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "ganesha-wooden-statues",
+    "field": "subtitleNe",
+    "english": "Curated by Shaman Kathmandu",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंले छानेको",
+    "action": "fill",
+    "note": "The English subtitle looks like a placeholder; the other eight describe what is inside. If the English changes, redo this one."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "buddha-in-wood",
+    "field": "titleNe",
+    "english": "Buddha in Wood",
+    "nepaliCurrent": "काठका बुद्ध",
+    "nepaliProposed": "काठका बुद्ध",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "buddha-in-wood",
+    "field": "subtitleNe",
+    "english": "Carved Buddha figures and heads, from palm-sized to statement pieces.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "कुँदिएका बुद्ध मूर्ति र शिर, हत्केलामा अट्ने साना वस्तुदेखि ठूला वस्तुसम्म।",
+    "action": "fill",
+    "note": "\"Statement pieces\" is written as plain size (ठूला वस्तु)."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "the-furniture-room",
+    "field": "titleNe",
+    "english": "The Furniture Room",
+    "nepaliCurrent": "फर्निचर कक्ष",
+    "nepaliProposed": "फर्निचर कक्ष",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "the-furniture-room",
+    "field": "subtitleNe",
+    "english": "Chairs, ladders and storage in teak, rope, leather and bamboo.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "सागौन, डोरी, छाला र बाँसका कुर्सी, भर्याङ र भण्डारणका सामान।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "gem-rings",
+    "field": "titleNe",
+    "english": "Gem Rings",
+    "nepaliCurrent": "रत्न औंठी",
+    "nepaliProposed": "रत्नका औंठी",
+    "action": "change",
+    "note": "Changed to match the homepage block heading रत्नका औंठी (ne.json homeSections.magazineC.heading) and the other titles (काठका बुद्ध, काठका जनावर)."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "gem-rings",
+    "field": "subtitleNe",
+    "english": "Handmade rings set with ruby, spinel, garnet, topaz and fluorite.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "माणिक, स्पिनेल, गार्नेट, टोपाज र फ्लुराइट जडिएका हातले बनाइएका औंठी।",
+    "action": "fill",
+    "note": "Stone names as in ne.json homeSections.magazineC.text."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "walls-and-mirrors",
+    "field": "titleNe",
+    "english": "Walls and Mirrors",
+    "nepaliCurrent": "भित्ता र ऐना",
+    "nepaliProposed": "भित्ता र ऐना",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "walls-and-mirrors",
+    "field": "subtitleNe",
+    "english": "Folding panels, carved wall art, cowrie medallions and a shell mirror.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "पट्याउन मिल्ने प्यानल, कुँदिएका भित्ताका कलाकृति, कौडीका गोला सजावट र सिपीको ऐना।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "shell-and-light",
+    "field": "titleNe",
+    "english": "Shell and Light",
+    "nepaliCurrent": "सिपी र उज्यालो",
+    "nepaliProposed": "सिपी र उज्यालो",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "shell-and-light",
+    "field": "subtitleNe",
+    "english": "Capiz and seashell chandeliers, bamboo and rattan lamps, coconut candle holders.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "क्यापिज र सिपीका झुम्बर, बाँस र बेतका बत्ती, नरिवलका मैनबत्ती राख्ने भाँडा।",
+    "action": "fill",
+    "note": "झुम्बर for chandelier; alternative च्यान्डेलियर. बेत for rattan, as in ne.json homeSections.magazineB.text."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "animals-in-wood",
+    "field": "titleNe",
+    "english": "Animals in Wood",
+    "nepaliCurrent": "काठका जनावर",
+    "nepaliProposed": "काठका जनावर",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "animals-in-wood",
+    "field": "subtitleNe",
+    "english": "Carved rhinos, elephants, cats, owls and other small figures.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "कुँदिएका गैंडा, हात्ती, बिरालो, उल्लू र अन्य साना आकृति।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "sound",
+    "field": "titleNe",
+    "english": "Sound",
+    "nepaliCurrent": "ध्वनि",
+    "nepaliProposed": "ध्वनि",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "sound",
+    "field": "subtitleNe",
+    "english": "Hand-tuned singing bowls and bamboo and shell wind chimes.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "हातले ट्युन गरिएका गायनकटोरा, र बाँस तथा सिपीका विन्डचाइम।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Collection",
+    "slug": "gifts-under-npr-3000",
+    "field": "titleNe",
+    "english": "Gifts under NPR 3,000",
+    "nepaliCurrent": "रु. ३,००० मुनिका उपहार",
+    "nepaliProposed": "रु. ३,००० भन्दा कमका उपहार",
+    "action": "change",
+    "note": "Same wording as the homepage heading (ne.json homeSections.gifts). मुनिका is literary and reads oddly next to a price."
+  },
+  {
+    "entityType": "Collection",
+    "slug": "gifts-under-npr-3000",
+    "field": "subtitleNe",
+    "english": "Small pieces that are easy to give: jewellery, figures, chimes and table objects.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "उपहार दिन सजिला साना वस्तु: गहना, आकृति, विन्डचाइम र टेबलका सामान।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Service",
+    "slug": "tibetan-bowl-therapy",
+    "field": "nameNe",
+    "english": "Tibetan Bowl Therapy",
+    "nepaliCurrent": "तिब्बती बाउल थेरापी",
+    "nepaliProposed": "तिब्बती गायनकटोरा थेरापी",
+    "action": "change",
+    "note": "Name is unchanged by D-109. The Nepali moves from बाउल to गायनकटोरा, the word the whole site uses for singing bowl (category, shop text, and the /energy meta description already says तिब्बती गायनकटोरा थेरापी). Reader to confirm."
+  },
+  {
+    "entityType": "Service",
+    "slug": "tibetan-bowl-therapy",
+    "field": "durationNe",
+    "english": "60 min",
+    "nepaliCurrent": "६० मिनेट",
+    "nepaliProposed": "६० मिनेट",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Service",
+    "slug": "tibetan-bowl-therapy",
+    "field": "summaryNe",
+    "english": "A one-hour sound bath layered with hand-hammered Tibetan bowls, tingsha, and a long, slow drone.",
+    "nepaliCurrent": "हातले घनाइएका तिब्बती बाउल, टिङ्सा, र लामो-बिस्तारो ध्वनिको तहसहितको एक घण्टाको साउन्ड बाथ।",
+    "nepaliProposed": "हातले ठोकेर बनाइएका तिब्बती गायनकटोरा, टिङ्सा र लामो, बिस्तारो गुञ्जनसहितको एक घण्टाको साउन्ड बाथ।",
+    "action": "change",
+    "note": "Current reads as word for word (तहसहितको, hyphenated लामो-बिस्तारो). घनाइएका is not a word people use for hammering."
+  },
+  {
+    "entityType": "Service",
+    "slug": "sound-healing-session-private",
+    "field": "nameNe",
+    "english": "Private Sound Healing (D-109 name; live name today: Sound Healing Session (Private))",
+    "nepaliCurrent": "साउन्ड हिलिङ सेसन (व्यक्तिगत)",
+    "nepaliProposed": "व्यक्तिगत साउन्ड हिलिङ",
+    "action": "change",
+    "note": "Drafted for the name the service will have after D-109. The current English name's Nepali stays valid until the rename is applied."
+  },
+  {
+    "entityType": "Service",
+    "slug": "sound-healing-session-private",
+    "field": "durationNe",
+    "english": "45 mins",
+    "nepaliCurrent": "४५ मिनेट",
+    "nepaliProposed": "४५ मिनेट",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Service",
+    "slug": "sound-healing-session-private",
+    "field": "summaryNe",
+    "english": "Experience a deeply personal and restorative journey with the Private Sound Healing Session at Shaman Kathmandu. [...] Held in a peaceful, distraction-free setting in Kathmandu, this is a safe space to slow down, breathe, and reconnect with yourself on a deeper level. Session Timings (Daily Availability): Morning Private Session: 10:15 AM – 11:00 AM; Evening Private Session: 5:15 PM – 6:00 PM",
+    "nepaliCurrent": "व्यक्तिगत साउन्ड हिलिङ सेसनमार्फत गहिरो, आत्मीय र पुनर्स्थापनात्मक अनुभव लिनुहोस्।",
+    "nepaliProposed": "तपाईंका लागि मात्र हुने व्यक्तिगत साउन्ड हिलिङ सेसन। हिमाली गायनकटोरा र ध्वनिको प्रयोग हुन्छ, र सेसन तपाईंको उद्देश्य र आवश्यकता अनुसार चल्छ। काठमाडौंको शान्त ठाउँमा हुन्छ।\n\nसमय (हरेक दिन): बिहान १०:१५ देखि ११:०० बजेसम्म, साँझ ५:१५ देखि ६:०० बजेसम्म।",
+    "action": "change",
+    "note": "Written from the facts in the long English summary (one-to-one, tailored to your intention, Himalayan bowls, quiet place in Kathmandu, the two daily times). It leaves out the claims (restorative, deeper level, safe space), as the brand voice asks. The English summary is long and in the old voice; if it is rewritten, this follows it. Current Nepali is one sentence and keeps आत्मीय/पुनर्स्थापनात्मक, which promise more than the page can."
+  },
+  {
+    "entityType": "Service",
+    "slug": "sound-healing-stupa",
+    "field": "nameNe",
+    "english": "Stupa Sound Healing (D-109 name; live name today: Sound Healing (Stupa))",
+    "nepaliCurrent": "साउन्ड हिलिङ (स्तूप)",
+    "nepaliProposed": "स्तूप साउन्ड हिलिङ",
+    "action": "change",
+    "note": "Drafted for the name after D-109. The current Nepali name stays valid until the rename is applied."
+  },
+  {
+    "entityType": "Service",
+    "slug": "sound-healing-stupa",
+    "field": "durationNe",
+    "english": "60 min",
+    "nepaliCurrent": "६० मिनेट",
+    "nepaliProposed": "६० मिनेट",
+    "action": "keep",
+    "note": ""
+  },
+  {
+    "entityType": "Service",
+    "slug": "sound-healing-stupa",
+    "field": "summaryNe",
+    "english": "Experience a deeply grounding and spiritual Private Sound Healing Session at the Stupa with Shaman Kathmandu. [...] Each session is intuitively guided based on your energy and intention. [...]",
+    "nepaliCurrent": "स्तूपमा गहिरो आध्यात्मिक र स्थिर अनुभव दिने व्यक्तिगत साउन्ड हिलिङ सेसन।",
+    "nepaliProposed": "स्तूपमा हुने एक-एकको साउन्ड हिलिङ सेसन। हिमाली गायनकटोरा, ध्वनि र मौनता प्रयोग हुन्छ, र सेसन तपाईंको ऊर्जा र उद्देश्य हेरेर चल्छ।",
+    "action": "change",
+    "note": "Same approach as the private session: facts only. Current Nepali promises an experience (गहिरो आध्यात्मिक र स्थिर). The English page also says the stupa calms the nervous system and releases tension; not carried over."
+  },
+  {
+    "entityType": "Page",
+    "slug": "about",
+    "field": "bodyMarkdownNe",
+    "english": "Shaman Kathmandu is a small showroom group in Kathmandu and Lalitpur. We curate objects and services around six elements — Metal, Earth, Wood, Plant, Water, Air.\n\nWe source where we can; we make where we can't. We try to keep the chain short and the prices honest.\n\nFour locations: Thamel, Jhamsikhel, Gongabu, and Gatthaghar (Bhaktapur). WhatsApp the showroom that's closest — most enquiries are answered the same day.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौं काठमाडौं र ललितपुरमा रहेको साना शोरुमहरूको समूह हो। हामी छ तत्व — धातु, पृथ्वी, काठ, बिरुवा, पानी र हावा — का वरिपरि सामान र सेवा छानेर राख्छौं।\n\nजहाँ सकिन्छ त्यहाँबाट ल्याउँछौं, जहाँ सकिँदैन आफैं बनाउँछौं। सामान तपाईंसम्म पुग्ने बाटो छोटो र मूल्य इमानदार राख्ने प्रयास गर्छौं।\n\nचार स्थान: ठमेल, झम्सिखेल, गोंगबु र गठ्ठाघर (भक्तपुर)। सबैभन्दा नजिकको शोरुमलाई WhatsApp गर्नुहोस् — धेरैजसो सोधपुछको जवाफ सोही दिन दिन्छौं।",
+    "action": "fill",
+    "note": "Follows the English as it is today, which says four locations including Jhamsikhel. D-103 says Jhamsikhel is closed and the site says three showrooms, and a fixed count should not sit in a page body at all (D-103). Decide the English first. If it becomes three, the last paragraph is: EN \"Three locations: Thamel, Gongabu and Gatthaghar (Bhaktapur). WhatsApp the showroom that's closest — most enquiries are answered the same day.\" / NE \"तीन स्थान: ठमेल, गोंगबु र गठ्ठाघर (भक्तपुर)। सबैभन्दा नजिकको शोरुमलाई WhatsApp गर्नुहोस् — धेरैजसो सोधपुछको जवाफ सोही दिन दिन्छौं।\" Element names are the live ones (बिरुवा, पानी, हावा)."
+  },
+  {
+    "entityType": "Page",
+    "slug": "about",
+    "field": "seoTitleNe",
+    "english": "About — Shaman Kathmandu",
+    "nepaliCurrent": null,
+    "nepaliProposed": "हाम्रोबारे — शमन काठमाडौं",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Page",
+    "slug": "about",
+    "field": "seoDescriptionNe",
+    "english": "Curated in Kathmandu. From the world. For the world. Four showrooms across the valley.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "काठमाडौंमा छानिएको। संसारभरबाट। संसारका लागि। उपत्यकाभरि चार शोरुम।",
+    "action": "fill",
+    "note": "\"Four showrooms\" has the same D-103 problem as the body: change both when the English changes (तीन शोरुम)."
+  },
+  {
+    "entityType": "Page",
+    "slug": "exchange",
+    "field": "titleNe",
+    "english": "Exchange Policy",
+    "nepaliCurrent": null,
+    "nepaliProposed": "साटफेर नीति",
+    "action": "fill",
+    "note": "Same wording as the FAQ category (फिर्ता र साटफेर) and the footer link (changed from साट्ने नीति in this commit)."
+  },
+  {
+    "entityType": "Page",
+    "slug": "exchange",
+    "field": "bodyMarkdownNe",
+    "english": "At  Shaman Kathmandu, all purchases are final. We do not offer returns, refunds, or cancellations once an order is placed.\n\nDamaged Product Exchange\n\nAn exchange will only be provided if:\n\n* The product received is physically damaged during delivery.\n* The damage is reported within 3 days (72 hours) of delivery.\n* The damage is verified by our team through clear photo/video evidence.\n\nRequired for Verification\n\nCustomers must provide:\n\n* Order number\n* Clear photos/videos of:\n    * Damaged product\n    * Original packaging\n    * Shipping label/invoice\n\nFailure to provide sufficient proof may result in rejection of the exchange request.\n\nNon-Eligible Cases\n\nExchanges are generally not accepted for:\n\n* Change of mind\n* Incorrect size selection by customer\n* Minor color or texture variations\n* Normal wear and tear\n* Damage caused after delivery\n* Requests made after 3 days of delivery\n\nIn rare exceptional cases, exchanges may be considered solely at the discretion of the  Shaman Kathmandu￼ team.\n\nExchange Approval\n\n* Exchanges are processed only after verification and approval by our team.\n* Approved exchanges are subject to product availability.\n* If the same item is unavailable, an alternative product or store credit may be offered at our discretion.\n\nBy purchasing from  Shaman Kathmandu, customers agree to this policy.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंबाट गरिएका सबै खरिद अन्तिम हुन्। अर्डर गरिसकेपछि हामी सामान फिर्ता, रकम फिर्ता वा अर्डर रद्द गर्दैनौं।\n\nक्षति भएको सामानको साटफेर\n\nसाटफेर यी सबै अवस्था मिलेमा मात्र गरिन्छ:\n\n* डेलिभरीको क्रममा सामान भौतिक रूपमा क्षतिग्रस्त भएको छ।\n* डेलिभरी भएको ३ दिन (७२ घण्टा) भित्र क्षतिबारे जानकारी दिइएको छ।\n* स्पष्ट फोटो वा भिडियो प्रमाणबाट हाम्रो टोलीले क्षति पुष्टि गरेको छ।\n\nपुष्टिका लागि चाहिने कुरा\n\nतपाईंले यी दिनुपर्छ:\n\n* अर्डर नम्बर\n* यी कुराको स्पष्ट फोटो वा भिडियो:\n    * क्षति भएको सामान\n    * मूल प्याकेजिङ\n    * ढुवानी लेबल वा इन्भ्वाइस\n\nपर्याप्त प्रमाण नदिएमा साटफेरको अनुरोध अस्वीकार हुन सक्छ।\n\nसाटफेर नहुने अवस्था\n\nसामान्यतया यी अवस्थामा साटफेर स्वीकार गरिँदैन:\n\n* मन परिवर्तन भएमा\n* साइज गलत छानेमा\n* रङ वा बनावटमा सानो फरक भएमा\n* सामान्य प्रयोगले हुने घिसाइ\n* डेलिभरीपछि भएको क्षति\n* डेलिभरी भएको ३ दिनपछि गरिएको अनुरोध\n\nकहिलेकाहीँ विशेष अवस्थामा मात्र, शमन काठमाडौं टोलीको विवेकमा साटफेरबारे विचार गरिन सक्छ।\n\nसाटफेरको स्वीकृति\n\n* साटफेर हाम्रो टोलीले पुष्टि र स्वीकृत गरेपछि मात्र प्रक्रिया गरिन्छ।\n* स्वीकृत साटफेर सामानको उपलब्धतामा भर पर्छ।\n* उही सामान उपलब्ध नभए हाम्रो विवेकअनुसार अर्को सामान वा स्टोर क्रेडिट प्रस्ताव गरिन सक्छ।\n\nशमन काठमाडौंबाट खरिद गरेर तपाईं यो नीतिमा सहमत हुनुहुन्छ।",
+    "action": "fill",
+    "note": "Same structure and markup as the English. In the English the section titles are plain lines, not ## headings, so they render as ordinary paragraphs; the Nepali copies that. Recommend ## headings in both. The English has double spaces and a stray hidden character after the brand name (\"Shaman Kathmandu￼\"); the Nepali does not carry them. The English mixes \"customers\" and \"we\"; the Nepali speaks to तपाईं where the English addresses the customer. Policy wording (3 days, 72 hours, store credit) is unchanged."
+  },
+  {
+    "entityType": "Page",
+    "slug": "exchange",
+    "field": "seoDescriptionNe",
+    "english": "Shaman Kathmandu offers handcrafted lifestyle and wellness products inspired by nature, culture, and conscious living in Nepal.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंले नेपालको प्रकृति, संस्कृति र सचेत जीवनबाट प्रेरित हस्तनिर्मित जीवनशैली तथा वेलनेस सामान प्रस्तुत गर्छ।",
+    "action": "fill",
+    "note": "The English description is the generic shop line, not about the exchange policy, and uses wording the brand voice avoids. Better to rewrite the English (what the page says, in one sentence) and translate that. The Nepali here is only a faithful draft of what is live."
+  },
+  {
+    "entityType": "Page",
+    "slug": "privacy",
+    "field": "bodyMarkdownNe",
+    "english": "At Shaman Kathmandu, we respect your privacy and are committed to protecting your personal information.\n\n## Information We Collect\n\nWhen you use our website, we may collect:\n\n- Name\n- Email address\n- Phone number\n- Billing and shipping address\n- Payment information (processed securely by payment providers)\n- Website usage data such as IP address, browser type, and pages visited\n\n## How We Use Your Information\n\nWe use your information to:\n\n- Process orders and payments\n- Deliver products\n- Provide customer support\n- Improve our website and services\n- Send updates or promotions (if you choose to receive them)\n- Prevent fraud and comply with legal requirements\n\n## Sharing Your Information\n\nWe do not sell your personal information.\n\nWe may share information only with trusted third parties such as:\n\n- Payment providers\n- Delivery companies\n- Website service providers\n- Authorities when required by law\n\n## Cookies\n\nWe may use cookies to improve your browsing experience and understand website traffic. You can disable cookies in your browser settings.\n\n## Data Security\n\nWe take reasonable steps to protect your information, but no online system is completely secure.\n\n## Your Rights\n\nYou may request to access, update, or delete your personal information by contacting us.\n\n## Changes to This Policy\n\nWe may update this Privacy Policy from time to time. Changes will be posted on this page.\n\n## Contact Us\n\nShaman Kathmandu\nEmail: shamankathmandu@gmail.com\nKathmandu, Nepal",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंमा हामी तपाईंको गोपनीयताको सम्मान गर्छौं र तपाईंको व्यक्तिगत जानकारी जोगाउन प्रतिबद्ध छौं।\n\n## हामीले संकलन गर्ने जानकारी\n\nहाम्रो वेबसाइट प्रयोग गर्दा हामीले यी जानकारी संकलन गर्न सक्छौं:\n\n- नाम\n- इमेल ठेगाना\n- फोन नम्बर\n- बिलिङ र ढुवानी ठेगाना\n- भुक्तानी जानकारी (भुक्तानी प्रदायकहरूले सुरक्षित रूपमा प्रशोधन गर्छन्)\n- वेबसाइट प्रयोगको तथ्याङ्क, जस्तै IP ठेगाना, ब्राउजरको प्रकार र हेरिएका पृष्ठ\n\n## हामी तपाईंको जानकारी कसरी प्रयोग गर्छौं\n\nहामी तपाईंको जानकारी यी काममा प्रयोग गर्छौं:\n\n- अर्डर र भुक्तानी प्रशोधन गर्न\n- सामान डेलिभरी गर्न\n- ग्राहक सहयोग दिन\n- हाम्रो वेबसाइट र सेवा सुधार गर्न\n- अपडेट वा प्रस्ताव पठाउन (तपाईंले पाउन रोजेको खण्डमा)\n- ठगी रोक्न र कानुनी आवश्यकता पूरा गर्न\n\n## तपाईंको जानकारी साझा गर्ने तरिका\n\nहामी तपाईंको व्यक्तिगत जानकारी बेच्दैनौं।\n\nहामी जानकारी विश्वासिला तेस्रो पक्षसँग मात्र साझा गर्न सक्छौं, जस्तै:\n\n- भुक्तानी प्रदायकहरू\n- डेलिभरी कम्पनीहरू\n- वेबसाइट सेवा प्रदायकहरू\n- कानुनले माग गरेको अवस्थामा सरकारी निकाय\n\n## कुकीज\n\nब्राउजिङ अनुभव सुधार्न र वेबसाइटमा कति मानिस आउँछन् बुझ्न हामी कुकीज प्रयोग गर्न सक्छौं। तपाईं आफ्नो ब्राउजरको सेटिङमा कुकीज बन्द गर्न सक्नुहुन्छ।\n\n## डेटा सुरक्षा\n\nतपाईंको जानकारी जोगाउन हामी उचित कदम चाल्छौं, तर कुनै पनि अनलाइन प्रणाली पूर्ण रूपमा सुरक्षित हुँदैन।\n\n## तपाईंका अधिकार\n\nहामीलाई सम्पर्क गरेर तपाईं आफ्नो व्यक्तिगत जानकारी हेर्न, अद्यावधिक गर्न वा हटाउन अनुरोध गर्न सक्नुहुन्छ।\n\n## यो नीतिमा परिवर्तन\n\nहामी समय-समयमा यो गोपनीयता नीति अद्यावधिक गर्न सक्छौं। परिवर्तन यही पृष्ठमा राखिनेछ।\n\n## सम्पर्क\n\nशमन काठमाडौं\nइमेल: shamankathmandu@gmail.com\nकाठमाडौं, नेपाल",
+    "action": "fill",
+    "note": "Same headings and bullets as the English, in the same order. Legal wording: the owner or a Nepali reader with legal sense should read it before it is written."
+  },
+  {
+    "entityType": "Page",
+    "slug": "privacy",
+    "field": "seoTitleNe",
+    "english": "Privacy Policy — Shaman Kathmandu",
+    "nepaliCurrent": null,
+    "nepaliProposed": "गोपनीयता नीति — शमन काठमाडौं",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Page",
+    "slug": "privacy",
+    "field": "seoDescriptionNe",
+    "english": "How Shaman Kathmandu collects, uses, and protects your personal information.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंले तपाईंको व्यक्तिगत जानकारी कसरी संकलन, प्रयोग र सुरक्षित गर्छ।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Page",
+    "slug": "terms",
+    "field": "bodyMarkdownNe",
+    "english": "Welcome to Shaman Kathmandu. By using our website, you agree to these Terms and Conditions.\n\n## Use of Website\n\nYou agree to use this website only for lawful purposes and in a way that does not harm the website, business, or other users.\n\n## Products and Orders\n\n- All products are subject to availability.\n- We reserve the right to refuse or cancel any order.\n- Prices may change at any time without notice.\n- We try to ensure product descriptions and images are accurate, but slight differences may occur.\n\n## Payments\n\nAll payments must be completed before orders are processed. Payments are handled securely through trusted payment providers.\n\n## Shipping\n\nDelivery times may vary depending on location and courier services. We are not responsible for delays caused by third-party shipping providers.\n\n## Returns and Refunds\n\nReturns and refunds are subject to our Return Policy. Please contact us if there is any issue with your order.\n\n## Intellectual Property\n\nAll content on this website, including logos, images, text, and designs, belongs to Shaman Kathmandu unless stated otherwise. You may not copy, use, or reproduce it without permission.\n\n## User Conduct\n\nYou agree not to:\n\n- Use the website for illegal activity\n- Attempt to damage or hack the website\n- Submit false information\n- Misuse our content or services\n\n## Limitation of Liability\n\nWe are not liable for any indirect, accidental, or consequential damages arising from the use of this website or our products, to the extent allowed by law.\n\n## Changes to Terms\n\nWe may update these Terms and Conditions at any time. Changes will be posted on this page.\n\n## Governing Law\n\nThese Terms are governed by the laws of Nepal.\n\n## Contact Us\n\nShaman Kathmandu\nEmail: shamankathmandu@gmail.com\nKathmandu, Nepal",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंमा स्वागत छ। हाम्रो वेबसाइट प्रयोग गरेर तपाईं यी सर्त तथा नियममा सहमत हुनुहुन्छ।\n\n## वेबसाइटको प्रयोग\n\nतपाईं यो वेबसाइट कानुनसम्मत उद्देश्यका लागि मात्र, र वेबसाइट, व्यवसाय वा अन्य प्रयोगकर्तालाई हानि नपुग्ने गरी प्रयोग गर्न सहमत हुनुहुन्छ।\n\n## उत्पादन र अर्डर\n\n- सबै उत्पादन उपलब्धतामा भर पर्छन्।\n- कुनै पनि अर्डर अस्वीकार वा रद्द गर्ने अधिकार हामीसँग सुरक्षित छ।\n- मूल्य पूर्वसूचना बिना जुनसुकै बेला परिवर्तन हुन सक्छ।\n- उत्पादनको विवरण र तस्बिर सही राख्ने प्रयास हामी गर्छौं, तर सानो फरक हुन सक्छ।\n\n## भुक्तानी\n\nअर्डर प्रशोधन हुनुअघि सबै भुक्तानी पूरा हुनुपर्छ। भुक्तानी विश्वासिला भुक्तानी प्रदायकहरूमार्फत सुरक्षित रूपमा गरिन्छ।\n\n## ढुवानी\n\nडेलिभरीको समय स्थान र कुरियर सेवाअनुसार फरक पर्न सक्छ। तेस्रो पक्षका ढुवानी सेवा प्रदायकका कारण हुने ढिलाइको जिम्मा हामी लिँदैनौं।\n\n## फिर्ता र रकम फिर्ता\n\nफिर्ता र रकम फिर्ता हाम्रो फिर्ता नीतिअनुसार हुन्छ। अर्डरमा कुनै समस्या भए हामीलाई सम्पर्क गर्नुहोस्।\n\n## बौद्धिक सम्पत्ति\n\nयो वेबसाइटका लोगो, तस्बिर, पाठ र डिजाइनसहितका सबै सामग्री अन्यथा उल्लेख नगरिएसम्म शमन काठमाडौंकै हुन्। अनुमतिबिना तपाईंले यिनको प्रतिलिपि, प्रयोग वा पुनःप्रकाशन गर्न पाउनुहुन्न।\n\n## प्रयोगकर्ताको आचरण\n\nतपाईं यी काम नगर्न सहमत हुनुहुन्छ:\n\n- वेबसाइटलाई गैरकानुनी काममा प्रयोग गर्ने\n- वेबसाइट बिगार्न वा ह्याक गर्न खोज्ने\n- झुटा जानकारी बुझाउने\n- हाम्रो सामग्री वा सेवाको दुरुपयोग गर्ने\n\n## दायित्वको सीमा\n\nकानुनले अनुमति दिएको हदसम्म, यो वेबसाइट वा हाम्रा उत्पादनको प्रयोगबाट हुने कुनै अप्रत्यक्ष, आकस्मिक वा परिणामस्वरूप हुने क्षतिको जिम्मा हामी लिँदैनौं।\n\n## सर्तमा परिवर्तन\n\nहामी यी सर्त तथा नियम जुनसुकै बेला अद्यावधिक गर्न सक्छौं। परिवर्तन यही पृष्ठमा राखिनेछ।\n\n## लागू हुने कानुन\n\nयी सर्त नेपालको कानुनअनुसार चल्छन्।\n\n## सम्पर्क\n\nशमन काठमाडौं\nइमेल: shamankathmandu@gmail.com\nकाठमाडौं, नेपाल",
+    "action": "fill",
+    "note": "Follows the English faithfully, including two points that conflict with the rest of the site and are for the owner, not the translator: (1) \"All payments must be completed before orders are processed\" while cash on delivery is offered at checkout (FAQ and ne.json say so); (2) \"subject to our Return Policy\" while the site's policy is the Exchange Policy (all sales final). Fix the English first and the Nepali follows. Legal wording: a Nepali reader with legal sense should read it."
+  },
+  {
+    "entityType": "Page",
+    "slug": "terms",
+    "field": "seoTitleNe",
+    "english": "Terms and Conditions — Shaman Kathmandu",
+    "nepaliCurrent": null,
+    "nepaliProposed": "सर्त तथा नियमहरू — शमन काठमाडौं",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Page",
+    "slug": "terms",
+    "field": "seoDescriptionNe",
+    "english": "Terms governing the use of the Shaman Kathmandu website, products, and services.",
+    "nepaliCurrent": null,
+    "nepaliProposed": "शमन काठमाडौंको वेबसाइट, उत्पादन र सेवाको प्रयोगमा लागू हुने सर्त तथा नियम।",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "thamel",
+    "field": "nameNe",
+    "english": "Thamel",
+    "nepaliCurrent": null,
+    "nepaliProposed": "ठमेल",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "thamel",
+    "field": "addressNe",
+    "english": "Mandala Street, Thamel, Kathmandu 44600",
+    "nepaliCurrent": null,
+    "nepaliProposed": "मण्डला स्ट्रिट, ठमेल, काठमाडौं ४४६००",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "gongabu",
+    "field": "nameNe",
+    "english": "Gongabu",
+    "nepaliCurrent": null,
+    "nepaliProposed": "गोंगबु",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "gongabu",
+    "field": "addressNe",
+    "english": "Ghalepul, Gongabu, Kathmandu 44600",
+    "nepaliCurrent": null,
+    "nepaliProposed": "घलेपुल, गोंगबु, काठमाडौं ४४६००",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "jhamsikhel",
+    "field": "nameNe",
+    "english": "Jhamsikhel",
+    "nepaliCurrent": null,
+    "nepaliProposed": "झम्सिखेल",
+    "action": "fill",
+    "note": "Closed per D-103 and to be unpublished; drafted so the row is not left empty."
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "jhamsikhel",
+    "field": "addressNe",
+    "english": "Ruby's Collection, Jhamsikhel, Lalitpur 44700",
+    "nepaliCurrent": null,
+    "nepaliProposed": "रुबीज कलेक्सन, झम्सिखेल, ललितपुर ४४७००",
+    "action": "fill",
+    "note": "Same note as the name."
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "gatthaghar",
+    "field": "nameNe",
+    "english": "Gatthaghar, Bhaktapur",
+    "nepaliCurrent": null,
+    "nepaliProposed": "गठ्ठाघर, भक्तपुर",
+    "action": "fill",
+    "note": ""
+  },
+  {
+    "entityType": "Showroom",
+    "slug": "gatthaghar",
+    "field": "addressNe",
+    "english": "Bling Bling Homes, Gatthaghar, Bhaktapur 44800",
+    "nepaliCurrent": null,
+    "nepaliProposed": "ब्लिङ ब्लिङ होम्स, गठ्ठाघर, भक्तपुर ४४८००",
+    "action": "fill",
+    "note": ""
+  }
+]
