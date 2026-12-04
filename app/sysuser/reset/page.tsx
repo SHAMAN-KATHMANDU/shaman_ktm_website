@@ -56,7 +56,7 @@ function BackToLogin() {
   return (
     <Link
       href="/sysuser/login"
-      className="block py-2 text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
+      className="flex items-center justify-center py-2 pointer-coarse:min-h-11 text-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink"
     >
       Back to sign in
     </Link>
@@ -104,7 +104,7 @@ function RequestForm() {
         );
       }
     } catch {
-      setError("Network error — try again.");
+      setError("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -196,7 +196,7 @@ function SetPasswordForm({ uid, token }: { uid: string; token: string }) {
       }
       setDone(true);
     } catch {
-      setError("Network error — try again.");
+      setError("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
