@@ -9,6 +9,7 @@ import type { LeadInterest, LeadStatus } from "@/lib/crm/constants";
 import { requireActingStaff } from "@/lib/staff";
 import { logAction } from "@/lib/audit";
 import { CmsError, cmsErrorResponse } from "@/lib/cms/errors";
+import { kathmanduDayBounds } from "@/lib/dates";
 
 // CRM leads. Staff+ may read and record; the per-status counts returned here
 // are what replace the hand-typed WhatsApp daily tally.
@@ -28,6 +29,9 @@ export async function GET(req: Request) {
     showroomKey: searchParams.get("showroomKey") ?? undefined,
     assignedStaffId: searchParams.get("assignedStaffId") ?? undefined,
     q: searchParams.get("q")?.trim() || undefined,
+    // due=1: open leads whose follow-up is due today (Nepal time) or earlier.
+    followUpDueBy:
+      searchParams.get("due") === "1" ? kathmanduDayBounds().end : undefined,
     from: from ? new Date(from) : undefined,
     to: to ? new Date(to) : undefined,
   };

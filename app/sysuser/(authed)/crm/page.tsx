@@ -1,28 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Plus, ContactRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Field, TextInput, Textarea } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { ErrorState } from "@/components/ui/error-state";
+import { FilterField, ListToolbar } from "@/components/ui/list-toolbar";
 import { Pagination } from "@/components/ui/pagination";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Select } from "@/components/ui/select";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { Tabs, TabList, Tab } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { NewLeadDrawer, type Option } from "./new-lead-drawer";
+import {
+  INTERESTS,
+  LIST_RETURN_KEY,
+  STATUSES,
+  STATUS_LABEL,
+  STATUS_TONE,
+  TERMINAL,
+  fmtDay,
+  interestLabel,
+  nepalDate,
+} from "./shared";
+import { todayLocal } from "@/components/ui/date-input";
 
 interface LeadRow {
   id: string;
   name: string;
   phone: string;
   phoneAlt: string | null;
-  email: string | null;
   interest: string;
   status: string;
   followUpDate: string | null;
@@ -34,436 +47,299 @@ interface LeadRow {
   _count: { followups: number };
 }
 
-const STATUSES = ["new", "hot", "warm", "cold", "purchase", "dnc"] as const;
-type StatusFilter = (typeof STATUSES)[number] | "all";
-
-const STATUS_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "muted"> = {
-  new: "neutral",
-  hot: "gold",
-  warm: "gold",
-  cold: "muted",
-  purchase: "success",
-  dnc: "danger",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  new: "New",
-  hot: "Hot",
-  warm: "Warm",
-  cold: "Cold",
-  purchase: "Purchased",
-  dnc: "Do not contact",
-};
-
-const INTERESTS = [
-  { value: "retail", label: "Retail" },
-  { value: "wholesale_b2b", label: "Wholesale / B2B" },
-  { value: "custom_order", label: "Custom order" },
-];
-
-const EMPTY_FORM = {
-  name: "",
-  phone: "",
-  phoneAlt: "",
-  email: "",
-  sourceId: "",
-  interest: "retail",
-  status: "new",
-  askedLocation: false,
-  willVisit: false,
-  showroomKey: "",
-  assignedStaffId: "",
-  notes: "",
-};
+const DEFAULTS = { q: "", status: "all", interest: "", sourceId: "", due: "", page: "1", limit: "50" };
 
 export default function CrmPage() {
-  const toast = useToast();
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [interest, setInterest] = useState("");
-  const [sourceId, setSourceId] = useState("");
-  const [q, setQ] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(50);
+  return (
+    <Suspense
+      fallback={
+        <div>
+          <PageHeader title="Leads" />
+          <SkeletonRows label="Loading leads" />
+        </div>
+      }
+    >
+      <Leads />
+    </Suspense>
+  );
+}
+
+function Leads() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const { state, set, clear, isFiltered } = useListState(DEFAULTS);
+  const page = Math.max(1, Number(state.page) || 1);
+  const limit = Number(state.limit) || 50;
 
   const [rows, setRows] = useState<LeadRow[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  const [sources, setSources] = useState<{ id: string; label: string }[]>([]);
-  const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
-  const [showrooms, setShowrooms] = useState<{ key: string; name: string }[]>([]);
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [form, setForm] = useState({ ...EMPTY_FORM });
-  const [saving, setSaving] = useState(false);
+  const [sources, setSources] = useState<Option[]>([]);
+  const [staff, setStaff] = useState<Option[]>([]);
+  const [showrooms, setShowrooms] = useState<Option[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setFailed(false);
     const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
-    if (status !== "all") qs.set("status", status);
-    if (interest) qs.set("interest", interest);
-    if (sourceId) qs.set("sourceId", sourceId);
-    if (search) qs.set("q", search);
-    const j = await fetch(`/api/sysuser/crm?${qs}`).then((r) => r.json());
-    setRows(j.leads ?? []);
-    setCounts(j.counts ?? {});
-    setTotal(j.total ?? 0);
-    setLoading(false);
-  }, [status, interest, sourceId, search, page, limit]);
+    if (state.status !== "all") qs.set("status", state.status);
+    if (state.interest) qs.set("interest", state.interest);
+    if (state.sourceId) qs.set("sourceId", state.sourceId);
+    if (state.q) qs.set("q", state.q);
+    if (state.due === "1") qs.set("due", "1");
+    try {
+      const res = await fetch(`/api/sysuser/crm?${qs}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const j = await res.json();
+      setRows(j.leads ?? []);
+      setCounts(j.counts ?? {});
+      setTotal(j.total ?? 0);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [state.status, state.interest, state.sourceId, state.q, state.due, page, limit]);
 
   useEffect(() => {
-    // load() flips the loading flag before fetching — that's the spinner.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
+  useScrollRestore(!loading && !failed);
+
+  // Lookups for the filters and the New lead drawer.
   useEffect(() => {
-    fetch("/api/sysuser/lead-sources")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setSources(j?.leadSources ?? []))
-      .catch(() => setSources([]));
-    fetch("/api/sysuser/staff?active=1")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setStaff(j?.staff ?? []))
-      .catch(() => setStaff([]));
-    fetch("/api/sysuser/showrooms")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setShowrooms(j?.showrooms ?? []))
-      .catch(() => setShowrooms([]));
+    const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    get("/api/sysuser/lead-sources").then((j) =>
+      setSources((j?.leadSources ?? []).map((s: { id: string; label: string }) => ({ value: s.id, label: s.label }))),
+    );
+    get("/api/sysuser/staff?active=1").then((j) =>
+      setStaff((j?.staff ?? []).map((s: { id: string; name: string }) => ({ value: s.id, label: s.name }))),
+    );
+    get("/api/sysuser/showrooms").then((j) =>
+      setShowrooms((j?.showrooms ?? []).map((s: { key: string; name: string }) => ({ value: s.key, label: s.name }))),
+    );
   }, []);
 
-  const totalAll = STATUSES.reduce((sum, s) => sum + (counts[s] ?? 0), 0);
+  // ?new=1 opens the drawer, then leaves the URL so Back does not reopen it.
+  const wantsNew = params.get("new") === "1";
+  useEffect(() => {
+    if (!wantsNew) return;
+    setDrawerOpen(true);
+    const next = new URLSearchParams(params.toString());
+    next.delete("new");
+    const qs = next.toString();
+    router.replace(qs ? `/sysuser/crm?${qs}` : "/sysuser/crm", { scroll: false });
+  }, [wantsNew, params, router]);
 
-  const save = async () => {
-    if (!form.name.trim() || !form.phone.trim() || !form.sourceId) {
-      toast.error("Name, phone and source are required");
-      return;
-    }
-    setSaving(true);
-    const res = await fetch("/api/sysuser/crm", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        phoneAlt: form.phoneAlt.trim() || null,
-        email: form.email.trim() || null,
-        sourceId: form.sourceId,
-        interest: form.interest,
-        status: form.status,
-        askedLocation: form.askedLocation,
-        willVisit: form.willVisit,
-        showroomKey: form.showroomKey || null,
-        assignedStaffId: form.assignedStaffId || null,
-        notes: form.notes.trim() || null,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Could not save lead");
-      return;
-    }
-    toast.success("Lead recorded");
-    setDialogOpen(false);
-    setForm({ ...EMPTY_FORM });
-    load();
-  };
+  // The lead page's back link returns to this exact list.
+  const listQuery = params.toString();
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(LIST_RETURN_KEY, listQuery);
+    } catch {}
+  }, [listQuery]);
+
+  const totalAll = STATUSES.reduce((sum, s) => sum + (counts[s] ?? 0), 0);
+  const today = todayLocal();
 
   const columns: Column<LeadRow>[] = [
     {
       key: "name",
       header: "Lead",
+      mobile: "title",
       render: (r) => (
-        <Link href={`/sysuser/crm/${r.id}`} className="block hover:underline">
+        <>
           <div className="font-medium">{r.name}</div>
-          <div className="text-xs text-ink-soft">
+          <div className="text-xs font-normal text-ink-soft">
             {r.phone}
             {r.phoneAlt ? ` · ${r.phoneAlt}` : ""}
           </div>
-        </Link>
+        </>
       ),
     },
     {
       key: "status",
       header: "Status",
+      mobile: "badge",
       render: (r) => (
-        <Badge tone={STATUS_TONE[r.status] ?? "neutral"}>
-          {STATUS_LABEL[r.status] ?? r.status}
-        </Badge>
+        <Badge tone={STATUS_TONE[r.status] ?? "neutral"}>{STATUS_LABEL[r.status] ?? r.status}</Badge>
       ),
     },
-    {
-      key: "interest",
-      header: "Interest",
-      render: (r) =>
-        INTERESTS.find((i) => i.value === r.interest)?.label ?? r.interest,
-    },
+    { key: "interest", header: "Interest", render: (r) => interestLabel(r.interest) },
     { key: "source", header: "Source", render: (r) => r.source.label },
     {
       key: "showroom",
-      header: "Showroom",
-      render: (r) =>
-        r.showroom?.name ?? <span className="text-xs text-ink-soft">—</span>,
+      header: "Outlet",
+      render: (r) => r.showroom?.name ?? <span className="text-xs text-ink-soft">—</span>,
     },
     {
       key: "assigned",
       header: "Assigned",
-      render: (r) =>
-        r.assignedStaff?.name ?? (
-          <span className="text-xs text-ink-soft">unassigned</span>
-        ),
+      render: (r) => r.assignedStaff?.name ?? <span className="text-xs text-ink-soft">Unassigned</span>,
+    },
+    {
+      key: "followUp",
+      header: "Follow-up",
+      render: (r) => {
+        if (!r.followUpDate) return <span className="text-xs text-ink-soft">—</span>;
+        const due = !TERMINAL.includes(r.status) && (nepalDate(r.followUpDate) ?? "") <= today;
+        return <span className={due ? "font-medium text-rakta" : ""}>{fmtDay(r.followUpDate)}</span>;
+      },
     },
     {
       key: "followups",
-      header: "Follow-ups",
+      header: "Logged",
       align: "right",
+      mobile: "hide",
       render: (r) => r._count.followups,
     },
     {
       key: "createdAt",
       header: "Recorded",
+      mobile: "hide",
       render: (r) => (
         <div className="text-xs text-ink-soft">
-          {new Date(r.createdAt).toLocaleDateString()}
+          {fmtDay(r.createdAt)}
           <div>by {r.createdByStaff.name}</div>
         </div>
       ),
     },
   ];
 
+  const newLeadButton = (
+    <Button icon={<Plus size={14} />} onClick={() => setDrawerOpen(true)}>
+      New lead
+    </Button>
+  );
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Operations" }, { label: "CRM" }]}
-        title="CRM leads"
-        description="Every enquiry as its own record. The counts below are queries over these rows — no daily tally is ever typed by hand."
-        actions={
-          <Button icon={<Plus size={14} />} onClick={() => setDialogOpen(true)}>
-            New lead
-          </Button>
-        }
-      />
+      <PageHeader title="Leads" actions={newLeadButton} />
 
-      <Tabs
-        defaultValue="all"
-        value={status}
-        onValueChange={(v) => {
-          setStatus(v as StatusFilter);
-          setPage(1);
-        }}
-      >
-        <TabList>
-          <Tab value="all">All ({totalAll})</Tab>
-          {STATUSES.map((s) => (
-            <Tab key={s} value={s}>
-              {STATUS_LABEL[s]} ({counts[s] ?? 0})
-            </Tab>
-          ))}
-        </TabList>
-      </Tabs>
+      <div className="space-y-4">
+        <Tabs
+          defaultValue="all"
+          value={state.status}
+          onValueChange={(v) => set({ status: v })}
+        >
+          <TabList>
+            <Tab value="all">All ({totalAll})</Tab>
+            {STATUSES.map((s) => (
+              <Tab key={s} value={s}>
+                {STATUS_LABEL[s]} ({counts[s] ?? 0})
+              </Tab>
+            ))}
+          </TabList>
+        </Tabs>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[14rem] flex-1">
-          <Field label="Search">
-            <div className="flex gap-2">
-              <TextInput
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    setSearch(q.trim());
-                    setPage(1);
-                  }
-                }}
-                placeholder="Name or phone"
-              />
-              <Button
-                variant="secondary"
-                icon={<Search size={14} />}
-                onClick={() => {
-                  setSearch(q.trim());
-                  setPage(1);
-                }}
-              >
-                Find
-              </Button>
-            </div>
-          </Field>
-        </div>
-        <div className="min-w-[11rem]">
-          <Field label="Interest">
-            <Select
-              value={interest}
-              onChange={(v) => {
-                setInterest(v);
-                setPage(1);
-              }}
-              options={[{ value: "", label: "Any interest" }, ...INTERESTS]}
+        <ListToolbar
+          search={
+            <SearchInput
+              value={state.q}
+              onChange={(q) => set({ q })}
+              placeholder="Search name or phone"
             />
-          </Field>
-        </div>
-        <div className="min-w-[11rem]">
-          <Field label="Source">
-            <Select
-              value={sourceId}
-              onChange={(v) => {
-                setSourceId(v);
-                setPage(1);
-              }}
-              options={[
-                { value: "", label: "Any source" },
-                ...sources.map((s) => ({ value: s.id, label: s.label })),
-              ]}
-            />
-          </Field>
-        </div>
-      </div>
+          }
+          filters={
+            <>
+              <FilterField label="Interest">
+                <SegmentedControl
+                  aria-label="Interest"
+                  value={state.interest}
+                  onChange={(v) => set({ interest: v })}
+                  options={[{ value: "", label: "Any" }, ...INTERESTS]}
+                />
+              </FilterField>
+              <FilterField label="Source">
+                <Select
+                  aria-label="Source"
+                  value={state.sourceId}
+                  onChange={(v) => set({ sourceId: v })}
+                  options={[{ value: "", label: "Any source" }, ...sources]}
+                />
+              </FilterField>
+              {state.due === "1" && (
+                <FilterField label="Follow-up">
+                  <SegmentedControl
+                    aria-label="Follow-up"
+                    value="due"
+                    onChange={(v) => set({ due: v === "due" ? "1" : "" })}
+                    options={[
+                      { value: "due", label: "Due today or earlier" },
+                      { value: "", label: "Any" },
+                    ]}
+                  />
+                </FilterField>
+              )}
+            </>
+          }
+          count={loading || failed ? undefined : `${total} ${total === 1 ? "lead" : "leads"}`}
+          onClear={isFiltered ? clear : null}
+        />
 
-      <Card>
-        {loading ? (
-          <div className="p-6 text-sm text-ink-soft">Loading…</div>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            title="No leads here"
-            description="Record an enquiry, or widen the filters."
+        {failed ? (
+          <ErrorState
+            title="Could not load leads"
+            description="Check your connection and try again."
+            onRetry={load}
           />
         ) : (
           <>
-            <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} />
-            <Pagination
-              page={page}
-              pageSize={limit}
-              total={total}
-              onPageChange={setPage}
-              onPageSizeChange={(n) => {
-                setLimit(n);
-                setPage(1);
-              }}
+            <DataTable
+              label="Leads"
+              columns={columns}
+              rows={rows}
+              rowKey={(r) => r.id}
+              rowHref={(r) => `/sysuser/crm/${r.id}`}
+              loading={loading}
+              empty={
+                isFiltered ? (
+                  <EmptyState
+                    icon={<ContactRound size={20} />}
+                    title="No leads match these filters"
+                    description="Try another status or search, or clear the filters."
+                    action={
+                      <Button variant="secondary" onClick={clear}>
+                        Clear filters
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    icon={<ContactRound size={20} />}
+                    title="No leads yet"
+                    description="Every enquiry from WhatsApp, a call or the counter is one lead."
+                    action={newLeadButton}
+                  />
+                )
+              }
             />
+            {rows.length > 0 && (
+              <Pagination
+                page={page}
+                pageSize={limit}
+                total={total}
+                onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+                onPageSizeChange={(n) => set({ limit: String(n) })}
+              />
+            )}
           </>
         )}
-      </Card>
+      </div>
 
-      <Dialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title="New lead"
-        description="Recorded against you, with a server timestamp. The status you pick starts the lead's history."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={save} disabled={saving}>
-              {saving ? "Saving…" : "Save lead"}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <Field label="Name" required>
-            <TextInput
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Phone" required>
-              <TextInput
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+977 98…"
-              />
-            </Field>
-            <Field label="Alt phone">
-              <TextInput
-                value={form.phoneAlt}
-                onChange={(e) => setForm({ ...form, phoneAlt: e.target.value })}
-              />
-            </Field>
-          </div>
-          <Field label="Email">
-            <TextInput
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Source" required hint="How they reached us">
-              <Select
-                value={form.sourceId}
-                onChange={(v) => setForm({ ...form, sourceId: v })}
-                options={sources.map((s) => ({ value: s.id, label: s.label }))}
-                placeholder="Select source…"
-                searchable
-              />
-            </Field>
-            <Field label="Interest" required hint="What they want to buy">
-              <Select
-                value={form.interest}
-                onChange={(v) => setForm({ ...form, interest: v })}
-                options={INTERESTS}
-              />
-            </Field>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Status">
-              <Select
-                value={form.status}
-                onChange={(v) => setForm({ ...form, status: v })}
-                options={STATUSES.map((s) => ({
-                  value: s,
-                  label: STATUS_LABEL[s],
-                }))}
-              />
-            </Field>
-            <Field label="Showroom">
-              <Select
-                value={form.showroomKey}
-                onChange={(v) => setForm({ ...form, showroomKey: v })}
-                options={[
-                  { value: "", label: "— None —" },
-                  ...showrooms.map((s) => ({ value: s.key, label: s.name })),
-                ]}
-              />
-            </Field>
-          </div>
-          <Field label="Assign to">
-            <Select
-              value={form.assignedStaffId}
-              onChange={(v) => setForm({ ...form, assignedStaffId: v })}
-              options={[
-                { value: "", label: "— Unassigned —" },
-                ...staff.map((s) => ({ value: s.id, label: s.name })),
-              ]}
-            />
-          </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Switch
-              checked={form.askedLocation}
-              onChange={(v) => setForm({ ...form, askedLocation: v })}
-              label="Asked for location"
-              size="sm"
-            />
-            <Switch
-              checked={form.willVisit}
-              onChange={(v) => setForm({ ...form, willVisit: v })}
-              label="Says they'll visit"
-              size="sm"
-            />
-          </div>
-          <Field label="Notes">
-            <Textarea
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              rows={3}
-            />
-          </Field>
-        </div>
-      </Dialog>
+      <NewLeadDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onSaved={load}
+        sources={sources}
+        staff={staff}
+        showrooms={showrooms}
+      />
     </div>
   );
 }
