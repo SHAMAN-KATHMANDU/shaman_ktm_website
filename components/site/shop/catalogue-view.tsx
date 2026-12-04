@@ -283,7 +283,7 @@ export function CatalogueView({
             )}
           </div>
         ) : (
-          <ProductGrid products={result.products} showPrice={showPrice} />
+          <ProductGrid products={result.products} showPrice={showPrice} eagerFirst={4} />
         )}
 
         {result.pageCount > 1 && (

@@ -1,4 +1,5 @@
 import { listBlogCategories, listBlogPosts } from "@/lib/api";
+import Image from "next/image";
 import { getLocale } from "@/lib/i18n/server";
 import { pickLocalized } from "@/lib/i18n/locale";
 import { SiteShell } from "@/components/site/layout/site-shell";
@@ -34,11 +35,13 @@ export default async function StoriesPage() {
         {/* Banner — image only, text sits below */}
         <section className="relative w-full overflow-hidden">
           <div className="relative aspect-[21/9] md:aspect-[16/6] w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/stories-banner.jpeg"
               alt="Shaman Stories"
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              sizes="100vw"
+              fetchPriority="high"
+              className="object-cover"
             />
           </div>
         </section>

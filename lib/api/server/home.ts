@@ -18,6 +18,8 @@ import { listShowrooms } from "./showrooms";
 import { getHomepageConfig } from "./homepage";
 import { CACHE_TAGS } from "./tags";
 import { categoryRank, parseCatalogueQuery } from "@/lib/catalogue/filters";
+import { coverSrc } from "@/lib/cover-src";
+import { env } from "@/lib/env";
 import {
   GIFTS_COLLECTION_SLUG,
   MAGAZINE_DEFAULTS,
@@ -287,12 +289,19 @@ async function load(locale: Locale): Promise<HomeData> {
     linked: (shop.materialCounts[family] ?? 0) > 0,
   }));
 
+  // next/image serves only our bucket and local files; a cover saved as the
+  // shop's own https URL becomes its local path, any other host is left out
+  // (it would answer 400 on /_next/image and show a broken tile).
+  const servable = (u: string | null | undefined) => coverSrc(u, env.S3_PUBLIC_BASE);
+
   return {
     wall,
     signature,
-    magazines,
-    collections,
-    materials,
+    magazines: magazines.map((m) => ({ ...m, imageUrl: servable(m.imageUrl) })),
+    collections: collections
+      .map((c) => ({ ...c, heroImageUrl: servable(c.heroImageUrl) }))
+      .filter((c) => !!c.heroImageUrl),
+    materials: materials.map((m) => ({ ...m, imageUrl: servable(m.imageUrl) })),
     newArrivals,
     services,
     gifts,

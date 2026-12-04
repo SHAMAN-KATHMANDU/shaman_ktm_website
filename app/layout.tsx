@@ -172,8 +172,14 @@ export default async function RootLayout({
       <body className="min-h-screen antialiased">
         {!IS_COMING_SOON && !isUpload && (
           <>
+            {/* The two tracking libraries (about 280 KB between them, 700 ms of main-thread
+                work) used to download before the first photo. The stubs below (fbq,
+                dataLayer, gtag) are defined at once, so every event the page fires is
+                queued and sent when the library arrives. The libraries load on the
+                visitor's first touch, key press or scroll, or after 8 seconds (WP-12).
+                A visit that does neither in 8 seconds is not counted by either tool. */}
             <Script id="meta-pixel" strategy="afterInteractive">
-              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
+              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document);fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
             </Script>
             <noscript>
               <img
@@ -184,12 +190,11 @@ export default async function RootLayout({
                 alt=""
               />
             </noscript>
-            <Script
-              src="https://www.googletagmanager.com/gtag/js?id=G-ELKPQSLMPS"
-              strategy="afterInteractive"
-            />
             <Script id="ga-init" strategy="afterInteractive">
               {`window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-ELKPQSLMPS');`}
+            </Script>
+            <Script id="trackers-loader" strategy="afterInteractive">
+              {`(function(){var d=false,ev=['pointerdown','keydown','scroll','touchstart'];function go(){if(d)return;d=true;ev.forEach(function(e){removeEventListener(e,go,true)});['https://connect.facebook.net/en_US/fbevents.js','https://www.googletagmanager.com/gtag/js?id=G-ELKPQSLMPS'].forEach(function(u){var s=document.createElement('script');s.async=true;s.src=u;document.head.appendChild(s)})}ev.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});setTimeout(go,8000)})();`}
             </Script>
             <PixelRouteEvents />
             <ClickTracking />

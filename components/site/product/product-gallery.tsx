@@ -61,6 +61,7 @@ export function ProductGallery({ images, alt, className = "" }: Props) {
                 fill
                 sizes="(max-width: 768px) 100vw, 55vw"
                 priority={i === 0}
+                fetchPriority={i === 0 ? "high" : undefined}
                 className="object-cover"
               />
             </button>
