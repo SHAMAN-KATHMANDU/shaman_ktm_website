@@ -383,6 +383,22 @@ export const mockProducts: ProductDetail[] = seeds.map((s, i) => {
           }
         : null;
 
+  // Details block on the first two products so the page's details list shows.
+  const details =
+    i === 0
+      ? {
+          material: "Hand-hammered brass",
+          care: "Wipe with a soft, dry cloth. Keep dry and away from perfume.",
+          finish: "brushed",
+        }
+      : i === 1
+        ? {
+            material: "Solid saur wood",
+            care: "Dust with a soft, dry cloth. Keep out of direct sun and damp.",
+            finish: "oiled",
+          }
+        : {};
+
   return {
     id,
     name: s.name,
@@ -392,6 +408,7 @@ export const mockProducts: ProductDetail[] = seeds.map((s, i) => {
     currency: "NPR",
     stockQuantity,
     dimensions,
+    ...details,
     thumbnailUrl: images[0],
     categoryId: category.id,
     vendorId: null,

@@ -35,13 +35,9 @@ export interface CatalogueResult {
   page: number;
   pageCount: number;
   facets: CatalogueFacets;
-  /** True once any product in scope has a Material value (WP-05 adds the field). */
+  /** True once any product in scope has a Material value (Product.material, WP-05). */
   hasMaterials: boolean;
 }
-
-// The Material column lands in WP-05. Read it only when the generated client
-// knows it, so this file needs no change then.
-const HAS_MATERIAL = "material" in Prisma.ProductScalarFieldEnum;
 
 export async function listCatalogue(
   scope: CatalogueScope,
@@ -77,14 +73,13 @@ export async function listCatalogue(
           },
         }
       : {}),
-    ...(HAS_MATERIAL ? { material: true } : {}),
+    material: true,
   } satisfies Prisma.ProductSelect;
 
   const light = await prisma.product.findMany({ where, select });
 
   const rows: CatalogueRow[] = light.map((r) => {
     const extra = r as typeof r & {
-      material?: string | string[] | null;
       collectionLinks?: { position: number }[];
     };
     return {
@@ -102,7 +97,7 @@ export async function listCatalogue(
           : (r.stockQuantity ?? 0) > 0,
       elementSlugs: r.elementSlugs,
       categorySlug: r.category?.slug ?? "",
-      materials: materialFamiliesOf(extra.material),
+      materials: materialFamiliesOf(r.material),
       haystack: [r.name, r.nameNe ?? "", ...r.tags].join(" ").toLowerCase(),
     };
   });

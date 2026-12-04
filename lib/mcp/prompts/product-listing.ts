@@ -37,11 +37,13 @@ For each product return, in this order:
 Name
 Description
 Material / Dimensions / Element / Care / Finish (leave out any that is not known)
-nameNe and descriptionNe
+nameNe and descriptionNe (and materialNe and careNe when Material and Care are filled)
 
 Write the details as the last lines of the description, one per line, each starting
 with "- " and a label: "- Material: …", "- Dimensions: …", "- Element: …",
-"- Care: …", "- Finish: …". No other labels (no Energy line).
+"- Care: …", "- Finish: …". No other labels (no Energy line). The product page shows
+these facts as a details list and hides the lines from the description, so they must
+also be saved in the product's own fields (Step 3).
 Element is one or two of: Metal, Earth, Wood, Plant, Water, Air. Never Fire or Ether.
 If the price is not known yet, ask the user which length band applies.
 
@@ -65,7 +67,8 @@ Once listings are approved, create each product using the shamanktmwebsite MCP w
 - tags: material, object type, motif. No codes, no brand name.
 - seoTitle: "[Name] | Shaman Kathmandu", 60 characters at most
 - seoDescription: the opening line plus material and Kathmandu, 155 characters at most
-- nameNe, descriptionNe, seoTitleNe, seoDescriptionNe: fill every Nepali twin for the English fields you fill
+- material, care: the same text as the Material and Care lines (without the label). finish: exactly one of oiled, polished, brushed, painted, plated, natural; leave it out when the Finish line is not known or does not clearly match one of the six, and ask the user. Dimensions go in dimensions and the Element line in elementSlugs. Leave a field out when its line is left out.
+- nameNe, descriptionNe, materialNe, careNe, seoTitleNe, seoDescriptionNe: fill every Nepali twin for the English fields you fill
 - slug: lowercase hyphenated version of product name, max 96 chars
 - Do NOT set thumbnailUrl or images yet — photos come in Step 4
 

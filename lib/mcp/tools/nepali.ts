@@ -61,9 +61,17 @@ const ENTITY_TYPES = Object.keys(NE_FIELDS) as [
 ];
 
 /** where-clause matching rows whose Nepali is missing (null or ""). */
-function missingWhere(fields: readonly string[]): unknown {
+function missingWhere(e: NeFieldEntry): unknown {
   return {
-    OR: fields.flatMap((f) => [{ [f]: null }, { [f]: "" }]),
+    OR: e.fields.flatMap((f) => {
+      const en = e.onlyWithEnglish?.[f];
+      // An optional field with no English value has nothing to translate.
+      const needsEn = en ? { [en]: { not: null }, NOT: { [en]: "" } } : {};
+      return [
+        { [f]: null, ...needsEn },
+        { [f]: "", ...needsEn },
+      ];
+    }),
   };
 }
 
@@ -90,7 +98,7 @@ export function registerNepaliTools(server: McpServer, ctx: McpContext) {
               entityType: type,
               fields: NE_FIELDS[type].fields,
               missingCount: await DELEGATES[type].count({
-                where: missingWhere(NE_FIELDS[type].fields),
+                where: missingWhere(NE_FIELDS[type]),
               }),
             })),
           );
@@ -104,12 +112,13 @@ export function registerNepaliTools(server: McpServer, ctx: McpContext) {
         const delegate = DELEGATES[args.entityType];
         const page = args.page ?? 1;
         const limit = args.limit ?? 25;
-        const where = missingWhere(e.fields);
+        const where = missingWhere(e);
         const select: Record<string, boolean> = {
           [e.idField]: true,
           [e.labelField]: true,
         };
         for (const f of e.fields) select[f] = true;
+        for (const en of Object.values(e.onlyWithEnglish ?? {})) select[en] = true;
 
         const [rows, total] = await Promise.all([
           delegate.findMany({
@@ -126,7 +135,11 @@ export function registerNepaliTools(server: McpServer, ctx: McpContext) {
           entityType: args.entityType,
           id: row[e.idField],
           label: row[e.labelField],
-          missingFields: e.fields.filter((f) => !row[f]),
+          missingFields: e.fields.filter(
+            (f) =>
+              !row[f] &&
+              (!e.onlyWithEnglish?.[f] || !!row[e.onlyWithEnglish[f]]),
+          ),
         }));
 
         return mcpJson({ results, total, page, limit });

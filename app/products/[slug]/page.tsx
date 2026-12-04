@@ -139,7 +139,9 @@ export default async function ProductPage({ params }: Props) {
     name: product.name,
     description: metaDescription(product.description, 500),
     image: product.images.length ? product.images : [product.thumbnailUrl],
+    // sku stays: Merchant listings read it; it is machine data, never shown on the page.
     sku: product.variations[0]?.sku,
+    material: product.material || undefined,
     brand: { "@type": "Brand", name: SITE_NAME },
     category: product.category?.name,
     ...dimensionLd,

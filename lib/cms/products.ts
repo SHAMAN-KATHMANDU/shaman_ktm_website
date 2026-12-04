@@ -239,6 +239,11 @@ export async function createProduct(d: ProductInput, editorEmail: string) {
         dimensions: d.dimensions
           ? (d.dimensions as Prisma.InputJsonValue)
           : Prisma.DbNull,
+        material: d.material || null,
+        materialNe: d.materialNe || null,
+        care: d.care || null,
+        careNe: d.careNe || null,
+        finish: d.finish ?? null,
         thumbnailUrl: d.thumbnailUrl ?? null,
         audioUrl: d.audioUrl || null,
         vendorId: d.vendorId ?? null,
@@ -391,6 +396,12 @@ export async function updateProduct(
         thumbnailUrl: d.thumbnailUrl ?? null,
         // Omitted = keep: callers that predate the field must not wipe it.
         ...(d.audioUrl !== undefined ? { audioUrl: d.audioUrl || null } : {}),
+        // Details block, same rule: omitted = keep, null or "" = clear.
+        ...(d.material !== undefined ? { material: d.material || null } : {}),
+        ...(d.materialNe !== undefined ? { materialNe: d.materialNe || null } : {}),
+        ...(d.care !== undefined ? { care: d.care || null } : {}),
+        ...(d.careNe !== undefined ? { careNe: d.careNe || null } : {}),
+        ...(d.finish !== undefined ? { finish: d.finish } : {}),
         vendorId: d.vendorId ?? null,
         elementSlugs: d.elementSlugs ?? [],
         categoryId: d.categoryId ?? null,

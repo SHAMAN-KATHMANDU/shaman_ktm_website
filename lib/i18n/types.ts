@@ -48,6 +48,24 @@ export interface Messages {
     dimHeight: string;
     dimDiameter: string;
     dimWeight: string;
+    detailsHeading: string;
+    detailMaterial: string;
+    detailElement: string;
+    detailCare: string;
+    detailFinish: string;
+    finishOiled: string;
+    finishPolished: string;
+    finishBrushed: string;
+    finishPainted: string;
+    finishPlated: string;
+    finishNatural: string;
+    photosLabel: string;
+    viewLarger: string;
+    viewerClose: string;
+    viewerPrev: string;
+    viewerNext: string;
+    viewerCount: string;
+    optionN: string;
   };
   account: {
     login: {
