@@ -19,7 +19,8 @@ import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { useScrollRestore } from "@/components/ui/use-list-state";
 import { useMe } from "@/components/sysuser/use-me";
-import { readApiError } from "@/components/sysuser/people-api";
+import { readApiError, confirmDiscard } from "@/components/sysuser/people-api";
+import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { PasswordRules, passwordValid } from "@/components/sysuser/password-rules";
 import { ROLE_RANK, type AdminRole } from "@/lib/auth/roles";
 
@@ -177,7 +178,8 @@ function UsersPage() {
       <PageHeader title="Team logins" actions={newButton()} />
       {body()}
 
-      {creating && (
+      {/* Not while the first load runs: a portal during hydration is a mismatch (React #418). */}
+      {creating && !loading && (
         <NewLoginDrawer
           showrooms={showrooms}
           onClose={close}
@@ -252,6 +254,12 @@ function NewLoginDrawer({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
+  const initial = useRef(JSON.stringify(f));
+  const dirty = JSON.stringify(f) !== initial.current;
+  useUnsavedGuard(dirty);
+  const requestClose = async () => {
+    if (await confirmDiscard(dirty)) onClose();
+  };
 
   // Mirrors the server's rule, so the hint matches what will happen.
   const staffWillBeCreated = f.role === "staff" || !!f.telegramUserId.trim();
@@ -294,12 +302,12 @@ function NewLoginDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && onClose()}
+      onOpenChange={(o) => !o && requestClose()}
       title="New login"
       description="They sign in with this email and password. No email is sent."
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={requestClose}>
             Cancel
           </Button>
           <Button variant="primary" onClick={create} disabled={saving}>
@@ -309,7 +317,7 @@ function NewLoginDrawer({
       }
     >
       <div className="space-y-4">
-        {error && Object.keys(fields).length === 0 && <Banner tone="error" title={error} />}
+        {error && !Object.keys(fields).some((k) => ["email", "name", "password", "telegramUserId"].includes(k)) && <Banner tone="error" title={error} />}
         <Field label="Email" required error={fields.email}>
           <TextInput
             type="email"
@@ -386,6 +394,11 @@ function EditLoginDrawer({
   const nameChanged = name.trim() !== (user.name ?? "");
   const roleChanged = role !== user.role;
   const who = user.name || user.email;
+  const dirty = nameChanged || roleChanged || password !== "";
+  useUnsavedGuard(dirty);
+  const requestClose = async () => {
+    if (await confirmDiscard(dirty)) onClose();
+  };
 
   const patch = async (body: Record<string, unknown>, fallback: string) => {
     setSaving(true);
@@ -419,7 +432,7 @@ function EditLoginDrawer({
         title: `Change ${who} to ${role}?`,
         description: [
           isSelf ? "Your own session stays signed in." : `${who} will be signed out and must sign in again.`,
-          demotion ? "Their AI connections are revoked." : "",
+          demotion ? (isSelf ? "Your AI connections are revoked." : "Their AI connections are revoked.") : "",
         ]
           .filter(Boolean)
           .join(" "),
@@ -468,13 +481,13 @@ function EditLoginDrawer({
     }
   };
 
-  const errorBanner = error && Object.keys(fields).length === 0 && <Banner tone="error" title={error} />;
+  const errorBanner = error && !Object.keys(fields).some((k) => ["name", "password"].includes(k)) && <Banner tone="error" title={error} />;
 
   if (mode === "password")
     return (
       <Drawer
         open
-        onOpenChange={(o) => !o && onClose()}
+        onOpenChange={(o) => !o && requestClose()}
         title={`Reset password for ${who}`}
         description={isSelf ? "Use My account to change your own." : `${who} is signed out everywhere and signs in with this password.`}
         footer={
@@ -501,13 +514,16 @@ function EditLoginDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(o) => !o && onClose()}
+      onOpenChange={(o) => !o && requestClose()}
       title={who}
       description={user.name ? user.email : undefined}
       footer={
         <>
           <Button variant="danger" onClick={remove} disabled={saving || isSelf} className="mr-auto">
             Delete login
+          </Button>
+          <Button variant="secondary" onClick={requestClose}>
+            Cancel
           </Button>
           <Button variant="secondary" onClick={() => setMode("password")}>
             Reset password
