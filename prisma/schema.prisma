@@ -1736,3 +1736,15 @@ model Practitioner {
 
   @@index([position])
 }
+
+/// The brand voice guide (markdown) that governs all customer-facing text.
+/// Singleton row (id = 1). With no row, code serves the bundled default as
+/// version 1 (lib/brand-voice/default-text.ts), so the first save is version 2.
+model BrandVoice {
+  id        Int      @id @default(1)
+  markdown  String
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+  /// Actor of the last save: an admin email or "mcp:<token name>".
+  updatedBy String?
+}
