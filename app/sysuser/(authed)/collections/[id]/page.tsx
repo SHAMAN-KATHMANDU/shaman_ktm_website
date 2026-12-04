@@ -324,17 +324,20 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
         </Section>
       </div>
 
-      <StickySaveBar
-        visible={dirty}
-        saving={saving}
-        onSave={() => void save()}
-        onDiscard={() => {
-          setState(JSON.parse(saved) as State);
-          setFieldErrors({});
-          setError(null);
-        }}
-        lastSavedAt={lastSavedAt}
-      />
+      {/* Below lg the bottom nav is fixed over the viewport edge: lift the bar above it (shared bar sits at bottom-0). */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
+        <StickySaveBar
+          visible={dirty}
+          saving={saving}
+          onSave={() => void save()}
+          onDiscard={() => {
+            setState(JSON.parse(saved) as State);
+            setFieldErrors({});
+            setError(null);
+          }}
+          lastSavedAt={lastSavedAt}
+        />
+      </div>
     </div>
   );
 }

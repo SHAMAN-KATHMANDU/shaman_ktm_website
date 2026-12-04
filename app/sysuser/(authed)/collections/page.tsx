@@ -89,7 +89,13 @@ function Collections() {
       placeholder: "e.g. Singing bowls",
       confirmLabel: "Create and open",
       validate: (v) =>
-        !v.trim() ? "Title is required" : slugifyLite(v) ? null : "Use at least one letter or number (a-z, 0-9).",
+        !v.trim()
+          ? "Title is required"
+          : !slugifyLite(v)
+            ? "Use at least one letter or number (a-z, 0-9)."
+            : rows.some((r) => r.slug === slugifyLite(v))
+              ? "A collection with this name already exists. Use another name."
+              : null,
     });
     if (!title) return;
     const res = await fetch("/api/sysuser/collections", {
@@ -171,7 +177,7 @@ function Collections() {
                   icon={<Layers size={20} />}
                   title="No collections yet"
                   description="A collection is a hand-picked set of products with its own page on the storefront."
-                  action={<Button onClick={() => void create()}>New collection</Button>}
+                  action={<Button variant="secondary" onClick={() => void create()}>New collection</Button>}
                 />
               )
             }
