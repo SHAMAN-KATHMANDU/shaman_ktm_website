@@ -14,10 +14,23 @@ interface Props {
   className?: string;
   /** Render the price (the showPrices module flag). */
   showPrice?: boolean;
+  /** `sizes` for the photo; the default suits a 2 / 3 / 4 column grid. */
+  sizes?: string;
+  /** Above the fold: load the photo now instead of lazily (first wall row only). */
+  eager?: boolean;
+  /** Tighter text for the narrow product-wall tiles (homepage hero). */
+  compact?: boolean;
 }
 
 /** D-50 to D-52: a 4:5 tile with the photo, then name and price. Nothing else. */
-export function ProductCard({ product, className = "", showPrice = false }: Props) {
+export function ProductCard({
+  product,
+  className = "",
+  showPrice = false,
+  sizes = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px",
+  eager = false,
+  compact = false,
+}: Props) {
   const { locale } = splitLocale(usePathname());
   const t = getDictionary(locale);
   const onSale = product.compareAtPrice != null && product.compareAtPrice > product.price;
@@ -34,17 +47,22 @@ export function ProductCard({ product, className = "", showPrice = false }: Prop
             // The name is the heading right below; an empty alt keeps it from being read twice.
             alt=""
             fill
-            sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px"
-            loading="lazy"
+            sizes={sizes}
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
             className="object-cover object-center motion-safe:transition-transform motion-safe:duration-[600ms] motion-safe:ease-lux motion-safe:group-hover:scale-[1.03]"
           />
         )}
       </div>
-      <h3 className="mt-4 font-display text-body leading-snug text-ink line-clamp-2">
+      <h3
+        className={`font-display leading-snug text-ink line-clamp-2 ${
+          compact ? "mt-2 px-2 text-[12px] sm:text-small" : "mt-4 text-body"
+        }`}
+      >
         {product.name}
       </h3>
       {showPrice && (
-        <p className="mt-1 text-small text-ink">
+        <p className={`mt-1 text-ink ${compact ? "px-2 pb-1 text-[11px] leading-4 sm:text-small" : "text-small"}`}>
           {product.priceOnEnquiry ? (
             <span className="text-mute">{t.product.priceOnEnquiry}</span>
           ) : (

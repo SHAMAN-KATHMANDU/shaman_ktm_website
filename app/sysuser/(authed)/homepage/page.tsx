@@ -6,6 +6,7 @@ import { Button, Field, TextInput } from "@/components/sysuser/form";
 import { ProductPicker } from "@/components/sysuser/product-picker";
 import { ImageUploader } from "@/components/sysuser/image-uploader";
 import { CurationPicker } from "@/components/sysuser/curation-picker";
+import { HomepageV2Editor } from "@/components/sysuser/rebuild/homepage-v2-editor";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Select } from "@/components/ui/select";
 import {
@@ -329,6 +330,9 @@ export default function HomepageCurationPage() {
           {error}
         </div>
       )}
+
+      {/* WP-04: the new homepage blocks, with their own load and Save. */}
+      <HomepageV2Editor />
 
       <section className="space-y-3 border border-line bg-bone p-4">
         <h2 className="font-display text-xl">Hero</h2>

@@ -37,13 +37,25 @@ Roles are the minimum role. `any` means no role check (a static text).
 | `update_brand_voice` | editor | Replace the whole brand voice guide with new markdown and return the new version. |
 | `get_site_config` | viewer | Fetch the singleton site configuration (name, branding, contact, SEO, nav, theme tokens, locales, etc.). |
 | `update_site_config` | editor | Update the singleton site configuration. |
-| `get_homepage_config` | viewer | Fetch the singleton homepage configuration (hero image/video, hero art-wall tiles, featured product/post ids, element spotlights, services preview, offers-grid cards, seasonal campaign rail, clearance section). |
-| `update_homepage_config` | editor | Update the singleton homepage configuration. |
+| `get_homepage_config` | viewer | Fetch the singleton homepage configuration: the homepage blocks (`wallProductIds`, `signatureProductIds`, `magazineBlocks`, `materialPanels`, `storySlugs`) and the older fields (hero image/video, hero art-wall tiles, featured product/post ids, element spotlights, services preview, offers-grid cards, seasonal campaign rail, clearance section). |
+| `update_homepage_config` | editor | Update the singleton homepage configuration. The five homepage block keys keep their stored value when left out of the payload (send `null` or `[]` to clear one); the older fields are replaced as before. Unknown product ids, collection slugs, story slugs and material families fail with `availableOptions`. |
 | `get_modules` | viewer | Fetch the modules configuration, stored flags over the code defaults (feature flags for homepage sections, blog, bundles, collections, services, reviews, cart, search, announcement bar, etc.). |
 | `update_modules` | editor | Update the modules configuration (feature flags). |
 | `get_announcement` | viewer | Fetch the singleton announcement bar configuration (enabled, message, link, colors, dismissable). |
 | `update_announcement` | editor | Update the singleton announcement bar. |
 | `get_product_listing_workflow` | any | Returns the canonical 5-step product listing SOP (identify products from photos → listings written to the brand voice guide → create drafts in CMS → attach photos → confirm). |
+
+#### Homepage blocks (WP-04)
+
+The new homepage reads five optional keys of the homepage config. Empty means the page falls back: the shop's default order for the wall (first 12) and the signature list (the next 8), the block's collection and the drafted copy for the magazine blocks and material panels, the latest two posts for stories.
+
+| Key | Shape | Notes |
+|---|---|---|
+| `wallProductIds` | up to 12 product ids | The product wall at the top, in order. 8 to 12 is the intended range. |
+| `signatureProductIds` | exactly 8 product ids, or `[]` | The Signature pieces band. |
+| `magazineBlocks` | up to 3 of `{ imageUrl?, heading?, headingNe?, text?, textNe?, collectionSlug? , productIds? }` | Page order A (statues and wood), B (home objects), C (jewellery). Use a collection slug or up to 4 product ids, not both. Empty fields fall back per field. |
+| `materialPanels` | up to 4 of `{ family, imageUrl?, heading?, headingNe?, text?, textNe? }` | `family` is one of `wood`, `brass-metal`, `shell-pearl`, `stone-crystal`, `bamboo-rope`, `textile`, `clay`. The panel links to `/products?material=<family>`. |
+| `storySlugs` | up to 2 blog post slugs | The Stories strip. |
 
 ### Catalogue
 

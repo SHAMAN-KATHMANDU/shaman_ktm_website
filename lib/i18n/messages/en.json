@@ -424,6 +424,57 @@
     "social": "Social media",
     "legal": "Legal"
   },
+  "homeSections": {
+    "wallTitle": "Shaman Kathmandu",
+    "wallLabel": "Pieces from the shop",
+    "signature": "Signature pieces",
+    "collections": "Collections",
+    "collectionPieces": "{n} pieces",
+    "viewCollection": "View the collection",
+    "viewAll": "View all",
+    "newArrivals": "New arrivals",
+    "byMaterial": "By material",
+    "materialLink": "See the pieces",
+    "sessions": "Sound healing sessions",
+    "sessionsLine": "Sessions with Tibetan bowls and sound, in private or at the stupa.",
+    "sessionsLink": "All sessions",
+    "gifts": "Gifts under NPR 3,000",
+    "showrooms": "Showrooms",
+    "stories": "Stories",
+    "allStories": "All stories",
+    "readStory": "Read the story",
+    "railPrev": "Previous pieces",
+    "railNext": "Next pieces",
+    "valuesHeading": "How we work",
+    "magazineA": {
+      "heading": "Ganesha and Buddha, in wood",
+      "text": "Hand-carved from solid saur wood, a dense, warm-grained hardwood that holds fine detail. Most of the Buddhas are saur and teak with a distressed finish. Grain and tone vary from piece to piece."
+    },
+    "magazineB": {
+      "heading": "Furniture, walls and light",
+      "text": "Macramé chairs in cotton cord, wall pieces of cowrie shell and seed beads, lamps of bamboo and hand-woven rattan. Natural materials for the corners, walls and ceilings of a room."
+    },
+    "magazineC": {
+      "heading": "Gem rings",
+      "text": "Rings set with ruby, spinel, garnet, topaz and fluorite. Several are in sterling silver, and most listings give the weight of the stone in carats. Keep them dry and away from perfume."
+    },
+    "materialWood": {
+      "heading": "Saur wood",
+      "text": "A dense, warm-grained hardwood that holds fine detail and ages well. Keep it out of direct sun, because saur wood can dry or lighten. Every piece shows its own grain."
+    },
+    "materialBrassMetal": {
+      "heading": "Brass and hand-hammered metal",
+      "text": "Singing bowls are hand-hammered from a seven-metal alloy. Pendants are hand-cast and rings are handmade in brass. Brass darkens with wear, and a soft dry cloth is all it needs."
+    },
+    "materialShellPearl": {
+      "heading": "Cowrie",
+      "text": "Cowrie shells are strung on cords, set into rings, and packed with seed beads into wall medallions and mirrors. Along trade routes and coastlines they have long been carried or hung near a doorway. Keep shell pieces away from moisture."
+    },
+    "materialBambooRope": {
+      "heading": "Bamboo and rope",
+      "text": "Bamboo makes lamp shades, wind chime tubes and dreamcatcher frames, alongside cotton cord, jute and raffia. Keep bamboo away from damp, because it warps in humidity."
+    }
+  },
   "homeFaq": {
     "eyebrow": "Questions",
     "heading": "Frequently asked",
