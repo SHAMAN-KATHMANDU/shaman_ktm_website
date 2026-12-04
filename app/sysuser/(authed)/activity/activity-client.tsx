@@ -73,12 +73,15 @@ function ActivityPage() {
       if (id !== reqId.current) return;
       setRows(j.entries ?? []);
       setTotal(j.total ?? (j.entries ?? []).length);
+      // A deep link past the last page lands on the last one, not on an empty list.
+      if (page > 1 && (j.total ?? 0) > 0 && (j.entries ?? []).length === 0)
+        set({ page: String(Math.ceil(j.total / PAGE_SIZE)) });
     } catch (e) {
       if (id === reqId.current) setError(e instanceof Error && e.message ? e.message : "Check your connection and try again.");
     } finally {
       if (id === reqId.current) setLoading(false);
     }
-  }, [page, state.q, state.action]);
+  }, [page, state.q, state.action, set]);
 
   useEffect(() => {
     load();
