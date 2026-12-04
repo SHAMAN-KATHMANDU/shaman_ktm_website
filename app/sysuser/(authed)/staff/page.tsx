@@ -1,18 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
+import { Banner } from "@/components/ui/banner";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DataTable, type Column } from "@/components/ui/data-table";
+import { Drawer } from "@/components/ui/drawer";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { Field, TextInput } from "@/components/ui/field";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { useMe } from "@/components/sysuser/use-me";
+import { readApiError } from "@/components/sysuser/people-api";
 
 interface StaffRow {
   id: string;
@@ -21,7 +29,6 @@ interface StaffRow {
   telegramUserId: string | null;
   defaultShowroomKey: string | null;
   active: boolean;
-  createdAt: string;
   defaultShowroom: { key: string; name: string } | null;
   adminUser: { id: string; email: string; role: string } | null;
 }
@@ -31,34 +38,50 @@ interface ShowroomOption {
   name: string;
 }
 
-const EMPTY_FORM = {
-  name: "",
-  phone: "",
-  telegramUserId: "",
-  defaultShowroomKey: "",
-  active: true,
-};
+interface LoginOption {
+  id: string;
+  email: string;
+  role: string;
+  staff: { id: string } | null;
+}
 
-export default function StaffPage() {
+const NOT_LINKED = "__none";
+
+function StaffPage() {
   const toast = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const me = useMe();
+  const role = me?.user?.role;
+  const canEdit = role === "owner" || role === "editor";
+  const isOwner = role === "owner";
+
+  const { state, set, clear, isFiltered } = useListState({ status: "all" });
   const [rows, setRows] = useState<StaffRow[]>([]);
   const [showrooms, setShowrooms] = useState<ShowroomOption[]>([]);
+  const [logins, setLogins] = useState<LoginOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<StaffRow | null>(null);
-  const [form, setForm] = useState({ ...EMPTY_FORM });
-  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const reqId = useRef(0);
 
   const reload = useCallback(async () => {
+    const id = ++reqId.current;
     setLoading(true);
-    const j = await fetch("/api/sysuser/staff").then((r) => r.json());
-    setRows(j.staff ?? []);
-    setLoading(false);
+    setLoadError(null);
+    try {
+      const res = await fetch("/api/sysuser/staff");
+      if (!res.ok) throw new Error((await readApiError(res, "")).message || `Request failed (${res.status})`);
+      const j = await res.json();
+      if (id === reqId.current) setRows(j.staff ?? []);
+    } catch (e) {
+      if (id === reqId.current) setLoadError(e instanceof Error && e.message ? e.message : "Check your connection and try again.");
+    } finally {
+      if (id === reqId.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    // reload() flips the loading flag before fetching — that's the spinner.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     reload();
     fetch("/api/sysuser/showrooms")
       .then((r) => (r.ok ? r.json() : null))
@@ -66,60 +89,33 @@ export default function StaffPage() {
       .catch(() => setShowrooms([]));
   }, [reload]);
 
-  const openCreate = () => {
-    setEditing(null);
-    setForm({ ...EMPTY_FORM });
-    setDialogOpen(true);
-  };
+  // Only owners may list logins; the Web login field is theirs alone.
+  useEffect(() => {
+    if (!isOwner) return;
+    fetch("/api/sysuser/users")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setLogins(j?.users ?? []))
+      .catch(() => setLogins([]));
+  }, [isOwner]);
 
-  const openEdit = (row: StaffRow) => {
-    setEditing(row);
-    setForm({
-      name: row.name,
-      phone: row.phone ?? "",
-      telegramUserId: row.telegramUserId ?? "",
-      defaultShowroomKey: row.defaultShowroomKey ?? "",
-      active: row.active,
-    });
-    setDialogOpen(true);
-  };
+  useScrollRestore(!loading);
 
-  const save = async () => {
-    if (!form.name.trim()) {
-      toast.error("Name is required");
-      return;
-    }
-    setSaving(true);
-    const payload = {
-      name: form.name.trim(),
-      phone: form.phone.trim() || null,
-      telegramUserId: form.telegramUserId.trim() || null,
-      defaultShowroomKey: form.defaultShowroomKey || null,
-      active: form.active,
-    };
-    const res = await fetch(
-      editing ? `/api/sysuser/staff/${editing.id}` : "/api/sysuser/staff",
-      {
-        method: editing ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      },
-    );
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Save failed");
-      return;
-    }
-    toast.success(editing ? "Staff updated" : "Staff created");
-    setDialogOpen(false);
-    reload();
-  };
+  const editId = params.get("edit");
+  const creating = params.get("new") === "1";
+  const editing = editId ? rows.find((r) => r.id === editId) ?? null : null;
+  const drawerOpen = canEdit && (creating || !!editing);
+  const close = () => router.replace(pathname, { scroll: false });
+  const openNew = () => router.push(`${pathname}?new=1`, { scroll: false });
+
+  const shown = rows.filter((r) =>
+    state.status === "active" ? r.active : state.status === "inactive" ? !r.active : true,
+  );
 
   const columns: Column<StaffRow>[] = [
     {
       key: "name",
       header: "Name",
+      mobile: "title",
       render: (r) => (
         <div>
           <div className="font-medium">{r.name}</div>
@@ -129,13 +125,8 @@ export default function StaffPage() {
     },
     {
       key: "showroom",
-      header: "Default showroom",
-      render: (r) =>
-        r.defaultShowroom ? (
-          r.defaultShowroom.name
-        ) : (
-          <Badge tone="muted">Floater — bot asks</Badge>
-        ),
+      header: "Outlet",
+      render: (r) => r.defaultShowroom?.name ?? <Badge tone="muted">Floater</Badge>,
     },
     {
       key: "telegram",
@@ -152,12 +143,12 @@ export default function StaffPage() {
       header: "Web login",
       render: (r) =>
         r.adminUser ? (
-          <div className="text-xs">
+          <span className="text-xs">
             {r.adminUser.email}
             <Badge tone="neutral" className="ml-2">
               {r.adminUser.role}
             </Badge>
-          </div>
+          </span>
         ) : (
           <span className="text-xs text-ink-soft">not linked</span>
         ),
@@ -165,108 +156,255 @@ export default function StaffPage() {
     {
       key: "active",
       header: "Status",
-      render: (r) =>
-        r.active ? (
-          <Badge tone="success">Active</Badge>
-        ) : (
-          <Badge tone="muted">Inactive</Badge>
-        ),
+      mobile: "badge",
+      render: (r) => (r.active ? <Badge tone="success">Active</Badge> : <Badge tone="muted">Inactive</Badge>),
     },
   ];
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Operations" }, { label: "Staff" }]}
-        title="Staff"
-        description="Who can enter reporting data. Telegram ID links a bot user; a staff member with no default showroom is a floater and gets asked which showroom at entry time."
-        actions={
-          <Button icon={<Plus size={14} />} onClick={openCreate}>
-            New staff
-          </Button>
-        }
+  const newButton = canEdit ? (
+    <Button icon={<Plus size={14} />} onClick={openNew}>
+      New staff
+    </Button>
+  ) : null;
+
+  const body = () => {
+    if (loadError) return <ErrorState title="Could not load staff" description={loadError} onRetry={reload} />;
+    if (loading) return <SkeletonRows label="Loading staff" />;
+    if (rows.length === 0)
+      return (
+        <EmptyState
+          title="No staff yet"
+          description="Add each person who will record sales, leads or stock."
+          action={canEdit ? <Button variant="secondary" icon={<Plus size={14} />} onClick={openNew}>New staff</Button> : undefined}
+        />
+      );
+    if (shown.length === 0)
+      return (
+        <EmptyState
+          title="No staff match this filter"
+          action={<Button variant="secondary" onClick={clear}>Clear filters</Button>}
+        />
+      );
+    return (
+      <DataTable
+        label="Staff"
+        columns={columns}
+        rows={shown}
+        rowKey={(r) => r.id}
+        rowHref={canEdit ? (r) => `${pathname}?edit=${r.id}` : undefined}
       />
+    );
+  };
 
-      <Card>
-        {loading ? (
-          <div className="p-6 text-sm text-ink-soft">Loading…</div>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            title="No staff yet"
-            description="Add each person who will record sales, leads, or stock."
+  return (
+    <div>
+      <PageHeader title="Staff" actions={newButton} />
+      <ListToolbar
+        filters={
+          <SegmentedControl
+            aria-label="Show"
+            value={state.status}
+            onChange={(v) => set({ status: v })}
+            options={[
+              { value: "all", label: "All", count: rows.length },
+              { value: "active", label: "Active", count: rows.filter((r) => r.active).length },
+              { value: "inactive", label: "Inactive", count: rows.filter((r) => !r.active).length },
+            ]}
           />
-        ) : (
-          <DataTable
-            columns={columns}
-            rows={rows}
-            rowKey={(r) => r.id}
-            onRowClick={openEdit}
-          />
-        )}
-      </Card>
-
-      <Dialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title={editing ? `Edit ${editing.name}` : "New staff"}
-        description="Attribution for every reporting record comes from this list."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={save} disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </Button>
-          </>
         }
-      >
-        <div className="space-y-4">
-          <Field label="Name" required>
-            <TextInput
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Sanu"
+        count={!loading && !loadError ? `${shown.length} ${shown.length === 1 ? "person" : "people"}` : undefined}
+        onClear={isFiltered ? clear : null}
+      />
+      {body()}
+
+      {drawerOpen && (
+        <StaffDrawer
+          key={editing?.id ?? "new"}
+          editing={editing}
+          showrooms={showrooms}
+          logins={logins}
+          isOwner={isOwner}
+          onClose={close}
+          onSaved={(created) => {
+            close();
+            reload();
+            if (created)
+              toast.toast({
+                title: "Staff created",
+                variant: "success",
+                action: { label: "Add another", onClick: openNew },
+              });
+            else toast.success("Staff updated");
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function StaffDrawer({
+  editing,
+  showrooms,
+  logins,
+  isOwner,
+  onClose,
+  onSaved,
+}: {
+  editing: StaffRow | null;
+  showrooms: ShowroomOption[];
+  logins: LoginOption[];
+  isOwner: boolean;
+  onClose: () => void;
+  onSaved: (created: boolean) => void;
+}) {
+  const [form, setForm] = useState({
+    name: editing?.name ?? "",
+    phone: editing?.phone ?? "",
+    telegramUserId: editing?.telegramUserId ?? "",
+    defaultShowroomKey: editing?.defaultShowroomKey ?? "",
+    adminUserId: editing?.adminUser?.id ?? NOT_LINKED,
+    active: editing?.active ?? true,
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
+
+  // A login can belong to one staff record only, so hide the ones already taken.
+  const loginOptions = [
+    { value: NOT_LINKED, label: "Not linked" },
+    ...logins
+      .filter((u) => !u.staff || u.staff.id === editing?.id)
+      .map((u) => ({ value: u.id, label: `${u.email} (${u.role})` })),
+  ];
+  const outletOptions = [
+    { value: "", label: "Floater (no outlet)" },
+    ...showrooms.map((s) => ({ value: s.key, label: s.name })),
+  ];
+
+  const save = async () => {
+    if (!form.name.trim()) {
+      setFields({ name: "Enter a name" });
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    setFields({});
+    try {
+      const res = await fetch(editing ? `/api/sysuser/staff/${editing.id}` : "/api/sysuser/staff", {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          phone: form.phone.trim() || null,
+          telegramUserId: form.telegramUserId.trim() || null,
+          defaultShowroomKey: form.defaultShowroomKey || null,
+          active: form.active,
+          // Only owners see the field, so only owners send it.
+          ...(isOwner ? { adminUserId: form.adminUserId === NOT_LINKED ? null : form.adminUserId } : {}),
+        }),
+      });
+      if (!res.ok) {
+        const err = await readApiError(res, "Save failed");
+        setError(err.message);
+        setFields(err.fields);
+        return;
+      }
+      onSaved(!editing);
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Drawer
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={editing ? `Edit ${editing.name}` : "New staff"}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={save} disabled={saving}>
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {error && Object.keys(fields).length === 0 && <Banner tone="error" title={error} />}
+        <Field label="Name" required error={fields.name}>
+          <TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Sanu" autoComplete="off" />
+        </Field>
+        <Field label="Phone" error={fields.phone}>
+          <TextInput
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            placeholder="+977 98…"
+          />
+        </Field>
+        <Field label="Outlet" hint="Floaters are asked which outlet each time they record something.">
+          {outletOptions.length <= 5 ? (
+            <SegmentedControl
+              aria-label="Outlet"
+              value={form.defaultShowroomKey}
+              onChange={(v) => setForm({ ...form, defaultShowroomKey: v })}
+              options={outletOptions}
             />
-          </Field>
-          <Field label="Phone">
-            <TextInput
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="+977 98…"
-            />
-          </Field>
-          <Field
-            label="Telegram user ID"
-            hint="Numeric ID from the bot (not the @username). Leave blank until registered."
-          >
-            <TextInput
-              value={form.telegramUserId}
-              onChange={(e) =>
-                setForm({ ...form, telegramUserId: e.target.value })
-              }
-              placeholder="123456789"
-            />
-          </Field>
-          <Field
-            label="Default showroom"
-            hint="Leave empty for staff who float between showrooms."
-          >
+          ) : (
             <Select
               value={form.defaultShowroomKey}
               onChange={(v) => setForm({ ...form, defaultShowroomKey: v })}
-              options={showrooms.map((s) => ({ value: s.key, label: s.name }))}
-              placeholder="— Floater —"
+              options={outletOptions}
+            />
+          )}
+        </Field>
+        <Field
+          label="Telegram user ID"
+          hint="Numeric ID from the bot, not the @username. Leave blank until registered."
+          error={fields.telegramUserId}
+        >
+          <TextInput
+            inputMode="numeric"
+            value={form.telegramUserId}
+            onChange={(e) => setForm({ ...form, telegramUserId: e.target.value })}
+            placeholder="123456789"
+            autoComplete="off"
+          />
+        </Field>
+        {isOwner && (
+          <Field
+            label="Web login"
+            hint="Links this person to an admin login so their sales and leads are recorded under their name."
+            error={fields.adminUserId}
+          >
+            <Select
+              value={form.adminUserId}
+              onChange={(v) => setForm({ ...form, adminUserId: v })}
+              options={loginOptions}
             />
           </Field>
-          <Switch
-            checked={form.active}
-            onChange={(v) => setForm({ ...form, active: v })}
-            label="Active"
-            description="Inactive staff keep their history but can't be selected for new records."
-          />
-        </div>
-      </Dialog>
-    </div>
+        )}
+        <Checkbox
+          checked={form.active}
+          onChange={(v) => setForm({ ...form, active: v })}
+          label="Active"
+          description="Inactive staff keep their history but can't be picked for new records."
+        />
+      </div>
+    </Drawer>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <StaffPage />
+    </Suspense>
   );
 }
