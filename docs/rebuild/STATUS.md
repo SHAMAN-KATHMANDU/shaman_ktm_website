@@ -8,12 +8,12 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 |---|---|---|---|---|
 | WP-00 Discovery | Done 2026-12-04 | `rebuild/wp-00-discovery` (not pushed: R3-1) | — | Owner asked to continue into the redesign without a separate approval stop |
 | WP-01 Tokens and type | Built, verified, fixed (local) | `rebuild/wp-01-tokens` (not pushed: R3-1) | — | Owner's publishing choice (R3-1) |
-| WP-02 Global chrome | Building (stage B) | `rebuild/wp-02-chrome` | | — |
-| WP-03 Card and listings | Building (stage B) | `rebuild/wp-03-cards` | Photo-grade approval (D-54) | — |
+| WP-02 Global chrome | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-02-chrome` (not pushed: R3-1) | Nepali nav strings to the D-111 reader batch; the admin's header and footer link cards no longer drive the storefront | Owner: keep or retire those admin link fields |
+| WP-03 Card and listings | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-03-cards` (not pushed: R3-1) | Photo grade stays off until approved; campaign badges and member price are no longer drawn on cards | Owner: photo grade on the picks page; how a campaign is marked (WP-04) |
 | WP-04 Homepage | Planned | | Section order 3.5, homepage config and MCP schema extension, editor | Service renames blocked (D-109) |
 | WP-05 Product page | Planned | | Layout D-60, details block, Material/Care/Finish fields (D-97) | — (D-105) |
 | WP-06 Concierge and cart | Planned | | Add to cart only with online stock (D-84, D-85), Reserve this piece, viewing and delivery panels | — (D-107, D-108) |
-| WP-07 USD pricing | Building (stage B, after WP-03) | `rebuild/wp-07-usd` | | — |
+| WP-07 USD pricing | Built, verified (one blocker: cart overlap at 375 px), fixed (local) | `rebuild/wp-07-usd` (not pushed: R3-1) | Check that the production box can reach nrb.org.np before release (otherwise prices show NPR only) | — |
 | WP-08 Collections and material | Planned | | Collection pages, material browsing, elements filter, cover review (D-81) | — (D-106) |
 | WP-09 Nepali parity | Planned | | UI strings with every WP; content drafts in approval batches | — (D-111) |
 | WP-10 Brand voice in CMS and MCP | Built, verified, fixed (local) | `rebuild/wp-10-brand-voice` (not pushed: R3-1) | — | R3-1 |
@@ -26,6 +26,12 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 - WP-13 is added for the owner's request "make MCP access each and everything proper"; the spec has no package for it. The CMS integrity fixes discovery found (report Q-22) go first in WP-13 rather than in a separate WP-00b.
 - The admin's Notion theme lives on `redesign/admin-departments` and scopes itself with `:root:has([data-admin-theme])`. WP-01 scopes the storefront the same way, so the two land in any order without restyling each other (report Q-15).
 - The spec's facts are corrected to the live numbers of 4 Dec 2026 below; acceptance criteria use these numbers (report Q-30).
+
+- Stage C works from one integration branch, `rebuild/stage-c` = WP-01, WP-02, WP-03, WP-07, WP-10, WP-13 and the stage A docs (2026-12-05). Each stage C package branches from it. The two material-family lists from WP-02 and WP-03 are now one (`lib/catalogue/filters.ts`).
+- Code defaults say "three showrooms" (D-103 wording; commits `21f3fbe` on WP-02 and `677e7b1` on the admin branch). Jhamsikhel must be switched off before that copy ships; live CMS copy that says four goes to the owner's text batch.
+- The USD figure uses Nepal Rastra Bank's buying rate (WP-07). Buying and selling differ by well under 1 %; switch in `lib/fx` if the owner prefers selling.
+- "Ready to ship" and Add to cart follow checkout's own stock rule (`placeOrder`): product-level count for products without variations, the Online pool for variations; untracked shows Reserve only (D-85). One rule, so the button never offers what checkout refuses.
+- Local checks for stage C run on a mirror of the live public catalogue (349 published products, 21 categories, 9 collections, 3 services) in a throwaway local database, one copy per package. Nothing is written to the live site.
 
 ## Facts corrected to the live site (4 Dec 2026)
 
@@ -45,5 +51,7 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 - **Service renames (D-109).** Two ways: (a) in the admin, Website → Services, rename "Sound Healing Session (Private)" to "Private Sound Healing" and "Sound Healing (Stupa)" to "Stupa Sound Healing", and set positions 1 and 2; or (b) allow Claude to update services through the AI connection (a permission rule for the Shaman Kathmandu `update_service` tool). Either way the related product `singing-bowl`, which no longer exists, has to be replaced or removed on both services first: say which singing bowl to link, or none.
 - **Jhamsikhel (D-103).** Switched off once the `active` setting ships (WP-13 and the admin branch); until then it still shows as a fourth showroom.
 
+- **Homepage picks and photo grade (D-80, D-54).** On https://claude.ai/artifact/DdedxF8kMBNyMSmWagevnp: 8 signature pieces and 12 wall pieces are pre-ticked; adjust and Confirm. The same page asks whether the mild photo grade goes on every product tile.
+- **Footer tagline.** The live CMS copy says "Four showrooms across the valley" (`homeCopy.footerTagline`); part of the D-103 text batch.
 - **Publishing (R3-1, R3-2 on the decision page).** The GitHub repository is public, and the docs list weaknesses that are fixed only once WP-13 is merged and deployed. Nothing is pushed until the owner chooses how.
 - **Applying approved listings (WP-11).** Writing approved copy to the live CMS needs the owner to allow the Shaman Kathmandu MCP write tools (update_product and set_nepali_fields) for this work; the session's safety check stops them otherwise.
