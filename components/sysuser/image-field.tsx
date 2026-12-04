@@ -11,8 +11,11 @@ export function ImageField({
   value,
   onChange,
   accept,
+  id,
   previewClass = "h-20 w-auto max-w-full",
 }: {
+  /** Set by <Field> so the label points at the URL box. */
+  id?: string;
   value: string;
   onChange: (next: string) => void;
   accept?: string;
@@ -30,10 +33,10 @@ export function ImageField({
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1 basis-48">
           <TextInput
+            id={id}
             type="url"
             inputMode="url"
-            aria-label="Image URL"
-            placeholder="Paste an image URL, or upload"
+                        placeholder="Paste an image URL, or upload"
             value={value}
             onChange={(e) => onChange(e.target.value)}
           />
