@@ -323,7 +323,7 @@ export default function CrmLeadDetailPage() {
               Log follow-up
             </Button>
             <Button variant="secondary" icon={<Pencil size={14} />} onClick={() => setEditOpen(true)}>
-              Edit details
+              Edit follow-up and owner
             </Button>
             {canConvert && (
               <Button variant="secondary" icon={<Building2 size={14} />} loading={converting} onClick={convert}>
@@ -620,8 +620,9 @@ function EditDrawer({
         method: "PATCH",
         headers: jsonHeaders,
         body: JSON.stringify({
-          followUpDate: dateToIso(followUp),
-          visitDate: dateToIso(visit),
+          // Only changed dates are sent, so saving outlet or owner never rewrites a stored date.
+          ...(followUp !== nepalDate(lead.followUpDate) ? { followUpDate: dateToIso(followUp) } : {}),
+          ...(visit !== nepalDate(lead.visitDate) ? { visitDate: dateToIso(visit) } : {}),
           assignedStaffId: assigned || null,
           showroomKey: outlet || null,
         }),
@@ -644,7 +645,7 @@ function EditDrawer({
     <Drawer
       open
       onOpenChange={(o) => !o && onClose()}
-      title="Edit details"
+      title="Edit follow-up and owner"
       description={lead.name}
       footer={
         <>
