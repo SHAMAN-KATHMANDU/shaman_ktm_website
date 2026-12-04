@@ -33,6 +33,7 @@ import { registerMarketingTools } from "./tools/marketing";
 import { registerDeliveryTools } from "./tools/delivery";
 import { registerProductListingPrompt } from "./prompts/product-listing";
 import { registerUploadSessionTools } from "./tools/upload-sessions";
+import { registerBrandVoiceTools } from "./tools/brand-voice";
 
 const MCP_INSTRUCTIONS = `Shaman Kathmandu CMS — Create/Read/Update tools for every content module (products, bundles, collections, blog, pages, services, media, site config, …). There are deliberately NO delete tools; deletions happen in the admin UI only.
 
@@ -52,6 +53,7 @@ Protocol:
 - Nepali translation workflow: call list_missing_nepali (no args) for a coverage summary, then per entityType for the rows, then set_nepali_fields to patch ONLY the *Ne columns — no full payload needed.
 - Orders: created by storefront checkout only — MCP exposes list_orders / get_order / update_order_status (pending → confirmed → shipped → delivered, cancellable until shipped; cancelling restores stock and every change emails the customer). Customers are read-only (list_customers / get_customer).
 - Member Circle leads: homepage join-form submissions — list_member_leads / update_member_lead_status (new → contacted → activated | rejected); created by the storefront only.
+- Before writing any customer-facing text, call get_brand_voice and follow it.
 - When asked to list/add new products (especially from photos), call get_product_listing_workflow first and follow that SOP exactly.
 
 Reporting system (read-only vault contract — all thirteen tools):
@@ -97,6 +99,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
   registerB2bTools(server, ctx);
   registerMarketingTools(server, ctx);
   registerDeliveryTools(server, ctx);
+  registerBrandVoiceTools(server, ctx);
 
   registerProductListingPrompt(server);
 
