@@ -763,6 +763,8 @@ export interface SaleFilters {
   showroomKey?: string;
   crmLeadId?: string;
   customerId?: string;
+  /** Free text over sale number, payment reference, notes, lead name and item names. */
+  q?: string;
   from?: Date;
   to?: Date;
   page?: number;
@@ -776,6 +778,21 @@ function whereFromFilters(f: SaleFilters): Prisma.SaleWhereInput {
     ...(f.showroomKey ? { showroomKey: f.showroomKey } : {}),
     ...(f.crmLeadId ? { crmLeadId: f.crmLeadId } : {}),
     ...(f.customerId ? { customerId: f.customerId } : {}),
+    ...(f.q
+      ? {
+          OR: [
+            { saleNo: { contains: f.q, mode: "insensitive" as const } },
+            { paymentRef: { contains: f.q, mode: "insensitive" as const } },
+            { notes: { contains: f.q, mode: "insensitive" as const } },
+            { crmLead: { name: { contains: f.q, mode: "insensitive" as const } } },
+            {
+              lines: {
+                some: { productName: { contains: f.q, mode: "insensitive" as const } },
+              },
+            },
+          ],
+        }
+      : {}),
     ...(f.from || f.to
       ? {
           dateAd: {
