@@ -1,5 +1,6 @@
 import type { BadgeTone } from "@/components/ui/badge";
 import { STATUS_TRANSITIONS, type OrderStatus } from "@/lib/orders/constants";
+import type { DeliveryEventName } from "@/lib/fulfilment/constants";
 
 // One vocabulary for order status on the list and the order page.
 
@@ -47,3 +48,13 @@ export function paymentStatusTone(status: string): BadgeTone {
 export function statusChangedMessage(number: string, to: OrderStatus): string {
   return `Order ${number} is now ${ORDER_STATUS_LABEL[to].toLowerCase()}. The customer was emailed.`;
 }
+
+export const DELIVERY_EVENT_TONE: Record<DeliveryEventName, BadgeTone> = {
+  packed: "neutral",
+  dispatched: "gold",
+  out_for_delivery: "gold",
+  failed_attempt: "danger",
+  delivered: "success",
+  returned: "danger",
+  exchanged: "neutral",
+};

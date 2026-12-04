@@ -76,11 +76,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 function OrderDetailView({ id }: { id: string }) {
   const toast = useToast();
   const from = useSearchParams().get("from");
-  // `from` is the list's query string, so Back returns to the same filters.
-  const back = {
-    href: from ? `/sysuser/orders?${from}` : "/sysuser/orders",
-    label: "Online orders",
-  };
+  // `from` is the list's query string (or the Deliveries page path), so Back
+  // returns to the same filters.
+  const back = from?.startsWith("/sysuser/delivery")
+    ? { href: from, label: "Deliveries" }
+    : { href: from ? `/sysuser/orders?${from}` : "/sysuser/orders", label: "Online orders" };
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -88,6 +88,10 @@ function OrderDetailView({ id }: { id: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [deliveryDirty, setDeliveryDirty] = useState(false);
+  // On a shipped order the delivery log records "Delivered" with the cash, so the
+  // bare "Mark delivered" button would be a second, weaker way to do the same move.
+  const [logOffersDelivered, setLogOffersDelivered] = useState(false);
+  const onOfferable = useCallback((events: string[]) => setLogOffersDelivered(events.includes("delivered")), []);
 
   useUnsavedGuard(notes.trim() !== "" || deliveryDirty);
 
@@ -169,7 +173,9 @@ function OrderDetailView({ id }: { id: string }) {
     );
   }
 
-  const actions: StatusAction<OrderStatus>[] = (STATUS_TRANSITIONS[order.status] ?? []).map((to) =>
+  const actions: StatusAction<OrderStatus>[] = (STATUS_TRANSITIONS[order.status] ?? [])
+    .filter((to) => !(to === "delivered" && logOffersDelivered))
+    .map((to) =>
     to === "cancelled"
       ? {
           to,
@@ -180,7 +186,8 @@ function OrderDetailView({ id }: { id: string }) {
             "The stock goes back on the shelf and the customer is emailed that the order was cancelled.",
         }
       : { to, label: ORDER_ACTION_LABEL[to] },
-  );
+    );
+  const hasForwardMove = actions.some((a) => !a.danger);
 
   const itemColumns: Column<OrderItem>[] = [
     {
@@ -240,7 +247,7 @@ function OrderDetailView({ id }: { id: string }) {
       />
 
       {actions.length > 0 && (
-        <Card title="Next step" className="border-metal/30">
+        <Card title={hasForwardMove ? "Next step" : "Cancel this order"} className="border-metal/30">
           <div className="space-y-4">
             {actionError && <Banner tone="error" title="Order not updated">{actionError}</Banner>}
             <Field
@@ -263,11 +270,14 @@ function OrderDetailView({ id }: { id: string }) {
 
       <DeliveryLogPanel
         orderId={id}
+        orderNumber={order.number}
         orderStatus={order.status}
         orderTotal={order.total}
         onRecorded={reload}
         onDirtyChange={setDeliveryDirty}
-        primary={actions.length === 0}
+        onOfferable={onOfferable}
+        codDue={order.payment.method === "cod" && order.payment.status !== "completed" ? order.total : null}
+        primary={!hasForwardMove}
       />
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -379,7 +389,7 @@ function OrderDetailView({ id }: { id: string }) {
                 <div className="flex-1 pb-4 pt-0.5">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <Badge tone={ORDER_STATUS_TONE[event.status]}>{ORDER_STATUS_LABEL[event.status]}</Badge>
-                    <span className="text-xs text-ink-soft">{new Date(event.createdAt).toLocaleString("en-GB")}</span>
+                    <span className="text-xs text-ink-soft">{`${formatDate(event.createdAt)} ${new Date(event.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`}</span>
                   </div>
                   {event.notes && <div className="mt-2 text-sm italic text-ink-soft">{event.notes}</div>}
                 </div>

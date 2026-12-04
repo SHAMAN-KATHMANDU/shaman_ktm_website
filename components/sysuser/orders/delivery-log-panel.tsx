@@ -12,7 +12,9 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Select } from "@/components/ui/select";
 import { SkeletonRows } from "@/components/ui/skeleton";
+import { confirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
+import { DELIVERY_EVENT_TONE } from "@/components/sysuser/orders/order-status";
 import { lastUsed, rememberLastUsed } from "@/components/sysuser/use-me";
 import { formatNpr, formatDate } from "@/lib/format";
 import { ORDER_STATUSES, STATUS_TRANSITIONS, type OrderStatus } from "@/lib/orders/constants";
@@ -43,16 +45,6 @@ interface Courier {
   label: string;
 }
 
-const TONE: Record<DeliveryEventName, "neutral" | "gold" | "success" | "danger"> = {
-  packed: "neutral",
-  dispatched: "gold",
-  out_for_delivery: "gold",
-  failed_attempt: "danger",
-  delivered: "success",
-  returned: "danger",
-  exchanged: "neutral",
-};
-
 // Cash only changes hands when a parcel is handed over or the attempt fails.
 const CASH_EVENTS: DeliveryEventName[] = ["delivered", "failed_attempt"];
 
@@ -80,20 +72,29 @@ function suggestNext(events: LoggedEvent[], orderStatus: string): DeliveryEventN
  */
 export function DeliveryLogPanel({
   orderId,
+  orderNumber,
   orderStatus,
   orderTotal,
+  codDue = null,
   onRecorded,
   onDirtyChange,
+  onOfferable,
   primary = true,
 }: {
   orderId: string;
+  /** Named in the confirm before a return. */
+  orderNumber: string;
   orderStatus: string;
   /** Cash collected can never exceed this (the server refuses it too). */
   orderTotal: number;
+  /** Cash on delivery still owed (the order total), to prefill "Cash collected". */
+  codDue?: number | null;
   /** The order may have moved to shipped/delivered as a result. */
   onRecorded: () => void;
   /** Lets the page warn before leaving with a half-filled form. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Which events this form offers right now, once the log has loaded. */
+  onOfferable?: (events: DeliveryEventName[]) => void;
   /** One primary button per screen: the page turns this off while it has its own. */
   primary?: boolean;
 }) {
@@ -110,7 +111,7 @@ export function DeliveryLogPanel({
   const [event, setEvent] = useState<DeliveryEventName | null>(null);
   const [courierId, setCourierId] = useState<string | null>(null);
   const [trackingRef, setTrackingRef] = useState<string | null>(null);
-  const [codCollected, setCodCollected] = useState<number | null>(null);
+  const [codCollected, setCodCollected] = useState<number | null | undefined>(undefined);
   const [landmark, setLandmark] = useState("");
   const [recipientPhone, setRecipientPhone] = useState("");
   const [note, setNote] = useState("");
@@ -143,7 +144,7 @@ export function DeliveryLogPanel({
     setEvent(null);
     setCourierId(null);
     setTrackingRef(null);
-    setCodCollected(null);
+    setCodCollected(undefined);
     setLandmark("");
     setRecipientPhone("");
     setNote("");
@@ -154,7 +155,7 @@ export function DeliveryLogPanel({
     event !== null ||
     courierId !== null ||
     trackingRef !== null ||
-    codCollected !== null ||
+    codCollected !== undefined ||
     landmark.trim() !== "" ||
     recipientPhone.trim() !== "" ||
     note.trim() !== "";
@@ -179,6 +180,10 @@ export function DeliveryLogPanel({
       // Packing comes before dispatch; nobody packs a parcel that already left.
       !(e === "packed" && (seen.has("packed") || seen.has("dispatched"))),
   );
+  const offerableKey = offerable.join(",");
+  useEffect(() => {
+    if (!loading && !failed) onOfferable?.(offerableKey ? (offerableKey.split(",") as DeliveryEventName[]) : []);
+  }, [loading, failed, offerableKey, onOfferable]);
   const needsConfirm = orderStatus === "pending";
   const missingDispatch =
     !seen.has("dispatched") && (orderStatus === "shipped" || orderStatus === "delivered");
@@ -198,12 +203,25 @@ export function DeliveryLogPanel({
 
   const showShipping = chosen !== null && chosen !== "packed";
   const showCash = chosen !== null && CASH_EVENTS.includes(chosen);
-  const cashTooHigh = codCollected !== null && codCollected > orderTotal;
+  // A COD order is normally paid in full on handover; failed attempts collect nothing.
+  const cashValue = codCollected === undefined ? (chosen === "delivered" ? codDue : null) : codCollected;
+  const cashTooHigh = cashValue !== null && cashValue > orderTotal;
   const detailsOpen =
     moreOpen || chosen === "failed_attempt" || !!(landmark || recipientPhone || note);
 
   const submit = async () => {
     if (!chosen || cashTooHigh) return;
+    if (chosen === "returned") {
+      const ok = await confirm({
+        title: `Record order ${orderNumber} as returned?`,
+        description:
+          "The items go back on the shelf, a paid order is marked refund owed and its sale is voided. This cannot be edited afterwards.",
+        confirmLabel: "Record returned",
+        cancelLabel: "Keep as is",
+        variant: "danger",
+      });
+      if (!ok) return;
+    }
     setSaving(true);
     setError(null);
     const res = await fetch(`/api/sysuser/orders/${orderId}/delivery`, {
@@ -213,7 +231,7 @@ export function DeliveryLogPanel({
         event: chosen,
         courierId: showShipping ? courierValue || null : null,
         trackingRef: showShipping ? trackingValue.trim() || null : null,
-        codCollected: showCash ? codCollected : null,
+        codCollected: showCash ? cashValue : null,
         landmark: landmark.trim() || null,
         recipientPhone: recipientPhone.trim() || null,
         note: note.trim() || null,
@@ -326,7 +344,7 @@ export function DeliveryLogPanel({
                   hint={`Only if money changed hands. Order total ${formatNpr(orderTotal)}.`}
                   error={cashTooHigh ? `More than the order total (${formatNpr(orderTotal)}). Check for an extra digit.` : null}
                 >
-                  <MoneyInput value={codCollected} onChange={setCodCollected} />
+                  <MoneyInput value={cashValue} onChange={setCodCollected} />
                 </Field>
               )}
 
@@ -393,7 +411,7 @@ export function DeliveryLogPanel({
                     key={e.id}
                     className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-3 last:border-0"
                   >
-                    <Badge tone={TONE[e.event]}>{DELIVERY_EVENT_LABELS[e.event] ?? e.event}</Badge>
+                    <Badge tone={DELIVERY_EVENT_TONE[e.event]}>{DELIVERY_EVENT_LABELS[e.event] ?? e.event}</Badge>
                     <span className="text-sm">
                       {formatDate(e.createdAt)}{" "}
                       {new Date(e.createdAt).toLocaleTimeString("en-GB", {
