@@ -49,10 +49,13 @@ import { assertHomepageReferences, mergeHomepageConfig, saveHomepageConfig } fro
 import {
   blockText,
   pickMaterialPhoto,
-  pickNewArrivals,
   resolveWallAndSignature,
   interleaveUnseen,
   wallColumns,
+  MAGAZINE_PIECES,
+  RAIL_PIECES,
+  WALL_SIZE,
+  SIGNATURE_SIZE,
 } from "@/lib/home-v2";
 
 const parse = (o: object) => HomepageConfigSchema.parse(o);
@@ -232,16 +235,9 @@ describe("page rules", () => {
     expect(new Set(r.map((x) => x.id)).size).toBe(8);
   });
 
-  it("new arrivals: last 30 days, at least 8 (else the 8 newest), at most 12", () => {
-    const now = Date.parse("2026-12-05T00:00:00Z");
-    const day = (d: number) => new Date(now - d * 86_400_000).toISOString();
-    const few = [p("a", day(2)), p("b", day(10)), ...Array.from({ length: 20 }, (_, i) => p(`o${i}`, day(60 + i)))];
-    expect(pickNewArrivals(few, now)).toHaveLength(8);
-    expect(pickNewArrivals(few, now)[0].id).toBe("a");
-    const many = Array.from({ length: 20 }, (_, i) => p(`n${i}`, day(i)));
-    expect(pickNewArrivals(many, now)).toHaveLength(12);
-    const ten = Array.from({ length: 10 }, (_, i) => p(`t${i}`, day(i))).concat(many.slice(0, 0));
-    expect(pickNewArrivals(ten, now)).toHaveLength(10);
+  it("D-114: wall 12, signature 8, magazine blocks 3, rails 6 (41 pieces)", () => {
+    expect([WALL_SIZE, SIGNATURE_SIZE, MAGAZINE_PIECES, RAIL_PIECES]).toEqual([12, 8, 3, 6]);
+    expect(WALL_SIZE + SIGNATURE_SIZE + 3 * MAGAZINE_PIECES + 2 * RAIL_PIECES).toBe(41);
   });
 
   it("default material photos: own strong words first, no silver-elephant brass", () => {

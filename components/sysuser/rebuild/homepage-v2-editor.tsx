@@ -169,6 +169,8 @@ export function HomepageV2Editor() {
       <p className="text-xs text-ink-soft">
         Anything left empty here falls back: the wall is the shop&rsquo;s first 12 pieces, the signature list the next 8,
         magazine blocks come from their collection, material panels use the drafted copy, stories are the latest two.
+        The page shows 3 pieces in each magazine block; the new-arrivals and gifts rails show 6 (the 6 newest, and the
+        first 6 of the gifts collection).
       </p>
 
       <section className="space-y-3 border border-line bg-bone p-4">
@@ -205,7 +207,7 @@ export function HomepageV2Editor() {
               <Select
                 value={m.source}
                 onChange={(v) => setMag(i, { source: v as Magazine["source"] })}
-                options={[{ value: "collection", label: "A collection (next 4 pieces)" }, { value: "products", label: "Four picked products" }]}
+                options={[{ value: "collection", label: "A collection (next 3 pieces)" }, { value: "products", label: "Picked products (the first 3 show)" }]}
               />
             </Field>
             {m.source === "collection" ? (
@@ -213,7 +215,7 @@ export function HomepageV2Editor() {
                 <Select searchable value={m.collectionSlug} onChange={(v) => setMag(i, { collectionSlug: v })} options={collectionOptions} placeholder="— block default —" />
               </Field>
             ) : (
-              <ProductPicker max={4} selectedIds={m.productIds} onChange={(productIds) => setMag(i, { productIds })} emptyText="Pick up to 4 products." />
+              <ProductPicker max={4} selectedIds={m.productIds} onChange={(productIds) => setMag(i, { productIds })} emptyText="Pick up to 4 products; the page shows the first 3." />
             )}
           </section>
         );

@@ -22,8 +22,8 @@ interface Props {
 }
 
 // "The Magazine" (D-41): one large photograph, a heading and two or three
-// sentences, then the four pieces it shows. Phones: photograph, text, then the
-// pieces as a swipeable rail. From md the pieces are a row of four under the
+// sentences, then the three pieces it shows (D-114). Phones: photograph, text, then the
+// pieces as a swipeable rail. From md the pieces sit in a four-column grid (card size unchanged, so the block is no taller) under the
 // text; from lg the photograph sits beside text and pieces.
 export function MagazineBlock({
   heading,

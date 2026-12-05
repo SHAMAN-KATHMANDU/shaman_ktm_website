@@ -34,11 +34,9 @@ export const GIFTS_COLLECTION_SLUG = "gifts-under-npr-3000";
 
 export const WALL_SIZE = 12;
 export const SIGNATURE_SIZE = 8;
-export const MAGAZINE_PIECES = 4;
-/** New arrivals: pieces created in this many days, at least MIN and at most MAX of them. */
-export const NEW_DAYS = 30;
-export const NEW_MIN = 8;
-export const NEW_MAX = 12;
+/** D-114 (R5-2): pieces per magazine block, and per new-arrivals and gifts rail. The config may hold more; the page shows these. */
+export const MAGAZINE_PIECES = 3;
+export const RAIL_PIECES = 6;
 
 /**
  * English or Nepali text for a block. On /ne a Nepali twin wins, then the
@@ -117,19 +115,6 @@ export function resolveWallAndSignature<T extends { id: string }>(
           SIGNATURE_SIZE,
         );
   return { wall: finalWall, signature: finalSignature };
-}
-
-/**
- * New arrivals: pieces created in the last 30 days (newest first, at most 12);
- * with fewer than 8 of those, the 8 newest overall. `rows` is newest first.
- */
-export function pickNewArrivals<T extends { createdAt: string }>(
-  rows: readonly T[],
-  now: number,
-): T[] {
-  const since = now - NEW_DAYS * 86_400_000;
-  const recent = rows.filter((r) => new Date(r.createdAt).getTime() >= since);
-  return recent.length >= NEW_MIN ? recent.slice(0, NEW_MAX) : rows.slice(0, NEW_MIN);
 }
 
 /** Grid classes for the wall by piece count: three, four or six across, never a ragged last row if avoidable. */

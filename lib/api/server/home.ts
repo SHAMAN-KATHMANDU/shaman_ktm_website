@@ -25,9 +25,8 @@ import {
   MAGAZINE_DEFAULTS,
   MAGAZINE_PIECES,
   MATERIAL_DEFAULTS,
-  NEW_MAX,
+  RAIL_PIECES,
   pickMaterialPhoto,
-  pickNewArrivals,
   resolveWallAndSignature,
   interleaveUnseen,
   uniqueById,
@@ -207,14 +206,11 @@ async function load(locale: Locale): Promise<HomeData> {
         const rows = await prisma.product.findMany({
           where: { status: "published" },
           orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-          take: NEW_MAX * 3,
+          take: RAIL_PIECES,
           include: SUMMARY_INCLUDE,
         });
-        // `isNewRelease` is not used: it is set on 134 pieces and no longer means new (F-12).
-        return pickNewArrivals(
-          rows.map((r) => productSummaryFromRow(r, locale)),
-          Date.now(),
-        );
+        // The 6 newest by creation date (D-114). `isNewRelease` is not used: it is set on 134 pieces and no longer means new (F-12).
+        return rows.map((r) => productSummaryFromRow(r, locale));
       }),
       section([] as Service[], async () =>
         [...(await listServices(locale))].sort(
@@ -222,7 +218,7 @@ async function load(locale: Locale): Promise<HomeData> {
         ),
       ),
       section<HomeData["gifts"]>(null, async () => {
-        const col = await collectionWithPieces(GIFTS_COLLECTION_SLUG, locale, 8);
+        const col = await collectionWithPieces(GIFTS_COLLECTION_SLUG, locale, RAIL_PIECES);
         return col && col.products.length > 0
           ? { slug: col.slug, title: col.title, products: col.products }
           : null;

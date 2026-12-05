@@ -364,7 +364,8 @@ export const SectionAccentsSchema = z.object({
 // cannot wipe them.
 //
 // Magazine block: a large photograph, a heading and two or three sentences
-// (English + Nepali), then 4 pieces from a collection OR 4 picked products.
+// (English + Nepali), then pieces from a collection OR up to 4 picked products
+// (the page shows 3 of them, D-114; stored data with 4 stays valid).
 export const MagazineBlockSchema = z
   .object({
     imageUrl: optionalPathOrUrl,
