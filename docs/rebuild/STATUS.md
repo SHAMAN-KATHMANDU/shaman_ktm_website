@@ -15,10 +15,11 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 | WP-06 Concierge and cart | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-06-concierge`, merged into `rebuild/stage-c` | JSON-LD and the Meta feed still say InStock for untracked pieces (WP-12) | Owner: message language, panel copy (WP-06-copy.md) |
 | WP-07 USD pricing | Built, verified (one blocker: cart overlap at 375 px), fixed (local) | `rebuild/wp-07-usd` (not pushed: R3-1) | Check that the production box can reach nrb.org.np before release (otherwise prices show NPR only) | — |
 | WP-08 Collections and material | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-08-collections`, merged into `rebuild/stage-c` | Material values for 347 products proposed (WP-08-materials.json), local only; 4 cover swaps proposed, not applied (the session's safety check stopped the live write); category merges proposed | Owner: materials approval, covers (or a permission rule for set_entity_image), merges |
-| WP-09 Nepali parity | Planned | | UI strings with every WP; content drafts in approval batches | — (D-111) |
+| WP-09 Nepali parity | Batch 1 drafted, verified (pass with gaps), fixed (local) | `rebuild/wp-09-nepali`, merged into `rebuild/combined` | Batch 1 (categories, collections, services, showrooms, pages) and the 211 new UI strings await approval (decision page round 6); product Nepali waits for the approved English listings (D-87) | Owner or a Nepali reader (D-111) |
 | WP-10 Brand voice in CMS and MCP | Built, verified, fixed (local) | `rebuild/wp-10-brand-voice` (not pushed: R3-1) | — | R3-1 |
 | WP-11 Catalogue clean-up | Batch 1 (80 statues and home objects) fact-checked and on the approval page https://claude.ai/artifact/AwczhBbnmhwSD8xPSmRqRR | `rebuild/wp-11-catalogue` (docs) | Apply approved listings; batches 2 and 3; Nepali batches (D-111) | Owner approval; a permission rule for the MCP write tools (the session's safety check stopped a live write) |
-| WP-12 Quality pass | Planned | | Lighthouse, accessibility, SEO, structured data | — (D-112) |
+| WP-12 Quality pass | Built, verified (pass with gaps), fixed (local) | `rebuild/wp-12-quality`, merged into `rebuild/combined` | Lighthouse mobile 92 / 98 / 90 (home, listing, product), accessibility 98 to 100; 0 broken internal links; 39 of 39 cache-freshness paths fresh on the next request; honest availability in JSON-LD and the Meta feed; real 404s; /ne lang, canonical and hreflang | Owner: tracker loading (R7-1), product description tail (R7-2), Meta feed value (R7-3) |
+| WP-14 Public pages and checkout on the rulebook | Built, verified (one blocker: search dropped letters), fixed (local) | `rebuild/wp-14-public`, merged into `rebuild/combined` | Checkout, account, cart and content pages on the rulebook; request bodies byte-identical; found three live bugs (see below) | Owner: copy (round 7) |
 | WP-13 AI connections (MCP) access | Built, verified, fixed (local) | `rebuild/wp-13-mcp-access` (on top of WP-10; not pushed: R3-1) | Admin consent page must let staff approve (admin branch) | R3-1, R3-2 |
 
 ## Decided by Claude (recorded, reversible)
@@ -35,6 +36,9 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 
 - Stage C (2026-12-05) is merged into `rebuild/stage-c` without conflicts; on the merged branch typecheck, 1,235 tests, i18n parity (497 keys) and the build pass. Two follow-ups there: breadcrumbs say Shop and Sessions with no element in the product path (D-83, D-47), and the Nepali home copy defaults say three showrooms.
 - The admin follow-ups are on `redesign/admin-departments`: Products > Arrange order (D-96; new products go last, an update that leaves out position keeps it) and staff approval of AI connections (D-101; needs WP-13 deployed with it).
+
+- `rebuild/combined` (2026-12-05) is the one branch to review: the admin restructure (`redesign/admin-departments`) merged with every storefront package (WP-01 to WP-14 except WP-11, which is docs). Five merge conflicts were resolved there (admin editors keep the rebuild's new fields; Brand voice is in the admin menu). On it: typecheck, 1,366 tests, i18n parity (569 keys), lint 0 errors and the build pass.
+- Live bugs found by WP-14 and checked against `main` and live data (0 customer accounts and 0 online orders ever): the account form buttons never submit, checkout refuses an empty "special instructions" box, and a placed order lands on an empty cart. A minimal fix from `main` is on its own branch `fix/account-buttons-and-checkout-notes` (`f9bdefe`), tested end to end locally; it is the owner's call to ship (R3-3).
 
 ## Facts corrected to the live site (4 Dec 2026)
 
