@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getPage } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
 import { prisma } from "@/lib/db";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, seoTitleFor } from "@/lib/seo";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
@@ -25,8 +25,11 @@ export async function generateMetadata({ params }: Props) {
       where: { slug },
       select: {
         title: true,
+        titleNe: true,
         seoTitle: true,
+        seoTitleNe: true,
         seoDescription: true,
+        seoDescriptionNe: true,
         ogImageUrl: true,
         canonicalUrl: true,
         noindex: true,
@@ -35,14 +38,17 @@ export async function generateMetadata({ params }: Props) {
     })
     .catch(() => null);
   if (!row) return {};
+  // Nepali where it is written, English otherwise (D-111).
+  const pick = (en: string | null, ne: string | null) =>
+    locale === "ne" && ne && ne.trim() !== "" ? ne : en;
   return buildMetadata({
-    seoTitle: row.seoTitle,
-    seoDescription: row.seoDescription,
+    seoTitle: pick(row.seoTitle, row.seoTitleNe),
+    seoDescription: pick(row.seoDescription, row.seoDescriptionNe),
     ogImageUrl: row.ogImageUrl,
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: `${row.title} — Shaman Kathmandu`,
+    fallbackTitle: seoTitleFor(pick(row.title, row.titleNe) ?? row.title),
     path: locale === "ne" ? `/ne/pages/${slug}` : `/pages/${slug}`,
   });
 }
@@ -51,12 +57,8 @@ export default async function CmsPage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
   const t = await (await import("@/lib/i18n/getDictionary")).getDictionary(locale);
-  let page;
-  try {
-    page = await getPage(slug, locale);
-  } catch {
-    notFound();
-  }
+  const page = await getPage(slug, locale).catch(() => null);
+  if (!page) notFound();
   // Any page written as `## Question?` sections (the FAQ, but also a shipping
   // or care guide) gets FAQPage markup without a separate admin field.
   const faqItems = extractFaqItems(page.bodyMarkdown);

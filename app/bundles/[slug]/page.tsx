@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getBundle } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
 import { prisma } from "@/lib/db";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, seoTitleFor } from "@/lib/seo";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props) {
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: `${row.title} — Shaman Kathmandu`,
+    fallbackTitle: seoTitleFor(row.title),
     fallbackDescription: row.description?.slice(0, 160) ?? null,
     fallbackImage: row.thumbnailUrl,
     path: locale === "ne" ? `/ne/bundles/${slug}` : `/bundles/${slug}`,
@@ -53,12 +53,8 @@ export default async function BundlePage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
   const t = getDictionary(locale);
-  let bundle;
-  try {
-    bundle = await getBundle(slug, locale);
-  } catch {
-    notFound();
-  }
+  const bundle = await getBundle(slug, locale).catch(() => null);
+  if (!bundle) notFound();
   return (
     <SiteProviders>
       <SiteShell>
@@ -118,7 +114,7 @@ export default async function BundlePage({ params }: Props) {
 
           <div className="mt-12 pb-20 text-center">
             <Button
-              href={buildEnquireUrl({ message: `Hi, I'd like to enquire about the ${bundle.title} bundle.` })}
+              href={buildEnquireUrl({ message: t.pages.bundleEnquiryMessage.replace("{title}", bundle.title) })}
               external
               variant="jade"
               size="lg"

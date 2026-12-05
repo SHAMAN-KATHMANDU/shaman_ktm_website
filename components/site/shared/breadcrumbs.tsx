@@ -22,7 +22,7 @@ export function Breadcrumbs({ items, className = "" }: Props) {
         return (
           <span key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-2">
             {c.href && !last ? (
-              <LocaleLink href={c.href} className="hover:text-ink">
+              <LocaleLink href={c.href} className="inline-flex items-center hover:text-ink pointer-coarse:min-h-11">
                 {c.label}
               </LocaleLink>
             ) : (

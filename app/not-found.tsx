@@ -4,6 +4,8 @@ import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { localizeHref } from "@/lib/i18n/locale";
+import { Button } from "@/components/site/shared/button";
 
 export default async function NotFound() {
   const locale = await getLocale();
@@ -48,18 +50,23 @@ export default async function NotFound() {
         <section className="hero-bg min-h-[80vh] flex items-center justify-center px-6">
           <div className="text-center max-w-xl">
             <p className="label-eyebrow mb-4">404</p>
-            <h1 className="display-heading font-display text-5xl text-ink leading-tight">
+            <h1 className="display-heading font-display text-h1 md:text-5xl text-ink leading-tight">
               {t.errors.notFoundTitle}
             </h1>
             <p className="text-ink-soft mt-6 mb-10">
               {t.errors.notFoundBody}
             </p>
-            <Link
-              href="/"
-              className="inline-block px-8 py-3 border border-line text-ink label-nav hover:bg-surface transition-colors"
-            >
-              {t.errors.backHome}
-            </Link>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button href={localizeHref("/", locale)} variant="primary">
+                {t.errors.backHome}
+              </Button>
+              <Button href={localizeHref("/products", locale)} variant="outline">
+                {t.errors.browseShop}
+              </Button>
+              <Button href={localizeHref("/search", locale)} variant="outline">
+                {t.errors.searchSite}
+              </Button>
+            </div>
           </div>
         </section>
       </SiteShell>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { ZodError, type ZodTypeAny, type z } from "zod";
 import { adminGuard } from "@/lib/auth/guard";
+import { clearSlugGuard } from "@/lib/slug-guard";
 import type { CacheTag } from "./tags";
 
 export async function parseJson<S extends ZodTypeAny>(
@@ -46,6 +47,13 @@ export async function adminRoute<T>(
   return handler();
 }
 
+// Expire at once: a save has to show on the very next request (WP-12, D-112).
+// The "max" profile is stale-while-revalidate: the first read after a save
+// still got the old page, and an editor saw their change only on the second
+// reload. `updateTag` would be the Next-recommended call, but it works in
+// Server Actions only and every save here is a route handler or an MCP tool.
 export function bumpTags(...tags: CacheTag[]): void {
-  for (const t of tags) revalidateTag(t, "max");
+  for (const t of tags) revalidateTag(t, { expire: 0 });
+  // The proxy's slug guard remembers which slugs exist (lib/slug-guard.ts).
+  clearSlugGuard();
 }

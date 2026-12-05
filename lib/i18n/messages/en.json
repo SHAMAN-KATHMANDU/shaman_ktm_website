@@ -14,7 +14,11 @@
     "showroomOnly": "Showroom-only",
     "sku": "SKU",
     "view": "View",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "retry": "Try again",
+    "decreaseLabel": "One fewer",
+    "increaseLabel": "One more",
+    "clearSearch": "Clear search"
   },
   "product": {
     "enquireOnWhatsapp": "Enquire on WhatsApp",
@@ -83,7 +87,14 @@
     "noMatches": "No matches. Try a different word.",
     "productsPlaceholder": "Search products…",
     "typeProduct": "product",
-    "typeStory": "story"
+    "typeStory": "story",
+    "label": "Search the shop and stories",
+    "filterLabel": "Show results from",
+    "filterProducts": "Shop",
+    "filterStories": "Stories",
+    "noMatchesHint": "Try a shorter word, or look through the shop.",
+    "browseShop": "Browse the shop",
+    "readStories": "Read the stories"
   },
   "breadcrumbs": {
     "home": "Home",
@@ -185,14 +196,17 @@
     "bundleInside": "What's inside",
     "qty": "Qty",
     "objectsFrom": "Objects from",
-    "bundleResponseNote": "We'll respond with availability, price, and pickup or shipping details."
+    "bundleResponseNote": "We'll respond with availability, price, and pickup or shipping details.",
+    "bundleEnquiryMessage": "Hello, I would like to ask about the {title} bundle."
   },
   "contact": {
     "email": "Email",
     "phone": "Phone",
     "address": "Address",
     "showroomUpdating": "Showroom directory is being updated. WhatsApp us in the meantime.",
-    "whatsappShowroom": "WhatsApp this showroom"
+    "whatsappShowroom": "WhatsApp this showroom",
+    "visitMessage": "Hello, I would like to visit the {name} showroom.",
+    "mapTitle": "Map of {name}"
   },
   "account": {
     "login": {
@@ -206,7 +220,9 @@
       "submit": "Login",
       "success": "Welcome back",
       "subtitle": "Sign in to your account",
-      "title": "Welcome back"
+      "title": "Welcome back",
+      "wrongCredentials": "The email or password is not right.",
+      "tooMany": "Too many attempts. Wait 15 minutes, then try again."
     },
     "register": {
       "confirmPassword": "Confirm password",
@@ -223,7 +239,8 @@
       "submit": "Create account",
       "success": "Welcome to Shaman Kathmandu",
       "subtitle": "Join us on this journey",
-      "title": "Create an account"
+      "title": "Create an account",
+      "emailTaken": "This email already has an account."
     },
     "forgot": {
       "backToLogin": "Back to login",
@@ -249,7 +266,10 @@
       "success": "Password updated successfully",
       "successMessage": "Your password has been updated. You can now login with your new password",
       "subtitle": "Enter a new password for your account",
-      "title": "Create a new password"
+      "title": "Create a new password",
+      "linkBroken": "This reset link is not complete",
+      "linkBrokenBody": "Ask for a new link and open it from your email.",
+      "askAgain": "Ask for a new link"
     },
     "dashboard": {
       "browseProducts": "Browse products",
@@ -291,7 +311,18 @@
       "statusTimeline": "Status updates",
       "subtotal": "Subtotal",
       "title": "Order",
-      "total": "Total"
+      "total": "Total",
+      "each": "each",
+      "payNow": "Complete payment",
+      "placedTitle": "Order placed",
+      "placedBody": "Order {number} is in. You can follow it on this page.",
+      "paymentMethods": {
+        "cod": "Cash on delivery",
+        "bank": "Bank transfer",
+        "esewa": "eSewa",
+        "khalti": "Khalti",
+        "fonepay": "Fonepay"
+      }
     },
     "orderStatuses": {
       "pending": "Pending",
@@ -305,6 +336,29 @@
       "jhamsikhel": "Jhamsikhel",
       "gongabu": "Gongabu",
       "shipping": "Shipping (outside Kathmandu)"
+    },
+    "nav": {
+      "label": "Account sections",
+      "orders": "Orders",
+      "wishlist": "Wishlist",
+      "password": "Password"
+    },
+    "password": {
+      "title": "Change password",
+      "subtitle": "Enter your current password, then choose a new one.",
+      "wrongCurrent": "That is not your current password.",
+      "success": "Password updated",
+      "successBody": "You stay signed in on this device. Other devices are signed out.",
+      "failed": "Could not change the password",
+      "backToAccount": "Back to your account"
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "intro": "Saved on this device. Message us on WhatsApp when you are ready to enquire.",
+      "empty": "Nothing saved yet",
+      "emptyHint": "Tap the heart on any piece to keep it here.",
+      "browse": "Browse the shop",
+      "remove": "Remove {name} from wishlist"
     }
   },
   "cart": {
@@ -324,7 +378,12 @@
     "summary": "Summary",
     "title": "Shopping cart",
     "updateCart": "Update cart",
-    "variation": "Variation"
+    "variation": "Variation",
+    "removeItem": "Remove {name} from cart",
+    "quantityFor": "Quantity of {name}",
+    "removed": "{name} removed from cart",
+    "emptyHint": "Pieces you add will wait here.",
+    "maxNote": "Up to {n} of one piece per order."
   },
   "checkout": {
     "address": "Delivery address",
@@ -336,7 +395,7 @@
     "fullName": "Full name",
     "invalidPhone": "Please enter a valid phone number",
     "notes": "Special instructions (optional)",
-    "orderPlaced": "Order placed successfully!",
+    "orderPlaced": "Order placed",
     "orderSummary": "Order summary",
     "paymentMethod": "Payment method",
     "phone": "Phone number",
@@ -349,7 +408,12 @@
     "title": "Checkout",
     "total": "Total",
     "viewOrder": "View your order",
-    "zone": "Delivery zone"
+    "zone": "Delivery zone",
+    "backToCart": "Back to cart",
+    "errorTitle": "Your order was not placed",
+    "errorHint": "Your cart is unchanged. Check the details and try again.",
+    "phoneHint": "10 digits, for example 98XXXXXXXX",
+    "addressHint": "Area, street and a nearby landmark."
   },
   "payment": {
     "amountLabel": "Amount to pay",
@@ -362,7 +426,7 @@
     "payLater": "You can pay later from your order page. Unpaid orders may be cancelled.",
     "payWithBankApp": "Pay with your banking app",
     "paymentFailed": "The payment did not go through.",
-    "paymentReceived": "Payment received! Redirecting to your order…",
+    "paymentReceived": "Payment received. Taking you to your order…",
     "paymentTimeout": "This payment session timed out.",
     "qrLoadFailed": "Could not start the payment. Please try again.",
     "qrScanned": "QR scanned — confirm the payment in your banking app",
@@ -419,7 +483,9 @@
     "retry": "Try again",
     "backHome": "Back home",
     "notFoundTitle": "We couldn't find that page",
-    "notFoundBody": "The page you're looking for doesn't exist or has moved."
+    "notFoundBody": "The page you're looking for doesn't exist or has moved.",
+    "browseShop": "Browse the shop",
+    "searchSite": "Search the site"
   },
   "memberCircle": {
     "formSuccess": "Thank you — we've noted your details.",
@@ -428,7 +494,11 @@
   "blog": {
     "minRead": "min read",
     "by": "By",
-    "backToStories": "← Back to all stories"
+    "backToStories": "← Back to all stories",
+    "moreStories": "More stories",
+    "moreFrom": "More from {name}",
+    "filterLabel": "Filter stories by topic",
+    "loadFailed": "Could not load the stories for this topic."
   },
   "wholesale": {
     "title": "Wholesale",
@@ -530,46 +600,46 @@
   },
   "seo": {
     "home": {
-      "title": "Shaman Kathmandu | Handicraft & Wellness Store in Kathmandu, Nepal",
-      "description": "Handmade Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings. Visit our stores in Thamel, Gongabu and Bhaktapur, or book sound healing."
+      "title": "Shaman Kathmandu | Handicrafts and Sound Healing",
+      "description": "Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings from Kathmandu. Visit a showroom or book sound healing."
     },
     "products": {
-      "title": "Shop Nepali Handicrafts, Singing Bowls & Jewellery | Shaman Kathmandu",
-      "description": "Browse handicrafts from Kathmandu: Tibetan singing bowls, crystal bracelets, rings, statues, dreamcatchers, wood carvings and home décor. Shop online or in our stores."
+      "title": "Nepali Handicrafts and Singing Bowls | Shaman Kathmandu",
+      "description": "Tibetan singing bowls, crystal jewellery, statues, dreamcatchers, wood carvings and home décor from Kathmandu. Shop online or visit a showroom."
     },
     "category": {
       "title": "{name} in Kathmandu, Nepal | Shaman Kathmandu",
-      "description": "Shop handcrafted {name} at Shaman Kathmandu — curated in Kathmandu, delivered across Nepal. See them in person at our showrooms in Thamel, Gongabu and Bhaktapur."
+      "description": "Shop {name} curated in Kathmandu and delivered across Nepal. See them in person at a showroom."
     },
     "energy": {
-      "title": "Sound Healing & Singing Bowl Therapy in Kathmandu | Shaman Kathmandu",
-      "description": "Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm wellness session in the heart of the city, booked over WhatsApp."
+      "title": "Sound Healing in Kathmandu | Shaman Kathmandu",
+      "description": "Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm session, booked over WhatsApp."
     },
     "service": {
       "title": "{name} in Kathmandu | Shaman Kathmandu"
     },
     "stories": {
-      "title": "Stories on Nepali Craft, Crystals & Wellness | Shaman Kathmandu",
+      "title": "Stories on Nepali Craft and Wellness | Shaman Kathmandu",
       "description": "Guides and stories from Kathmandu: singing bowls, crystals, Himalayan craft traditions, sound healing and the elements of nature."
     },
     "bundles": {
-      "title": "Gift Sets & Curated Bundles from Kathmandu | Shaman Kathmandu",
+      "title": "Gift Sets from Kathmandu | Shaman Kathmandu",
       "description": "Ready-to-gift sets of singing bowls, crystals, jewellery and décor, curated in Kathmandu across the elements of nature."
     },
     "wholesale": {
-      "title": "Wholesale Nepali Handicrafts & Singing Bowls | Shaman Kathmandu",
+      "title": "Wholesale Nepali Handicrafts | Shaman Kathmandu",
       "description": "Trade pricing on Nepali handicrafts, singing bowls and décor for hotels, spas, interior studios and retailers. Sourced in Kathmandu. Enquire for rates."
     },
     "contact": {
-      "title": "Our Stores in Kathmandu & Bhaktapur | Shaman Kathmandu",
-      "description": "Visit Shaman Kathmandu in Thamel, Gongabu and Bhaktapur for handicrafts, singing bowls and jewellery, or message us on WhatsApp."
+      "title": "Showrooms and Contact | Shaman Kathmandu",
+      "description": "Visit a Shaman Kathmandu showroom for handicrafts, singing bowls and jewellery, or message us on WhatsApp."
     },
     "search": {
       "title": "Search | Shaman Kathmandu"
     },
     "faq": {
-      "title": "FAQ — Ordering, Delivery, Showrooms & Singing Bowls | Shaman Kathmandu",
-      "description": "Answers on ordering online, cash on delivery, delivery in Kathmandu and across Nepal, international shipping, exchanges, our three showrooms, singing bowls and sound healing."
+      "title": "FAQ: Ordering, Delivery, Showrooms | Shaman Kathmandu",
+      "description": "Answers on ordering online, cash on delivery, delivery across Nepal, international shipping, exchanges, our showrooms, singing bowls and sound healing."
     }
   },
   "faqPage": {
@@ -615,5 +685,17 @@
     "title": "The six elements",
     "intro": "Pieces are grouped under six elements: metal, earth, wood, plant, water and air. Open an element to see its pieces.",
     "seoDescription": "The six elements, metal, earth, wood, plant, water and air, and how the pieces are grouped under them."
+  },
+  "forms": {
+    "required": "Fill in this field.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "phoneInvalid": "Enter a phone number with at least 10 digits.",
+    "phoneInvalidTrade": "Enter a phone number of 7 to 20 characters: digits, spaces, dashes or a leading +.",
+    "passwordShort": "Use at least 8 characters.",
+    "passwordMismatch": "The two passwords do not match.",
+    "fixErrors": "Check the highlighted fields and try again.",
+    "loadFailedTitle": "We could not load this",
+    "loadFailedBody": "Check your connection and try again.",
+    "tooShort": "Add a little more detail (at least 5 characters)."
   }
 }

@@ -1,8 +1,9 @@
 import { LocaleLink } from "@/components/site/locale-link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getBlogPost, listProducts } from "@/lib/api";
 import { prisma } from "@/lib/db";
-import { buildMetadata, siteUrl } from "@/lib/seo";
+import { buildMetadata, metaDescription, seoTitleFor, siteUrl } from "@/lib/seo";
 import { ORGANIZATION_ID } from "@/lib/structured-data";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { SiteShell } from "@/components/site/layout/site-shell";
@@ -22,15 +23,21 @@ interface Props {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
+  const locale = await getLocale();
   const row = await prisma.blogPost
-    .findUnique({
-      where: { slug },
+    .findFirst({
+      where: { slug, status: "published" },
       select: {
         title: true,
+        titleNe: true,
         excerpt: true,
+        excerptNe: true,
+        bodyMarkdown: true,
         heroImageUrl: true,
         seoTitle: true,
+        seoTitleNe: true,
         seoDescription: true,
+        seoDescriptionNe: true,
         ogImageUrl: true,
         canonicalUrl: true,
         noindex: true,
@@ -39,17 +46,21 @@ export async function generateMetadata({ params }: Props) {
     })
     .catch(() => null);
   if (!row) return {};
+  // Nepali where it is written, English otherwise (D-111).
+  const pick = (en: string | null, ne: string | null) =>
+    locale === "ne" && ne && ne.trim() !== "" ? ne : en;
   return buildMetadata({
-    seoTitle: row.seoTitle,
-    seoDescription: row.seoDescription,
+    seoTitle: pick(row.seoTitle, row.seoTitleNe),
+    seoDescription: pick(row.seoDescription, row.seoDescriptionNe),
     ogImageUrl: row.ogImageUrl,
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: `${row.title} — Shaman Kathmandu`,
-    fallbackDescription: row.excerpt,
+    fallbackTitle: seoTitleFor(pick(row.title, row.titleNe) ?? row.title),
+    // A post with no excerpt describes itself with its opening text.
+    fallbackDescription: metaDescription(pick(row.excerpt, row.excerptNe) || row.bodyMarkdown),
     fallbackImage: row.heroImageUrl,
-    path: `/stories/${slug}`,
+    path: locale === "ne" ? `/ne/stories/${slug}` : `/stories/${slug}`,
     ogType: "article",
   });
 }
@@ -64,12 +75,8 @@ export default async function StoryPage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
   const t = getDictionary(locale);
-  let data;
-  try {
-    data = await getBlogPost(slug);
-  } catch {
-    notFound();
-  }
+  const data = await getBlogPost(slug, locale).catch(() => null);
+  if (!data) notFound();
   const { post, related } = data;
 
   const productSlugs = productSlugsFromTags(post.tags);
@@ -115,11 +122,14 @@ export default async function StoryPage({ params }: Props) {
         {/* Brand banner — same as the Shaman Stories index */}
         <section className="relative w-full overflow-hidden">
           <div className="relative aspect-[21/9] md:aspect-[16/6] w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/stories-banner.jpeg"
               alt="Shaman Stories"
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
             />
           </div>
         </section>
@@ -165,9 +175,9 @@ export default async function StoryPage({ params }: Props) {
 
           {related.length > 0 && (
             <section className="mt-20 border-t border-line pt-12">
-              <p className="label-eyebrow mb-3">More stories</p>
+              <p className="label-eyebrow mb-3">{t.blog.moreStories}</p>
               <h2 className="font-display text-3xl text-ink mb-8">
-                Other <em className="text-accent not-italic">{post.category.name}</em> pieces
+                {t.blog.moreFrom.replace("{name}", post.category.name)}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {related.slice(0, 3).map((p) => (
@@ -180,7 +190,7 @@ export default async function StoryPage({ params }: Props) {
           <div className="mt-16 text-center pb-20">
             <LocaleLink
               href="/stories"
-              className="label-nav text-xs text-ink-soft hover:text-accent"
+              className="inline-flex min-h-11 items-center label-nav text-xs text-ink-soft hover:text-accent"
             >
               {t.blog.backToStories}
             </LocaleLink>

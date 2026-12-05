@@ -20,6 +20,7 @@ import {
   ONLINE_STOCK_LEVEL_SELECT,
   onlineStockOf,
 } from "@/lib/stock/constants";
+import { META_AVAILABILITY, availabilityOf, type Availability } from "@/lib/stock/availability";
 
 const BRAND = "Shaman Kathmandu";
 const MAX_ADDITIONAL_IMAGES = 10;
@@ -71,7 +72,7 @@ interface FeedItem {
   itemGroupId?: string;
   title: string;
   price: number;
-  inStock: boolean;
+  availability: Availability;
   image: string;
   additionalImages: string[];
   variantFields: string; // pre-rendered <g:color> etc.
@@ -150,8 +151,9 @@ export async function GET() {
         id: catalogItemId(p.slug, null),
         title: p.name,
         price: p.price,
-        // No variations → product-level stock (null = untracked → available).
-        inStock: p.stockQuantity == null || p.stockQuantity > 0,
+        // No variations → product-level stock. null = untracked: the page
+        // offers Reserve only, so the feed says "available for order", not "in stock".
+        availability: availabilityOf(p.stockQuantity ?? null),
         image: productImage,
         additionalImages: productImages.filter((u) => u !== productImage),
         variantFields: "",
@@ -176,7 +178,7 @@ export async function GET() {
           itemGroupId: hasVariants ? p.slug : undefined,
           title: descriptor ? `${p.name} — ${descriptor}` : p.name,
           price: v.price,
-          inStock: onlineStockOf(v) > 0,
+          availability: availabilityOf(onlineStockOf(v)),
           image,
           additionalImages: productImages.filter((u) => u !== image),
           variantFields,
@@ -197,7 +199,7 @@ export async function GET() {
         ...it.additionalImages
           .slice(0, MAX_ADDITIONAL_IMAGES)
           .map((u) => tag("g:additional_image_link", u)),
-        tag("g:availability", it.inStock ? "in stock" : "out of stock"),
+        tag("g:availability", META_AVAILABILITY[it.availability]),
         tag("g:condition", "new"),
         tag(
           "g:price",

@@ -96,5 +96,6 @@ export const listCollections = unstable_cache(
       }));
   },
   ["public-collections"],
-  { tags: [CACHE_TAGS.collections], revalidate: 60 },
+  // The piece counts change whenever a product is saved, published or removed, so the products tag refreshes this too (WP-12).
+  { tags: [CACHE_TAGS.collections, CACHE_TAGS.products], revalidate: 60 },
 );

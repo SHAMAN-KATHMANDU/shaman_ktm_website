@@ -24,6 +24,10 @@ export interface Messages {
     sku: string;
     view: string;
     viewAll: string;
+    retry: string;
+    decreaseLabel: string;
+    increaseLabel: string;
+    clearSearch: string;
   };
   product: {
     enquireOnWhatsapp: string;
@@ -87,6 +91,18 @@ export interface Messages {
     wishlistAdd: string;
     wishlistRemove: string;
   };
+  forms: {
+    tooShort: string;
+    required: string;
+    emailInvalid: string;
+    phoneInvalid: string;
+    phoneInvalidTrade: string;
+    passwordShort: string;
+    passwordMismatch: string;
+    fixErrors: string;
+    loadFailedTitle: string;
+    loadFailedBody: string;
+  };
   account: {
     login: {
       email: string;
@@ -100,6 +116,8 @@ export interface Messages {
       success: string;
       subtitle: string;
       title: string;
+      wrongCredentials: string;
+      tooMany: string;
     };
     register: {
       confirmPassword: string;
@@ -117,6 +135,7 @@ export interface Messages {
       success: string;
       subtitle: string;
       title: string;
+      emailTaken: string;
     };
     forgot: {
       backToLogin: string;
@@ -143,6 +162,9 @@ export interface Messages {
       successMessage: string;
       subtitle: string;
       title: string;
+      linkBroken: string;
+      linkBrokenBody: string;
+      askAgain: string;
     };
     dashboard: {
       browseProducts: string;
@@ -185,6 +207,17 @@ export interface Messages {
       subtotal: string;
       title: string;
       total: string;
+      each: string;
+      payNow: string;
+      placedTitle: string;
+      placedBody: string;
+      paymentMethods: {
+        cod: string;
+        bank: string;
+        esewa: string;
+        khalti: string;
+        fonepay: string;
+      };
     };
     orderStatuses: {
       pending: string;
@@ -198,6 +231,29 @@ export interface Messages {
       jhamsikhel: string;
       gongabu: string;
       shipping: string;
+    };
+    nav: {
+      label: string;
+      orders: string;
+      wishlist: string;
+      password: string;
+    };
+    password: {
+      title: string;
+      subtitle: string;
+      wrongCurrent: string;
+      success: string;
+      successBody: string;
+      failed: string;
+      backToAccount: string;
+    };
+    wishlist: {
+      title: string;
+      intro: string;
+      empty: string;
+      emptyHint: string;
+      browse: string;
+      remove: string;
     };
   };
   cart: {
@@ -218,6 +274,11 @@ export interface Messages {
     title: string;
     updateCart: string;
     variation: string;
+    removeItem: string;
+    quantityFor: string;
+    removed: string;
+    emptyHint: string;
+    maxNote: string;
   };
   checkout: {
     address: string;
@@ -244,6 +305,11 @@ export interface Messages {
     total: string;
     viewOrder: string;
     zone: string;
+    backToCart: string;
+    errorTitle: string;
+    errorHint: string;
+    phoneHint: string;
+    addressHint: string;
   };
   /** Fonepay Dynamic QR pay page (/checkout/pay/[orderNumber]). */
   payment: {
@@ -277,6 +343,13 @@ export interface Messages {
     productsPlaceholder: string;
     typeProduct: string;
     typeStory: string;
+    label: string;
+    filterLabel: string;
+    filterProducts: string;
+    filterStories: string;
+    noMatchesHint: string;
+    browseShop: string;
+    readStories: string;
   };
   breadcrumbs: {
     home: string;
@@ -389,6 +462,7 @@ export interface Messages {
     qty: string;
     objectsFrom: string;
     bundleResponseNote: string;
+    bundleEnquiryMessage: string;
   };
   /** /pages/faq and the per-category FAQ section. */
   faqPage: {
@@ -465,6 +539,8 @@ export interface Messages {
     address: string;
     showroomUpdating: string;
     whatsappShowroom: string;
+    visitMessage: string;
+    mapTitle: string;
   };
   nav: {
     search: string;
@@ -516,6 +592,8 @@ export interface Messages {
     backHome: string;
     notFoundTitle: string;
     notFoundBody: string;
+    browseShop: string;
+    searchSite: string;
   };
   memberCircle: {
     formSuccess: string;
@@ -525,6 +603,10 @@ export interface Messages {
     minRead: string;
     by: string;
     backToStories: string;
+    moreStories: string;
+    moreFrom: string;
+    filterLabel: string;
+    loadFailed: string;
   };
   wholesale: {
     title: string;
