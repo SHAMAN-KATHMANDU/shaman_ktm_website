@@ -52,3 +52,7 @@ Functional interface text only, in the brand voice (plain, no exclamation marks,
 | errors.browseShop / searchSite | Browse the shop / Search the site | पसल हेर्नुहोस् / साइटमा खोज्नुहोस् |
 
 Existing text that still carries a word or claim for the owner to look at: `account.orders.paymentPending` says "Payment pending — cash on delivery" for any pending order, including an unpaid Fonepay order (the Complete payment button sits under it); `payment.payLater` says unpaid orders "may be cancelled" (policy stated by the old text, not checked).
+
+## Update 5 Dec 2026 (R7-4, D-121)
+
+`account.orders.paymentPending` now reads "Payment pending" (Nepali "भुक्तानी बाँकी") for any unpaid order, so an unpaid Fonepay order no longer says cash on delivery. "Cash on delivery" shows only as the payment method of a cash-on-delivery order (`account.orders.paymentMethods.cod`); its Nepali label is now "डेलिभरीमा नगद", the same words checkout uses (it was "डेलिभरी गरिदा भुक्तानी"). Both Nepali strings are new wording for the Nepali reader to check.

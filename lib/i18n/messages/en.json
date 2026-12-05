@@ -306,7 +306,7 @@
       "orderSummary": "Summary",
       "paymentCompleted": "Payment received",
       "paymentDetails": "Payment",
-      "paymentPending": "Payment pending — cash on delivery",
+      "paymentPending": "Payment pending",
       "placedOn": "Placed {date}",
       "statusTimeline": "Status updates",
       "subtotal": "Subtotal",

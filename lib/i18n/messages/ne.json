@@ -306,7 +306,7 @@
       "orderSummary": "सारांश",
       "paymentCompleted": "भुक्तानी प्राप्त भयो",
       "paymentDetails": "भुक्तानी",
-      "paymentPending": "भुक्तानी बाँकी — डेलिभरीमा नगद",
+      "paymentPending": "भुक्तानी बाँकी",
       "placedOn": "{date} मा राखिएको",
       "statusTimeline": "स्थिति अद्यावधिक",
       "subtotal": "उप-कुल",
@@ -317,7 +317,7 @@
       "placedTitle": "अर्डर राखियो",
       "placedBody": "अर्डर {number} प्राप्त भयो। यही पृष्ठमा हेर्न सकिन्छ।",
       "paymentMethods": {
-        "cod": "डेलिभरी गरिदा भुक्तानी",
+        "cod": "डेलिभरीमा नगद",
         "bank": "बैंक ट्रान्सफर",
         "esewa": "eSewa",
         "khalti": "Khalti",
