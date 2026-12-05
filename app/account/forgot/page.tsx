@@ -102,7 +102,7 @@ function ForgotForm() {
             className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
           />
         </div>
-        <Button variant="primary" size="lg" className="w-full" disabled={loading}>
+        <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
           {loading ? t.common.loading : t.account.forgot.submit}
         </Button>
       </form>
