@@ -75,6 +75,7 @@ const TOOL_ROUTE: Record<string, [string, string]> = {
   get_product: ["products/[id]", "GET"],
   create_product: ["products", "POST"],
   update_product: ["products/[id]", "PUT"],
+  reorder_products: ["products/order", "PUT"],
   list_redirects: ["redirects", "GET"],
   create_redirect: ["redirects", "POST"],
   update_redirect: ["redirects/[id]", "PUT"],

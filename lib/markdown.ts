@@ -85,6 +85,12 @@ function escapeHtml(s: string): string {
 
 function renderInline(line: string): string {
   let out = escapeHtml(line);
+  // images: ![alt](url). Only site paths and http(s) addresses become an image.
+  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt: string, url: string) =>
+    /^(\/(?!\/)|https?:\/\/)/.test(url)
+      ? `<img src="${url}" alt="${alt}" loading="lazy" class="my-4 h-auto max-w-full border border-line" />`
+      : m,
+  );
   // links: [text](url)
   out = out.replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,

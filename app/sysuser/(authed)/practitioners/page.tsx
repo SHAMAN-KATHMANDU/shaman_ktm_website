@@ -1,24 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, Trash2, UserRound } from "lucide-react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { Plus, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Field, TextInput } from "@/components/ui/field";
-import { FieldGrid } from "@/components/ui/section";
-import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Drawer } from "@/components/ui/drawer";
-import { EmptyState } from "@/components/ui/empty-state";
-import { useToast } from "@/components/ui/toast";
-import { confirm } from "@/components/ui/confirm";
+import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BilingualField } from "@/components/sysuser/bilingual-field";
-import { ImageUploader } from "@/components/sysuser/image-uploader";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { useToast } from "@/components/ui/toast";
+import { useScrollRestore } from "@/components/ui/use-list-state";
+import { RowSwitch } from "@/components/sysuser/row-switch";
+import { readApiError } from "@/components/sysuser/api-error";
 
 // Practitioners: who leads each service (e.g. a sound healer). Each one shows
-// on the page of every service ticked below.
+// on the page of every service linked to them. The profile form is its own
+// page (practitioners/[id]); this list only shows them and flips Published.
 
 interface Row {
   id: string;
@@ -36,288 +33,160 @@ interface Row {
   services: { slug: string; name: string }[];
 }
 
-const empty = {
-  name: "",
-  nameNe: null as string | null,
-  role: "",
-  roleNe: null as string | null,
-  bio: "",
-  bioNe: null as string | null,
-  training: "",
-  trainingNe: null as string | null,
-  photoUrl: "",
-  published: true,
-  position: 0,
-  serviceSlugs: [] as string[],
-};
+// Every save sends the whole practitioner: the route replaces all fields and
+// the service links, so a partial body would clear them.
+const toPayload = (r: Row, published: boolean) => ({
+  name: r.name,
+  nameNe: r.nameNe,
+  role: r.role ?? "",
+  roleNe: r.roleNe,
+  bio: r.bio,
+  bioNe: r.bioNe,
+  training: r.training ?? "",
+  trainingNe: r.trainingNe,
+  photoUrl: r.photoUrl ?? "",
+  published,
+  position: r.position,
+  serviceSlugs: r.services.map((s) => s.slug),
+});
 
 export default function PractitionersPage() {
+  return (
+    <Suspense>
+      <Practitioners />
+    </Suspense>
+  );
+}
+
+function Practitioners() {
   const toast = useToast();
   const [rows, setRows] = useState<Row[]>([]);
-  const [services, setServices] = useState<{ slug: string; name: string }[]>([]);
-  const [drawer, setDrawer] = useState<{
-    open: boolean;
-    editingId: string | null;
-    state: typeof empty;
-  }>({ open: false, editingId: null, state: empty });
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  const reload = async () => {
-    const j = await fetch("/api/sysuser/practitioners").then((r) => r.json());
-    setRows(j.practitioners ?? []);
-  };
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial CMS data load
-    void reload();
-    void fetch("/api/sysuser/services")
-      .then((r) => r.json())
-      .then((j) => setServices(j.services ?? []));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const res = await fetch("/api/sysuser/practitioners");
+      if (!res.ok) throw new Error(String(res.status));
+      const j = (await res.json()) as { practitioners?: Row[] };
+      setRows(j.practitioners ?? []);
+    } catch {
+      setFailed(true);
+    }
+    setLoading(false);
   }, []);
 
-  const set = <K extends keyof typeof empty>(k: K, v: (typeof empty)[K]) =>
-    setDrawer((s) => ({ ...s, state: { ...s.state, [k]: v } }));
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const openNew = () =>
-    setDrawer({
-      open: true,
-      editingId: null,
-      state: { ...empty, position: (rows.at(-1)?.position ?? 0) + 10 },
-    });
+  useScrollRestore(!loading);
 
-  const openEdit = (r: Row) =>
-    setDrawer({
-      open: true,
-      editingId: r.id,
-      state: {
-        name: r.name,
-        nameNe: r.nameNe,
-        role: r.role ?? "",
-        roleNe: r.roleNe,
-        bio: r.bio,
-        bioNe: r.bioNe,
-        training: r.training ?? "",
-        trainingNe: r.trainingNe,
-        photoUrl: r.photoUrl ?? "",
-        published: r.published,
-        position: r.position,
-        serviceSlugs: r.services.map((s) => s.slug),
-      },
-    });
-
-  const close = () => setDrawer({ open: false, editingId: null, state: empty });
-
-  const toggleService = (slug: string, on: boolean) =>
-    set(
-      "serviceSlugs",
-      on
-        ? [...drawer.state.serviceSlugs, slug]
-        : drawer.state.serviceSlugs.filter((s) => s !== slug),
-    );
-
-  const save = async () => {
-    const url = drawer.editingId
-      ? `/api/sysuser/practitioners/${drawer.editingId}`
-      : "/api/sysuser/practitioners";
-    const res = await fetch(url, {
-      method: drawer.editingId ? "PUT" : "POST",
+  // Published on the row applies at once; failure puts the switch back.
+  const setPublished = async (r: Row, published: boolean) => {
+    setRows((cur) => cur.map((x) => (x.id === r.id ? { ...x, published } : x)));
+    const res = await fetch(`/api/sysuser/practitioners/${r.id}`, {
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(drawer.state),
+      body: JSON.stringify(toPayload(r, published)),
     });
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Save failed", j?.message ?? undefined);
+      setRows((cur) => cur.map((x) => (x.id === r.id ? { ...x, published: r.published } : x)));
+      toast.error(`Could not update ${r.name}`, (await readApiError(res, "Try again.")).message);
       return;
     }
-    toast.success("Saved");
-    close();
-    reload();
+    toast.success(published ? `${r.name} is on the website` : `${r.name} is hidden`);
   };
 
-  const remove = async (r: Row) => {
-    const ok = await confirm({
-      title: `Delete ${r.name}?`,
-      description: "To hide them without losing the profile, switch off Published instead.",
-      variant: "danger",
-    });
-    if (!ok) return;
-    await fetch(`/api/sysuser/practitioners/${r.id}`, { method: "DELETE" });
-    toast.success("Deleted");
-    reload();
-  };
+  const columns: Column<Row>[] = [
+    {
+      key: "name",
+      header: "Name",
+      mobile: "title",
+      render: (r) => (
+        <div className="flex items-center gap-3">
+          {r.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={r.photoUrl} alt="" className="h-10 w-10 shrink-0 object-cover" />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-surface text-ink-soft">
+              <UserRound size={16} />
+            </span>
+          )}
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-ink">{r.name}</span>
+            {r.role && <span className="block truncate text-xs font-normal text-ink-soft">{r.role}</span>}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: "services",
+      header: "Leads",
+      render: (r) => (r.services.length ? r.services.map((s) => s.name).join(", ") : "No service yet"),
+    },
+    {
+      key: "ne",
+      header: "Nepali",
+      mobile: "hide",
+      render: (r) => (r.nameNe ? <Badge tone="success">Done</Badge> : <Badge tone="muted">Missing</Badge>),
+    },
+    {
+      key: "published",
+      header: "On website",
+      mobile: "badge",
+      render: (r) => (
+        <RowSwitch
+          checked={r.published}
+          text={r.published ? "Published" : "Hidden"}
+          onChange={(v) => void setPublished(r, v)}
+        />
+      ),
+    },
+  ];
+
+  const newHref = "/sysuser/practitioners/new";
 
   return (
-    <div className="space-y-6">
+    <div>
       <PageHeader
-        crumbs={[{ label: "Content" }, { label: "Practitioners" }]}
         title="Practitioners"
         description="Who leads each service. A practitioner shows on the page of every service they are linked to."
         actions={
-          <Button icon={<Plus size={12} />} onClick={openNew}>
-            New practitioner
-          </Button>
+          rows.length > 0 && (
+            <ButtonLink href={newHref} icon={<Plus size={14} />}>
+              New practitioner
+            </ButtonLink>
+          )
         }
       />
 
-      {rows.length === 0 ? (
-        <EmptyState
-          icon={<UserRound size={20} />}
-          title="No practitioners yet"
-          description="Add the people who lead your sessions: a photo, a short bio and their training."
-          action={
-            <Button onClick={openNew} icon={<Plus size={12} />}>
-              New practitioner
-            </Button>
+      {failed ? (
+        <ErrorState title="Could not load practitioners" onRetry={() => void load()} />
+      ) : (
+        <DataTable
+          label="Practitioners"
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          rowHref={(r) => `/sysuser/practitioners/${r.id}`}
+          loading={loading}
+          empty={
+            <EmptyState
+              icon={<UserRound size={20} />}
+              title="No practitioners yet"
+              description="Add the people who lead your sessions: a photo, a short bio and their training."
+              action={
+                <ButtonLink href={newHref} icon={<Plus size={14} />}>
+                  New practitioner
+                </ButtonLink>
+              }
+            />
           }
         />
-      ) : (
-        <Card>
-          <div className="space-y-2">
-            {rows.map((r) => (
-              <div
-                key={r.id}
-                className="flex flex-wrap items-center gap-3 border border-line bg-bone p-3"
-              >
-                {r.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.photoUrl} alt="" className="h-10 w-10 object-cover" />
-                ) : (
-                  <span className="flex h-10 w-10 items-center justify-center bg-surface text-ink-soft">
-                    <UserRound size={16} />
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-ink">
-                    {r.name}
-                    {r.role && <span className="text-ink-soft"> · {r.role}</span>}
-                  </p>
-                  <p className="text-xs text-ink-soft">
-                    {r.services.length
-                      ? r.services.map((s) => s.name).join(", ")
-                      : "Not linked to a service yet"}
-                  </p>
-                </div>
-                {!r.nameNe && <Badge tone="muted">NE missing</Badge>}
-                {r.published ? (
-                  <Badge tone="success">published</Badge>
-                ) : (
-                  <Badge tone="muted">hidden</Badge>
-                )}
-                <Button size="sm" variant="secondary" onClick={() => openEdit(r)}>
-                  Edit
-                </Button>
-                <Button
-                  size="sm"
-                  variant="danger"
-                  icon={<Trash2 size={12} />}
-                  onClick={() => remove(r)}
-                >
-                  Delete
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Card>
       )}
-
-      <Drawer
-        open={drawer.open}
-        onOpenChange={(v) => setDrawer((s) => ({ ...s, open: v }))}
-        title={drawer.editingId ? "Edit practitioner" : "New practitioner"}
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={close}>
-              Cancel
-            </Button>
-            <Button onClick={save}>Save</Button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <BilingualField
-            label="Name"
-            required
-            enValue={drawer.state.name}
-            neValue={drawer.state.nameNe}
-            onEnChange={(v) => set("name", v)}
-            onNeChange={(v) => set("nameNe", v)}
-          />
-          <BilingualField
-            label="Role"
-            enValue={drawer.state.role}
-            neValue={drawer.state.roleNe}
-            onEnChange={(v) => set("role", v)}
-            onNeChange={(v) => set("roleNe", v)}
-            placeholder="Sound healer"
-          />
-          <BilingualField
-            label="Bio"
-            required
-            multiline
-            enValue={drawer.state.bio}
-            neValue={drawer.state.bioNe}
-            onEnChange={(v) => set("bio", v)}
-            onNeChange={(v) => set("bioNe", v)}
-            hint="Markdown. A few sentences in their own words works best."
-          />
-          <BilingualField
-            label="Training and certifications"
-            multiline
-            enValue={drawer.state.training}
-            neValue={drawer.state.trainingNe}
-            onEnChange={(v) => set("training", v)}
-            onNeChange={(v) => set("trainingNe", v)}
-            hint="Markdown list, e.g. - Sound healing training, Kathmandu, 2019. Only what they can show."
-          />
-          <Field label="Photo">
-            <div className="flex items-center gap-3">
-              {drawer.state.photoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={drawer.state.photoUrl} alt="" className="h-20 w-16 object-cover" />
-              )}
-              <ImageUploader
-                onUploaded={(url) => set("photoUrl", url)}
-                label={drawer.state.photoUrl ? "Replace photo" : "+ Upload photo"}
-              />
-              {drawer.state.photoUrl && (
-                <Button size="sm" variant="secondary" onClick={() => set("photoUrl", "")}>
-                  Remove
-                </Button>
-              )}
-            </div>
-          </Field>
-          <Field label="Leads these services">
-            <div className="space-y-2">
-              {services.map((s) => (
-                <Checkbox
-                  key={s.slug}
-                  label={s.name}
-                  checked={drawer.state.serviceSlugs.includes(s.slug)}
-                  onChange={(on) => toggleService(s.slug, on)}
-                />
-              ))}
-              {services.length === 0 && (
-                <p className="text-sm text-ink-soft">No services yet.</p>
-              )}
-            </div>
-          </Field>
-          <FieldGrid cols={2}>
-            <Field label="Position" hint="Lower comes first">
-              <TextInput
-                type="number"
-                value={String(drawer.state.position)}
-                onChange={(e) => set("position", Number(e.target.value) || 0)}
-              />
-            </Field>
-            <Field label="Published">
-              <div className="pt-1.5">
-                <Switch
-                  checked={drawer.state.published}
-                  onChange={(v) => set("published", v)}
-                />
-              </div>
-            </Field>
-          </FieldGrid>
-        </div>
-      </Drawer>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
+import { SearchInput } from "@/components/ui/search-input";
 import { moveBy } from "@/components/sysuser/reorder-row";
 
 export interface CurationItem {
@@ -28,12 +29,11 @@ export function CurationPicker({
   pageSize?: number;
 }) {
   const [search, setSearch] = useState("");
-  const debounced = useDebounce(search, 200);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
 
   const filtered = useMemo(() => {
-    const q = debounced.toLowerCase().trim();
+    const q = search.toLowerCase().trim();
     if (!q) return items;
     return items.filter(
       (it) =>
@@ -41,7 +41,7 @@ export function CurationPicker({
         (it.hint?.toLowerCase().includes(q) ?? false) ||
         it.id.toLowerCase().includes(q),
     );
-  }, [items, debounced]);
+  }, [items, search]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const effectivePage = Math.min(page, totalPages);
@@ -73,15 +73,41 @@ export function CurationPicker({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 border border-line bg-bone px-3 py-1.5">
-        <Search size={14} className="opacity-50" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={searchPlaceholder}
-          className="w-full bg-transparent text-sm focus:outline-none"
-        />
-      </div>
+      {selectedIds.length > 0 && (
+        <div className="space-y-1">
+          <div className="text-xs font-medium text-ink-soft">Picked, in the order shown</div>
+          {selectedIds.map((id, i) => {
+            const name = byId.get(id)?.label ?? id;
+            return (
+              <div key={id} className="flex items-center gap-2 border border-metal/50 bg-metal-tint p-2 text-sm">
+                <span className="w-5 shrink-0 text-xs text-ink-soft">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{name}</span>
+                <IconButton
+                  icon={<ArrowUp size={14} />}
+                  label={`Move ${name} up`}
+                  disabled={i === 0}
+                  onClick={() => moveSelected(id, -1)}
+                />
+                <IconButton
+                  icon={<ArrowDown size={14} />}
+                  label={`Move ${name} down`}
+                  disabled={i === selectedIds.length - 1}
+                  onClick={() => moveSelected(id, 1)}
+                />
+                <IconButton icon={<X size={14} />} label={`Remove ${name}`} onClick={() => toggle(id)} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <SearchInput
+        value={search}
+        onChange={(v) => {
+          setSearch(v);
+          setPage(1);
+        }}
+        placeholder={searchPlaceholder}
+      />
 
       {filtered.length === 0 ? (
         <EmptyState title="No matches" description="Try a different search." />
@@ -90,7 +116,6 @@ export function CurationPicker({
           <div className="max-h-[min(50vh,420px)] space-y-1 overflow-y-auto">
             {paged.map((it) => {
               const checked = selectedIds.includes(it.id);
-              const selIndex = selectedIds.indexOf(it.id);
               return (
                 <div
                   key={it.id}
@@ -109,28 +134,6 @@ export function CurationPicker({
                       </div>
                     ) : null}
                   </div>
-                  {checked && selIndex >= 0 ? (
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <button
-                        type="button"
-                        className="p-1 text-ink-soft hover:bg-cream hover:text-ink"
-                        aria-label="Move selection up"
-                        disabled={selIndex <= 0}
-                        onClick={() => moveSelected(it.id, -1)}
-                      >
-                        <ArrowUp size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="p-1 text-ink-soft hover:bg-cream hover:text-ink"
-                        aria-label="Move selection down"
-                        disabled={selIndex >= selectedIds.length - 1}
-                        onClick={() => moveSelected(it.id, 1)}
-                      >
-                        <ArrowDown size={14} />
-                      </button>
-                    </div>
-                  ) : null}
                 </div>
               );
             })}
@@ -144,16 +147,6 @@ export function CurationPicker({
           />
           <div className="text-xs text-ink-soft">
             {selectedIds.length} selected · {filtered.length} match
-            {selectedIds.length > 0 && (
-              <span className="ml-2">
-                Order:{" "}
-                {selectedIds
-                  .map((id) => byId.get(id)?.label ?? id)
-                  .slice(0, 5)
-                  .join(" → ")}
-                {selectedIds.length > 5 ? "…" : ""}
-              </span>
-            )}
           </div>
         </>
       )}

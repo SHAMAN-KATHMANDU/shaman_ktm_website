@@ -149,7 +149,7 @@ export function ColorPicker({
         <span className="font-mono text-xs uppercase text-ink">{value || "—"}</span>
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-72 border border-line bg-bone p-3 shadow-card">
+        <div data-popover className="absolute left-0 top-full z-50 mt-2 w-72 border border-line bg-bone p-3 shadow-card">
           <div className="mb-3 space-y-2">
             <div
               className="h-24 w-full"

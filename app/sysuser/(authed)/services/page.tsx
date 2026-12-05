@@ -1,196 +1,163 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { Button } from "@/components/sysuser/form";
-import { useToast } from "@/components/ui/toast";
-import { confirm } from "@/components/ui/confirm";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowDown, ArrowUp, Plus, Wrench } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Badge } from "@/components/ui/badge";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { ListToolbar } from "@/components/ui/list-toolbar";
+import { SearchInput } from "@/components/ui/search-input";
+import { Pagination } from "@/components/ui/pagination";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { prompt as askPrompt } from "@/components/ui/prompt";
 import { slugifyLite } from "@/components/ui/slug-input";
-import { Card } from "@/components/ui/card";
-import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
-import { ReorderControls } from "@/components/sysuser/reorder-row";
+import { useToast } from "@/components/ui/toast";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { readApiError } from "@/components/sysuser/api-error";
 
-type ElementSlug =
-  | "metal"
-  | "earth"
-  | "wood"
-  | "plant"
-  | "water"
-  | "air";
-
-interface ServiceRow {
+// The whole row as the server sends it. Reorder writes it back unchanged
+// (apart from position), so no field, Nepali ones included, is lost.
+type Service = {
   slug: string;
   name: string;
-  element: ElementSlug;
+  element: string;
   duration: string;
   pricePerSession: number;
-  hero: string | null;
   summary: string;
-  whatToExpect: string[];
-  relatedProductSlugs: string[];
   position: number;
-  seoTitle: string | null;
-  seoDescription: string | null;
-  ogImageUrl: string | null;
-  canonicalUrl: string | null;
-  noindex: boolean;
-  twitterCard: string;
+} & Record<string, unknown>;
+
+const LIST_URL_KEY = "sk-services-list";
+
+export default function ServicesPage() {
+  return (
+    <Suspense>
+      <ServicesList />
+    </Suspense>
+  );
 }
 
-function sortedByPosition(rows: ServiceRow[]): ServiceRow[] {
-  return [...rows].sort((a, b) => a.position - b.position);
-}
-
-function servicePutPayload(s: ServiceRow) {
-  return {
-    slug: s.slug,
-    name: s.name,
-    element: s.element,
-    duration: s.duration,
-    pricePerSession: s.pricePerSession,
-    hero: s.hero,
-    summary: s.summary,
-    whatToExpect: s.whatToExpect ?? [],
-    relatedProductSlugs: s.relatedProductSlugs ?? [],
-    position: s.position,
-    seoTitle: s.seoTitle,
-    seoDescription: s.seoDescription,
-    ogImageUrl: s.ogImageUrl,
-    canonicalUrl: s.canonicalUrl,
-    noindex: s.noindex,
-    twitterCard: s.twitterCard ?? "summary_large_image",
-  };
-}
-
-function normalizeService(raw: Record<string, unknown>): ServiceRow {
-  const el = raw.element as string;
-  const element = (
-    ["metal", "earth", "wood", "plant", "water", "air"].includes(el)
-      ? el
-      : "metal"
-  ) as ElementSlug;
-  return {
-    slug: String(raw.slug ?? ""),
-    name: String(raw.name ?? ""),
-    element,
-    duration: String(raw.duration ?? ""),
-    pricePerSession: Number(raw.pricePerSession ?? 0),
-    hero: (raw.hero as string | null) ?? null,
-    summary: String(raw.summary ?? ""),
-    whatToExpect: (raw.whatToExpect as string[]) ?? [],
-    relatedProductSlugs: (raw.relatedProductSlugs as string[]) ?? [],
-    position: Number(raw.position ?? 0),
-    seoTitle: (raw.seoTitle as string | null) ?? null,
-    seoDescription: (raw.seoDescription as string | null) ?? null,
-    ogImageUrl: (raw.ogImageUrl as string | null) ?? null,
-    canonicalUrl: (raw.canonicalUrl as string | null) ?? null,
-    noindex: Boolean(raw.noindex),
-    twitterCard: String(raw.twitterCard ?? "summary_large_image"),
-  };
-}
-
-export default function ServicesListPage() {
+function ServicesList() {
+  const router = useRouter();
   const toast = useToast();
-  const [rows, setRows] = useState<ServiceRow[]>([]);
+  const { state, set, clear, isFiltered } = useListState({ q: "", page: "1", limit: "25" });
+  const [rows, setRows] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 200);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // The prompt's Enter keypress re-activates "New service" once focus returns to it;
+  // ignore a create() that starts right after the last prompt closed.
+  const promptClosedAt = useRef(0);
 
-  const reload = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
-    const res = await fetch("/api/sysuser/services");
-    const j = await res.json();
-    const list = (j.services ?? []) as Record<string, unknown>[];
-    setRows(list.map(normalizeService));
+    setFailed(false);
+    try {
+      const res = await fetch("/api/sysuser/services");
+      if (!res.ok) throw new Error(String(res.status));
+      const j = (await res.json()) as { services?: Service[] };
+      setRows(j.services ?? []);
+    } catch {
+      setFailed(true);
+    }
     setLoading(false);
-  };
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial CMS data load
-    void reload();
   }, []);
 
-  const filtered = useMemo(() => {
-    if (!debouncedSearch.trim()) return rows;
-    const q = debouncedSearch.toLowerCase();
-    return rows.filter(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        r.slug.toLowerCase().includes(q) ||
-        r.summary.toLowerCase().includes(q),
-    );
-  }, [rows, debouncedSearch]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const effectivePage = Math.min(page, totalPages);
+  useScrollRestore(!loading);
 
-  const paged = useMemo(
-    () =>
-      filtered.slice(
-        (effectivePage - 1) * pageSize,
-        effectivePage * pageSize,
-      ),
-    [filtered, effectivePage, pageSize],
+  // The record page's back link returns to this search and page.
+  const search = useSearchParams().toString();
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(LIST_URL_KEY, search);
+    } catch {}
+  }, [search]);
+
+  // Same order the website uses: position, then name.
+  const sorted = useMemo(
+    () => [...rows].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name)),
+    [rows],
   );
 
-  const persistRow = async (row: ServiceRow) => {
+  const q = state.q.trim().toLowerCase();
+  const filtered = useMemo(
+    () =>
+      q
+        ? sorted.filter((r) =>
+            [r.name, r.slug, r.summary].some((v) => String(v ?? "").toLowerCase().includes(q)),
+          )
+        : sorted,
+    [sorted, q],
+  );
+  const pageSize = [10, 25, 50, 100].includes(Number(state.limit)) ? Number(state.limit) : 25;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(Math.max(1, Number(state.page) || 1), totalPages);
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  const put = async (row: Service) => {
     const res = await fetch(`/api/sysuser/services/${row.slug}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(servicePutPayload(row)),
+      body: JSON.stringify(row),
     });
-    if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Update failed", j?.message ?? undefined);
-      return false;
-    }
-    return true;
+    return res.ok;
   };
 
-  const swapAdjacentInOrder = async (sortedIndex: number, dir: -1 | 1) => {
-    const sorted = sortedByPosition(rows);
-    const j = sortedIndex + dir;
-    if (j < 0 || j >= sorted.length) return;
-    const a = sorted[sortedIndex]!;
+  const move = async (slug: string, dir: -1 | 1) => {
+    const i = sorted.findIndex((r) => r.slug === slug);
+    const j = i + dir;
+    if (busy || i < 0 || j < 0 || j >= sorted.length) return;
+    const a = sorted[i]!;
     const b = sorted[j]!;
-    const pa = a.position;
-    const pb = b.position;
-    const next = rows.map((r) => {
-      if (r.slug === a.slug) return { ...r, position: pb };
-      if (r.slug === b.slug) return { ...r, position: pa };
-      return r;
-    });
-    setRows(next);
-    const aNext = next.find((r) => r.slug === a.slug)!;
-    const bNext = next.find((r) => r.slug === b.slug)!;
-    const [okA, okB] = await Promise.all([
-      persistRow(aNext),
-      persistRow(bNext),
-    ]);
-    if (!okA || !okB) void reload();
-    else toast.success("Order updated");
+    let changed: Service[];
+    if (a.position !== b.position) {
+      changed = [
+        { ...a, position: b.position },
+        { ...b, position: a.position },
+      ];
+    } else {
+      // Equal positions: swapping them would change nothing, so number the list.
+      const order = [...sorted];
+      [order[i], order[j]] = [b, a];
+      changed = order
+        .map((r, idx) => ({ ...r, position: idx }))
+        .filter((r) => sorted.find((o) => o.slug === r.slug)!.position !== r.position);
+    }
+    setRows((cur) => cur.map((r) => changed.find((c) => c.slug === r.slug) ?? r));
+    setBusy(true);
+    const ok = (await Promise.all(changed.map(put))).every(Boolean);
+    setBusy(false);
+    if (ok) toast.success("Order saved");
+    else {
+      toast.error("Could not save the new order");
+      void load();
+    }
   };
 
   const create = async () => {
+    if (Date.now() - promptClosedAt.current < 500) return;
     const name = await askPrompt({
       title: "New service",
       label: "Name",
       placeholder: "e.g. Tibetan Bowl Therapy",
+      confirmLabel: "Create",
       validate: (v) => (v.trim() ? null : "Name is required"),
     });
+    promptClosedAt.current = Date.now();
     if (!name) return;
-    const slug = slugifyLite(name);
     const res = await fetch("/api/sysuser/services", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        slug,
+        slug: slugifyLite(name),
         name: name.trim(),
         element: "metal",
         duration: "60 min",
@@ -198,162 +165,131 @@ export default function ServicesListPage() {
         summary: "",
         whatToExpect: [],
         relatedProductSlugs: [],
-        position: rows.length,
+        position: sorted.length ? Math.max(...sorted.map((r) => r.position)) + 1 : 0,
       }),
     });
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { message?: string } | null;
-      toast.error("Create failed", j?.message ?? undefined);
+      const err = await readApiError(res, "Could not create the service");
+      toast.error("Create failed", err.fields.slug ?? err.message);
       return;
     }
-    const j = await res.json();
-    const s = j.service as Record<string, unknown> | undefined;
-    if (s?.slug) window.location.href = `/sysuser/services/${String(s.slug)}`;
-    else void reload();
+    const j = (await res.json()) as { service?: { slug?: string } };
+    if (j.service?.slug) router.push(`/sysuser/services/${j.service.slug}`);
+    else void load();
   };
 
-  const remove = async (svc: ServiceRow) => {
-    const ok = await confirm({
-      title: `Delete "${svc.name}"?`,
-      description: "This cannot be undone.",
-      variant: "danger",
-      confirmLabel: "Delete",
-    });
-    if (!ok) return;
-    const res = await fetch(`/api/sysuser/services/${svc.slug}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      toast.error("Delete failed");
-      return;
-    }
-    toast.success("Deleted");
-    reload();
-  };
+  const sortable = !q && !busy;
+  const columns: Column<Service>[] = [
+    {
+      key: "name",
+      header: "Name",
+      mobile: "title",
+      render: (s) => (
+        <div>
+          <div className="font-medium text-ink">{s.name}</div>
+          <div className="text-xs font-normal text-ink-soft">{s.slug}</div>
+        </div>
+      ),
+    },
+    {
+      key: "element",
+      header: "Element",
+      mobile: "badge",
+      render: (s) => <Badge tone="neutral" className="capitalize">{s.element}</Badge>,
+    },
+    { key: "duration", header: "Duration", render: (s) => s.duration || "–" },
+    {
+      key: "price",
+      header: "Price",
+      render: (s) => `NPR ${s.pricePerSession.toLocaleString("en-US")}`,
+    },
+    {
+      key: "order",
+      header: "Order",
+      width: "7rem",
+      render: (s) => {
+        const i = sorted.findIndex((r) => r.slug === s.slug);
+        return (
+          <div className="flex items-center">
+            <IconButton
+              label={`Move ${s.name} up`}
+              icon={<ArrowUp size={14} />}
+              disabled={!sortable || i <= 0}
+              onClick={() => void move(s.slug, -1)}
+            />
+            <IconButton
+              label={`Move ${s.name} down`}
+              icon={<ArrowDown size={14} />}
+              disabled={!sortable || i >= sorted.length - 1}
+              onClick={() => void move(s.slug, 1)}
+            />
+          </div>
+        );
+      },
+    },
+  ];
+
+  const empty = isFiltered ? (
+    <EmptyState
+      title="No services match"
+      description="Nothing matches that search."
+      action={<Button variant="secondary" onClick={clear}>Clear filters</Button>}
+    />
+  ) : (
+    <EmptyState
+      icon={<Wrench size={20} />}
+      title="No services yet"
+      description="Services are the energy sessions shown on the website. Add the first one."
+      action={<Button icon={<Plus size={14} />} onClick={() => void create()}>New service</Button>}
+    />
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl sm:text-3xl">Services</h1>
-        <Button onClick={create}>+ New service</Button>
-      </div>
+    <div>
+      <PageHeader
+        title="Services"
+        actions={
+          rows.length > 0 && (
+            <Button icon={<Plus size={14} />} onClick={() => void create()}>
+              New service
+            </Button>
+          )
+        }
+      />
 
-      <Card>
-        <div className="flex items-center gap-2 border border-line bg-bone px-3 py-1.5">
-          <Search size={14} className="text-ink-soft" />
-          <input
-            placeholder="Search by name, slug, or summary…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent text-sm focus:outline-none"
-          />
-        </div>
-      </Card>
-
-      {loading ? (
-        <div className="text-ink-soft">Loading…</div>
+      {failed ? (
+        <ErrorState title="Could not load services" onRetry={() => void load()} />
       ) : (
         <>
-          <div className="overflow-x-auto border border-line">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wider text-ink-soft">
-                <tr>
-                  <th className="w-10 p-2" aria-label="Reorder" />
-                  <th className="p-3">Name</th>
-                  <th className="p-3">Element</th>
-                  <th className="p-3">Duration</th>
-                  <th className="p-3">Price</th>
-                  <th className="p-3" aria-label="Actions" />
-                </tr>
-              </thead>
-              <tbody>
-                {paged.map((s) => {
-                  const sorted = sortedByPosition(rows);
-                  const si = sorted.findIndex((r) => r.slug === s.slug);
-                  return (
-                    <tr
-                      key={s.slug}
-                      className="border-t border-line hover:bg-surface"
-                    >
-                      <td className="p-2 align-middle">
-                        <ReorderControls
-                          dense
-                          disableUp={si <= 0}
-                          disableDown={si >= sorted.length - 1}
-                          onMoveUp={() => void swapAdjacentInOrder(si, -1)}
-                          onMoveDown={() => void swapAdjacentInOrder(si, 1)}
-                        />
-                      </td>
-                      <td className="p-3">
-                        <Link
-                          href={`/sysuser/services/${s.slug}`}
-                          className="text-metal-text hover:underline"
-                        >
-                          {s.name}
-                        </Link>
-                        <div className="text-xs text-ink-soft">{s.slug}</div>
-                      </td>
-                      <td className="p-3 capitalize">{s.element}</td>
-                      <td className="p-3">{s.duration}</td>
-                      <td className="p-3">
-                        NPR {s.pricePerSession.toLocaleString()}
-                      </td>
-                      <td className="p-3 text-right">
-                        <Button
-                          variant="danger"
-                          className="px-2 py-1 text-xs"
-                          onClick={() => remove(s)}
-                        >
-                          Delete
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {filtered.length > 0 && (
-          <Pagination
-            page={effectivePage}
-            pageSize={pageSize}
-            total={filtered.length}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
+          <ListToolbar
+            search={
+              <SearchInput
+                value={state.q}
+                onChange={(v) => set({ q: v })}
+                placeholder="Search by name, slug or summary"
+              />
+            }
+            count={!loading && rows.length > 0 ? `${filtered.length} of ${rows.length} services` : undefined}
+            onClear={isFiltered ? clear : null}
           />
+          <DataTable
+            label="Services"
+            columns={columns}
+            rows={paged}
+            rowKey={(s) => s.slug}
+            rowHref={(s) => `/sysuser/services/${s.slug}`}
+            loading={loading}
+            empty={empty}
+          />
+          {filtered.length > 10 && (
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              total={filtered.length}
+              onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              onPageSizeChange={(n) => set({ limit: String(n) })}
+            />
           )}
-
-          <Accordion defaultOpenKey={null}>
-            <AccordionItem
-              itemKey="reorder"
-              title="Reorder services"
-              subtitle="Compact list — order saves immediately."
-            >
-              <div className="max-h-80 space-y-1 overflow-y-auto">
-                {sortedByPosition(rows).map((row, si) => (
-                  <div
-                    key={row.slug}
-                    className="flex items-center gap-2 border border-line bg-bone px-2 py-1.5 text-sm"
-                  >
-                    <span className="w-6 font-mono text-[10px] text-ink-soft">
-                      {si + 1}
-                    </span>
-                    <span className="flex-1 truncate">{row.name}</span>
-                    <span className="font-mono text-[10px] text-ink-soft">
-                      {row.slug}
-                    </span>
-                    <ReorderControls
-                      dense
-                      disableUp={si <= 0}
-                      disableDown={si >= rows.length - 1}
-                      onMoveUp={() => void swapAdjacentInOrder(si, -1)}
-                      onMoveDown={() => void swapAdjacentInOrder(si, 1)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </AccordionItem>
-          </Accordion>
         </>
       )}
     </div>

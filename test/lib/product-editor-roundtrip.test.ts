@@ -7,7 +7,8 @@ import { join } from "node:path";
 // the editor loads but forgets to send back is not a cosmetic gap — it is
 // silent data loss on every ordinary save, wiping values set over MCP.
 //
-// This test reads the real files and compares three key sets that must agree:
+// The load mapper and save payload live in lib/sysuser/product-editor.ts (the
+// page imports them). This test reads the real files and compares three key sets that must agree:
 // the zod schema, the load mapper, and the save payload. It is deliberately
 // source-reading rather than behavioural: the page is a client component and
 // the suite runs in a node environment with no .tsx in its include glob, and a
@@ -106,7 +107,7 @@ export function stripComments(src: string): string {
 }
 
 const PAGE = stripComments(
-  readFileSync(join(ROOT, "app/sysuser/(authed)/products/[id]/page.tsx"), "utf8"),
+  readFileSync(join(ROOT, "lib/sysuser/product-editor.ts"), "utf8"),
 );
 const SCHEMAS = stripComments(
   readFileSync(join(ROOT, "lib/validation/schemas.ts"), "utf8"),

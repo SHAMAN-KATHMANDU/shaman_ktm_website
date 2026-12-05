@@ -2,24 +2,33 @@
 
 import { TextInput } from "./field";
 
+/** "YYYY-MM-DDTHH:mm" in the browser's own time zone (Nepal for staff). */
+export function toLocalDateTimeInput(d: Date): string {
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}
+
 /**
- * Compact ISO datetime field — accepts `YYYY-MM-DDTHH:mm` (browser local
- * datetime format), persists as UTC ISO string. "Now" and "Clear" buttons.
+ * Date-and-time field. Shows the stored instant in local time and saves the
+ * picked local time back as a UTC ISO string. (It used to show the UTC wall
+ * time, which in Nepal read 5:45 early and moved the instant on every edit.)
  */
 export function DateTimeInput({
   value,
   onChange,
+  id,
 }: {
   value: string | null; // ISO
   onChange: (next: string | null) => void;
+  id?: string;
 }) {
-  const local = value
-    ? new Date(value).toISOString().slice(0, 16)
-    : "";
+  const local = value ? toLocalDateTimeInput(new Date(value)) : "";
 
   return (
     <div className="flex items-center gap-2">
       <TextInput
+        id={id}
         type="datetime-local"
         value={local}
         onChange={(e) => {
@@ -27,6 +36,7 @@ export function DateTimeInput({
             onChange(null);
             return;
           }
+          // "YYYY-MM-DDTHH:mm" without a zone parses as local time.
           onChange(new Date(e.target.value).toISOString());
         }}
         className="flex-1"
@@ -34,14 +44,14 @@ export function DateTimeInput({
       <button
         type="button"
         onClick={() => onChange(new Date().toISOString())}
-        className="border border-line px-2 py-1 text-xs text-ink hover:bg-surface"
+        className="h-9 border border-line px-3 text-xs text-ink hover:bg-surface pointer-coarse:h-11"
       >
         Now
       </button>
       <button
         type="button"
         onClick={() => onChange(null)}
-        className="border border-line px-2 py-1 text-xs text-ink hover:bg-surface"
+        className="h-9 border border-line px-3 text-xs text-ink hover:bg-surface pointer-coarse:h-11"
       >
         Clear
       </button>

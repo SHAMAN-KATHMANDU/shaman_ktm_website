@@ -21,7 +21,7 @@ export function Section({
             </div>
           )}
           {title && (
-            <h3 className="font-display text-base text-ink">
+            <h3 className="font-display text-[15px] text-ink">
               {title}
             </h3>
           )}

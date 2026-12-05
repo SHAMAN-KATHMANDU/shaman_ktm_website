@@ -532,7 +532,8 @@ export const ProductSchema = z.object({
   isFeatured: z.boolean().default(false),
   isNewRelease: z.boolean().default(false),
   priceOnEnquiry: z.boolean().default(false),
-  position: z.number().int().nonnegative().default(0),
+  /** Manual shop order. Omit to keep it on update; a new product goes last. */
+  position: z.number().int().nonnegative().optional(),
   status: z.enum(["draft", "published", "archived"]).default("published"),
   publishedAt: z.string().datetime().nullable().optional(),
   tags: z.array(z.string()).default([]),
@@ -1047,6 +1048,8 @@ export const ShowroomSchema = z.object({
   whatsapp: z.string().min(1),
   mapEmbedUrl: z.string().nullable().optional(),
   position: z.number().int().nonnegative().default(0),
+  /** Open (listed on the website) or closed. Omitted = unchanged. */
+  active: z.boolean().optional(),
 });
 
 // ─── Reviews ─────────────────────────────────────────────────────────────────

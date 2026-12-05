@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Search, X } from "lucide-react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { Check, Plus, X } from "lucide-react";
 import { Drawer } from "@/components/ui/drawer";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
+import { SearchInput } from "@/components/ui/search-input";
+import { Select } from "@/components/ui/select";
+import { SkeletonRows } from "@/components/ui/skeleton";
+import { ReorderControls, moveBy } from "@/components/sysuser/reorder-row";
 
 interface PickedProduct {
   id: string;
@@ -29,6 +33,7 @@ export function ProductPicker({
   emptyText = "No products selected yet.",
   defaultElement,
   max,
+  renderItemExtra,
 }: {
   selectedIds: string[];
   onChange: (next: string[]) => void;
@@ -37,26 +42,48 @@ export function ProductPicker({
   defaultElement?: (typeof ELEMENTS)[number];
   /** Cap the selection. With max={1} a pick replaces the current one and closes the drawer. */
   max?: number;
+  /** Extra control on each picked row, e.g. a quantity stepper (bundles). */
+  renderItemExtra?: (productId: string) => ReactNode;
 }) {
   const [all, setAll] = useState<PickedProduct[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 200);
   const [element, setElement] = useState<string>(defaultElement ?? "all");
+  // Names come from the Elements screen; the built-in six are the fallback.
+  const [elementOptions, setElementOptions] = useState<{ value: string; label: string }[]>(
+    ELEMENTS.map((el) => ({ value: el, label: el[0]!.toUpperCase() + el.slice(1) })),
+  );
   const [tag, setTag] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [pickerPage, setPickerPage] = useState(1);
   const [pickerPageSize, setPickerPageSize] = useState(25);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setFailed(false);
+    setLoaded(false);
     fetch("/api/sysuser/products?light=1")
-      .then((r) => r.json())
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((j) => setAll(j.products ?? []))
-      .catch(() => setAll([]))
+      .catch(() => setFailed(true))
       .finally(() => setLoaded(true));
   }, []);
 
-  const catalogEmpty = loaded && all.length === 0;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial catalog load
+    load();
+    fetch("/api/sysuser/elements")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { elements?: { slug: string; name: string }[] } | null) => {
+        if (j?.elements?.length) setElementOptions(j.elements.map((e) => ({ value: e.slug, label: e.name })));
+      })
+      .catch(() => {});
+  }, [load]);
+
+  const catalogEmpty = loaded && !failed && all.length === 0;
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -65,12 +92,9 @@ export function ProductPicker({
   }, [all]);
 
   const byId = useMemo(() => new Map(all.map((p) => [p.id, p])), [all]);
-  const selected = selectedIds
-    .map((id) => byId.get(id))
-    .filter((p): p is PickedProduct => !!p);
 
   const filtered = useMemo(() => {
-    const q = debouncedSearch.toLowerCase().trim();
+    const q = search.toLowerCase().trim();
     return all.filter((p) => {
       if (element !== "all" && !p.elementSlugs?.includes(element)) return false;
       if (tag && !(p.tags ?? []).includes(tag)) return false;
@@ -84,12 +108,9 @@ export function ProductPicker({
       }
       return true;
     });
-  }, [all, debouncedSearch, element, tag]);
+  }, [all, search, element, tag]);
 
-  const pickerTotalPages = Math.max(
-    1,
-    Math.ceil(filtered.length / pickerPageSize),
-  );
+  const pickerTotalPages = Math.max(1, Math.ceil(filtered.length / pickerPageSize));
   const effectivePickerPage = Math.min(pickerPage, pickerTotalPages);
 
   const pagedFiltered = useMemo(
@@ -112,86 +133,90 @@ export function ProductPicker({
     }
   };
 
-  const move = (i: number, dir: -1 | 1) => {
-    const next = [...selectedIds];
-    const j = i + dir;
-    if (j < 0 || j >= next.length) return;
-    [next[i], next[j]] = [next[j], next[i]];
-    onChange(next);
-  };
+  const move = (i: number, dir: -1 | 1) => onChange(moveBy(selectedIds, i, dir));
+
+  const filtersActive = element !== "all" || tag !== "" || search !== "";
 
   return (
     <div className="space-y-3">
       {catalogEmpty && (
-        <div className="border border-rakta/40 bg-rakta-tint p-3 text-xs text-rakta">
-          No products in the catalog yet. Add products under{" "}
+        <Banner tone="warning" title="No products in the catalog yet">
+          Add products under{" "}
           <Link href="/sysuser/products" className="underline">
-            /sysuser/products
+            Products
           </Link>{" "}
-          before curating the homepage.
-        </div>
+          first.
+        </Banner>
+      )}
+      {failed && (
+        <Banner
+          tone="error"
+          title="Could not load the products"
+          action={
+            <Button variant="secondary" size="sm" onClick={load}>
+              Try again
+            </Button>
+          }
+        >
+          Products you already picked are still saved; they just cannot be named here.
+        </Banner>
       )}
       <div className="space-y-2">
-        {selected.length === 0 ? (
+        {!loaded && selectedIds.length > 0 ? (
+          <SkeletonRows rows={Math.min(selectedIds.length, 4)} label="Loading products" />
+        ) : selectedIds.length === 0 ? (
           <div className="border border-dashed border-line bg-bone p-4 text-center text-xs text-ink-soft">
             {emptyText}
           </div>
         ) : (
-          selected.map((p, i) => (
-            <div
-              key={p.id}
-              className="flex items-center gap-3 border border-line bg-bone p-2"
-            >
-              <span className="w-5 text-right font-mono text-[10px] text-ink-soft">
-                {i + 1}
-              </span>
-              {p.thumbnailUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.thumbnailUrl}
-                  alt=""
-                  className="h-10 w-10 object-cover"
-                />
-              ) : (
-                <div className="h-10 w-10 bg-cream" />
-              )}
-              <div className="flex-1">
-                <div className="text-sm">{p.name}</div>
-                <div className="flex items-center gap-2 text-[10px] text-ink-soft">
-                  <span>{p.slug}</span>
-                  {p.elementSlugs?.length ? (
-                    <span className="bg-cream px-1 py-0.5 capitalize">
-                      {p.elementSlugs.join(" · ")}
-                    </span>
-                  ) : null}
+          selectedIds.map((id, i) => {
+            const p = byId.get(id);
+            return (
+              <div
+                key={id}
+                data-panel className="flex flex-wrap items-center gap-3 border border-line bg-bone p-2"
+              >
+                <span className="w-5 text-right font-mono text-[10px] text-ink-soft">{i + 1}</span>
+                {p?.thumbnailUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.thumbnailUrl} alt="" className="h-10 w-10 object-cover" />
+                ) : (
+                  <div className="h-10 w-10 bg-cream" />
+                )}
+                <div className="min-w-0 flex-1 basis-40">
+                  <div className="truncate text-sm">
+                    {p ? p.name : failed ? "Product (could not load)" : "Product no longer exists"}
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+                    <span className="truncate">{p ? p.slug : id}</span>
+                    {p?.elementSlugs?.length ? (
+                      <span className="bg-cream px-1 py-0.5 capitalize">
+                        {p.elementSlugs.join(" · ")}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                {renderItemExtra?.(id)}
+                <div className="ml-auto flex items-center gap-1">
+                  {max !== 1 && (
+                    <ReorderControls
+                      dense
+                      disableUp={i === 0}
+                      disableDown={i === selectedIds.length - 1}
+                      onMoveUp={() => move(i, -1)}
+                      onMoveDown={() => move(i, 1)}
+                    />
+                  )}
+                  <IconButton
+                    tone="danger"
+                    icon={<X size={14} />}
+                    label={`Remove ${p?.name ?? "product"}`}
+                    onClick={() => toggle(id)}
+                  />
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => move(i, -1)}
-                className="p-1 opacity-50 hover:bg-cream hover:opacity-100"
-                aria-label="Move up"
-              >
-                <ArrowUp size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => move(i, 1)}
-                className="p-1 opacity-50 hover:bg-cream hover:opacity-100"
-                aria-label="Move down"
-              >
-                <ArrowDown size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => toggle(p.id)}
-                className="p-1 text-rakta opacity-70 hover:opacity-100"
-                aria-label="Remove"
-              >
-                <X size={12} />
-              </button>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -199,127 +224,136 @@ export function ProductPicker({
         type="button"
         variant="secondary"
         size="sm"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setPickerPage(1);
+          setOpen(true);
+        }}
         icon={<Plus size={12} />}
       >
-        {max === 1 ? (selectedIds.length ? "Change product" : "Pick product") : "Pick products"}
+        {max === 1 ? (selectedIds.length ? "Change product" : "Pick product") : "Add products"}
       </Button>
 
       <Drawer
         open={open}
-        onOpenChange={(v) => {
-          setOpen(v);
-          if (v) setPickerPage(1);
-        }}
-        title="Pick products"
-        description="Filter by element or tag, then tick to include. Order with the arrows after picking."
+        onOpenChange={setOpen}
+        title={max === 1 ? "Pick a product" : "Add products"}
+        description={max === 1 ? undefined : "Tap to add or remove. Order them on the page afterwards."}
+        footer={
+          max === 1 ? undefined : (
+            <Button onClick={() => setOpen(false)}>
+              Done{selectedIds.length ? ` (${selectedIds.length} picked)` : ""}
+            </Button>
+          )
+        }
       >
         <div className="space-y-3">
-          <div className="flex items-center gap-2 border border-line bg-bone px-3 py-2">
-            <Search size={14} className="opacity-50" />
-            <input
-              autoFocus
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, slug or tag…"
-              className="flex-1 bg-transparent text-sm focus:outline-none"
+          <SearchInput
+            autoFocus
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPickerPage(1);
+            }}
+            placeholder="Search by name, slug or tag…"
+          />
+
+          <div className="grid grid-cols-2 gap-2">
+            <Select
+              value={element}
+              onChange={(v) => {
+                setElement(v);
+                setPickerPage(1);
+              }}
+              options={[
+                { value: "all", label: "Any element" },
+                ...elementOptions,
+              ]}
+              aria-label="Element"
             />
-          </div>
-
-          <div>
-            <div className="mb-1 text-[10px] uppercase tracking-wider text-ink-soft">
-              Element
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <FilterPill
-                active={element === "all"}
-                onClick={() => setElement("all")}
-                label="All"
+            {allTags.length > 0 && (
+              <Select
+                value={tag}
+                onChange={(v) => {
+                  setTag(v);
+                  setPickerPage(1);
+                }}
+                options={[{ value: "", label: "Any tag" }, ...allTags.map((t) => ({ value: t, label: t }))]}
+                aria-label="Tag"
               />
-              {ELEMENTS.map((el) => (
-                <FilterPill
-                  key={el}
-                  active={element === el}
-                  onClick={() => setElement(el)}
-                  label={el}
-                />
-              ))}
-            </div>
+            )}
           </div>
 
-          {allTags.length > 0 && (
-            <div>
-              <div className="mb-1 text-[10px] uppercase tracking-wider text-ink-soft">
-                Tag
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <FilterPill
-                  active={tag === ""}
-                  onClick={() => setTag("")}
-                  label="Any"
-                />
-                {allTags.slice(0, 24).map((t) => (
-                  <FilterPill
-                    key={t}
-                    active={tag === t}
-                    onClick={() => setTag(t === tag ? "" : t)}
-                    label={t}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {filtered.length === 0 ? (
+          {!loaded ? (
+            <SkeletonRows rows={5} label="Loading products" />
+          ) : filtered.length === 0 ? (
             <EmptyState
-              title="No products match"
-              description="Try a different element, tag, or search term."
+              title={filtersActive ? "No products match" : "No products yet"}
+              description={filtersActive ? "Try a different element, tag or search." : undefined}
+              action={
+                filtersActive ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSearch("");
+                      setElement("all");
+                      setTag("");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
             />
           ) : (
             <>
-              <div className="max-h-[55vh] space-y-1 overflow-y-auto">
+              <ul className="space-y-1" aria-label="Products">
                 {pagedFiltered.map((p) => {
-                const checked = selectedIds.includes(p.id);
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => toggle(p.id)}
-                    className={`flex w-full items-center gap-3 p-2 text-left transition ${
-                      checked
-                        ? "border border-metal bg-metal-tint"
-                        : "border border-transparent hover:bg-cream"
-                    }`}
-                  >
-                    <Checkbox checked={checked} onChange={() => toggle(p.id)} />
-                    {p.thumbnailUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={p.thumbnailUrl}
-                        alt=""
-                        className="h-10 w-10 object-cover"
-                      />
-                    ) : (
-                      <div className="h-10 w-10 bg-cream" />
-                    )}
-                    <div className="flex-1">
-                      <div className="text-sm">{p.name}</div>
-                      <div className="flex items-center gap-2 text-[10px] text-ink-soft">
-                        <span>{p.slug}</span>
-                        {p.elementSlugs?.length ? (
-                          <span className="bg-cream px-1 py-0.5 capitalize">
-                            {p.elementSlugs.join(" · ")}
+                  const checked = selectedIds.includes(p.id);
+                  return (
+                    <li key={p.id}>
+                      {/* One button per row; the tick is a picture of the state, not a second control. */}
+                      <button
+                        type="button"
+                        role={max === 1 ? undefined : "checkbox"}
+                        aria-checked={max === 1 ? undefined : checked}
+                        onClick={() => toggle(p.id)}
+                        className={`flex w-full items-center gap-3 p-2 text-left transition pointer-coarse:min-h-12 ${
+                          checked
+                            ? "border border-metal bg-metal-tint"
+                            : "border border-transparent hover:bg-cream"
+                        }`}
+                      >
+                        {max !== 1 && (
+                          <span
+                            aria-hidden
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center border ${
+                              checked ? "border-metal-deep bg-metal-deep text-bone" : "border-line bg-bone"
+                            }`}
+                          >
+                            {checked && <Check size={12} strokeWidth={3} />}
                           </span>
-                        ) : null}
-                      </div>
-                    </div>
-                    <div className="text-xs text-ink-soft">
-                      NPR {p.price.toLocaleString()}
-                    </div>
-                  </button>
-                );
-              })}
-              </div>
+                        )}
+                        {p.thumbnailUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={p.thumbnailUrl} alt="" className="h-10 w-10 object-cover" />
+                        ) : (
+                          <div className="h-10 w-10 bg-cream" />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm">{p.name}</span>
+                          <span className="block truncate text-[10px] text-ink-soft">
+                            {p.slug}
+                            {p.elementSlugs?.length ? ` · ${p.elementSlugs.join(" · ")}` : ""}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs text-ink-soft">
+                          NPR {p.price.toLocaleString()}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
               <Pagination
                 page={effectivePickerPage}
                 pageSize={pickerPageSize}
@@ -329,35 +363,8 @@ export function ProductPicker({
               />
             </>
           )}
-          <div className="text-xs text-ink-soft">
-            {selectedIds.length} selected · {filtered.length} match
-          </div>
         </div>
       </Drawer>
     </div>
-  );
-}
-
-function FilterPill({
-  active,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`border px-2 py-0.5 text-xs capitalize transition ${
-        active
-          ? "border-metal-ink bg-metal-ink text-bone"
-          : "border-line text-ink-soft hover:border-metal/40 hover:text-ink"
-      }`}
-    >
-      {label}
-    </button>
   );
 }

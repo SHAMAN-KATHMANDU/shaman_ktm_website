@@ -215,6 +215,12 @@ function resolveImageVariationIds(
   });
 }
 
+/** A new product goes last in the manual shop order (the owner moves it from Arrange order). */
+async function nextShopPosition(tx: Prisma.TransactionClient) {
+  const top = await tx.product.aggregate({ _max: { position: true } });
+  return (top._max.position ?? -1) + 1;
+}
+
 export async function createProduct(d: ProductInput, editorEmail: string) {
   await assertSlugFree(d.slug);
   if (d.categoryId) await assertCategoryExists(d.categoryId);
@@ -247,7 +253,7 @@ export async function createProduct(d: ProductInput, editorEmail: string) {
         isFeatured: d.isFeatured,
         isNewRelease: d.isNewRelease,
         priceOnEnquiry: d.priceOnEnquiry,
-        position: d.position,
+        position: d.position ?? (await nextShopPosition(tx)),
         status: d.status,
         publishedAt: d.publishedAt ? new Date(d.publishedAt) : null,
         tags: d.tags,
@@ -397,7 +403,8 @@ export async function updateProduct(
         isFeatured: d.isFeatured,
         isNewRelease: d.isNewRelease,
         priceOnEnquiry: d.priceOnEnquiry,
-        position: d.position,
+        // Omitted = keep: an AI connection that edits a product must not send it to the top of the shop.
+        ...(d.position !== undefined ? { position: d.position } : {}),
         status: d.status,
         publishedAt: d.publishedAt ? new Date(d.publishedAt) : null,
         tags: d.tags,

@@ -4,7 +4,7 @@
 // naive UTC implementation gets wrong.
 
 import { describe, expect, it } from "vitest";
-import { adToBs, bsToAd, bsPeriod } from "@/lib/dates";
+import { adToBs, bsToAd, bsPeriod, kathmanduDayBounds } from "@/lib/dates";
 
 describe("adToBs", () => {
   it("converts known landmark dates", () => {
@@ -51,5 +51,13 @@ describe("bsToAd", () => {
 describe("bsPeriod", () => {
   it("returns the YYYY-MM BS period for monthly reporting", () => {
     expect(bsPeriod(new Date("2026-08-09T06:00:00Z"))).toBe("2083-04");
+  });
+});
+
+describe("kathmanduDayBounds", () => {
+  it("returns the Nepal-local day: 20:30 UTC on Aug 9 is already Aug 10 in Nepal", () => {
+    const { start, end } = kathmanduDayBounds(new Date("2026-08-09T20:30:00Z"));
+    expect(start.toISOString()).toBe("2026-08-09T18:15:00.000Z");
+    expect(end.toISOString()).toBe("2026-08-10T18:14:59.999Z");
   });
 });

@@ -88,6 +88,7 @@ export function CommandPalette({
         onClick={() => setOpen(false)}
       />
       <div
+        data-popover
         className="relative w-full max-w-xl overflow-hidden border border-line bg-bone shadow-card"
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {

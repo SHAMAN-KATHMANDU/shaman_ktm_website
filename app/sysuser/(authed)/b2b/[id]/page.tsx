@@ -1,23 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, BadgeDollarSign, Plus } from "lucide-react";
+import { BadgeDollarSign, Pencil, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Field, TextInput, Textarea } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { ErrorState } from "@/components/ui/error-state";
+import { Menu, type MenuItem } from "@/components/ui/menu";
+import { SkeletonRows } from "@/components/ui/skeleton";
+import { StatusActions, type StatusAction } from "@/components/ui/status-actions";
 import { useToast } from "@/components/ui/toast";
+import { useLoad } from "@/components/sysuser/use-load";
 import { formatNpr } from "@/lib/format";
+import { ACCOUNT_TYPES, type AccountValues } from "../account-form";
+import { AccountDrawer } from "../account-drawer";
+import { CLOSED_STAGES, MoveDealDrawer, NewDealDrawer, stageLabel } from "./deal-drawers";
+import { PaymentDrawer } from "./payment-drawer";
+import { QuoteDrawer } from "./quote-drawer";
+import { apiErrorMessage } from "@/components/sysuser/api-error";
 
 interface QuoteLine {
   id: string;
+  productId: string;
+  variationId: string | null;
   productName: string;
   variantLabel: string | null;
   sku: string | null;
@@ -30,6 +40,7 @@ interface QuoteLine {
   lineTotalWholesale: number;
   marginAmount: number | null;
   marginPct: number | null;
+  note: string | null;
 }
 
 interface StageRow {
@@ -69,50 +80,21 @@ interface PaymentRow {
   recordedByStaff: { id: string; name: string };
 }
 
-interface AccountDetail {
-  id: string;
-  companyName: string;
-  contactPerson: string | null;
-  phone: string | null;
-  email: string | null;
-  address: string | null;
-  panNo: string | null;
-  accountType: string;
-  status: string;
-  tier: number | null;
-  notes: string | null;
+interface AccountDetail extends AccountValues {
   tierData: {
     label: string;
     discountPct: number;
     targetMarginPct: number;
     commissionPct: number;
-    minOrderValue: number;
-    maxOrderValue: number | null;
   } | null;
-  ownerStaff: { id: string; name: string } | null;
   sourceCrmLead: { id: string; name: string; status: string } | null;
   deals: DealRow[];
   payments: PaymentRow[];
-  sales: {
-    id: string;
-    saleNo: string;
-    status: string;
-    totalAmount: number;
-    dateBs: string;
-  }[];
+  sales: { id: string; saleNo: string; status: string; totalAmount: number; dateBs: string }[];
   balance: { invoiced: number; paid: number; advances: number; outstanding: number };
 }
 
-const OPEN_STAGES = [
-  "contacted",
-  "meeting_set",
-  "samples_sent",
-  "quoted",
-  "negotiating",
-  "deferred",
-] as const;
-const ALL_STAGES = [...OPEN_STAGES, "won", "lost"] as const;
-const CLOSED = ["won", "lost"];
+const PIPELINE = ["contacted", "meeting_set", "samples_sent", "quoted", "negotiating"];
 
 const STAGE_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "muted"> = {
   contacted: "neutral",
@@ -125,471 +107,368 @@ const STAGE_TONE: Record<string, "neutral" | "gold" | "success" | "danger" | "mu
   deferred: "muted",
 };
 
-const stageLabel = (s: string) => s.replace(/_/g, " ");
+const STATUS_TONE: Record<string, "gold" | "success" | "muted" | "danger"> = {
+  prospect: "gold",
+  active: "success",
+  dormant: "muted",
+  lost: "danger",
+};
 
-export default function B2bAccountPage() {
+// The stage a deal sat at before it was deferred, won or lost.
+const previousStage = (d: DealRow) =>
+  [...d.stageHistory].reverse().find((h) => h.toStage === d.stage && h.fromStage && !CLOSED_STAGES.includes(h.fromStage))
+    ?.fromStage ?? "contacted";
+
+function quoteColumns(): Column<QuoteLine>[] {
+  return [
+    {
+      key: "item",
+      header: "Item",
+      mobile: "title",
+      render: (l) => (
+        <div>
+          {l.productName}
+          {l.variantLabel && (
+            <span className="block text-xs font-normal text-ink-soft">
+              {l.variantLabel} · {l.sku}
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "qty",
+      header: "Qty",
+      align: "right",
+      mobile: "badge",
+      render: (l) => <span className="tabular-nums">x {l.qty}</span>,
+    },
+    { key: "mrp", header: "MRP", align: "right", mobile: "hide", render: (l) => formatNpr(l.mrp) },
+    { key: "rate", header: "Trade rate", align: "right", render: (l) => formatNpr(l.wholesaleRate) },
+    {
+      key: "discount",
+      header: "Discount",
+      align: "right",
+      mobile: "hide",
+      render: (l) => (
+        <span>
+          {formatNpr(l.discountAmount)}
+          <span className="ml-1 text-xs text-ink-soft">({l.discountPct}%)</span>
+        </span>
+      ),
+    },
+    { key: "total", header: "Line total", align: "right", render: (l) => formatNpr(l.lineTotalWholesale) },
+    {
+      key: "margin",
+      header: "Margin",
+      align: "right",
+      mobile: "hide",
+      render: (l) =>
+        l.marginAmount != null ? (
+          <span>
+            {formatNpr(l.marginAmount)}
+            <span className="ml-1 text-xs text-ink-soft">({l.marginPct}%)</span>
+          </span>
+        ) : (
+          <span className="text-xs text-ink-soft">cost unknown</span>
+        ),
+    },
+  ];
+}
+
+function AccountPage() {
   const params = useParams<{ id: string }>();
+  const back = useSearchParams().get("back");
   const toast = useToast();
-  const [account, setAccount] = useState<AccountDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const { data, loading, failed, status, reload } = useLoad<{ account: AccountDetail }>(
+    `/api/sysuser/b2b/accounts/${params.id}`,
+  );
+  const account = data?.account;
 
-  const [dealOpen, setDealOpen] = useState(false);
-  const [dealForm, setDealForm] = useState({ dealName: "", notes: "" });
-  const [stageOpen, setStageOpen] = useState<DealRow | null>(null);
-  const [stageForm, setStageForm] = useState({
-    toStage: "",
-    note: "",
-    linkedSaleId: "",
-  });
-  const [payOpen, setPayOpen] = useState(false);
-  const [payForm, setPayForm] = useState({
-    amount: "",
-    isAdvance: false,
-    paymentMethodId: "",
-    reference: "",
-    note: "",
-  });
-  const [paymentMethods, setPaymentMethods] = useState<
-    { id: string; label: string }[]
-  >([]);
+  const [editing, setEditing] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [newDeal, setNewDeal] = useState(false);
+  const [moving, setMoving] = useState<{ deal: DealRow; initial: string } | null>(null);
+  const [quoting, setQuoting] = useState<DealRow | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch(`/api/sysuser/b2b/accounts/${params.id}`);
-    const j = await res.json().catch(() => null);
-    setAccount(res.ok ? (j?.account ?? null) : null);
-    setLoading(false);
-  }, [params.id]);
+  const backLink = { href: `/sysuser/b2b${back ? `?${back}` : ""}`, label: "Wholesale" };
 
-  useEffect(() => {
-    // load() flips the loading flag before fetching — that's the spinner.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    fetch("/api/sysuser/payment-methods")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setPaymentMethods(j?.paymentMethods ?? []))
-      .catch(() => setPaymentMethods([]));
-  }, []);
-
-  const addDeal = async () => {
-    if (!dealForm.dealName.trim()) {
-      toast.error("Give the deal a name");
-      return;
-    }
-    setSaving(true);
-    const res = await fetch("/api/sysuser/b2b/deals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        b2bAccountId: params.id,
-        dealName: dealForm.dealName.trim(),
-        notes: dealForm.notes.trim() || null,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Could not create the deal");
-      return;
-    }
-    toast.success("Deal opened at 'contacted'");
-    setDealOpen(false);
-    setDealForm({ dealName: "", notes: "" });
-    load();
-  };
-
-  const moveStage = async () => {
-    if (!stageOpen || !stageForm.toStage) {
-      toast.error("Pick a stage");
-      return;
-    }
-    const isClosed = CLOSED.includes(stageOpen.stage);
-    setSaving(true);
-    const res = await fetch(`/api/sysuser/b2b/deals/${stageOpen.id}/stage`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        toStage: stageForm.toStage,
-        note: stageForm.note.trim() || null,
-        reopen: isClosed,
-        // Only meaningful on a win; the API rejects it otherwise.
-        ...(stageForm.toStage === "won" && stageForm.linkedSaleId
-          ? { linkedSaleId: stageForm.linkedSaleId }
-          : {}),
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Could not move the deal");
-      return;
-    }
-    toast.success("Stage updated");
-    setStageOpen(null);
-    setStageForm({ toStage: "", note: "", linkedSaleId: "" });
-    load();
-  };
-
-  const addPayment = async () => {
-    const amount = Number(payForm.amount);
-    if (!Number.isInteger(amount) || amount === 0) {
-      toast.error("Amount must be a whole, non-zero number of rupees");
-      return;
-    }
-    setSaving(true);
-    const res = await fetch(`/api/sysuser/b2b/accounts/${params.id}/payments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount,
-        isAdvance: payForm.isAdvance,
-        paymentMethodId: payForm.paymentMethodId || null,
-        reference: payForm.reference.trim() || null,
-        note: payForm.note.trim() || null,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const j = await res.json().catch(() => null);
-      toast.error(j?.message ?? "Could not record the payment");
-      return;
-    }
-    toast.success("Payment recorded");
-    setPayOpen(false);
-    setPayForm({
-      amount: "",
-      isAdvance: false,
-      paymentMethodId: "",
-      reference: "",
-      note: "",
-    });
-    load();
-  };
-
-  if (loading) return <div className="p-6 text-sm text-ink-soft">Loading…</div>;
   if (!account) {
     return (
-      <div className="space-y-4">
-        <Link
-          href="/sysuser/b2b"
-          className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
-        >
-          <ArrowLeft size={14} /> Back to accounts
-        </Link>
-        <Card>
-          <div className="p-6 text-sm text-ink-soft">This account no longer exists.</div>
-        </Card>
+      <div>
+        <PageHeader title="Trade account" back={backLink} />
+        {loading ? (
+          <SkeletonRows label="Loading account" />
+        ) : failed && status === 404 ? (
+          <EmptyState title="This account no longer exists" description="It may have been removed. Go back to the list." />
+        ) : (
+          <ErrorState title="Could not load this account" onRetry={reload} />
+        )}
       </div>
     );
   }
 
   const b = account.balance;
+  const stageChange = async (d: DealRow, to: string, opts: { reopen?: boolean } = {}) => {
+    const res = await fetch(`/api/sysuser/b2b/deals/${d.id}/stage`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ toStage: to, reopen: !!opts.reopen }),
+    }).catch(() => null);
+    if (!res || !res.ok) {
+      toast.error("Deal not moved", await apiErrorMessage(res, "The update failed. Try again."));
+      return;
+    }
+    toast.success(`${d.dealName} is now ${stageLabel(to).toLowerCase()}`);
+    reload();
+  };
+
+  const dealActions = (d: DealRow): StatusAction<string>[] => {
+    const lost: StatusAction<string> = {
+      to: "lost",
+      label: "Mark lost",
+      danger: true,
+      confirmTitle: `Mark "${d.dealName}" as lost?`,
+      confirmDescription: "It stays in the history and can be reopened.",
+    };
+    if (CLOSED_STAGES.includes(d.stage)) return [{ to: previousStage(d), label: "Reopen" }];
+    const out: StatusAction<string>[] = [];
+    if (d.stage === "deferred") out.push({ to: previousStage(d), label: `Resume at ${stageLabel(previousStage(d)).toLowerCase()}` });
+    const i = PIPELINE.indexOf(d.stage);
+    if (i >= 0 && i < PIPELINE.length - 1) out.push({ to: PIPELINE[i + 1], label: `Move to ${stageLabel(PIPELINE[i + 1]).toLowerCase()}` });
+    out.push({ to: "won", label: "Mark won" }, lost);
+    return out;
+  };
+
+  const onDealAction = async (d: DealRow, to: string) => {
+    if (to === "won") return setMoving({ deal: d, initial: "won" });
+    await stageChange(d, to, { reopen: CLOSED_STAGES.includes(d.stage) });
+  };
+
+  const dealMenu = (d: DealRow): MenuItem[] => {
+    const closed = CLOSED_STAGES.includes(d.stage);
+    return [
+      ...(closed ? [] : [{ label: d.quoteLines.length ? "Edit quote" : "Add quote lines", onSelect: () => setQuoting(d) }]),
+      ...(!closed && d.stage !== "deferred" ? [{ label: "Defer", onSelect: () => stageChange(d, "deferred") }] : []),
+      { label: closed ? "Reopen at another stage" : "Move to another stage", onSelect: () => setMoving({ deal: d, initial: closed ? previousStage(d) : (PIPELINE[PIPELINE.indexOf(d.stage) + 1] ?? "negotiating") }) },
+    ];
+  };
+
+  const typeLabel = ACCOUNT_TYPES.find((t) => t.value === account.accountType)?.label ?? account.accountType;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        crumbs={[
-          { label: "Operations" },
-          { label: "B2B", href: "/sysuser/b2b" },
-          { label: account.companyName },
-        ]}
+        back={backLink}
         title={account.companyName}
-        description={
-          [account.contactPerson, account.phone, account.email]
-            .filter(Boolean)
-            .join(" · ") || account.accountType
+        meta={
+          <>
+            <Badge tone={STATUS_TONE[account.status] ?? "muted"}><span className="capitalize">{account.status}</span></Badge>
+            <span>{typeLabel}</span>
+            {account.tierData && (
+              <span>
+                {account.tierData.label}, {account.tierData.discountPct}% off
+              </span>
+            )}
+          </>
         }
+        description={[account.contactPerson, account.phone, account.email].filter(Boolean).join(" · ") || undefined}
         actions={
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              icon={<BadgeDollarSign size={14} />}
-              onClick={() => setPayOpen(true)}
-            >
-              Record payment
+          <>
+            <Button variant="secondary" icon={<Pencil size={14} />} onClick={() => setEditing(true)}>
+              Edit account
             </Button>
-            <Button icon={<Plus size={14} />} onClick={() => setDealOpen(true)}>
+            <Button variant="secondary" icon={<Plus size={14} />} onClick={() => setNewDeal(true)}>
               New deal
             </Button>
-          </div>
+            <Button variant="secondary" icon={<BadgeDollarSign size={14} />} onClick={() => setPaying(true)}>
+              Record payment
+            </Button>
+          </>
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
         {[
           { label: "Invoiced", value: formatNpr(b.invoiced) },
           { label: "Received", value: formatNpr(b.paid) },
           { label: "of which advance", value: formatNpr(b.advances) },
           {
             label: "Outstanding",
-            value:
-              b.outstanding === 0
-                ? "settled"
-                : b.outstanding > 0
-                  ? formatNpr(b.outstanding)
-                  : `${formatNpr(Math.abs(b.outstanding))} in credit`,
+            value: b.outstanding === 0 ? "Settled" : b.outstanding > 0 ? formatNpr(b.outstanding) : `${formatNpr(Math.abs(b.outstanding))} in credit`,
           },
         ].map((s) => (
           <Card key={s.label}>
-            <div className="p-4">
-              <div className="text-[10px] uppercase tracking-wider text-ink-soft">
-                {s.label}
-              </div>
-              <div className="font-display text-xl">{s.value}</div>
-            </div>
+            <div className="text-xs text-ink-soft">{s.label}</div>
+            <div className="font-display text-xl">{s.value}</div>
           </Card>
         ))}
       </div>
 
-      <Card>
-        <div className="grid gap-4 p-4 sm:grid-cols-3">
+      <section data-panel className="border border-line bg-bone">
+        <dl className="grid gap-4 p-4 sm:grid-cols-3">
           <div>
-            <div className="text-[10px] uppercase tracking-wider opacity-50">
-              Status
-            </div>
-            <Badge tone={account.status === "active" ? "success" : "muted"}>
-              {account.status}
-            </Badge>
-          </div>
-          <div>
-            <div className="text-[10px] uppercase tracking-wider opacity-50">
-              Tier terms
-            </div>
-            <div className="text-sm">
+            <dt className="text-xs text-ink-soft">Tier terms</dt>
+            <dd className="text-sm">
               {account.tierData
                 ? `${account.tierData.label} · ${account.tierData.discountPct}% off · ${account.tierData.commissionPct}% commission · target ${account.tierData.targetMarginPct}% margin`
-                : "unset"}
-            </div>
+                : "Not agreed"}
+            </dd>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-wider opacity-50">
-              Owner
-            </div>
-            <div className="text-sm">{account.ownerStaff?.name ?? "unassigned"}</div>
+            <dt className="text-xs text-ink-soft">Owner</dt>
+            <dd className="text-sm">{account.ownerStaff?.name ?? "Unassigned"}</dd>
           </div>
           {account.panNo && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider opacity-50">
-                PAN
-              </div>
-              <div className="text-sm">{account.panNo}</div>
+              <dt className="text-xs text-ink-soft">PAN</dt>
+              <dd className="text-sm">{account.panNo}</dd>
             </div>
           )}
           {account.sourceCrmLead && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider opacity-50">
-                Converted from lead
-              </div>
-              <Link
-                href={`/sysuser/crm/${account.sourceCrmLead.id}`}
-                className="text-sm underline"
-              >
-                {account.sourceCrmLead.name}
-              </Link>
+              <dt className="text-xs text-ink-soft">Converted from lead</dt>
+              <dd>
+                <Link href={`/sysuser/crm/${account.sourceCrmLead.id}`} className="text-sm underline">
+                  {account.sourceCrmLead.name}
+                </Link>
+              </dd>
             </div>
           )}
           {account.address && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider opacity-50">
-                Address
-              </div>
-              <div className="text-sm">{account.address}</div>
+              <dt className="text-xs text-ink-soft">Address</dt>
+              <dd className="text-sm">{account.address}</dd>
             </div>
           )}
-        </div>
+        </dl>
         {account.notes && (
           <div className="border-t border-line p-4">
-            <div className="text-[10px] uppercase tracking-wider opacity-50">
-              Notes
-            </div>
+            <div className="text-xs text-ink-soft">Notes</div>
             <p className="whitespace-pre-wrap text-sm">{account.notes}</p>
           </div>
         )}
-      </Card>
+      </section>
 
-      <div>
+      <section>
         <h2 className="mb-2 font-display text-xl">Deals ({account.deals.length})</h2>
         {account.deals.length === 0 ? (
           <EmptyState
             title="No deals yet"
-            description="Open one to start the pipeline."
+            description="Open one to start the pipeline for this account."
+            action={
+              <Button icon={<Plus size={14} />} onClick={() => setNewDeal(true)}>
+                New deal
+              </Button>
+            }
           />
         ) : (
           <div className="space-y-4">
-            {account.deals.map((d) => (
-              <Card key={d.id}>
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{d.dealName}</span>
-                      <Badge tone={STAGE_TONE[d.stage] ?? "neutral"}>
-                        {stageLabel(d.stage)}
-                      </Badge>
-                      {d.tierData && (
-                        <span className="text-xs text-ink-soft">
-                          {d.tierData.label} ({d.tierData.discountPct}% off)
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-1 text-xs text-ink-soft">
-                      {d.dateBs}
-                      {d.quoteAmount != null &&
-                        ` · quote ${formatNpr(d.quoteAmount)}`}
-                      {d.expectedCloseDate &&
-                        ` · expected ${new Date(d.expectedCloseDate).toLocaleDateString()}`}
-                      {d.ownerStaff && ` · ${d.ownerStaff.name}`}
-                    </div>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setStageOpen(d);
-                      setStageForm({ toStage: "", note: "", linkedSaleId: "" });
-                    }}
-                  >
-                    {CLOSED.includes(d.stage) ? "Reopen" : "Move stage"}
-                  </Button>
-                </div>
-
-                {d.quoteLines.length > 0 && (
-                  <div className="overflow-x-auto border-b border-line">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="text-left text-[10px] uppercase tracking-wider opacity-50">
-                          <th className="p-3">Item</th>
-                          <th className="p-3 text-right">Qty</th>
-                          <th className="p-3 text-right">MRP</th>
-                          <th className="p-3 text-right">Trade rate</th>
-                          <th className="p-3 text-right">Discount</th>
-                          <th className="p-3 text-right">Line total</th>
-                          <th className="p-3 text-right">Margin</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {d.quoteLines.map((l) => (
-                          <tr
-                            key={l.id}
-                            className="border-t border-line"
-                          >
-                            <td className="p-3">
-                              {l.productName}
-                              {l.variantLabel && (
-                                <span className="block text-xs text-ink-soft">
-                                  {l.variantLabel} · {l.sku}
-                                </span>
-                              )}
-                            </td>
-                            <td className="p-3 text-right tabular-nums">{l.qty}</td>
-                            <td className="p-3 text-right text-ink-soft tabular-nums">
-                              {formatNpr(l.mrp)}
-                            </td>
-                            <td className="p-3 text-right tabular-nums">
-                              {formatNpr(l.wholesaleRate)}
-                            </td>
-                            <td className="p-3 text-right tabular-nums">
-                              {formatNpr(l.discountAmount)}
-                              <span className="ml-1 text-xs text-ink-soft">
-                                ({l.discountPct}%)
-                              </span>
-                            </td>
-                            <td className="p-3 text-right tabular-nums">
-                              {formatNpr(l.lineTotalWholesale)}
-                            </td>
-                            <td className="p-3 text-right tabular-nums">
-                              {l.marginAmount != null ? (
-                                <>
-                                  {formatNpr(l.marginAmount)}
-                                  <span className="ml-1 text-xs text-ink-soft">
-                                    ({l.marginPct}%)
-                                  </span>
-                                </>
-                              ) : (
-                                <span className="text-xs text-ink-soft">
-                                  cost unknown
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                <div className="p-4">
-                  <div className="mb-2 text-[10px] uppercase tracking-wider opacity-50">
-                    Stage history — append-only
-                  </div>
-                  <ol className="space-y-1 text-sm">
-                    {d.stageHistory.map((h) => (
-                      <li key={h.id} className="flex flex-wrap items-center gap-2">
-                        <span className="text-ink-soft">
-                          {h.fromStage ? `${stageLabel(h.fromStage)} →` : "opened as"}
-                        </span>
-                        <Badge tone={STAGE_TONE[h.toStage] ?? "neutral"}>
-                          {stageLabel(h.toStage)}
-                        </Badge>
-                        <span className="text-xs text-ink-soft">
-                          {new Date(h.createdAt).toLocaleString()} ·{" "}
-                          {h.changedByStaff.name}
-                        </span>
-                        {h.note && (
-                          <span className="text-xs text-ink-soft">— {h.note}</span>
+            {account.deals.map((d) => {
+              const closed = CLOSED_STAGES.includes(d.stage);
+              // One primary button per screen: only the first open deal's next move is primary.
+              const primaryDeal = d.id === account.deals.find((x) => !CLOSED_STAGES.includes(x.stage))?.id;
+              return (
+                <section key={d.id} data-panel className="border border-line bg-bone">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{d.dealName}</span>
+                        <Badge tone={STAGE_TONE[d.stage] ?? "neutral"}>{stageLabel(d.stage)}</Badge>
+                        {d.tierData && (
+                          <span className="text-xs text-ink-soft">
+                            {d.tierData.label} ({d.tierData.discountPct}% off)
+                          </span>
                         )}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </Card>
-            ))}
+                      </div>
+                      <div className="mt-1 text-xs text-ink-soft">
+                        {d.dateBs}
+                        {d.quoteAmount != null && ` · quote ${formatNpr(d.quoteAmount)}`}
+                        {d.expectedCloseDate && ` · expected ${new Date(d.expectedCloseDate).toLocaleDateString()}`}
+                        {d.ownerStaff && ` · ${d.ownerStaff.name}`}
+                      </div>
+                      {d.notes && <p className="mt-1 text-sm text-ink-soft">{d.notes}</p>}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusActions size="sm" primary={!!primaryDeal} actions={dealActions(d)} onChange={(to) => onDealAction(d, to)} />
+                      <Menu items={dealMenu(d)} label="More" />
+                    </div>
+                  </div>
+
+                  <div className="border-b border-line p-4">
+                    {d.quoteLines.length > 0 ? (
+                      <DataTable label={`Quote lines for ${d.dealName}`} columns={quoteColumns()} rows={d.quoteLines} rowKey={(l) => l.id} />
+                    ) : closed ? (
+                      <p className="text-sm text-ink-soft">No quote lines were recorded.</p>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm text-ink-soft">No quote lines yet.</p>
+                        <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={() => setQuoting(d)}>
+                          Add quote lines
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-4">
+                    <div className="mb-2 text-xs text-ink-soft">Stage history (append-only)</div>
+                    <ol className="space-y-1 text-sm">
+                      {d.stageHistory.map((h) => (
+                        <li key={h.id} className="flex flex-wrap items-center gap-2">
+                          <span className="text-ink-soft">{h.fromStage ? `${stageLabel(h.fromStage)} →` : "Opened as"}</span>
+                          <Badge tone={STAGE_TONE[h.toStage] ?? "neutral"}>{stageLabel(h.toStage)}</Badge>
+                          <span className="text-xs text-ink-soft">
+                            {new Date(h.createdAt).toLocaleString()} · {h.changedByStaff.name}
+                          </span>
+                          {h.note && <span className="text-xs text-ink-soft">— {h.note}</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </section>
+              );
+            })}
           </div>
         )}
-      </div>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <div className="border-b border-line p-4 text-xs font-medium uppercase tracking-wider text-ink-soft">
+        <section data-panel className="border border-line bg-bone">
+          <div className="border-b border-line p-4 text-xs font-medium text-ink-soft">
             Payments ({account.payments.length})
           </div>
           {account.payments.length === 0 ? (
-            <div className="p-4 text-sm text-ink-soft">Nothing received yet.</div>
+            <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+              <p className="text-sm text-ink-soft">Nothing received yet.</p>
+              <Button size="sm" variant="secondary" onClick={() => setPaying(true)}>
+                Record payment
+              </Button>
+            </div>
           ) : (
             <ul className="divide-y divide-line">
               {account.payments.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-2 p-4 text-sm">
-                  <span className={p.amount < 0 ? "text-rakta" : ""}>
-                    {formatNpr(p.amount)}
-                  </span>
+                  <span className={p.amount < 0 ? "text-rakta" : ""}>{formatNpr(p.amount)}</span>
+                  {p.amount < 0 && <Badge tone="danger">refund</Badge>}
                   {p.isAdvance && <Badge tone="gold">advance</Badge>}
-                  {p.paymentMethod && (
-                    <span className="text-xs text-ink-soft">{p.paymentMethod.label}</span>
-                  )}
+                  {p.paymentMethod && <span className="text-xs text-ink-soft">{p.paymentMethod.label}</span>}
                   <span className="text-xs text-ink-soft">
                     {p.dateBs} · {p.recordedByStaff.name}
                   </span>
-                  {p.reference && (
-                    <span className="text-xs text-ink-soft">ref {p.reference}</span>
-                  )}
+                  {p.reference && <span className="text-xs text-ink-soft">ref {p.reference}</span>}
                   {p.note && <span className="w-full text-xs text-ink-soft">{p.note}</span>}
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </section>
 
-        <Card>
-          <div className="border-b border-line p-4 text-xs font-medium uppercase tracking-wider text-ink-soft">
+        <section data-panel className="border border-line bg-bone">
+          <div className="border-b border-line p-4 text-xs font-medium text-ink-soft">
             Invoiced sales ({account.sales.length})
           </div>
           {account.sales.length === 0 ? (
-            <div className="p-4 text-sm text-ink-soft">
-              No sales booked to this account yet.
-            </div>
+            <div className="p-4 text-sm text-ink-soft">No sales booked to this account yet.</div>
           ) : (
             <ul className="divide-y divide-line">
               {account.sales.map((s) => (
@@ -597,176 +476,87 @@ export default function B2bAccountPage() {
                   <Link href={`/sysuser/sales/${s.id}`} className="underline">
                     {s.status === "draft" ? "(draft)" : s.saleNo}
                   </Link>
-                  <Badge tone={s.status === "confirmed" ? "success" : "muted"}>
-                    {s.status}
-                  </Badge>
+                  <Badge tone={s.status === "confirmed" ? "success" : "muted"}>{s.status}</Badge>
                   <span className="ml-auto">{formatNpr(s.totalAmount)}</span>
                   <span className="text-xs text-ink-soft">{s.dateBs}</span>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </section>
       </div>
 
-      <Dialog
-        open={dealOpen}
-        onOpenChange={setDealOpen}
-        title="New deal"
-        description="Opens at 'contacted' and inherits this account's tier."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDealOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={addDeal} disabled={saving}>
-              {saving ? "Saving…" : "Open deal"}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <Field label="Deal name" required>
-            <TextInput
-              value={dealForm.dealName}
-              onChange={(e) => setDealForm({ ...dealForm, dealName: e.target.value })}
-              placeholder="Shrawan bulk order"
-            />
-          </Field>
-          <Field label="Notes">
-            <Textarea
-              value={dealForm.notes}
-              onChange={(e) => setDealForm({ ...dealForm, notes: e.target.value })}
-              rows={3}
-            />
-          </Field>
-        </div>
-      </Dialog>
-
-      <Dialog
-        open={!!stageOpen}
-        onOpenChange={(open) => !open && setStageOpen(null)}
-        title={
-          stageOpen && CLOSED.includes(stageOpen.stage) ? "Reopen deal" : "Move stage"
-        }
-        description={
-          stageOpen && CLOSED.includes(stageOpen.stage)
-            ? `This deal is "${stageLabel(stageOpen.stage)}". Reopening is recorded as its own dated entry.`
-            : "The move is dated and attributed to you in the deal's history."
-        }
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setStageOpen(null)}>
-              Cancel
-            </Button>
-            <Button onClick={moveStage} disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <Field label="New stage" required>
-            <Select
-              value={stageForm.toStage}
-              onChange={(v) => setStageForm({ ...stageForm, toStage: v })}
-              options={(stageOpen && CLOSED.includes(stageOpen.stage)
-                ? OPEN_STAGES
-                : ALL_STAGES.filter((s) => s !== stageOpen?.stage)
-              ).map((s) => ({ value: s, label: stageLabel(s) }))}
-              placeholder="Select stage…"
-            />
-          </Field>
-          {stageForm.toStage === "won" && (
-            <Field
-              label="Closing sale"
-              hint="Links the won deal to the revenue it produced. Only this account's confirmed sales are eligible."
-            >
-              <Select
-                value={stageForm.linkedSaleId}
-                onChange={(v) => setStageForm({ ...stageForm, linkedSaleId: v })}
-                options={[
-                  { value: "", label: "— Not invoiced yet —" },
-                  ...account.sales
-                    .filter((s) => s.status !== "draft")
-                    .map((s) => ({
-                      value: s.id,
-                      label: `${s.saleNo} · ${formatNpr(s.totalAmount)} · ${s.dateBs}`,
-                    })),
-                ]}
-              />
-            </Field>
-          )}
-          <Field label="Note" hint="Why it moved — shows in the history.">
-            <Textarea
-              value={stageForm.note}
-              onChange={(e) => setStageForm({ ...stageForm, note: e.target.value })}
-              rows={3}
-            />
-          </Field>
-        </div>
-      </Dialog>
-
-      <Dialog
-        open={payOpen}
-        onOpenChange={setPayOpen}
-        title="Record payment"
-        description="Money received. Mark it an advance if it arrived before delivery; use a negative amount for a refund."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setPayOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={addPayment} disabled={saving}>
-              {saving ? "Saving…" : "Record"}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <Field label="Amount (NPR)" required>
-            <TextInput
-              value={payForm.amount}
-              onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
-              placeholder="15000"
-            />
-          </Field>
-          <Switch
-            checked={payForm.isAdvance}
-            onChange={(v) => setPayForm({ ...payForm, isAdvance: v })}
-            label="Advance"
-            description={
-              Number(payForm.amount) < 0
-                ? "Tick this when the refund returns an advance, so the advances figure nets down."
-                : "Received before delivery — counts as money in hand and shows separately."
-            }
-          />
-          <Field label="Method">
-            <Select
-              value={payForm.paymentMethodId}
-              onChange={(v) => setPayForm({ ...payForm, paymentMethodId: v })}
-              options={[
-                { value: "", label: "— Not recorded —" },
-                ...paymentMethods.map((m) => ({ value: m.id, label: m.label })),
-              ]}
-            />
-          </Field>
-          <Field label="Reference">
-            <TextInput
-              value={payForm.reference}
-              onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })}
-              placeholder="Cheque / transfer no."
-            />
-          </Field>
-          <Field label="Note">
-            <Textarea
-              value={payForm.note}
-              onChange={(e) => setPayForm({ ...payForm, note: e.target.value })}
-              rows={2}
-            />
-          </Field>
-        </div>
-      </Dialog>
+      {editing && (
+        <AccountDrawer
+          account={account}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            reload();
+          }}
+        />
+      )}
+      {paying && (
+        <PaymentDrawer
+          accountId={account.id}
+          onClose={() => setPaying(false)}
+          onSaved={() => {
+            setPaying(false);
+            reload();
+          }}
+        />
+      )}
+      {newDeal && (
+        <NewDealDrawer
+          accountId={account.id}
+          onClose={() => setNewDeal(false)}
+          onSaved={(id, name) => {
+            setNewDeal(false);
+            reload();
+            toast.toast({
+              title: `${name} opened at Contacted`,
+              variant: "success",
+              action: {
+                label: "Add quote",
+                onClick: () => setQuoting({ id, dealName: name, stage: "contacted", quoteAmount: null, expectedCloseDate: null, tierApplied: account.tier, dateBs: "", notes: null, ownerStaff: null, tierData: account.tierData, quoteLines: [], stageHistory: [] }),
+              },
+            });
+          }}
+        />
+      )}
+      {moving && (
+        <MoveDealDrawer
+          deal={moving.deal}
+          initialStage={moving.initial}
+          sales={account.sales}
+          onClose={() => setMoving(null)}
+          onSaved={() => {
+            setMoving(null);
+            reload();
+          }}
+        />
+      )}
+      {quoting && (
+        <QuoteDrawer
+          dealId={quoting.id}
+          dealName={quoting.dealName}
+          existing={quoting.quoteLines}
+          tierLabel={quoting.tierData?.label ?? null}
+          onClose={() => setQuoting(null)}
+          onSaved={() => {
+            setQuoting(null);
+            reload();
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+export default function B2bAccountPage() {
+  return (
+    <Suspense>
+      <AccountPage />
+    </Suspense>
   );
 }

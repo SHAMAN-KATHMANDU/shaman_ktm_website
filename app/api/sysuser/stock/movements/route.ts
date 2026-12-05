@@ -35,6 +35,7 @@ export async function GET(req: Request) {
 
   const result = await getLedger({
     variationId: searchParams.get("variationId") ?? undefined,
+    q: searchParams.get("q") ?? undefined,
     showroomKey: searchParams.get("showroomKey") ?? undefined,
     reason: (reason as MovementReason | null) ?? undefined,
     from: from ? new Date(from) : undefined,

@@ -1,30 +1,35 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { FieldGrid } from "@/components/ui/section";
-import { Field, TextInput, Textarea } from "@/components/ui/field";
+import { Field, TextInput } from "@/components/ui/field";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/ui/tabs";
-import { Switch } from "@/components/ui/switch";
-import { RadioGroup } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { TagInput } from "@/components/ui/tag-input";
 import { NumberInput } from "@/components/ui/number-input";
 import { SlugInput } from "@/components/ui/slug-input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Banner } from "@/components/ui/banner";
+import { Menu } from "@/components/ui/menu";
+import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { StickySaveBar } from "@/components/ui/sticky-save-bar";
 import { DateTimeInput } from "@/components/ui/datetime-input";
-import { MarkdownEditor } from "@/components/sysuser/markdown-editor";
+import { BilingualMarkdownEditor } from "@/components/sysuser/markdown-editor";
 import { ImageUploader } from "@/components/sysuser/image-uploader";
 import { SeoPanel, type SeoState, emptySeo } from "@/components/sysuser/seo-panel";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { useToast } from "@/components/ui/toast";
 import { confirm } from "@/components/ui/confirm";
 import { normalizeVideoEmbedUrl } from "@/lib/markdown";
+import { apiErrorMessage } from "@/lib/sysuser/api-error";
 import { BilingualField } from "@/components/sysuser/bilingual-field";
 
 interface Editing {
@@ -47,93 +52,96 @@ interface Editing {
   seo: SeoState;
 }
 
-const empty: Editing = {
-  slug: "",
-  title: "",
-  titleNe: null,
-  excerpt: "",
-  excerptNe: null,
-  bodyMarkdown: "",
-  bodyMarkdownNe: null,
-  heroImageUrl: "",
-  heroVideoEmbedUrl: "",
-  authorName: "Shaman Kathmandu",
-  categorySlug: "",
-  tags: [],
-  isFeatured: false,
-  status: "draft",
-  publishedAt: null,
-  readingMinutes: 3,
-  seo: emptySeo(),
-};
+// Same key the posts list writes, so "Blog" goes back to the same filters.
+const LIST_QUERY_KEY = "sk-blog-list";
 
-export default function BlogEditorPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+function fromServer(p: Record<string, unknown>): Editing {
+  const s = (k: string) => (p[k] as string | null | undefined) ?? "";
+  return {
+    slug: s("slug"),
+    title: s("title"),
+    titleNe: (p.titleNe as string | null) ?? null,
+    excerpt: s("excerpt"),
+    excerptNe: (p.excerptNe as string | null) ?? null,
+    bodyMarkdown: s("bodyMarkdown"),
+    bodyMarkdownNe: (p.bodyMarkdownNe as string | null) ?? null,
+    heroImageUrl: s("heroImageUrl"),
+    heroVideoEmbedUrl: s("heroVideoEmbedUrl"),
+    authorName: s("authorName") || "Shaman Kathmandu",
+    categorySlug: s("categorySlug"),
+    tags: (p.tags as string[] | undefined) ?? [],
+    isFeatured: !!p.isFeatured,
+    status: p.status === "published" ? "published" : "draft",
+    publishedAt: (p.publishedAt as string | null) ?? null,
+    readingMinutes: (p.readingMinutes as number | undefined) ?? 3,
+    seo: {
+      seoTitle: s("seoTitle"),
+      seoDescription: s("seoDescription"),
+      ogImageUrl: s("ogImageUrl"),
+      canonicalUrl: s("canonicalUrl"),
+      noindex: !!p.noindex,
+      twitterCard: p.twitterCard === "summary" ? "summary" : "summary_large_image",
+    },
+  };
+}
+
+export default function BlogEditorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const toast = useToast();
-  const [state, setState] = useState<Editing>(empty);
-  const [snap, setSnap] = useState("");
+  const [state, setState] = useState<Editing>(() => ({ ...fromServer({}), seo: emptySeo() }));
+  const [base, setBase] = useState<Editing | null>(null);
   const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
+  const [knownTags, setKnownTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<"failed" | "missing" | null>(null);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
-  const dirty = JSON.stringify(state) !== snap;
+  const dirty = base !== null && JSON.stringify(state) !== JSON.stringify(base);
   useUnsavedGuard(dirty);
 
-  useEffect(() => {
-    let alive = true;
-    Promise.all([
-      fetch(`/api/sysuser/blog/posts/${id}`).then((r) => r.json()),
-      fetch("/api/sysuser/blog/categories").then((r) => r.json()),
-    ]).then(([post, cats]) => {
-      if (!alive) return;
-      const p = post.post;
-      if (p) {
-        const next: Editing = {
-          slug: p.slug ?? "",
-          title: p.title ?? "",
-          titleNe: p.titleNe ?? null,
-          excerpt: p.excerpt ?? "",
-          excerptNe: p.excerptNe ?? null,
-          bodyMarkdown: p.bodyMarkdown ?? "",
-          bodyMarkdownNe: p.bodyMarkdownNe ?? null,
-          heroImageUrl: p.heroImageUrl ?? "",
-          heroVideoEmbedUrl: p.heroVideoEmbedUrl ?? "",
-          authorName: p.authorName ?? "Shaman Kathmandu",
-          categorySlug: p.categorySlug ?? "",
-          tags: p.tags ?? [],
-          isFeatured: !!p.isFeatured,
-          status: p.status ?? "draft",
-          publishedAt: p.publishedAt ?? null,
-          readingMinutes: p.readingMinutes ?? 3,
-          seo: {
-            seoTitle: p.seoTitle ?? "",
-            seoDescription: p.seoDescription ?? "",
-            ogImageUrl: p.ogImageUrl ?? "",
-            canonicalUrl: p.canonicalUrl ?? "",
-            noindex: !!p.noindex,
-            twitterCard: p.twitterCard ?? "summary_large_image",
-          },
-        };
-        setState(next);
-        setSnap(JSON.stringify(next));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [pr, cr, tr] = await Promise.all([
+        fetch(`/api/sysuser/blog/posts/${id}`),
+        fetch("/api/sysuser/blog/categories"),
+        fetch("/api/sysuser/blog/tags"),
+      ]);
+      if (pr.status === 404) {
+        setLoadError("missing");
+        return;
       }
-      setCategories(cats.categories ?? []);
+      if (!pr.ok) throw new Error("post");
+      const next = fromServer(((await pr.json()) as { post: Record<string, unknown> }).post);
+      setState(next);
+      setBase(next);
+      setCategories(cr.ok ? (((await cr.json()) as { categories?: { slug: string; name: string }[] }).categories ?? []) : []);
+      setKnownTags(tr.ok ? (((await tr.json()) as { tags?: { name: string }[] }).tags ?? []).map((t) => t.name) : []);
+    } catch {
+      setLoadError("failed");
+    } finally {
       setLoading(false);
-    });
-    return () => {
-      alive = false;
-    };
+    }
   }, [id]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const save = async (override?: { status: "draft" | "published" }) => {
+  const patch = (p: Partial<Editing>) => setState((s) => ({ ...s, ...p }));
+
+  const videoEmbed = state.heroVideoEmbedUrl ? normalizeVideoEmbedUrl(state.heroVideoEmbedUrl) : null;
+  const videoError = state.heroVideoEmbedUrl && !videoEmbed ? "Use a YouTube or Vimeo address." : undefined;
+
+  const save = async () => {
+    if (!state.title.trim()) return setFormError("Give the post a title before saving.");
+    if (!state.slug) return setFormError("The address (slug) cannot be empty. Open the Story tab and fill it in.");
+    if (videoError) return setFormError("Fix the featured video address in the Hero & video tab: use a YouTube or Vimeo link.");
     setSaving(true);
-    const nextStatus = override?.status ?? state.status;
+    setFormError(null);
     const body = {
       slug: state.slug,
       title: state.title,
@@ -148,11 +156,9 @@ export default function BlogEditorPage({
       categorySlug: state.categorySlug || null,
       tags: state.tags,
       isFeatured: state.isFeatured,
-      status: nextStatus,
-      publishedAt:
-        nextStatus === "published"
-          ? state.publishedAt || new Date().toISOString()
-          : state.publishedAt,
+      status: state.status,
+      // Publishing stamps the moment once; the server's value then comes back into the form.
+      publishedAt: state.status === "published" ? state.publishedAt || new Date().toISOString() : state.publishedAt,
       readingMinutes: state.readingMinutes,
       seoTitle: state.seo.seoTitle || null,
       seoDescription: state.seo.seoDescription || null,
@@ -168,129 +174,136 @@ export default function BlogEditorPage({
     });
     setSaving(false);
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as
-        | { message?: string; errors?: { fieldErrors?: Record<string, string[]>; formErrors?: string[] } }
-        | null;
-      const fieldMsg = j?.errors?.fieldErrors
-        ? Object.entries(j.errors.fieldErrors)
-            .flatMap(([field, msgs]) => (msgs ?? []).map((m) => `${field}: ${m}`))[0]
-        : undefined;
-      const formMsg = j?.errors?.formErrors?.[0];
-      toast.error("Save failed", fieldMsg ?? formMsg ?? j?.message ?? "Try again.");
+      setFormError(await apiErrorMessage(res, "Save failed. Try again."));
       return;
     }
-    if (override) {
-      const next = { ...state, status: override.status };
-      setState(next);
-      setSnap(JSON.stringify(next));
-    } else {
-      setSnap(JSON.stringify(state));
-    }
+    const saved = fromServer(((await res.json()) as { post: Record<string, unknown> }).post);
+    const wasStatus = base?.status;
+    setState(saved);
+    setBase(saved);
     setLastSavedAt(new Date());
     toast.success(
-      override?.status === "published"
+      saved.status === "published" && wasStatus !== "published"
         ? "Published"
-        : override?.status === "draft"
+        : saved.status === "draft" && wasStatus === "published"
           ? "Unpublished"
           : "Saved",
-      state.title,
+      saved.title,
     );
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        if (dirty) save();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, dirty]);
-
   const remove = async () => {
     const ok = await confirm({
-      title: `Delete "${state.title}"?`,
+      title: `Delete post "${base?.title ?? state.title}"?`,
+      description: "This cannot be undone. To hide it instead, set it to Draft.",
       variant: "danger",
-      confirmLabel: "Delete",
+      confirmLabel: "Delete post",
     });
     if (!ok) return;
-    await fetch(`/api/sysuser/blog/posts/${id}`, { method: "DELETE" });
-    toast.success("Deleted");
-    router.push("/sysuser/blog");
+    const res = await fetch(`/api/sysuser/blog/posts/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast.error("Could not delete the post", await apiErrorMessage(res, "Try again."));
+      return;
+    }
+    toast.success("Post deleted", base?.title);
+    router.push(listHref());
   };
 
-  if (loading) return <div className="text-ink-soft">Loading…</div>;
+  const listHref = () => {
+    let qs = "";
+    try {
+      qs = sessionStorage.getItem(LIST_QUERY_KEY) ?? "";
+    } catch {}
+    return qs ? `/sysuser/blog?${qs}` : "/sysuser/blog";
+  };
 
-  const videoEmbed = state.heroVideoEmbedUrl
-    ? normalizeVideoEmbedUrl(state.heroVideoEmbedUrl)
-    : null;
+  if (loading) {
+    return (
+      <div className="space-y-6" role="status" aria-label="Loading post">
+        <Skeleton className="h-6 w-24" />
+        <Skeleton className="h-9 w-2/3" />
+        <SkeletonRows rows={4} label="Loading post" />
+      </div>
+    );
+  }
+
+  if (loadError || !base) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Blog post" back={{ href: listHref(), label: "Blog" }} />
+        <ErrorState
+          title={loadError === "missing" ? "This post no longer exists" : "Could not load this post"}
+          description={loadError === "missing" ? "It may have been deleted. Go back to the list." : undefined}
+          onRetry={loadError === "missing" ? undefined : load}
+        />
+      </div>
+    );
+  }
+
+  const live = base.status === "published";
 
   return (
     <div className="space-y-6">
       <PageHeader
-        crumbs={[
-          { label: "Content" },
-          { label: "Blog", href: "/sysuser/blog" },
-          { label: state.title || "New" },
-        ]}
-        title={state.title || "Untitled post"}
-        description={state.slug || "—"}
+        back={{ href: listHref(), label: "Blog" }}
+        title={base.title || "Untitled post"}
+        meta={
+          <>
+            <Badge tone={live ? "success" : "muted"}>{base.status}</Badge>
+            <span className="font-mono">/stories/{base.slug}</span>
+          </>
+        }
         actions={
           <>
-            <Badge tone={state.status === "published" ? "success" : "muted"}>
-              {state.status}
-            </Badge>
-            {state.status === "draft" ? (
-              <Button
-                size="sm"
-                loading={saving}
-                onClick={() => save({ status: "published" })}
-              >
-                Publish
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={saving}
-                onClick={() => save({ status: "draft" })}
-              >
-                Unpublish
-              </Button>
-            )}
             <Button
               variant="secondary"
-              size="sm"
               icon={<ExternalLink size={12} />}
-              disabled={state.status !== "published"}
-              onClick={() =>
-                window.open(`/stories/${state.slug}`, "_blank")
-              }
+              disabled={!live}
+              title={live ? undefined : "Publish the post to see it on the site"}
+              onClick={() => window.open(`/stories/${base.slug}`, "_blank")}
             >
               Open on site
             </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              icon={<Trash2 size={12} />}
-              onClick={remove}
-            >
-              Delete
-            </Button>
+            <Menu items={[{ label: "Delete post…", danger: true, onSelect: remove }]} />
           </>
         }
       />
 
+      {formError && (
+        <Banner tone="error" title="Could not save">
+          {formError}
+        </Banner>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
+          <Card>
+            <FieldGrid cols={2}>
+              <Field label="Status">
+                <SegmentedControl
+                  aria-label="Status"
+                  value={state.status}
+                  onChange={(status) => patch({ status })}
+                  options={[
+                    { value: "draft", label: "Draft" },
+                    { value: "published", label: "Published" },
+                  ]}
+                />
+              </Field>
+              <Field label="Published at" hint="Empty uses the moment you save it as Published.">
+                {/* DateTimeInput's own row does not wrap; let it wrap here so it never overflows a phone or the card. */}
+                <div className="[&>div]:flex-wrap [&_input]:min-w-[12rem]">
+                  <DateTimeInput value={state.publishedAt} onChange={(publishedAt) => patch({ publishedAt })} />
+                </div>
+              </Field>
+            </FieldGrid>
+          </Card>
+
           <Tabs defaultValue="story">
             <TabList>
               <Tab value="story">Story</Tab>
-              <Tab value="hero">Hero & Video</Tab>
-              <Tab value="meta">Meta</Tab>
-              <Tab value="visibility">Visibility</Tab>
+              <Tab value="hero">Hero & video</Tab>
+              <Tab value="meta">Details</Tab>
               <Tab value="seo">SEO</Tab>
             </TabList>
 
@@ -298,21 +311,28 @@ export default function BlogEditorPage({
               <Card>
                 <div className="space-y-6">
                   <div className="grid gap-6 lg:grid-cols-2">
-                    <div>
-                      <BilingualField
-                        label="Title"
-                        required
-                        enValue={state.title}
-                        neValue={state.titleNe}
-                        onEnChange={(v) => setState({ ...state, title: v })}
-                        onNeChange={(v) => setState({ ...state, titleNe: v })}
-                      />
-                    </div>
-                    <Field label="Slug" hint="URL: /stories/<slug>">
+                    <BilingualField
+                      label="Title"
+                      required
+                      enValue={state.title}
+                      neValue={state.titleNe}
+                      onEnChange={(v) => patch({ title: v })}
+                      onNeChange={(v) => patch({ titleNe: v })}
+                    />
+                    <Field
+                      label="Address (slug)"
+                      hint={
+                        live
+                          ? "This post is live. Changing the address breaks links people already have."
+                          : "The web address: /stories/<address>. It follows the title until you publish."
+                      }
+                    >
+                      {/* A live post keeps its address when retitled: the link source stays its saved title; the key remounts the field after a save so it restarts unlinked from the new title. */}
                       <SlugInput
+                        key={lastSavedAt?.getTime() ?? 0}
                         value={state.slug}
-                        source={state.title}
-                        onChange={(v) => setState({ ...state, slug: v })}
+                        source={base.status === "draft" ? state.title : base.title}
+                        onChange={(v) => patch({ slug: v })}
                       />
                     </Field>
                   </div>
@@ -321,69 +341,45 @@ export default function BlogEditorPage({
                     multiline
                     enValue={state.excerpt}
                     neValue={state.excerptNe}
-                    onEnChange={(v) => setState({ ...state, excerpt: v })}
-                    onNeChange={(v) => setState({ ...state, excerptNe: v })}
+                    onEnChange={(v) => patch({ excerpt: v })}
+                    onNeChange={(v) => patch({ excerptNe: v })}
                     placeholder="Shown on cards and previews."
                   />
                 </div>
               </Card>
 
-              <Card
-                title="Body"
-                description="Markdown. Use ▶ Video on the toolbar to embed YouTube/Vimeo."
-              >
-                <div className="space-y-6">
-                  <MarkdownEditor
-                    value={state.bodyMarkdown}
-                    onChange={(v) => setState({ ...state, bodyMarkdown: v })}
-                  />
-                  <div>
-                    <Field label="नेपाली (Nepali)">
-                      <Textarea
-                        rows={8}
-                        value={state.bodyMarkdownNe ?? ""}
-                        onChange={(e) =>
-                          setState({ ...state, bodyMarkdownNe: e.target.value || null })
-                        }
-                        placeholder="Markdown content in Nepali (optional)"
-                        className="w-full border border-line bg-bone px-3 py-2 text-sm text-ink outline-none transition focus:border-metal disabled:text-ink-soft"
-                      />
-                    </Field>
-                  </div>
-                </div>
+              <Card title="Body" description="Markdown. Use ▶ Video on the toolbar to embed YouTube or Vimeo.">
+                <BilingualMarkdownEditor
+                  en={state.bodyMarkdown}
+                  ne={state.bodyMarkdownNe}
+                  onEnChange={(v) => patch({ bodyMarkdown: v })}
+                  onNeChange={(v) => patch({ bodyMarkdownNe: v })}
+                />
               </Card>
             </TabPanel>
 
             <TabPanel value="hero">
               <Card title="Hero image">
-                <Field
-                  label="Image URL"
-                  hint="Falls back to the brand banner if empty."
-                >
-                  <div className="flex items-center gap-2">
+                <Field label="Image address" hint="Falls back to the brand banner if empty.">
+                  <div className="flex flex-wrap items-center gap-2">
                     <TextInput
                       value={state.heroImageUrl}
-                      onChange={(e) =>
-                        setState({ ...state, heroImageUrl: e.target.value })
-                      }
+                      onChange={(e) => patch({ heroImageUrl: e.target.value })}
                       placeholder="https://media.…"
+                      className="min-w-0 flex-1"
                     />
-                    <ImageUploader
-                      onUploaded={(url) =>
-                        setState({ ...state, heroImageUrl: url })
-                      }
-                      label="Upload"
-                    />
+                    <ImageUploader onUploaded={(url) => patch({ heroImageUrl: url })} label="Upload" />
                   </div>
                 </Field>
                 {state.heroImageUrl && (
-                  <div className="mt-3 overflow-hidden border border-line">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={state.heroImageUrl}
-                      alt=""
-                      className="aspect-[3/2] w-full object-cover"
-                    />
+                  <div className="mt-3 space-y-2">
+                    <div className="overflow-hidden border border-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={state.heroImageUrl} alt="" className="aspect-[3/2] w-full object-cover" />
+                    </div>
+                    <Button variant="secondary" size="sm" onClick={() => patch({ heroImageUrl: "" })}>
+                      Remove image
+                    </Button>
                   </div>
                 )}
               </Card>
@@ -392,31 +388,18 @@ export default function BlogEditorPage({
                 title="Featured video"
                 description="Plays on the home page in the featured story slot, replacing the hero image."
               >
-                <Field label="YouTube or Vimeo URL">
+                <Field label="YouTube or Vimeo address" error={videoError}>
                   <TextInput
                     value={state.heroVideoEmbedUrl}
-                    onChange={(e) =>
-                      setState({
-                        ...state,
-                        heroVideoEmbedUrl: e.target.value,
-                      })
-                    }
+                    onChange={(e) => patch({ heroVideoEmbedUrl: e.target.value })}
                     placeholder="https://www.youtube.com/watch?v=…"
                   />
                 </Field>
-                {videoEmbed ? (
+                {videoEmbed && (
                   <div className="mt-3 overflow-hidden border border-line">
-                    <iframe
-                      src={videoEmbed}
-                      className="aspect-video w-full"
-                      allowFullScreen
-                    />
+                    <iframe src={videoEmbed} title="Featured video preview" className="aspect-video w-full" allowFullScreen />
                   </div>
-                ) : state.heroVideoEmbedUrl ? (
-                  <div className="mt-2 text-xs text-rakta">
-                    URL must be YouTube or Vimeo.
-                  </div>
-                ) : null}
+                )}
               </Card>
             </TabPanel>
 
@@ -424,90 +407,39 @@ export default function BlogEditorPage({
               <Card>
                 <FieldGrid cols={3}>
                   <Field label="Author">
-                    <TextInput
-                      value={state.authorName}
-                      onChange={(e) =>
-                        setState({ ...state, authorName: e.target.value })
-                      }
-                    />
+                    <TextInput value={state.authorName} onChange={(e) => patch({ authorName: e.target.value })} />
                   </Field>
                   <Field label="Category">
                     <Select
                       value={state.categorySlug}
-                      onChange={(v) =>
-                        setState({ ...state, categorySlug: v })
-                      }
+                      onChange={(v) => patch({ categorySlug: v })}
                       options={[
-                        { value: "", label: "— None —" },
-                        ...categories.map((c) => ({
-                          value: c.slug,
-                          label: c.name,
-                        })),
+                        { value: "", label: "None" },
+                        ...categories.map((c) => ({ value: c.slug, label: c.name })),
                       ]}
-                      searchable
                     />
                   </Field>
                   <Field label="Reading minutes">
                     <NumberInput
                       value={state.readingMinutes}
-                      onChange={(v) =>
-                        setState({ ...state, readingMinutes: v ?? 1 })
-                      }
+                      onChange={(v) => patch({ readingMinutes: v ?? 1 })}
                       min={1}
                     />
                   </Field>
                 </FieldGrid>
                 <div className="mt-4">
-                  <Field label="Tags">
-                    <TagInput
-                      value={state.tags}
-                      onChange={(v) => setState({ ...state, tags: v })}
-                    />
-                  </Field>
-                </div>
-              </Card>
-            </TabPanel>
-
-            <TabPanel value="visibility">
-              <Card title="Status">
-                <Field label="Publish state">
-                  <RadioGroup
-                    variant="card"
-                    cols={2}
-                    value={state.status}
-                    onChange={(v) => setState({ ...state, status: v })}
-                    options={[
-                      {
-                        value: "draft",
-                        label: "Draft",
-                        description: "Hidden until published.",
-                      },
-                      {
-                        value: "published",
-                        label: "Published",
-                        description: "Live on /stories.",
-                      },
-                    ]}
-                  />
-                </Field>
-                <div className="mt-4">
-                  <Field label="Published at">
-                    <DateTimeInput
-                      value={state.publishedAt}
-                      onChange={(v) =>
-                        setState({ ...state, publishedAt: v })
-                      }
-                    />
+                  <Field label="Tags" hint="Tap an existing tag to add it, so spelling stays the same.">
+                    <TagInput value={state.tags} onChange={(tags) => patch({ tags })} suggestions={knownTags} />
                   </Field>
                 </div>
               </Card>
 
-              <Card title="Homepage curation">
-                <Switch
+              <Card title="Home page">
+                <Checkbox
                   checked={state.isFeatured}
-                  onChange={(v) => setState({ ...state, isFeatured: v })}
-                  label="Featured on homepage"
-                  description="Eligible for the home 'Featured story' slot. The homepage editor must still pick it."
+                  onChange={(isFeatured) => patch({ isFeatured })}
+                  label="Feature this post"
+                  description="Puts it first when the home page picks stories automatically. A story chosen by hand in the Homepage editor shows either way."
                 />
               </Card>
             </TabPanel>
@@ -516,7 +448,7 @@ export default function BlogEditorPage({
               <Card title="Search & social">
                 <SeoPanel
                   state={state.seo}
-                  onChange={(seo) => setState({ ...state, seo })}
+                  onChange={(seo) => patch({ seo })}
                   pathPrefix="/stories"
                   slug={state.slug}
                   fallbackTitle={state.title}
@@ -532,37 +464,21 @@ export default function BlogEditorPage({
             <Card title="Live preview">
               <div className="overflow-hidden border border-line bg-bone">
                 {videoEmbed ? (
-                  <iframe
-                    src={videoEmbed}
-                    className="aspect-video w-full"
-                    allowFullScreen
-                  />
+                  <iframe src={videoEmbed} title="Featured video preview" className="aspect-video w-full" allowFullScreen />
                 ) : state.heroImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={state.heroImageUrl}
-                    alt=""
-                    className="aspect-[3/2] w-full object-cover"
-                  />
+                  <img src={state.heroImageUrl} alt="" className="aspect-[3/2] w-full object-cover" />
                 ) : (
-                  <div className="flex aspect-[3/2] items-center justify-center text-xs text-ink-soft">
-                    No hero
-                  </div>
+                  <div className="flex aspect-[3/2] items-center justify-center text-xs text-ink-soft">No hero</div>
                 )}
                 <div className="p-3">
-                  <div className="font-display text-sm">
-                    {state.title || "Untitled"}
-                  </div>
-                  <div className="mt-1 line-clamp-2 text-xs text-ink-soft">
-                    {state.excerpt || "—"}
-                  </div>
+                  <div className="font-display text-sm">{state.title || "Untitled"}</div>
+                  <div className="mt-1 line-clamp-2 text-xs text-ink-soft">{state.excerpt || "—"}</div>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
                 {state.isFeatured && <Badge tone="gold">★ Featured</Badge>}
-                <Badge tone={state.status === "published" ? "success" : "muted"}>
-                  {state.status}
-                </Badge>
+                <Badge tone={state.status === "published" ? "success" : "muted"}>{state.status}</Badge>
                 <Badge tone="neutral">{state.readingMinutes} min</Badge>
               </div>
             </Card>
@@ -575,7 +491,8 @@ export default function BlogEditorPage({
         saving={saving}
         onSave={save}
         onDiscard={() => {
-          if (snap) setState(JSON.parse(snap));
+          setState(base);
+          setFormError(null);
         }}
         lastSavedAt={lastSavedAt}
       />

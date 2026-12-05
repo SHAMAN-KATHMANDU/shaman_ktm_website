@@ -27,6 +27,7 @@
   --color-ink: #24302b;       /* text; ink grounds carry cream/bone text */
   --color-ink-soft: #575e59;  /* body copy, captions */
   --color-line: #dcddd7;      /* hairlines, borders */
+  --color-line-strong: #9a9c95; /* input and control outlines (3:1 non-text contrast) */
 
   --color-metal: #a98e52;      /* ART — decorative gold only */
   --color-metal-deep: #7e6939; /* CTA gold, AA 5.0 on bone */
@@ -47,6 +48,10 @@
   --color-info-tint: #e7eae5; /* shipped/in-transit pills, info alerts */
 
   --color-disabled: #8a8f88;
+
+  /* Waiting / pending status (badges). Trinity: the gold wash. */
+  --color-warn-tint: #f0ece0;
+  --color-warn-text: #69572f;
 
   /* Element display hues (chips/borders/glyphs) + AA text shades */
   --color-el-metal: #a98e52;
@@ -93,6 +98,100 @@
   --font-body: var(--font-dm-sans), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
   --font-devanagari: var(--font-mukta), "Noto Sans Devanagari", system-ui, sans-serif;
 
+}
+
+/* ============================================================
+   Admin theme: Notion-like (owner decision 2026-12-04).
+   The admin (/sysuser) keeps the same semantic utility names
+   (bg-bone, text-ink, border-line, bg-metal-ink ...) and this block
+   re-points them on admin pages only. :root:has() reaches the
+   dialogs, drawers, menus and toasts that portal to <body>. The
+   storefront never renders [data-admin-theme], so it is untouched.
+   Square corners stay (AGENTS.md rule 6). Contrast (WCAG 2.x):
+   ink/white 12.3, ink-soft/white 5.3, ink-soft/surface 4.9,
+   white/metal-ink 5.7, metal-ink/metal-tint 5.0, line-strong/white 3.4.
+   ============================================================ */
+:root:has([data-admin-theme]) {
+  --color-bone: #ffffff;        /* page and panels */
+  --color-cream: #f1f1ef;       /* hover, selected row */
+  --color-surface: #f7f7f5;     /* sidebar, table and card headers */
+  --color-ink: #37352f;         /* text */
+  --color-ink-soft: #696864;    /* secondary text */
+  --color-line: #e9e9e7;        /* dividers */
+  --color-line-strong: #8f8e8a; /* input, select and control outlines */
+
+  --color-metal: #2383e2;       /* focus ring and active outline */
+  --color-metal-deep: #37352f;  /* dark fills: avatar, save bar */
+  --color-metal-ink: #1867b7;   /* primary button fill, selected text */
+  --color-metal-text: #1867b7;  /* links and amounts */
+  --color-metal-tint: #e8f1fb;  /* selected option, active chip */
+
+  --color-accent: #448361;      /* success */
+  --color-accent-deep: #2f6d4a;
+  --color-accent-tint: #edf3ec;
+
+  --color-rakta: #b8463f;       /* destructive */
+  --color-rakta-deep: #9f3a34;
+  --color-rakta-tint: #fdebec;
+
+  --color-info: #337ea9;
+  --color-info-deep: #2b6a8f;
+  --color-info-tint: #e7f3f8;
+
+  --color-disabled: #a5a4a0;
+  --color-warn-tint: #fbf3db;   /* waiting: Notion yellow */
+  --color-warn-text: #8a5a1c;
+
+  --shadow-card: 0 0 0 1px rgba(15, 15, 15, 0.04), 0 2px 4px rgba(15, 15, 15, 0.06);
+  --shadow-lift: 0 0 0 1px rgba(15, 15, 15, 0.05), 0 3px 6px rgba(15, 15, 15, 0.1), 0 9px 24px rgba(15, 15, 15, 0.2);
+
+  --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, var(--font-mukta), "Apple Color Emoji", Arial, sans-serif;
+  --font-body: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Helvetica, var(--font-mukta), "Apple Color Emoji", Arial, sans-serif;
+  color-scheme: light;
+}
+:root:has([data-admin-theme]) body {
+  background: var(--color-bone);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+/* Headings set in the display face are sans here, so weight carries them. */
+:root:has([data-admin-theme]) .font-display {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Admin corners (owner decision 2026-12-04): small Notion-like radii in the
+   admin only. Set here and nowhere else (no rounded* classes, no inline radius);
+   the storefront stays square. test/design/no-border-radius.test.ts allows
+   non-zero radii only in rules under :root:has([data-admin-theme]). */
+:root:has([data-admin-theme]) :is(button, select, textarea, kbd, [data-tag], [data-control], [data-button],
+  input:not([type="checkbox"]):not([type="radio"])) {
+  border-radius: 4px !important;
+}
+:root:has([data-admin-theme]) :is([data-control], [data-panel], [data-popover], [data-dialog]):not(:has([data-popover])) {
+  overflow: hidden;
+}
+:root:has([data-admin-theme]) :is([data-control] input, [data-control] button) {
+  border-radius: 0 !important;
+}
+:root:has([data-admin-theme]) input[type="checkbox"] {
+  border-radius: 3px !important;
+}
+:root:has([data-admin-theme]) :is([data-panel], [data-popover], [role="radiogroup"]) {
+  border-radius: 6px !important;
+}
+:root:has([data-admin-theme]) [data-dialog] {
+  border-radius: 8px !important;
+}
+:root:has([data-admin-theme]) :is(nav[aria-label="Admin sections"] a, [aria-label="Menu"] a, main img) {
+  border-radius: 4px !important;
+}
+@media (max-width: 639px) {
+  :root:has([data-admin-theme]) .sk-drawer-panel {
+    border-radius: 12px 12px 0 0 !important;
+  }
+}
+:root:has([data-admin-theme]) ::selection {
+  background: rgba(35, 131, 226, 0.28);
 }
 
 /* Element accents: display hue for borders/chips/glyphs (--el),
@@ -277,6 +376,19 @@ body {
 @keyframes sk-slide-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sk-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* Record drawer: bottom sheet on phones, right-hand panel from 640px. */
+.sk-drawer-panel { animation: sk-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (min-width: 640px) {
+  .sk-drawer-panel { animation-name: sk-drawer-in; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-drawer-panel { animation: none; }
 }
 
 /* Admin scrollbar — slim, on-theme, only when explicitly opted in */

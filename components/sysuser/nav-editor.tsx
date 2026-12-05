@@ -21,8 +21,10 @@ import { CSS } from "@dnd-kit/utilities";
 import { Card } from "@/components/ui/card";
 import { FieldGrid } from "@/components/ui/section";
 import { Field, TextInput } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { LinkDestinationPicker } from "@/components/sysuser/link-destination-picker";
 
 export interface NavLink {
@@ -151,7 +153,7 @@ export function NavEditor({ nav, onChange }: Props) {
 
       <Card
         title="Hero buttons"
-        description="The two CTAs at the top of the homepage and the scroll-down link."
+        description="The two buttons at the top of the homepage."
       >
         <FieldGrid cols={2}>
           <CtaPair
@@ -165,14 +167,6 @@ export function NavEditor({ nav, onChange }: Props) {
             onChange={(l) => setCta("heroSecondaryCta", l)}
           />
         </FieldGrid>
-        <div className="mt-4">
-          <Field label="Scroll-down link destination">
-            <HrefPicker
-              href={nav.heroScrollHref}
-              onChange={(href) => onChange({ ...nav, heroScrollHref: href })}
-            />
-          </Field>
-        </div>
       </Card>
 
       <Card
@@ -230,7 +224,7 @@ export function NavEditor({ nav, onChange }: Props) {
 
       <Card
         title="Header right-side actions"
-        description="Empty an href to hide that icon. Empty the login label to hide the login link."
+        description="Clear a destination to hide that icon. Clear the login label or destination to hide the login link."
       >
         <FieldGrid cols={2}>
           <Field label="Login label">
@@ -245,12 +239,14 @@ export function NavEditor({ nav, onChange }: Props) {
             <HrefPicker
               href={nav.headerLoginHref}
               onChange={(href) => onChange({ ...nav, headerLoginHref: href })}
+              clearable
             />
           </Field>
           <Field label="Search destination">
             <HrefPicker
               href={nav.headerSearchHref}
               onChange={(href) => onChange({ ...nav, headerSearchHref: href })}
+              clearable
             />
           </Field>
           <Field label="Wishlist / account destination">
@@ -259,6 +255,7 @@ export function NavEditor({ nav, onChange }: Props) {
               onChange={(href) =>
                 onChange({ ...nav, headerWishlistHref: href })
               }
+              clearable
             />
           </Field>
         </FieldGrid>
@@ -333,7 +330,7 @@ export function NavEditor({ nav, onChange }: Props) {
 
       <Card
         title="Social links"
-        description="Empty a destination to hide that icon. Use the Custom URL tab to paste an external profile link."
+        description="Paste each profile link, or empty it to show the shop's default profile for that icon."
       >
         <div className="space-y-2">
           {SOCIAL_KEYS.map((key) => {
@@ -345,23 +342,26 @@ export function NavEditor({ nav, onChange }: Props) {
             return (
               <div
                 key={key}
-                className="flex items-center gap-3 border border-line bg-bone p-2"
+                data-panel className="flex min-w-0 items-center gap-3 border border-line bg-bone p-2"
               >
-                <span className="w-20 text-xs uppercase tracking-wider text-ink-soft">
+                <span className="w-20 text-xs text-ink-soft">
                   {key}
                 </span>
-                <div className="flex-1">
-                  <HrefPicker
-                    href={existing.href}
-                    defaultKind="__custom"
+                <div className="min-w-0 flex-1">
+                  <TextInput
+                    type="url"
+                    inputMode="url"
+                    aria-label={`${key} profile link`}
                     placeholder="https://…"
-                    onChange={(href) => {
-                      const others = nav.footerSocials.filter(
-                        (s) => s.key !== key,
-                      );
+                    value={existing.href}
+                    onChange={(e) => {
+                      const href = e.target.value;
+                      // Edit in place: the footer draws icons in array order.
                       onChange({
                         ...nav,
-                        footerSocials: [...others, { ...existing, href }],
+                        footerSocials: nav.footerSocials.some((s) => s.key === key)
+                          ? nav.footerSocials.map((s) => (s.key === key ? { ...s, href } : s))
+                          : [...nav.footerSocials, { ...existing, href }],
                       });
                     }}
                   />
@@ -373,7 +373,7 @@ export function NavEditor({ nav, onChange }: Props) {
       </Card>
 
       <Card title="Reusable button labels">
-        <FieldGrid cols={3}>
+        <FieldGrid cols={2}>
           <Field label="Product enquire CTA">
             <TextInput
               value={nav.ctaProductEnquireLabel}
@@ -390,7 +390,23 @@ export function NavEditor({ nav, onChange }: Props) {
               }
             />
           </Field>
-          <Field label="Newsletter subscribe button">
+        </FieldGrid>
+      </Card>
+
+      <Accordion defaultOpenKey={null}>
+        <AccordionItem
+          itemKey="unused"
+          title="Not used on the website yet"
+          subtitle="Saved, but the website does not show these yet."
+        >
+          <FieldGrid cols={2}>
+            <Field label="Scroll-down link destination" hint="Saved, but the website does not show this yet.">
+              <HrefPicker
+                href={nav.heroScrollHref}
+                onChange={(href) => onChange({ ...nav, heroScrollHref: href })}
+              />
+            </Field>
+          <Field label="Newsletter subscribe button" hint="Saved, but the website does not show this yet.">
             <TextInput
               value={nav.ctaNewsletterButtonLabel}
               onChange={(e) =>
@@ -398,8 +414,9 @@ export function NavEditor({ nav, onChange }: Props) {
               }
             />
           </Field>
-        </FieldGrid>
-      </Card>
+          </FieldGrid>
+        </AccordionItem>
+      </Accordion>
     </div>
   );
 }
@@ -503,13 +520,13 @@ function SortableLinkRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="grid items-center gap-2 border border-line bg-bone p-2 md:grid-cols-[auto_1fr_2fr_auto_auto]"
+      data-panel className="grid grid-cols-[minmax(0,1fr)] items-center gap-2 border border-line bg-bone p-2 md:grid-cols-[auto_1fr_2fr_auto_auto]"
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none p-1 opacity-50 hover:bg-cream hover:opacity-100 active:cursor-grabbing"
+        className="flex h-8 w-8 cursor-grab touch-none items-center justify-center text-ink-soft hover:bg-cream hover:text-ink active:cursor-grabbing pointer-coarse:h-11 pointer-coarse:w-11"
         aria-label="Drag to reorder"
         title="Drag to reorder"
       >
@@ -524,23 +541,13 @@ function SortableLinkRow({
         value={link}
         onChange={(next) => onChange({ ...link, ...next })}
       />
-      <div className="flex items-center gap-2">
-        <Switch
-          checked={!!link.external}
-          onChange={(v) => onChange({ ...link, external: v || undefined })}
-          size="sm"
-          label="External"
-        />
-      </div>
+      <Checkbox
+        checked={!!link.external}
+        onChange={(v) => onChange({ ...link, external: v || undefined })}
+        label="New tab"
+      />
       <div className="flex justify-end gap-1">
-        <button
-          type="button"
-          onClick={onRemove}
-          className="p-1 text-rakta opacity-70 hover:opacity-100"
-          aria-label="Remove"
-        >
-          <Trash2 size={12} />
-        </button>
+        <IconButton icon={<Trash2 size={14} />} label="Remove link" tone="danger" onClick={onRemove} />
       </div>
     </div>
   );
@@ -632,14 +639,14 @@ function SortableColumn({
     <div
       ref={setNodeRef}
       style={style}
-      className="border border-line bg-bone p-3"
+      data-panel className="border border-line bg-bone p-3"
     >
       <div className="mb-3 flex items-center gap-2">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none p-1 opacity-50 hover:bg-cream hover:opacity-100 active:cursor-grabbing"
+          className="flex h-8 w-8 cursor-grab touch-none items-center justify-center text-ink-soft hover:bg-cream hover:text-ink active:cursor-grabbing pointer-coarse:h-11 pointer-coarse:w-11"
           aria-label="Drag column to reorder"
           title="Drag column to reorder"
         >
@@ -653,9 +660,7 @@ function SortableColumn({
             }
           />
         </Field>
-        <Button size="sm" variant="danger" onClick={onRemove}>
-          <Trash2 size={12} />
-        </Button>
+        <IconButton icon={<Trash2 size={14} />} label="Remove column" tone="danger" onClick={onRemove} />
       </div>
       <SortableLinkList
         idPrefix={`col-${columnIndex}-link`}
@@ -687,18 +692,22 @@ function HrefPicker({
   onChange,
   defaultKind,
   placeholder,
+  clearable,
 }: {
   href: string;
   onChange: (next: string) => void;
   defaultKind?: string;
   placeholder?: string;
+  clearable?: boolean;
 }) {
   return (
     <LinkDestinationPicker
       value={{ label: "", href, external: false }}
       onChange={(next) => onChange(next.href)}
+      onClear={clearable ? () => onChange("") : undefined}
       defaultKind={defaultKind}
       hideLabel
+      hideExternal
       triggerLabel={placeholder ? "Set…" : "Change…"}
     />
   );
@@ -714,8 +723,8 @@ function CtaPair({
   onChange: (next: NavLink) => void;
 }) {
   return (
-    <div className="border border-line bg-bone p-3">
-      <div className="mb-2 text-[10px] uppercase tracking-wider text-ink-soft">
+    <div data-panel className="border border-line bg-bone p-3">
+      <div className="mb-2 text-xs text-ink-soft">
         {label}
       </div>
       <FieldGrid cols={2}>
@@ -733,11 +742,10 @@ function CtaPair({
         </Field>
       </FieldGrid>
       <div className="mt-2">
-        <Switch
+        <Checkbox
           checked={!!link.external}
           onChange={(v) => onChange({ ...link, external: v || undefined })}
-          size="sm"
-          label="Opens in new tab"
+          label="Opens in a new tab"
         />
       </div>
     </div>

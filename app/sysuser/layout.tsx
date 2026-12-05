@@ -10,5 +10,9 @@ export default function SysuserLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <div className="min-h-screen bg-bone text-ink">{children}</div>;
+  return (
+    <div data-admin-theme className="min-h-screen bg-bone text-ink">
+      {children}
+    </div>
+  );
 }

@@ -45,7 +45,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
     {
       title: "Create showroom",
       description:
-        "Create a showroom. key is a unique identifier (e.g., 'kathmandu-main'). Position defaults to 0. mapEmbedUrl is optional.",
+        "Create a showroom. key is a unique identifier (e.g., 'kathmandu-main'). Position defaults to 0. mapEmbedUrl is optional. active is optional: false closes it (taken off the website, history kept); omit to leave it as is.",
       inputSchema: ShowroomSchema.shape,
     },
     async (args) => {
@@ -62,6 +62,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
             whatsapp: d.whatsapp,
             mapEmbedUrl: d.mapEmbedUrl ?? null,
             position: d.position,
+            ...(d.active !== undefined && { active: d.active }),
           },
         });
         logAction({
@@ -84,7 +85,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
     {
       title: "Update showroom",
       description:
-        "Update a showroom with a FULL payload (same schema as create). `currentKey` identifies the showroom; the payload's `key` may differ to rename it. Call list_showrooms first to find the key.",
+        "Update a showroom with a FULL payload (same schema as create). `currentKey` identifies the showroom; the payload's `key` may differ to rename it. Call list_showrooms first to find the key. active is optional: false closes the showroom, true opens it, omitted leaves it unchanged.",
       inputSchema: { currentKey: z.string().min(1), ...ShowroomSchema.shape },
     },
     async (args) => {
@@ -106,6 +107,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
             whatsapp: d.whatsapp,
             mapEmbedUrl: d.mapEmbedUrl ?? null,
             position: d.position,
+            ...(d.active !== undefined && { active: d.active }),
           },
         });
         logAction({

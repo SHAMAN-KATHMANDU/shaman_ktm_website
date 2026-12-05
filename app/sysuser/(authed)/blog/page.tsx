@@ -1,20 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ListTree, Newspaper, Plus, Search, Star, Tag, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Newspaper, Plus, Star } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DataTable, type Column } from "@/components/ui/data-table";
+import { DataTable, type Column, type SortState } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Card } from "@/components/ui/card";
+import { ErrorState } from "@/components/ui/error-state";
+import { ListToolbar, FilterField } from "@/components/ui/list-toolbar";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Select } from "@/components/ui/select";
+import { Pagination } from "@/components/ui/pagination";
 import { useToast } from "@/components/ui/toast";
-import { confirm } from "@/components/ui/confirm";
 import { prompt as askPrompt } from "@/components/ui/prompt";
 import { slugifyLite } from "@/components/ui/slug-input";
-import { Pagination } from "@/components/ui/pagination";
-import { useDebounce } from "@/components/ui/use-debounce";
+import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { apiErrorMessage } from "@/lib/sysuser/api-error";
+import { BlogTabs } from "./blog-tabs";
 
 interface PostRow {
   id: string;
@@ -22,57 +27,108 @@ interface PostRow {
   title: string;
   status: string;
   isFeatured: boolean;
-  publishedAt: string | null;
+  tags: string[];
+  categorySlug: string | null;
   updatedAt: string;
   category: { name: string } | null;
 }
+interface CategoryRow {
+  slug: string;
+  name: string;
+}
+
+// The editor's back link reads this, so "Blog" returns to the same filters.
+const BLOG_LIST_QUERY_KEY = "sk-blog-list";
 
 export default function BlogListPage() {
   const toast = useToast();
-  const [posts, setPosts] = useState<PostRow[]>([]);
+  const router = useRouter();
+  const params = useSearchParams();
+  const { state, set } = useListState({
+    q: "",
+    status: "all",
+    category: "all",
+    tag: "",
+    sort: "updatedAt:desc",
+    page: "1",
+    size: "25",
+  });
+  const [rows, setRows] = useState<PostRow[]>([]);
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 200);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [failed, setFailed] = useState(false);
 
-  const reload = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
-    const res = await fetch("/api/sysuser/blog/posts");
-    const j = await res.json();
-    setPosts(j.posts ?? []);
-    setLoading(false);
-  };
-  useEffect(() => {
-    reload();
+    setFailed(false);
+    try {
+      const [pr, cr] = await Promise.all([
+        fetch("/api/sysuser/blog/posts"),
+        fetch("/api/sysuser/blog/categories"),
+      ]);
+      if (!pr.ok) throw new Error("posts");
+      setRows(((await pr.json()) as { posts?: PostRow[] }).posts ?? []);
+      setCategories(cr.ok ? (((await cr.json()) as { categories?: CategoryRow[] }).categories ?? []) : []);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useScrollRestore(!loading && !failed);
+
+  const qs = params.toString();
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(BLOG_LIST_QUERY_KEY, qs);
+    } catch {}
+  }, [qs]);
+
+  const [sortKey, sortDir] = state.sort.split(":");
+  const sort: SortState = { key: sortKey, dir: sortDir === "asc" ? "asc" : "desc" };
+  const pageSize = Number(state.size) || 25;
 
   const filtered = useMemo(() => {
-    if (!debouncedSearch) return posts;
-    const q = debouncedSearch.toLowerCase();
-    return posts.filter(
-      (p) => p.title.toLowerCase().includes(q) || p.slug.includes(q),
-    );
-  }, [posts, debouncedSearch]);
+    const q = state.q.trim().toLowerCase();
+    const dir = sort.dir === "asc" ? 1 : -1;
+    const val = (p: PostRow) => (sort.key === "title" ? p.title.toLowerCase() : p.updatedAt);
+    return rows
+      .filter(
+        (p) =>
+          (state.status === "all" || p.status === state.status) &&
+          (state.category === "all" || p.categorySlug === state.category) &&
+          (!state.tag || p.tags.includes(state.tag)) &&
+          (!q || p.title.toLowerCase().includes(q) || p.slug.includes(q)),
+      )
+      .sort((a, b) => (val(a) < val(b) ? -dir : val(a) > val(b) ? dir : 0));
+  }, [rows, state.q, state.status, state.category, state.tag, sort.key, sort.dir]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(Math.max(1, Number(state.page) || 1), totalPages);
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
-  const paged = useMemo(
-    () => filtered.slice((page - 1) * pageSize, page * pageSize),
-    [filtered, page, pageSize],
-  );
+  const statusCount = (s: string) => rows.filter((r) => r.status === s).length;
+  const filtersActive = !!state.q || state.status !== "all" || state.category !== "all" || !!state.tag;
+  const clearFilters = () => set({ q: "", status: "all", category: "all", tag: "" });
 
   const create = async () => {
     const title = await askPrompt({
       title: "New blog post",
       label: "Title",
       placeholder: "e.g. Shaman Stories: Episode 02",
+      confirmLabel: "Create",
       validate: (v) => (v ? null : "Title is required"),
     });
     if (!title) return;
-    const slug = slugifyLite(title);
+    // The address comes from the title; a Nepali-only title or a clash gets a safe one.
+    const taken = new Set(rows.map((r) => r.slug));
+    const base = slugifyLite(title) || `post-${Date.now().toString(36)}`;
+    let slug = base;
+    for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
     const res = await fetch("/api/sysuser/blog/posts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -89,53 +145,29 @@ export default function BlogListPage() {
       }),
     });
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as
-        | { message?: string; errors?: { fieldErrors?: Record<string, string[]>; formErrors?: string[] } }
-        | null;
-      const fieldMsg = j?.errors?.fieldErrors
-        ? Object.entries(j.errors.fieldErrors)
-            .flatMap(([field, msgs]) => (msgs ?? []).map((m) => `${field}: ${m}`))[0]
-        : undefined;
-      const formMsg = j?.errors?.formErrors?.[0];
-      toast.error("Create failed", fieldMsg ?? formMsg ?? j?.message ?? undefined);
+      toast.error("Could not create the post", await apiErrorMessage(res, "Try again."));
       return;
     }
-    const j = await res.json();
-    window.location.href = `/sysuser/blog/${j.post.id}`;
+    const j = (await res.json()) as { post: { id: string } };
+    router.push(`/sysuser/blog/${j.post.id}`);
   };
 
-  const remove = async (post: PostRow) => {
-    const ok = await confirm({
-      title: `Delete "${post.title}"?`,
-      description: "This cannot be undone.",
-      variant: "danger",
-      confirmLabel: "Delete",
-    });
-    if (!ok) return;
-    const res = await fetch(`/api/sysuser/blog/posts/${post.id}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      toast.error("Delete failed");
-      return;
-    }
-    toast.success("Deleted");
-    reload();
-  };
+  const newButton = (
+    <Button onClick={create} icon={<Plus size={12} />}>
+      New post
+    </Button>
+  );
 
   const columns: Column<PostRow>[] = [
     {
       key: "title",
-      header: "Title",
+      header: "Post",
+      mobile: "title",
+      sortable: true,
       render: (p) => (
         <>
-          <Link
-            href={`/sysuser/blog/${p.id}`}
-            className="text-metal-text hover:underline"
-          >
-            {p.title}
-          </Link>
-          <div className="text-[10px] text-ink-soft">{p.slug}</div>
+          <div className="text-metal-text">{p.title}</div>
+          <div className="text-[10px] text-ink-soft">/stories/{p.slug}</div>
         </>
       ),
     },
@@ -143,122 +175,129 @@ export default function BlogListPage() {
       key: "category",
       header: "Category",
       width: "180px",
-      render: (p) => p.category?.name ?? "—",
-    },
-    {
-      key: "flags",
-      header: "Flags",
-      width: "120px",
-      render: (p) =>
-        p.isFeatured ? (
-          <Badge tone="gold" icon={<Star size={10} />}>
-            Featured
-          </Badge>
-        ) : null,
+      render: (p) => p.category?.name ?? <span className="text-ink-soft">None</span>,
     },
     {
       key: "status",
       header: "Status",
-      width: "120px",
+      width: "190px",
+      mobile: "badge",
       render: (p) => (
-        <Badge tone={p.status === "published" ? "success" : "muted"}>
-          {p.status}
-        </Badge>
+        <div className="flex flex-wrap gap-1">
+          <Badge tone={p.status === "published" ? "success" : "muted"}>{p.status}</Badge>
+          {p.isFeatured && (
+            <Badge tone="gold" icon={<Star size={10} />}>
+              Featured
+            </Badge>
+          )}
+        </div>
       ),
     },
     {
-      key: "updated",
+      key: "updatedAt",
       header: "Updated",
-      width: "160px",
-      render: (p) => (
-        <span className="text-xs text-ink-soft">
-          {new Date(p.updatedAt).toLocaleString()}
-        </span>
-      ),
-    },
-     {
-      key: "actions",
-      header: "",
-      width: "90px",
-      align: "right",
-      render: (p) => (
-        <Button
-          size="sm"
-          variant="danger"
-          icon={<Trash2 size={12} />}
-          onClick={() => remove(p)}
-        >
-          Delete
-        </Button>
-      ),
+      width: "130px",
+      sortable: true,
+      render: (p) => <span className="text-xs text-ink-soft">{new Date(p.updatedAt).toLocaleDateString()}</span>,
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        crumbs={[{ label: "Content" }, { label: "Blog" }]}
-        title="Blog posts"
-        description="Stories rendered at /stories. Featured posts can be promoted on the home page."
-        actions={
+    <div>
+      <PageHeader title="Blog" actions={newButton} />
+      <BlogTabs />
+
+      <ListToolbar
+        search={
+          <SearchInput
+            value={state.q}
+            onChange={(q) => set({ q })}
+            placeholder="Search by title or address…"
+            aria-label="Search posts"
+          />
+        }
+        filters={
           <>
-            <Link href="/sysuser/blog/categories">
-              <Button variant="secondary" size="sm" icon={<ListTree size={12} />}>
-                Categories
-              </Button>
-            </Link>
-            <Link href="/sysuser/blog/tags">
-              <Button variant="secondary" size="sm" icon={<Tag size={12} />}>
-                Tags
-              </Button>
-            </Link>
-            <Button onClick={create} icon={<Plus size={12} />}>
-              New post
-            </Button>
+            <FilterField label="Status">
+              <SegmentedControl
+                aria-label="Status"
+                value={state.status}
+                onChange={(status) => set({ status })}
+                options={[
+                  { value: "all", label: "All", count: rows.length },
+                  { value: "published", label: "Published", count: statusCount("published") },
+                  { value: "draft", label: "Draft", count: statusCount("draft") },
+                ]}
+              />
+            </FilterField>
+            {categories.length > 0 && (
+              <FilterField label="Category">
+                <Select
+                  value={state.category}
+                  onChange={(category) => set({ category })}
+                  options={[
+                    { value: "all", label: "All categories" },
+                    ...categories.map((c) => ({ value: c.slug, label: c.name })),
+                  ]}
+                  aria-label="Category"
+                />
+              </FilterField>
+            )}
           </>
         }
+        count={
+          !loading && !failed ? (
+            <>
+              {filtered.length} post{filtered.length === 1 ? "" : "s"}
+              {state.tag && <Badge tone="neutral">Tag: {state.tag}</Badge>}
+            </>
+          ) : undefined
+        }
+        onClear={filtersActive ? clearFilters : null}
       />
 
-      <Card>
-        <div className="flex items-center gap-2 border border-line bg-bone px-3 py-1.5">
-          <Search size={14} className="text-ink-soft" />
-          <input
-            placeholder="Search by title or slug…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent text-sm focus:outline-none"
-          />
-        </div>
-      </Card>
-
-      {loading ? (
-        <div className="text-ink-soft">Loading…</div>
+      {failed ? (
+        <ErrorState title="Could not load blog posts" onRetry={load} />
       ) : (
         <div>
           <DataTable
+            label="Blog posts"
             columns={columns}
             rows={paged}
             rowKey={(p) => p.id}
+            rowHref={(p) => `/sysuser/blog/${p.id}`}
+            loading={loading}
+            sort={sort}
+            onSortChange={(s) => set({ sort: `${s.key}:${s.dir}` })}
             empty={
-              <EmptyState
-                icon={<Newspaper size={20} />}
-                title="No blog posts yet"
-                description="Tell a story. The first post can use a featured video on the home page."
-                action={
-                  <Button onClick={create} icon={<Plus size={12} />}>
-                    New post
-                  </Button>
-                }
-              />
+              filtersActive ? (
+                <EmptyState
+                  icon={<Newspaper size={20} />}
+                  title="No posts match"
+                  description="Nothing fits this search and these filters."
+                  action={
+                    <Button variant="secondary" onClick={clearFilters}>
+                      Clear filters
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={<Newspaper size={20} />}
+                  title="No blog posts yet"
+                  description="Tell a story. Posts appear on the website under Stories."
+                  action={newButton}
+                />
+              )
             }
           />
-          {filtered.length > 0 && (
+          {!loading && filtered.length > 0 && (
             <Pagination
               page={page}
               pageSize={pageSize}
               total={filtered.length}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
+              onPageChange={(p) => set({ page: String(p) }, { resetPage: false })}
+              onPageSizeChange={(s) => set({ size: String(s) })}
             />
           )}
         </div>

@@ -25,14 +25,14 @@ export function Pagination({
   const next = () => onPageChange(Math.min(totalPages, page + 1));
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-3 py-2 text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bone px-3 py-2 text-xs">
       <div className="tabular-nums text-ink-soft">
         {total === 0 ? "No results" : `${start}–${end} of ${total}`}
       </div>
       <div className="flex items-center gap-2">
         {onPageSizeChange && (
           <label className="flex min-w-[7rem] items-center gap-2">
-            <span className="hidden shrink-0 sm:inline text-[10px] uppercase tracking-wider text-ink-soft">
+            <span className="hidden shrink-0 sm:inline text-xs text-ink-soft">
               Per page
             </span>
             <Select

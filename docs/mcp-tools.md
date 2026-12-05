@@ -2,7 +2,7 @@
 
 The reference for whoever connects an AI client (Claude, ChatGPT, Claude Desktop) to the Shaman Kathmandu website. The server is embedded in the website app at `/api/mcp` (stateless Streamable HTTP, Bearer token). Every tool below is also listed, with the same text, to the client at connection time; the server's own instructions (`lib/mcp/server.ts`) tell the client the protocol.
 
-There are **124 tools** (one of them, `get_product_listing_workflow`, is a static text) and one prompt. There are deliberately **no delete tools** and **no tools for login, auth, admin users, MCP tokens or OAuth clients**. Deletions and those settings stay in the admin.
+There are **125 tools** (one of them, `get_product_listing_workflow`, is a static text) and one prompt. There are deliberately **no delete tools** and **no tools for login, auth, admin users, MCP tokens or OAuth clients**. Deletions and those settings stay in the admin.
 
 ## How access works
 
@@ -67,6 +67,7 @@ Roles are the minimum role. `any` means no role check (a static text).
 | `add_product_images` | editor | Append one or more images to a product WITHOUT resending the full product (unlike update_product, which replaces images wholesale). |
 | `remove_product_image` | editor | Remove one image from a product's gallery by ProductImage id or exact url (get_product lists both). |
 | `reorder_product_images` | editor | Set the exact gallery order of a product. |
+| `reorder_products` | editor | Set the owner's manual shop order (the storefront's default order). |
 | `set_entity_image` | editor | Set (or clear with url=null) a single image URL field on an entity without resending the whole object. |
 | `list_media` | viewer | List uploaded media (id, key, url, mime, bytes, width, height, alt). |
 | `sign_media_upload` | editor | Two-phase upload for HTTP-capable clients and files above upload_media's caps (large videos). |
