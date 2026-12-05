@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { categoryMergeRedirects } from "./lib/category-merges";
+import { legacyRedirects } from "./lib/category-merges";
 
 const s3PublicHost = (() => {
   try {
@@ -85,9 +85,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.vimeocdn.com" },
     ],
   },
-  // R5-9: merged categories keep their old address (see lib/category-merges.ts).
+  // R5-9, R4-7: merged categories and the renamed showrooms story keep their old address (see lib/category-merges.ts).
   async redirects() {
-    return categoryMergeRedirects();
+    return legacyRedirects();
   },
   async headers() {
     return [

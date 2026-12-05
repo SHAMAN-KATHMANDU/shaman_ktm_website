@@ -1,6 +1,6 @@
 // R5-9 (D-119): four small categories merge by permanent redirect, English and Nepali.
 import { describe, expect, it } from "vitest";
-import { CATEGORY_MERGES, categoryMergeRedirects } from "@/lib/category-merges";
+import { CATEGORY_MERGES, categoryMergeRedirects, legacyRedirects } from "@/lib/category-merges";
 
 describe("category merges", () => {
   it("maps the four old categories to the agreed new ones", () => {
@@ -25,5 +25,20 @@ describe("category merges", () => {
       expect(to).not.toBe(from);
       expect(CATEGORY_MERGES[to]).toBeUndefined();
     }
+  });
+
+  it("also redirects the renamed showrooms story, English and Nepali (R4-7)", () => {
+    const r = legacyRedirects();
+    expect(r).toHaveLength(10);
+    expect(r).toContainEqual({
+      source: "/stories/visit-our-four-showrooms-in-the-kathmandu-valley",
+      destination: "/stories/visit-our-showrooms-in-the-kathmandu-valley",
+      permanent: true,
+    });
+    expect(r).toContainEqual({
+      source: "/ne/stories/visit-our-four-showrooms-in-the-kathmandu-valley",
+      destination: "/ne/stories/visit-our-showrooms-in-the-kathmandu-valley",
+      permanent: true,
+    });
   });
 });
