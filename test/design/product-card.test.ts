@@ -14,6 +14,11 @@ describe("product card (WP-03)", () => {
     expect(card).toContain("object-cover object-center");
   });
 
+  it("grades the tile photo (D-122) but never the product page gallery", () => {
+    expect(card).toMatch(/className="photo-grade /);
+    expect(read("components/site/product/product-gallery.tsx")).not.toContain("photo-grade");
+  });
+
   it("has no chips, wishlist, WhatsApp line or badges", () => {
     expect(card).not.toMatch(/WishlistButton|Badge|elementSlugs|enquireOnWhatsapp|ctaLabel/);
   });

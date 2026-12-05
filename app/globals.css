@@ -340,10 +340,10 @@
   line-height: 1.75;
 }
 
-/* D-54 photo grade: one mild saturation and contrast normalisation so the
-   three photo styles sit closer together. PREPARED, NOT APPLIED: nothing
-   carries this class until the owner approves the before/after sheets. To
-   switch it on, add `photo-grade` to the card photo in product-card.tsx. */
+/* D-54 photo grade, approved by the owner on 2026-12-05 (D-122): one mild
+   saturation and contrast normalisation so the three photo styles sit closer
+   together. On the product card photo (every tile: grids, rails, the wall),
+   never on the product page gallery. */
 .photo-grade {
   filter: saturate(0.94) contrast(1.05);
 }

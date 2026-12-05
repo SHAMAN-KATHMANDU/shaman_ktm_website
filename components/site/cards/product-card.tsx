@@ -24,7 +24,7 @@ interface Props {
   compact?: boolean;
 }
 
-/** D-50 to D-52: a 4:5 tile with the photo, then name and price. Nothing else. */
+/** D-50 to D-52: a 4:5 tile with the photo, then name and price. Nothing else. D-122: the photo carries the approved grade. */
 export function ProductCard({
   product,
   className = "",
@@ -53,7 +53,7 @@ export function ProductCard({
             sizes={sizes}
             loading={eager ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
-            className="object-cover object-center motion-safe:transition-transform motion-safe:duration-[600ms] motion-safe:ease-lux motion-safe:group-hover:scale-[1.03]"
+            className="photo-grade object-cover object-center motion-safe:transition-transform motion-safe:duration-[600ms] motion-safe:ease-lux motion-safe:group-hover:scale-[1.03]"
           />
         )}
       </div>
