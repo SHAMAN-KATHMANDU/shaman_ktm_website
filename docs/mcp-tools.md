@@ -54,7 +54,7 @@ The new homepage reads five optional keys of the homepage config. Empty means th
 | `wallProductIds` | up to 12 product ids | The product wall at the top, in order. 8 to 12 is the intended range. |
 | `signatureProductIds` | exactly 8 product ids, or `[]` | The Signature pieces band. |
 | `magazineBlocks` | up to 3 of `{ imageUrl?, heading?, headingNe?, text?, textNe?, collectionSlug? , productIds? }` | Page order A (statues and wood), B (home objects), C (jewellery). Use a collection slug or up to 4 product ids, not both. The page shows 3 pieces per block (D-114); a fourth stored id is kept but not drawn. Empty fields fall back per field. |
-| `materialPanels` | up to 4 of `{ family, imageUrl?, heading?, headingNe?, text?, textNe? }` | `family` is one of `wood`, `brass-metal`, `shell-pearl`, `stone-crystal`, `bamboo-rope`, `textile`, `clay`. The panel links to `/products?material=<family>`. |
+| `materialPanels` | up to 4 of `{ family, imageUrl?, heading?, headingNe?, text?, textNe? }` | `family` is one of `wood`, `brass-metal`, `shell-pearl`, `stone-crystal`, `bamboo-rope`, `textile`, `clay`, `other`. The panel links to `/products?material=<family>`. |
 | `storySlugs` | up to 2 blog post slugs | The Stories strip. |
 
 ### Catalogue

@@ -155,7 +155,8 @@
       "stoneCrystal": "Stone and crystal",
       "bambooRope": "Bamboo and rope",
       "textile": "Textile",
-      "clay": "Clay"
+      "clay": "Clay",
+      "other": "Other materials"
     },
     "materialLines": {
       "wood": "Statues, furniture, wall panels and small pieces in wood. Grain and tone vary from piece to piece.",
@@ -164,7 +165,8 @@
       "stoneCrystal": "Gemstones and crystals, set in rings or strung as beads.",
       "bambooRope": "Bamboo, rattan, cane and rope, woven or bent into lamps, chimes, baskets and chairs.",
       "textile": "Cotton and fabric pieces, crocheted, knotted or woven.",
-      "clay": "Pieces in clay and ceramic."
+      "clay": "Pieces in clay and ceramic.",
+      "other": "Glass beads, resin, coconut shell and feathers: materials that sit outside the other groups."
     },
     "aboutElements": "About the elements"
   },
@@ -461,7 +463,8 @@
       "stone-crystal": "Stone and crystal",
       "bamboo-rope": "Bamboo and rope",
       "textile": "Textile",
-      "clay": "Clay"
+      "clay": "Clay",
+      "other": "Other materials"
     },
     "primary": "Main",
     "menu": "Menu",

@@ -6,11 +6,8 @@
 import Link from "next/link";
 import { localizeHref, type Locale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import {
-  MATERIAL_FAMILIES,
-  materialHref,
-  type ChromeData,
-} from "@/lib/site-nav";
+import { listedFamilies } from "@/lib/catalogue/filters";
+import { materialHref, type ChromeData } from "@/lib/site-nav";
 import { FOCUS_RING } from "./nav-disclosure";
 
 interface Props {
@@ -44,6 +41,9 @@ export function ShopLinks({ chrome, locale, onNavigate, layout }: Props) {
     </section>
   );
 
+  // D-118: a family is listed from 5 published pieces; its /products?material= page works regardless.
+  const families = listedFamilies(chrome.materialCounts);
+
   return (
     <div
       className={
@@ -66,10 +66,11 @@ export function ShopLinks({ chrome, locale, onNavigate, layout }: Props) {
           chrome.categories.map((c) => item(`/categories/${c.slug}`, c.name)),
           layout === "panel",
         )}
-      {group(
-        t.byMaterial,
-        MATERIAL_FAMILIES.map((m) => item(materialHref(m), t.materials[m])),
-      )}
+      {families.length > 0 &&
+        group(
+          t.byMaterial,
+          families.map((m) => item(materialHref(m), t.materials[m])),
+        )}
     </div>
   );
 }

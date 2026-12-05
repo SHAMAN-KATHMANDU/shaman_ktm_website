@@ -35,8 +35,8 @@ describe("site nav config (WP-02)", () => {
     }
   });
 
-  it("links the seven material families through ?material=", () => {
-    expect(MATERIAL_FAMILIES).toHaveLength(7);
+  it("links the eight material families through ?material=", () => {
+    expect(MATERIAL_FAMILIES).toHaveLength(8);
     expect(materialHref("brass-metal")).toBe("/products?material=brass-metal");
   });
 

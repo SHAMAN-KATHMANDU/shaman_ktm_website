@@ -11,6 +11,7 @@ import {
   listCollections,
   listShowrooms,
 } from "@/lib/api";
+import { getMaterialCounts } from "@/lib/api/server/material-counts";
 import type { ChromeData } from "@/lib/site-nav";
 import { prisma } from "@/lib/db";
 import type { Showroom } from "@/lib/api/types";
@@ -36,6 +37,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     collections,
     categories,
     bundles,
+    materialCounts,
   ] = await Promise.all([
     getNavConfig(),
     getHomeCopy(),
@@ -47,6 +49,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     listCollections(locale).catch(() => []),
     listCategories(locale).catch(() => []),
     listBundles(locale).catch(() => []),
+    getMaterialCounts().catch((): Record<string, number> => ({})),
   ]);
   const chrome: ChromeData = {
     collections: collections.map((c) => ({ slug: c.slug, title: c.title })),
@@ -54,6 +57,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       .filter((c) => c.productCount > 0)
       .map((c) => ({ slug: c.slug, name: c.name })),
     hasBundles: bundles.length > 0,
+    materialCounts,
   };
   const announcementMessage =
     (locale === "ne" ? announcement?.messageNe : null) ??

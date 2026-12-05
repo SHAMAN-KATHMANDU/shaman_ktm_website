@@ -29,8 +29,9 @@ export const PRICE_BANDS = [
 ] as const;
 export type PriceBandKey = (typeof PRICE_BANDS)[number]["key"];
 
-// D-106. Matched against Product.material (WP-05); until a product has a
-// value none of these show up and the control stays hidden.
+// D-106, plus an eighth family "other" (R5-7, D-117) for glass beads, resin,
+// coconut shell and the like. Matched against Product.material (WP-05); until a
+// product has a value none of these show up and the control stays hidden.
 export const MATERIAL_FAMILIES = [
   "wood",
   "brass-metal",
@@ -39,6 +40,7 @@ export const MATERIAL_FAMILIES = [
   "bamboo-rope",
   "textile",
   "clay",
+  "other",
 ] as const;
 export type MaterialFamily = (typeof MATERIAL_FAMILIES)[number];
 
@@ -51,7 +53,16 @@ export const MATERIAL_KEY = {
   "bamboo-rope": "bambooRope",
   textile: "textile",
   clay: "clay",
+  other: "other",
 } as const satisfies Record<MaterialFamily, string>;
+
+/** R5-8 (D-118): the Shop panel and the phone menu list a family only from this many published pieces. */
+export const MIN_FAMILY_PIECES = 5;
+
+/** Families the menus list: at least MIN_FAMILY_PIECES published pieces, in the families' own order. */
+export function listedFamilies(counts: Readonly<Record<string, number>>): MaterialFamily[] {
+  return MATERIAL_FAMILIES.filter((f) => (counts[f] ?? 0) >= MIN_FAMILY_PIECES);
+}
 
 // Words are matched in the Material text only, never in names or tags. Compound
 // words count ("hardwood", "driftwood", "gemstone", "moonstone"). Colour words
@@ -66,17 +77,24 @@ const FAMILY_WORDS: Record<MaterialFamily, RegExp> = {
   "bamboo-rope": /\b(bamboo|rattan|cane|wicker|rope|jute|raffia|hemp|sisal|seagrass|hyacinth)\b/i,
   textile: /\b(cotton|silk|wool|cloth|textile|felt|fabric|yak|linen)\b/i,
   clay: /(?<!polymer[ -])\b(clay|terracotta|ceramic|pottery|porcelain)\b/i,
+  // Glass (beads), resin, coconut shell, polymer clay and feathers. Used only when
+  // none of the other seven matches (see materialFamiliesOf).
+  other: /\b(glass|resin|coconut|polymer|feathers?)\b/i,
 };
 
-/** Families a free-text Material value belongs to (a piece can span several). */
+/**
+ * Families a free-text Material value belongs to (a piece can span several).
+ * "other" is only for a value that fits none of the seven (D-117): glass,
+ * resin, coconut shell, feathers. Cotton with feathers is textile, not other.
+ */
 export function materialFamiliesOf(
   value: string | string[] | null | undefined,
 ): MaterialFamily[] {
   const text = Array.isArray(value) ? value.join(" ") : (value ?? "");
   if (!text.trim()) return [];
-  return MATERIAL_FAMILIES.filter(
-    (f) => text.trim().toLowerCase() === f || FAMILY_WORDS[f].test(text),
-  );
+  const hit = (f: MaterialFamily) => text.trim().toLowerCase() === f || FAMILY_WORDS[f].test(text);
+  const named = MATERIAL_FAMILIES.filter((f) => f !== "other" && hit(f));
+  return named.length ? named : hit("other") ? ["other"] : [];
 }
 
 // D-44: statues and home objects lead, jewellery comes last.

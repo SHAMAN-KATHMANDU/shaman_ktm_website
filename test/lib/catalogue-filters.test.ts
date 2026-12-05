@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  MATERIAL_FAMILIES,
+  MATERIAL_KEY,
+  MIN_FAMILY_PIECES,
   PAGE_SIZE,
   catalogueHref,
   categoryRank,
   facetCounts,
+  listedFamilies,
   materialFamiliesOf,
   matches,
   paginate,
@@ -177,14 +181,40 @@ describe("material families (D-106)", () => {
     expect(materialFamiliesOf("Driftwood, brass")).toEqual(["wood", "brass-metal"]);
     expect(materialFamiliesOf("Moonstone, sterling silver")).toEqual(["brass-metal", "stone-crystal"]);
     expect(materialFamiliesOf("Tiger's eye, freshwater pearl")).toEqual(["shell-pearl", "stone-crystal"]);
-    expect(materialFamiliesOf("Polymer clay, glass")).toEqual([]);
-    expect(materialFamiliesOf("Coconut shell")).toEqual([]);
-    expect(materialFamiliesOf("Coconut-shell, polymer-clay")).toEqual([]);
+    // R5-7 (D-117): what fits none of the seven is "other".
+    expect(materialFamiliesOf("Polymer clay, glass")).toEqual(["other"]);
+    expect(materialFamiliesOf("Coconut shell")).toEqual(["other"]);
+    expect(materialFamiliesOf("Coconut-shell, polymer-clay")).toEqual(["other"]);
     expect(materialFamiliesOf("Eggshell-white ceramic")).toEqual(["clay"]);
     expect(materialFamiliesOf("Rhinestones, brass")).toEqual(["brass-metal"]);
     expect(materialFamiliesOf("Natural shell, woven cord")).toEqual(["shell-pearl"]);
     expect(materialFamiliesOf("Cotton, feathers")).toEqual(["textile"]);
     expect(materialFamiliesOf(null)).toEqual([]);
     expect(materialFamiliesOf("  ")).toEqual([]);
+  });
+
+  it("has an eighth family, other, for glass, resin, coconut shell and feathers (R5-7, D-117)", () => {
+    expect(MATERIAL_FAMILIES).toHaveLength(8);
+    expect(MATERIAL_FAMILIES.at(-1)).toBe("other");
+    expect(MATERIAL_KEY.other).toBe("other");
+    for (const m of ["Glass seed beads", "Glass beads", "Resin", "Coconut shell", "Feathers", "Glass", "Polymer clay, glass"])
+      expect(materialFamiliesOf(m), m).toEqual(["other"]);
+    // Only for what fits none of the seven: cotton with glass beads is textile, glass with pearl is pearl.
+    expect(materialFamiliesOf("Cotton, glass beads")).toEqual(["textile"]);
+    expect(materialFamiliesOf("Glass beads, freshwater pearl")).toEqual(["shell-pearl"]);
+    expect(materialFamiliesOf("other")).toEqual(["other"]);
+    // Gemstone beads stay stone.
+    expect(materialFamiliesOf("Amethyst beads")).toEqual(["stone-crystal"]);
+    expect(parseCatalogueQuery({ material: "other" }).material).toBe("other");
+  });
+
+  it("lists a family in the menus only from 5 published pieces (R5-8, D-118)", () => {
+    expect(MIN_FAMILY_PIECES).toBe(5);
+    expect(listedFamilies({})).toEqual([]);
+    expect(listedFamilies({ wood: 121, "brass-metal": 5, "shell-pearl": 4, clay: 1, other: 29 })).toEqual([
+      "wood",
+      "brass-metal",
+      "other",
+    ]);
   });
 });

@@ -412,6 +412,7 @@ export interface Messages {
       bambooRope: string;
       textile: string;
       clay: string;
+      other: string;
     };
     /** One plain line under the family name when a material filter is on (WP-08). */
     materialLines: {
@@ -422,6 +423,7 @@ export interface Messages {
       bambooRope: string;
       textile: string;
       clay: string;
+      other: string;
     };
     /** Link to the /nature explainer, next to the Element filter. */
     aboutElements: string;
@@ -569,6 +571,7 @@ export interface Messages {
       "bamboo-rope": string;
       textile: string;
       clay: string;
+      other: string;
     };
     primary: string;
     menu: string;

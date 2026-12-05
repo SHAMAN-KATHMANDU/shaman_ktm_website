@@ -44,7 +44,9 @@
   "name": "Amber Tile Bead Ring",
   "material": "Glass beads",
   "materialNe": "काँचका मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Glass amber tile beads, turquoise square glass beads, gold seed beads\" (amber, turquoise and gold are colours)"
  },
  {
@@ -102,7 +104,9 @@
   "name": "Beaded Band Ring",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: glass seed beads (gold, amber, turquoise, pink are colours)"
  },
  {
@@ -110,7 +114,9 @@
   "name": "Cuff Bangle",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Hand-beaded glass seed beads on memory wire, with shell, stone, or metal accents depending on the style\""
  },
  {
@@ -179,7 +185,9 @@
   "name": "Beaded Tile Ring",
   "material": "Glass, seed beads",
   "materialNe": "काँच, सिड बिड्स (साना मोती)",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Glass tile and seed beads (gold, turquoise, amber)\" (colours)"
  },
  {
@@ -197,7 +205,9 @@
   "name": "Big Beaded Statement Ring",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: glass seed beads (gold, amber, turquoise, pink are colours)"
  },
  {
@@ -410,7 +420,9 @@
   "name": "Carved Filigree Skull",
   "material": "Resin",
   "materialNe": "रेजिन",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Carved resin with a stone-look finish (natural or black) — made in Kathmandu\""
  },
  {
@@ -509,7 +521,9 @@
   "name": "Coconut Candle Holders",
   "material": "Coconut shell",
   "materialNe": "नरिवलको खोल",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Made from real coconut shells\""
  },
  {
@@ -517,7 +531,9 @@
   "name": "Coconut Incense Holder",
   "material": "Coconut shell",
   "materialNe": "नरिवलको खोल",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Made from real coconut shells\""
  },
  {
@@ -718,7 +734,9 @@
   "name": "Cuff Bangle (Black, Cream & Silver)",
   "material": "Glass beads",
   "materialNe": "काँचका मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Black, cream and silver-tone glass beads with a woven beadwork centre on a multi-row memory-wire coil. Handmade in Kathmandu\""
  },
  {
@@ -757,7 +775,9 @@
   "name": "Cuff Bangle (Teal)",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Teal glass seed beads woven on a memory-wire coil. Handmade in Kathmandu\""
  },
  {
@@ -765,7 +785,9 @@
   "name": "Cuff Bangle (Turquoise Green)",
   "material": "Glass",
   "materialNe": "काँच",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Turquoise and green glass seed and disc beads on a multi-row memory-wire coil. Handmade in Kathmandu\""
  },
  {
@@ -783,7 +805,9 @@
   "name": "Daisy Bead Necklace",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"glass seed beads arranged into a continuous daisy chain\""
  },
  {
@@ -973,7 +997,9 @@
   "name": "Evil Eye Beaded Bracelet",
   "material": "Glass, glass seed beads",
   "materialNe": "काँच, काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Glass evil eye bead, glass seed beads\""
  },
  {
@@ -981,7 +1007,9 @@
   "name": "Evil Eye Bracelet",
   "material": "Glass",
   "materialNe": "काँच",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Blue glass evil eye bead, seed beads or disc beads\""
  },
  {
@@ -1019,7 +1047,9 @@
   "name": "Evil Eye Tube Bracelet",
   "material": "Polymer clay, glass",
   "materialNe": "पोलिमर क्ले, काँच",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Cream polymer clay tube beads, single handmade glass evil eye bead, gold-tone spacer beads, adjustable braided cord with sliding closure — made in Kathmandu\""
  },
  {
@@ -1127,7 +1157,9 @@
   "name": "Glass Bead Bracelet",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Hand-woven glass seed beads (Miyuki-style), adjustable braided cord with sliding closure — handmade in Kathmandu\""
  },
  {
@@ -1236,7 +1268,9 @@
   "name": "Hand-Painted Dot-Art Skull",
   "material": "Resin",
   "materialNe": "रेजिन",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Hand-painted resin skull with fine dot-art detailing and a sealed finish — made in Kathmandu\""
  },
  {
@@ -1355,7 +1389,9 @@
   "name": "Handmade Beaded Black and Sky Blue Fringe Earrings",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
  },
  {
@@ -1363,7 +1399,9 @@
   "name": "Handmade Beaded Blue and Gold Geometric Triangle Earrings",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
  },
  {
@@ -1371,7 +1409,9 @@
   "name": "Handmade Beaded Earth Tone Fringe Earrings",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
  },
  {
@@ -1379,7 +1419,9 @@
   "name": "Handmade Beaded Ocean Blue Fringe Earrings",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
  },
  {
@@ -1387,7 +1429,9 @@
   "name": "Handmade Beaded Peach and Chocolate Triangle Shield Earrings",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
  },
  {
@@ -1395,7 +1439,9 @@
   "name": "Handmade Beaded Pink and Yellow Sunset Fringe Earrings",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"Origin: Glass seed beads — handcrafted\" (the description's Origin line)"
  },
  {
@@ -1764,7 +1810,9 @@
   "name": "Heart Dream Catcher",
   "material": "Feathers",
   "materialNe": "प्वाँख",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "\"macramé heart frame ... wooden beads and soft white feathers\""
  },
  {
@@ -1934,7 +1982,9 @@
   "name": "Macramé Web Evil Eye Dreamcatcher",
   "material": "Feathers",
   "materialNe": "प्वाँख",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Cord-wrapped hoop, hand-knotted macramé web, hand-crocheted evil eye centre, wooden beads, white feathers — handmade in Kathmandu\""
  },
  {
@@ -2647,7 +2697,9 @@
   "name": "Sacred Eye Bead Ring",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Glass seed beads, elastic band, free size — fits any finger. Curated in Kathmandu\""
  },
  {
@@ -3033,7 +3085,9 @@
   "name": "Tree of Life Dreamcatcher Keychain",
   "material": "Glass beads",
   "materialNe": "काँचका मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Thread-wrapped ring, hand-woven web, mixed glass beads, gold-tone tree-of-life charms, keyring hardware — handmade in Kathmandu\""
  },
  {
@@ -3113,7 +3167,9 @@
   "name": "Triple Yin Yang Dreamcatcher",
   "material": "Feathers",
   "materialNe": "प्वाँख",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Black-wrapped hoops, hand-crocheted yin yang centres, wooden beads, black and white feathers — handmade in Kathmandu\""
  },
  {
@@ -3470,7 +3526,9 @@
   "name": "Woven Beadwork Band Ring",
   "material": "Glass seed beads",
   "materialNe": "काँचका साना मोती",
-  "family": [],
+  "family": [
+   "other"
+  ],
   "basis": "Material line: \"Hand-woven glass seed beads (Miyuki-style), peyote weave — handmade in Kathmandu\""
  },
  {

@@ -34,7 +34,7 @@ export const PRIMARY_NAV: readonly PrimaryNavItem[] = [
   { key: "showrooms", href: "/contact", sections: ["/contact"] },
 ] as const;
 
-// D-106: the seven material families (defined once in lib/catalogue/filters).
+// D-106: the material families, seven plus "other" (defined once in lib/catalogue/filters).
 // The slug is the link contract: the Shop panel links to /products?material=<slug>.
 export { MATERIAL_FAMILIES, type MaterialFamily };
 
@@ -76,12 +76,15 @@ export interface ChromeData {
   categories: { slug: string; name: string }[];
   /** False while there is no bundle: the Bundles link stays hidden. */
   hasBundles: boolean;
+  /** Published pieces per material family; the menus list a family from 5 pieces (D-118). */
+  materialCounts: Record<string, number>;
 }
 
 export const EMPTY_CHROME: ChromeData = {
   collections: [],
   categories: [],
   hasBundles: false,
+  materialCounts: {},
 };
 
 /** True when `path` (locale already stripped) is inside the item's section. */
