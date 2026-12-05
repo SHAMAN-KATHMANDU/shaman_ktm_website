@@ -237,7 +237,7 @@
 :root:has([data-admin-theme]) [data-dialog] {
   border-radius: 8px !important;
 }
-:root:has([data-admin-theme]) :is(nav[aria-label="Admin sections"] a, [aria-label="Menu"] a, main img) {
+:root:has([data-admin-theme]) :is(nav[aria-label="Sections"] a, nav[aria-label$=" pages"] a, nav[aria-label$=" page links"] a, [aria-label="Menu"] a, main img) {
   border-radius: 4px !important;
 }
 @media (max-width: 639px) {
@@ -247,6 +247,63 @@
 }
 :root:has([data-admin-theme]) ::selection {
   background: rgba(35, 131, 226, 0.28);
+}
+
+/* ============================================================
+   Admin dark mode (owner request 2026-12-05): Notion-like dark palette.
+   Same token names as the light block above; applies only when the admin
+   layout carries data-admin-mode="dark" (set before paint by the inline
+   script in app/sysuser/layout.tsx, see components/sysuser/theme.tsx).
+   :has() with two attributes outranks the light block, so order is not
+   load-bearing. Fills are lighter than the light set because text-bone
+   (now the dark page colour) sits on them. test/design/admin-contrast.test.ts
+   checks every pair: text 4.5:1, outlines and focus 3:1.
+   ============================================================ */
+:root:has([data-admin-theme][data-admin-mode="dark"]) {
+  --color-bone: #191919;        /* page and panels */
+  --color-cream: #2b2b2b;       /* hover, selected row */
+  --color-surface: #202020;     /* sidebar, table and card headers */
+  --color-ink: #e6e6e4;         /* text */
+  --color-ink-soft: #9b9b99;    /* secondary text */
+  --color-line: #2f2f2f;        /* dividers */
+  --color-line-strong: #767674; /* input, select and control outlines */
+
+  --color-metal: #3b8fe0;       /* focus ring and active outline */
+  --color-metal-deep: #5aa3ec;  /* checked fills, outline buttons */
+  --color-metal-ink: #6cb0f5;   /* primary button fill, selected text */
+  --color-metal-text: #6cb0f5;  /* links and amounts */
+  --color-metal-tint: #1f2d3d;  /* selected option, active chip */
+
+  --color-accent: #4fa37a;      /* success */
+  --color-accent-deep: #6fc296;
+  --color-accent-tint: #1e2f26;
+
+  --color-rakta: #ee7d75;       /* destructive */
+  --color-rakta-deep: #f4a29b;
+  --color-rakta-tint: #3b2222;
+
+  --color-info: #4f9fc7;
+  --color-info-deep: #7cc0e0;
+  --color-info-tint: #1b2f39;
+
+  --color-disabled: #5f5f5d;
+  --color-warn-tint: #38301c;
+  --color-warn-text: #e2b45c;
+
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 2px 4px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 3px 6px rgba(0, 0, 0, 0.4), 0 9px 24px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+:root:has([data-admin-theme][data-admin-mode="dark"]) ::selection {
+  background: rgba(59, 143, 224, 0.4);
+}
+/* The dialog, drawer, palette and menu-sheet scrims are bg-ink/55: ink is
+   light here, so keep them a dark veil. */
+:root:has([data-admin-theme][data-admin-mode="dark"]) .bg-ink\/55 {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+:root:has([data-admin-theme][data-admin-mode="dark"]) .admin-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
 }
 
 /* Element accents: display hue for borders/chips/glyphs (--el),

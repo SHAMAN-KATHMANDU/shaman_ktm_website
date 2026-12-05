@@ -325,7 +325,7 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
       </div>
 
       {/* Below lg the bottom nav is fixed over the viewport edge: lift the bar above it (shared bar sits at bottom-0). */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 md:bottom-0">
         <StickySaveBar
           visible={dirty}
           saving={saving}

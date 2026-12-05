@@ -1,5 +1,6 @@
-// The one navigation config for the admin: the sidebar, the phone bottom bar
-// and Menu sheet, the section strip and the command palette all read it.
+// The one navigation config for the admin: the top bar tabs (the sections),
+// the sidebar (the pages of the current section), the phone bottom bar and Menu
+// sheet, the section strip and the command palette all read it.
 // Pure data and functions, no React, so it can be unit-tested.
 //
 // Role visibility is presentation only and mirrors the old sidebar exactly:
@@ -155,4 +156,17 @@ export function activeNav(
     }
   }
   return best ? { section: best.section, item: best.item } : null;
+}
+
+/** What the sidebar and the phone/tablet strip list: the pages of the section the
+ *  current page belongs to, with the current one marked. Null when the page has no
+ *  nav home (the AI-connection approval screen), or the section is a single page
+ *  (Home, Stock; for staff also Website): the top tab already says where you are. */
+export function sectionPages(
+  pathname: string,
+  sections: NavSection[] = NAV,
+): { section: NavSection; activeHref: string } | null {
+  const a = activeNav(pathname, sections);
+  if (!a || a.section.items.length < 2) return null;
+  return { section: a.section, activeHref: a.item.href };
 }

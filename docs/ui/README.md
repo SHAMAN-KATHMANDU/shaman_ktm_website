@@ -8,7 +8,8 @@ The admin (`/sysuser`) and the storefront share one set of token names in `app/g
 | Square corners | `test/design/no-border-radius.test.ts` and the catch-all in `app/globals.css` | No `rounded*`, no `border-radius` |
 | Components | `components/ui/*` (shared primitives), `components/sysuser/*` (admin editors and pickers) | One component per job |
 | **Which component does which job** | [`component-rules.md`](component-rules.md) | Read this before adding or changing any control |
-| Navigation | `components/sysuser/nav.ts` (one config for sidebar, bottom bar, menu, palette) | Seven sections at most |
+| Navigation | `components/sysuser/nav.ts` (one config for the top bar tabs, sidebar, bottom bar, menu, palette) | Seven sections at most: top bar = sections, sidebar = pages of the current section |
+| Light and dark mode | `app/globals.css` (dark block), `components/sysuser/theme.tsx` | Tokens only; `test/design/admin-contrast.test.ts` checks every pair |
 
 Docs from the 2026-12 restructure:
 

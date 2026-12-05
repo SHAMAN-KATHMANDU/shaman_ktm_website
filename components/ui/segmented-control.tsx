@@ -24,6 +24,7 @@ export function SegmentedControl<T extends string>({
   fullWidth,
   disabled,
   variant = "admin",
+  iconOnly,
 }: {
   value: T | undefined;
   onChange: (next: T) => void;
@@ -36,6 +37,8 @@ export function SegmentedControl<T extends string>({
   disabled?: boolean;
   /** "storefront": 44 px options on every device, hairline frame, the chosen one filled pine. */
   variant?: "admin" | "storefront";
+  /** Show only the icons (labels stay for screen readers and as tooltips). Needs an icon on every option. */
+  iconOnly?: boolean;
 }) {
   const sf = variant === "storefront";
   const ref = useRef<HTMLDivElement>(null);
@@ -84,8 +87,9 @@ export function SegmentedControl<T extends string>({
             tabIndex={i === activeIndex ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(o.value)}
+            title={iconOnly ? o.label : undefined}
             className={`flex ${h} items-center justify-center gap-1.5 py-1.5 font-medium transition ${
-              sf ? "px-4 text-sm" : "px-3 text-xs pointer-coarse:min-h-11"
+              sf ? "px-4 text-sm" : iconOnly ? "px-2.5 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11" : "px-3 text-xs pointer-coarse:min-h-11"
             } ${fullWidth ? "flex-1" : ""} ${
               active
                 ? sf
@@ -95,7 +99,7 @@ export function SegmentedControl<T extends string>({
             }`}
           >
             {o.icon}
-            {o.label}
+            {iconOnly ? <span className="sr-only">{o.label}</span> : o.label}
             {o.count !== undefined && (
               <span className={`tabular-nums ${sf && active ? "text-surface" : "text-ink-soft"}`}>
                 {o.count}

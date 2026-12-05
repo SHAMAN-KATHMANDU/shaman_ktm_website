@@ -306,7 +306,7 @@ function MediaLibrary() {
                   ) : m.mime.startsWith("video/") ? (
                     <div className="relative">
                       <video src={m.url} className="aspect-square w-full object-cover" muted playsInline preload="metadata" />
-                      <Film size={16} aria-hidden className="absolute bottom-1.5 left-1.5 text-bone drop-shadow" />
+                      <Film size={16} aria-hidden className="absolute bottom-1.5 left-1.5 text-white drop-shadow" />
                     </div>
                   ) : (
                     <div className="flex aspect-square w-full flex-col items-center justify-center gap-1 bg-surface p-3 text-xs text-ink-soft">
