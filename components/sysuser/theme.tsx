@@ -60,7 +60,8 @@ export function ThemeSync() {
   useSyncExternalStore(subscribe, () => `${readPref()}:${systemDark()}`, () => "");
   useLayoutEffect(() => {
     const mode = resolveMode(readPref(), systemDark());
-    document.querySelector("[data-admin-theme]")?.setAttribute("data-admin-mode", mode);
+    // All of them: the loading fallback carries its own wrapper beside the layout's.
+    document.querySelectorAll("[data-admin-theme]").forEach((el) => el.setAttribute("data-admin-mode", mode));
   });
   return null;
 }

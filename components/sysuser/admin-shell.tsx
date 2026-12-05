@@ -437,7 +437,7 @@ function TopTabs({ sections, activeId }: { sections: NavSection[]; activeId?: st
           <Link
             key={s.id}
             href={s.items[0].href}
-            aria-current={on ? "page" : undefined}
+            aria-current={on ? "true" : undefined}
             className={`relative inline-flex shrink-0 items-center whitespace-nowrap px-3 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-metal ${
               on ? "font-medium text-ink" : "text-ink-soft hover:text-ink"
             }`}
@@ -462,7 +462,7 @@ function SectionStrip({
 }) {
   return (
     <nav
-      aria-label={`${section.label} pages`}
+      aria-label={`${section.label} page links`}
       className={`relative -mx-4 mb-4 flex flex-nowrap gap-1 overflow-x-auto border-b border-line px-4 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
         hideAtLg ? "lg:hidden" : ""
       }`}

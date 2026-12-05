@@ -237,7 +237,7 @@
 :root:has([data-admin-theme]) [data-dialog] {
   border-radius: 8px !important;
 }
-:root:has([data-admin-theme]) :is(nav[aria-label="Sections"] a, nav[aria-label$=" pages"] a, [aria-label="Menu"] a, main img) {
+:root:has([data-admin-theme]) :is(nav[aria-label="Sections"] a, nav[aria-label$=" pages"] a, nav[aria-label$=" page links"] a, [aria-label="Menu"] a, main img) {
   border-radius: 4px !important;
 }
 @media (max-width: 639px) {
