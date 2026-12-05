@@ -62,3 +62,7 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 - **Footer tagline.** The live CMS copy says "Four showrooms across the valley" (`homeCopy.footerTagline`); part of the D-103 text batch.
 - **Publishing (R3-1, R3-2 on the decision page).** The GitHub repository is public, and the docs list weaknesses that are fixed only once WP-13 is merged and deployed. Nothing is pushed until the owner chooses how.
 - **Applying approved listings (WP-11).** Writing approved copy to the live CMS needs the owner to allow the Shaman Kathmandu MCP write tools (update_product and set_nepali_fields) for this work; the session's safety check stops them otherwise.
+
+## Owner decisions of 5 Dec 2026 (branch `rebuild/owner-decisions-1205`, D-114 to D-129)
+
+Built locally on top of `rebuild/combined`, not pushed: homepage trimmed to 41 pieces (D-114), details live in the product fields (D-115, D-116), eighth material family `other` and menus hide families under 5 pieces (D-117, D-118), four categories and the showrooms story redirect (D-119, D-124), search descriptions without the city (D-120), order wording (D-121), photo grade on every tile (D-122), Thamel in Sherbhawan (D-123), `scripts/load-material-values.ts` (D-127). Live steps for after each deploy: `DEPLOY-RUNBOOK.md`. Story rewrite draft for the owner: `R4-8-story-draft.md`. Still open: R4-1, R4-9, R5-3, R5-4, R5-10, R5-11, R7-1, R7-3.
