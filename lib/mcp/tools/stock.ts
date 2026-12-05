@@ -1,15 +1,20 @@
 // MCP tools for the per-showroom stock ledger (reporting system).
 //
-// Read-only by design: these are the vault-sync contract for monthly reports.
-// Stock is never written through MCP — movements come from confirmed sales,
-// order fulfilment, transfers, or an admin physical-count reconciliation in /sysuser/stock, so
-// that every change carries staff attribution and an append-only trail.
+// Reads (staff+) are the vault-sync contract for monthly reports. Writes (D-102)
+// are only the two the admin offers: a physical count (editor+, as
+// /api/sysuser/stock/movements POST) and a showroom transfer (staff+, as
+// /stock/transfers). Sales, orders and voids move stock through their own
+// services. Every movement is appended to the ledger with the staff member
+// behind the connection; nothing here edits or deletes a row.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { getLedger, getStockLevels } from "@/lib/stock";
+import { getLedger, getStockLevels, reconcileStockCount, transferStock } from "@/lib/stock";
+import { StockAdjustmentSchema, StockTransferSchema } from "@/lib/validation/schemas";
+import { logAction } from "@/lib/audit";
 import { MOVEMENT_REASONS } from "@/lib/stock/constants";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
+import { requireMcpStaff } from "../staff";
 import type { McpContext } from "../auth";
 
 const dateFilters = {
@@ -54,7 +59,7 @@ export function registerStockTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const { levels, total, page, limit } = await getStockLevels({
           showroomKey: args.showroomKey,
           variationId: args.variationId,
@@ -100,7 +105,7 @@ export function registerStockTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const { movements, total, page, limit } = await getLedger({
           variationId: args.variationId,
           showroomKey: args.showroomKey,
@@ -133,6 +138,75 @@ export function registerStockTools(server: McpServer, ctx: McpContext) {
         });
       } catch (err) {
         return mcpError(err, "list_stock_movements failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "record_stock_count",
+    {
+      title: "Record a physical stock count",
+      description:
+        "Reconcile one (variation × pool) to an absolute counted quantity. The difference is derived server-side and appended to the ledger as a count movement with a note; nothing is edited. Needs the editor role (as the admin's stock page does). variationId from list_stock, showroomKey is the pool, countedQty is what was physically counted (>= 0). Recorded against the staff member behind this connection.",
+      inputSchema: StockAdjustmentSchema.shape,
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "editor");
+        const d = StockAdjustmentSchema.parse(args);
+        const staff = await requireMcpStaff(ctx);
+        const movement = await reconcileStockCount({
+          variationId: d.variationId,
+          showroomKey: d.showroomKey,
+          countedQty: d.countedQty,
+          staffId: staff.id,
+          note: d.note ?? undefined,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "update",
+          entity: "StockMovement",
+          entityId: movement.id,
+          summary: `Count reconciled to ${d.countedQty} (${movement.delta > 0 ? "+" : ""}${movement.delta}) on ${movement.variationId} @ ${movement.showroomKey}`,
+        });
+        return mcpJson({ movement });
+      } catch (err) {
+        return mcpError(err, "record_stock_count failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "transfer_stock",
+    {
+      title: "Transfer stock between pools",
+      description:
+        "Move qty of one variation from one showroom pool to another: two ledger rows (minus at the source, plus at the destination) sharing a refId, applied together; refused with the shortfall if the source is short. Recorded against the staff member behind this connection.",
+      inputSchema: StockTransferSchema.shape,
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const d = StockTransferSchema.parse(args);
+        const staff = await requireMcpStaff(ctx);
+        const result = await transferStock({
+          variationId: d.variationId,
+          fromShowroomKey: d.fromShowroomKey,
+          toShowroomKey: d.toShowroomKey,
+          qty: d.qty,
+          staffId: staff.id,
+          note: d.note ?? undefined,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "update",
+          entity: "StockMovement",
+          entityId: result.refId,
+          summary: `Transfer ${d.qty} of ${d.variationId}: ${d.fromShowroomKey} → ${d.toShowroomKey}`,
+        });
+        return mcpJson(result);
+      } catch (err) {
+        return mcpError(err, "transfer_stock failed");
       }
     },
   );
