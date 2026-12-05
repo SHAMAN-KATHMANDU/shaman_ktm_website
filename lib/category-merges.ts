@@ -8,16 +8,22 @@
 // immediately after deploy (runbook), or the old address answers 404 until then.
 // Pure data: no React, no database.
 
-export const CATEGORY_MERGES: Readonly<Record<string, string>> = {
+// The owner-approved maps (PLANNED_*) switch on only once the CMS side is done:
+// products moved and Furniture renamed, the story renamed (DEPLOY-RUNBOOK).
+// Until then an old address would redirect to a page that does not hold the
+// content yet, so the live maps stay empty. To switch on: set them to the
+// planned maps in a follow-up deploy.
+export const PLANNED_CATEGORY_MERGES: Readonly<Record<string, string>> = {
   mirrors: "wall-decor",
   "hanging-decoration": "wall-decor",
   "seashell-items": "home-and-altar",
   "boxes-and-storage": "furniture",
 };
+export const CATEGORY_MERGES: Readonly<Record<string, string>> = {};
 
 /** next.config redirects: /categories/<old> and /ne/categories/<old> to the new category, permanent (308). */
-export function categoryMergeRedirects() {
-  return Object.entries(CATEGORY_MERGES).flatMap(([from, to]) =>
+export function categoryMergeRedirects(merges: Readonly<Record<string, string>> = CATEGORY_MERGES) {
+  return Object.entries(merges).flatMap(([from, to]) =>
     ["", "/ne"].map((prefix) => ({
       source: `${prefix}/categories/${from}`,
       destination: `${prefix}/categories/${to}`,
@@ -27,18 +33,22 @@ export function categoryMergeRedirects() {
 }
 
 /** Story slugs that changed: old slug to new slug. */
-export const STORY_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
+export const PLANNED_STORY_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   "visit-our-four-showrooms-in-the-kathmandu-valley": "visit-our-showrooms-in-the-kathmandu-valley",
 };
+export const STORY_SLUG_REDIRECTS: Readonly<Record<string, string>> = {};
 
 /** All permanent redirects of renamed or merged pages, English and Nepali. */
-export function legacyRedirects() {
-  const stories = Object.entries(STORY_SLUG_REDIRECTS).flatMap(([from, to]) =>
+export function legacyRedirects(
+  merges: Readonly<Record<string, string>> = CATEGORY_MERGES,
+  storySlugs: Readonly<Record<string, string>> = STORY_SLUG_REDIRECTS,
+) {
+  const stories = Object.entries(storySlugs).flatMap(([from, to]) =>
     ["", "/ne"].map((prefix) => ({
       source: `${prefix}/stories/${from}`,
       destination: `${prefix}/stories/${to}`,
       permanent: true as const,
     })),
   );
-  return [...categoryMergeRedirects(), ...stories];
+  return [...categoryMergeRedirects(merges), ...stories];
 }
