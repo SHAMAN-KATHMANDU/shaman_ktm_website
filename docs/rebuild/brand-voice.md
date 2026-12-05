@@ -23,6 +23,8 @@ This is the text `get_brand_voice` returns. It governs product names, descriptio
 4. Where it goes or how it is worn, and what it sits well with.
 5. For handmade pieces, one line: grain, tone and finish vary from piece to piece.
 
+The description is prose only. It does not end with Material, Care or Finish lines: those are product fields (section 5).
+
 ## 4. Length by price
 | Price | Length | Parts |
 | --- | --- | --- |
@@ -30,13 +32,17 @@ This is the text `get_brand_voice` returns. It governs product names, descriptio
 | NPR 3,000 to 30,000 | 60 to 90 words | 1 to 5 |
 | Above NPR 30,000 | 120 to 180 words | 1 to 5, plus one paragraph on form and material |
 
-## 5. Details block
-Every listing ends with these five lines, in this order. Leave a line out when the fact is not known. Never guess.
-- Material: the real materials, most important first. Plating is called plating.
-- Dimensions: height, width, depth or diameter in cm. Ring size where it applies.
-- Element: one or two of the six site elements.
-- Care: two or three practical sentences for that material.
-- Finish: oiled, polished, brushed, painted, plated or natural.
+The count is the words of the description itself. The fields in section 5 are not counted.
+
+## 5. Details are fields, not description lines
+Material, Care and Finish are product fields (owner decision R5-5, 2026-12-05). Write them in the fields and their Nepali twins, and do not repeat them as lines at the end of the description. A description that still carries a Material, Care or Finish line is flagged as duplicated. The product page builds its details list from the fields.
+- Material (`material`, Nepali `materialNe`): the real materials, most important first. Plating is called plating. The "By material" browsing reads this field, so name the real material in plain words.
+- Care (`care`, Nepali `careNe`): two or three practical sentences for that material.
+- Finish (`finish`): exactly one of oiled, polished, brushed, painted, plated, natural. A finish written as "Natural oil" is natural (the wood's own colour, brought forward with a light natural oil). Leave the field empty when the finish is not known or does not clearly match one of the six, and ask.
+- Dimensions (`dimensions`): height, width, depth or diameter in cm. Ring size where it applies.
+- Element (`elementSlugs`): one or two of the six site elements (section 6).
+
+Leave a field out when the fact is not known. Never guess.
 
 ## 6. Elements
 - Only these six: Metal, Earth, Wood, Plant, Water, Air.
@@ -76,22 +82,25 @@ Every listing ends with these five lines, in this order. Leave a line out when t
 ## 12. Checklist for any listing
 - [ ] Name is Object, Material, with nothing else in it
 - [ ] Opening line is 20 words or fewer
-- [ ] Length matches the price band
+- [ ] Length matches the price band (the description's own words)
 - [ ] At most one energy sentence, and it promises nothing
 - [ ] No banned word, exclamation mark or emoji
 - [ ] No maker name, no unproven claim
-- [ ] Details block present, unknown lines left out
-- [ ] Element is one of the six
-- [ ] Nepali fields filled
+- [ ] No Material, Care or Finish lines in the description; those fields are filled where the fact is known
+- [ ] Finish is one of the six words ("Natural oil" is natural)
+- [ ] Element tags are one or two of the six
+- [ ] Nepali fields filled, materialNe and careNe included
 - [ ] SEO title, SEO description and image alt follow section 11
 
 ## 13. Worked examples (facts taken from the live listings only)
+
+The description is the prose. The fields below it are written in their own product fields, not at the end of the description.
 
 **Ganesha Statue, Saur Wood, Eternal Tree** (NPR 60,000)
 
 AnantaVriksha Ganapati is a Ganesha (Gaṇeśa) hand-carved from solid saur wood.
 
-The name means the eternal tree. Trunk and root lines overlap around the figure and run past the edge of the piece, as if the carving were still growing. Saur is a dense, warm-grained hardwood that holds fine detail. The amber-brown colour is the wood's own, brought forward with a light natural oil.
+The name means the eternal tree. Trunk and root lines overlap around the figure and run past the edge of the piece, as if the carving were still growing. Saur is a dense, warm-grained hardwood that holds fine detail. The amber-brown colour is the wood's own, brought forward with a light natural oil. Nothing is painted on top: what you see is the wood.
 
 In Nepal, Ganesha is asked before any beginning. He is kept at the entrance, on a work desk, or wherever the next thing starts.
 
@@ -99,19 +108,21 @@ At 60 cm it holds an entrance table on its own. It sits well beside plain plaste
 
 Grain, tone and the root pattern vary from piece to piece.
 
-- Material: Solid saur wood
-- Dimensions: Height 60 cm
-- Element: Wood
-- Care: Dust with a soft, dry cloth. Keep out of direct sun and damp. If the wood looks dry, rub in a little teak or coconut oil and leave it overnight.
-- Finish: Natural oil
+Fields:
+- material: Solid saur wood
+- dimensions: height 60 cm
+- elementSlugs: wood
+- care: Dust with a soft, dry cloth. Keep out of direct sun and damp. If the wood looks dry, rub in a little teak or coconut oil and leave it overnight.
+- finish: natural (the listing says "Natural oil")
 
 **Shell Bracelet, Woven Cord** (NPR 550)
 
-Three small natural shells threaded on a coloured woven cord. It is light on the wrist and easy to stack with other bracelets. Shells carry the calm of the sea. Choose the cord colour at checkout.
+Three small natural shells threaded on a coloured woven cord. It is light on the wrist and easy to stack with other bracelets. The shells are natural, so size and tone vary a little. Shells carry the calm of the sea. Choose the cord colour at checkout.
 
-- Material: Natural shell, woven cord
-- Element: Water
-- Care: Keep away from water and perfume. Wipe with a soft, dry cloth.
-- Finish: Natural
+Fields:
+- material: Natural shell, woven cord
+- elementSlugs: water
+- care: Keep away from water and perfume. Wipe with a soft, dry cloth.
+- finish: natural
 
 (Dimensions are left out because the listing does not record them.)

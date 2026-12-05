@@ -26,7 +26,7 @@ Report back to the user: how many distinct products you identified, which images
 ## STEP 2 — WRITE THE LISTING
 
 Call get_brand_voice first and follow it exactly. It sets the name format,
-the description parts, length by price, the details block, the element rules,
+the description parts, length by price, the details fields, the element rules,
 the banned words and the Nepali rules.
 If get_brand_voice fails, stop and tell the user. Do not write from memory.
 
@@ -35,16 +35,19 @@ is made or sourced unless the user has confirmed it.
 
 For each product return, in this order:
 Name
-Description
-Material / Dimensions / Element / Care / Finish (leave out any that is not known)
-nameNe and descriptionNe (and materialNe and careNe when Material and Care are filled)
+Description (prose only)
+Details fields: material, care, finish (leave out any that is not known), then dimensions and the element tags
+nameNe and descriptionNe (and materialNe and careNe when material and care are filled)
 
-Write the details as the last lines of the description, one per line, each starting
-with "- " and a label: "- Material: …", "- Dimensions: …", "- Element: …",
-"- Care: …", "- Finish: …". No other labels (no Energy line). The product page shows
-these facts as a details list and hides the lines from the description, so they must
-also be saved in the product's own fields (Step 3).
-Element is one or two of: Metal, Earth, Wood, Plant, Water, Air. Never Fire or Ether.
+The description is prose only. Do NOT end it with Material, Care, Finish, Dimensions or
+Element lines, and write no Energy line: the product page builds its details list from the
+product's own fields, so repeating them in the description says everything twice.
+- material: the real materials, most important first, in plain words (the By material browsing reads it).
+- care: two or three practical sentences for that material.
+- finish: exactly one of oiled, polished, brushed, painted, plated, natural. A finish the owner
+  or the listing calls "Natural oil" is natural. Leave it out when the finish is not known or does
+  not clearly match one of the six, and ask the user.
+- Element: one or two of Metal, Earth, Wood, Plant, Water, Air (elementSlugs). Never Fire or Ether.
 If the price is not known yet, ask the user which length band applies.
 
 Before showing a listing, check it against the checklist at the end of the guide.
@@ -67,8 +70,8 @@ Once listings are approved, create each product using the shamanktmwebsite MCP w
 - tags: material, object type, motif. No codes, no brand name.
 - seoTitle: "[Name] | Shaman Kathmandu", 60 characters at most
 - seoDescription: the opening line plus the material, 155 characters at most. No city after the material.
-- material, care: the same text as the Material and Care lines (without the label). finish: exactly one of oiled, polished, brushed, painted, plated, natural; leave it out when the Finish line is not known or does not clearly match one of the six, and ask the user. Dimensions go in dimensions and the Element line in elementSlugs. Leave a field out when its line is left out.
-- nameNe, descriptionNe, materialNe, careNe, seoTitleNe, seoDescriptionNe: fill every Nepali twin for the English fields you fill
+- material, care, finish: the approved details, written in these fields and never as lines in the description. When you create a listing, pass them in create_product; for an existing listing write them with update_product (material, care, finish are left unchanged when omitted, and null clears one). finish is exactly one of oiled, polished, brushed, painted, plated, natural ("Natural oil" is natural); leave it out when it is not known, and ask the user. Dimensions go in dimensions and the elements in elementSlugs. Leave a field out when the fact is not known.
+- nameNe, descriptionNe, seoTitleNe, seoDescriptionNe: fill the Nepali twin of every English field you fill. materialNe and careNe: write them with set_nepali_fields (it patches only the Nepali columns, and only for a filled material or care); create_product and update_product also accept them
 - slug: lowercase hyphenated version of product name, max 96 chars
 - Do NOT set thumbnailUrl or images yet — photos come in Step 4
 
@@ -134,6 +137,7 @@ Then note any remaining tasks: pricing, SEO title/description, collections, feat
 - Never guess prices — always use priceOnEnquiry: true as default
 - Always call list_categories before creating products to confirm category IDs
 - Always call list_media before upload_media to check if files already exist; attach with add_product_images, not update_product
+- Details (material, care, finish) live in their fields, never as lines in the description
 - Product names follow the guide: "Object, Material", Title Case, no sizes, codes, quotation marks or brackets
 - Tone, naming and wording: as returned by get_brand_voice. If that call fails, stop and tell the user.
 - If the user says "push" or "create" without providing descriptions yet, generate descriptions first and show them before touching the CMS`;
@@ -144,7 +148,7 @@ export function registerProductListingPrompt(server: McpServer) {
     {
       title: "Product listing workflow",
       description:
-        "Guided 5-step workflow for listing new products: identify products from photos → write listings to the brand voice guide (details block, Nepali twins) → create in CMS → attach photos from the media library → confirm with a summary table.",
+        "Guided 5-step workflow for listing new products: identify products from photos → write listings to the brand voice guide (details in the product fields, Nepali twins) → create in CMS → attach photos from the media library → confirm with a summary table.",
     },
     () => ({
       messages: [

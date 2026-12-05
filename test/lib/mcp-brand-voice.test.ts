@@ -119,4 +119,16 @@ describe("server wiring and listing workflow", () => {
     ])
       expect(text, gone).not.toContain(gone);
   });
+
+  it("R5-5 and R5-6: details live in the fields, 'Natural oil' is natural", async () => {
+    const tools = collect(registerProductListingPrompt as never, "viewer");
+    const text = (await tools.get("get_product_listing_workflow")!.handler({})).content[0].text;
+    expect(text).toContain("The description is prose only.");
+    expect(text).toContain("update_product");
+    expect(text).toContain("set_nepali_fields");
+    expect(text).toContain('"Natural oil" is natural');
+    expect(DEFAULT_BRAND_VOICE_MARKDOWN).toContain('"Natural oil" is natural');
+    for (const gone of ['each starting\nwith "- " and a label', "Write the details as the last lines", "No other labels"])
+      expect(text, gone).not.toContain(gone);
+  });
 });

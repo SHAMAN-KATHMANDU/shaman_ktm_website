@@ -2,16 +2,17 @@
 // section 12) for ONE product listing. Pure: no I/O, no clock. It cannot judge
 // tone, invented facts or Nepali quality; it catches what a regex can.
 //
-// Decisions the worked examples force (see docs/rebuild/WP-10.md):
-// - The length band counts every word of the description, details block
-//   included. Prose alone is 119 and 36 words in the two worked examples,
-//   which would fail their own bands (120-180, 40-60).
+// Decisions:
+// - R5-5 (D-115): Material, Care and Finish (and Dimensions and Element) are
+//   product fields, not description lines. A description is prose only; a
+//   "Material:" style line at its end is flagged as duplicated, and a missing
+//   one is not a failure. The length band counts the prose words.
 // - Price 0 or unknown (priceOnEnquiry) has no band, so length is skipped.
 // - "Energy sentence" is a keyword heuristic, see ENERGY_WORDS.
 
 export interface ListingInput {
   name: string;
-  /** Markdown: prose paragraphs, then the details block as "- Label: value". */
+  /** Markdown prose. Details lines ("- Material: ...") are flagged as duplicated. */
   description: string;
   /** Whole NPR rupees. 0, null or undefined = unknown, length is not checked. */
   price?: number | null;
@@ -27,7 +28,14 @@ export interface CheckFailure {
 }
 
 export const ELEMENTS = ["metal", "earth", "wood", "plant", "water", "air"] as const;
-export const DETAIL_LABELS = ["Material", "Dimensions", "Element", "Care", "Finish"] as const;
+/** Where each details fact is written instead of in the description. */
+const FIELD_FOR: Record<string, string> = {
+  material: "the material field",
+  dimensions: "the dimensions field",
+  element: "the element tags (elementSlugs)",
+  care: "the care field",
+  finish: "the finish field",
+};
 export const BANNED_WORDS = [
   "luxury",
   "premium",
@@ -122,10 +130,10 @@ export function checkListing(input: ListingInput): CheckFailure[] {
   else if (wordCount(opening) > 20)
     add("opening", `Opening line is ${wordCount(opening)} words; 20 at most.`);
 
-  // Length by price band (whole description, details included).
+  // Length by price band (the prose; the fields are not counted).
   if (input.price && input.price > 0) {
     const { min, max } = band(input.price);
-    const words = wordCount(description);
+    const words = wordCount(prose);
     if (words < min || words > max)
       add(
         "length",
@@ -151,36 +159,19 @@ export function checkListing(input: ListingInput): CheckFailure[] {
   if (energy.length > 1)
     add("energy", `${energy.length} energy sentences; at most one.`);
 
-  // Details block: present, only the five labels, each once, in order.
-  if (details.length === 0) add("details", "No details block; at least a Material line is needed.");
-  const seen: number[] = [];
+  // Details lines: the facts live in product fields now (R5-5), so a line is
+  // a duplicate; any other label is not allowed either.
   for (const d of details) {
-    const idx = DETAIL_LABELS.findIndex((l) => l.toLowerCase() === d.label.toLowerCase());
-    if (idx === -1) add("details", `"${d.label}:" is not an allowed details line.`);
-    else if (seen.includes(idx)) add("details", `Details line "${d.label}:" appears twice.`);
-    else {
-      if (seen.length && idx < seen[seen.length - 1])
-        add("details", `Details line "${d.label}:" is out of order.`);
-      seen.push(idx);
-    }
-    if (!d.value) add("details", `Details line "${d.label}:" is empty.`);
+    const field = FIELD_FOR[d.label.toLowerCase()];
+    if (field) add("duplicated", `"${d.label}:" is written in ${field}; leave the line out of the description.`);
+    else add("details", `"${d.label}:" is not an allowed details line.`);
   }
 
-  // Elements: slugs and the Element line.
+  // Elements: slugs.
   const elementOk = (v: string) => (ELEMENTS as readonly string[]).includes(v.trim().toLowerCase());
   for (const s of input.elementSlugs ?? [])
     if (!elementOk(s)) add("element", `Element slug "${s}" is not one of the six.`);
   if ((input.elementSlugs ?? []).length > 2) add("element", "More than two elements.");
-  const line = details.find((d) => d.label.toLowerCase() === "element");
-  if (line) {
-    const vals = line.value.split(/,|\band\b|\//i).map((v) => v.trim()).filter(Boolean);
-    for (const v of vals)
-      if (!elementOk(v)) add("element", `Element "${v}" is not one of the six.`);
-    if (vals.length > 2) add("element", "More than two elements.");
-    const slugs = new Set((input.elementSlugs ?? []).map((x) => x.toLowerCase()));
-    if (input.elementSlugs && vals.some((v) => !slugs.has(v.toLowerCase())))
-      add("element", "Element line does not match the element slugs.");
-  }
 
   // SEO lengths (9.11 / brand voice section 11).
   if (input.seoTitle && input.seoTitle.length > 60)
