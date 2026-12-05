@@ -64,10 +64,12 @@ describe("owner-only admin pages are gated on the server", () => {
   );
 
   it("finds the owner-only sections it expects", () => {
-    // Guards against the derivation silently matching nothing. oauth-consent is
-    // still owner-only on the API here; it drops out once the MCP role branch
-    // (D-101, staff may approve) is merged, so it is not required either way.
-    expect(sections.filter((s) => s !== "oauth-consent")).toEqual(["activity", "users"]);
+    // Guards against the derivation silently matching nothing.
+    // oauth-consent left this list in WP-13 (D-101): its API is now staff+, so a
+    // staff member can connect an AI client with exactly their own rights. The
+    // /sysuser/oauth-consent page still says owner; that UI change is another
+    // branch's (see docs/rebuild/WP-13.md).
+    expect(sections).toEqual(["activity", "users"]);
   });
 
   it("oauth-consent: the page opens to staff (D-101); the API stays the real gate", () => {

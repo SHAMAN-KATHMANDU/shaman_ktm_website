@@ -1,12 +1,27 @@
 // MCP tools for CRM leads (reporting system, Module A).
 //
-// Read-only: the vault pulls these for monthly reports and never writes back.
-// Leads are recorded through the admin UI or the leads bot so every row keeps a
-// server timestamp and an author.
+// Reads (staff+) feed the monthly reports. create_crm_lead / set_crm_lead_status /
+// add_crm_followup (D-102) call the same lib/crm functions and schemas as
+// /api/sysuser/crm, so every row keeps a server timestamp and the staff member
+// behind the token as its author.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { getLead, listLeads, countLeadsByStatus } from "@/lib/crm";
+import {
+  getLead,
+  listLeads,
+  countLeadsByStatus,
+  createLead,
+  changeLeadStatus,
+  reopenLead,
+  addFollowup,
+} from "@/lib/crm";
+import {
+  CrmLeadSchema,
+  CrmLeadStatusSchema,
+  CrmFollowupSchema,
+} from "@/lib/validation/schemas";
+import { logAction } from "@/lib/audit";
 import {
   LEAD_INTERESTS,
   LEAD_STATUSES,
@@ -14,6 +29,7 @@ import {
   type LeadStatus,
 } from "@/lib/crm/constants";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
+import { requireMcpStaff } from "../staff";
 import type { McpContext } from "../auth";
 
 const dateFilters = {
@@ -49,7 +65,7 @@ export function registerCrmTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const filters = {
           interest: args.interest as LeadInterest | undefined,
           sourceId: args.sourceId,
@@ -114,7 +130,7 @@ export function registerCrmTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const l = await getLead(args.id);
         return mcpJson({
           lead: {
@@ -158,6 +174,122 @@ export function registerCrmTools(server: McpServer, ctx: McpContext) {
         });
       } catch (err) {
         return mcpError(err, "get_crm_lead failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "create_crm_lead",
+    {
+      title: "Create a CRM lead",
+      description: `Record a new CRM lead. Needs name, phone, sourceId (list_lead_sources) and interest (${LEAD_INTERESTS.join(" | ")}); status defaults to "new" (move it later with set_crm_lead_status so the change leaves a history row). Optional: phoneAlt, email, askedLocation, willVisit, visitDate, followUpDate, assignedStaffId (list_staff), showroomKey, notes, evidenceUrl. Recorded against the staff member behind this connection.`,
+      inputSchema: CrmLeadSchema.shape,
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const d = CrmLeadSchema.parse(args);
+        const staff = await requireMcpStaff(ctx);
+        const lead = await createLead(
+          {
+            name: d.name,
+            phone: d.phone,
+            phoneAlt: d.phoneAlt || null,
+            email: d.email || null,
+            sourceId: d.sourceId,
+            interest: d.interest,
+            status: d.status,
+            askedLocation: d.askedLocation,
+            willVisit: d.willVisit,
+            visitDate: d.visitDate ? new Date(d.visitDate) : null,
+            followUpDate: d.followUpDate ? new Date(d.followUpDate) : null,
+            assignedStaffId: d.assignedStaffId || null,
+            showroomKey: d.showroomKey || null,
+            notes: d.notes || null,
+            evidenceUrl: d.evidenceUrl || null,
+          },
+          staff.id,
+        );
+        logAction({
+          actor: ctx.actor,
+          action: "create",
+          entity: "CrmLead",
+          entityId: lead.id,
+          summary: `${lead.name} · ${lead.interest} · ${lead.status}`,
+        });
+        return mcpJson({ lead });
+      } catch (err) {
+        return mcpError(err, "create_crm_lead failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "set_crm_lead_status",
+    {
+      title: "Set a CRM lead's status",
+      description: `The only way to move a lead's status (${LEAD_STATUSES.join(" | ")}). Every call appends a dated, attributed history row in the same transaction. purchase and dnc are terminal: moving out of them needs reopen=true. Recorded against the staff member behind this connection.`,
+      inputSchema: { leadId: z.string().min(1), ...CrmLeadStatusSchema.shape },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const { leadId, ...rest } = args;
+        const d = CrmLeadStatusSchema.parse(rest);
+        const staff = await requireMcpStaff(ctx);
+        const input = {
+          leadId,
+          toStatus: d.toStatus,
+          changedByStaffId: staff.id,
+          note: d.note ?? null,
+        };
+        const lead = d.reopen ? await reopenLead(input) : await changeLeadStatus(input);
+        logAction({
+          actor: ctx.actor,
+          action: "update",
+          entity: "CrmLead",
+          entityId: lead.id,
+          summary: `status → ${d.toStatus}${d.reopen ? " (reopened)" : ""}`,
+        });
+        return mcpJson({ lead });
+      } catch (err) {
+        return mcpError(err, "set_crm_lead_status failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "add_crm_followup",
+    {
+      title: "Log a follow-up on a CRM lead",
+      description:
+        "Log one follow-up attempt against a lead: channel (whatsapp | call | sms | messenger | instagram | in_person), optional followupAt, gotResponse (did they reply) and notes. This is what makes \"we chased 14 leads, 3 replied\" answerable from records. Recorded against the staff member behind this connection.",
+      inputSchema: { leadId: z.string().min(1), ...CrmFollowupSchema.shape },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const { leadId, ...rest } = args;
+        const d = CrmFollowupSchema.parse(rest);
+        const staff = await requireMcpStaff(ctx);
+        const followup = await addFollowup({
+          leadId,
+          staffId: staff.id,
+          channel: d.channel,
+          followupAt: d.followupAt ? new Date(d.followupAt) : undefined,
+          gotResponse: d.gotResponse,
+          notes: d.notes ?? null,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "create",
+          entity: "CrmFollowup",
+          entityId: followup.id,
+          summary: `${followup.channel} · ${followup.gotResponse ? "replied" : "no reply"}`,
+        });
+        return mcpJson({ followup });
+      } catch (err) {
+        return mcpError(err, "add_crm_followup failed");
       }
     },
   );

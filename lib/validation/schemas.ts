@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { normalizeVideoEmbedUrl } from "@/lib/markdown";
 import { LEAD_PHONE_PATTERN } from "@/lib/crm/constants";
+import { DELIVERY_EVENTS } from "@/lib/fulfilment/constants";
 import { ALLOWED_MEDIA_MIME, MAX_DIRECT_UPLOAD_BYTES } from "@/lib/cms/media-limits";
 
 const slug = z
@@ -970,6 +971,7 @@ export const ModulesSchema = z.object({
   showPrices: z.boolean().optional(),
   announcementBar: z.boolean().optional(),
   comingSoonOverlay: z.boolean().optional(),
+  wholesale: z.boolean().optional(),
 });
 
 export const AnnouncementSchema = z.object({
@@ -1085,12 +1087,12 @@ export const ReviewSubmitSchema = z
   .refine(oneTarget, oneTargetMsg);
 
 /** Staff-entered testimonial (received on WhatsApp, Google, in person…): approved on save. */
-export const StaffReviewSchema = z
-  .object({
-    ...reviewFields,
-    source: z.enum(REVIEW_SOURCES).exclude(["website"]),
-  })
-  .refine(oneTarget, oneTargetMsg);
+// Plain object so MCP can spread `.shape`; the refine lives on StaffReviewSchema.
+export const StaffReviewBaseSchema = z.object({
+  ...reviewFields,
+  source: z.enum(REVIEW_SOURCES).exclude(["website"]),
+});
+export const StaffReviewSchema = StaffReviewBaseSchema.refine(oneTarget, oneTargetMsg);
 
 export { ALLOWED_MEDIA_MIME };
 
@@ -1225,6 +1227,17 @@ export const FootfallSchema = z.object({
   linkedSaleId: z.string().min(1).nullable().optional(),
   notes: z.string().trim().max(2000).nullable().optional(),
   inquiries: z.array(FootfallInquirySchema).max(100).optional(),
+});
+
+// One delivery-log event for an order (the route supplies the order id).
+export const DeliveryEventSchema = z.object({
+  event: z.enum(DELIVERY_EVENTS),
+  courierId: z.string().min(1).nullable().optional(),
+  trackingRef: z.string().trim().max(120).nullable().optional(),
+  codCollected: z.number().int().nonnegative().nullable().optional(),
+  landmark: z.string().trim().max(200).nullable().optional(),
+  recipientPhone: z.string().trim().max(30).nullable().optional(),
+  note: z.string().trim().max(1000).nullable().optional(),
 });
 
 export const SocialMetricsSchema = z.object({

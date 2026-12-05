@@ -1,13 +1,22 @@
 // MCP tools for the sales spine (reporting system, Module B).
 //
-// Read-only. The four sales asks in the brief — online, Gongabu showroom,
-// wholesale, delivery — are all filters over this one table, so a monthly
-// report is `list_sales` with a channel and a date range, not four queries
-// against four systems.
+// The four sales asks in the brief — online, Gongabu showroom, wholesale,
+// delivery — are all filters over this one table, so a monthly report is
+// `list_sales` with a channel and a date range, not four queries against four
+// systems. Reads are staff+. create_sale / confirm_sale / void_sale (D-102)
+// call the same lib/sales functions with the same schemas as
+// /api/sysuser/sales, attributed to the token's staff member.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { listSales, getSale } from "@/lib/sales";
+import { listSales, getSale, createSaleDraft, confirmSale, voidSale } from "@/lib/sales";
+import {
+  SaleDraftSchema,
+  SaleConfirmSchema,
+  SaleVoidSchema,
+} from "@/lib/validation/schemas";
+import { resolveShowroomForStaff } from "@/lib/staff";
+import { logAction } from "@/lib/audit";
 import {
   SALE_CHANNELS,
   SALE_STATUSES,
@@ -15,6 +24,7 @@ import {
   type SaleStatus,
 } from "@/lib/sales/constants";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
+import { requireMcpStaff } from "../staff";
 import type { McpContext } from "../auth";
 
 export function registerSalesTools(server: McpServer, ctx: McpContext) {
@@ -45,7 +55,7 @@ export function registerSalesTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const { sales, total, page, limit, netRevenue } = await listSales({
           channel: args.channel as SaleChannel | undefined,
           status: args.status as SaleStatus | undefined,
@@ -108,7 +118,7 @@ export function registerSalesTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const s = await getSale(args.id);
         return mcpJson({
           sale: {
@@ -168,6 +178,133 @@ export function registerSalesTools(server: McpServer, ctx: McpContext) {
         });
       } catch (err) {
         return mcpError(err, "get_sale failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "create_sale",
+    {
+      title: "Create a sale (draft)",
+      description: `Record a sale as a DRAFT. A draft holds no stock and is not counted in revenue; stock moves only when the sale is confirmed (confirm_sale). Channels: ${SALE_CHANNELS.join(" | ")}. Lines are productId (+ variationId), qty and an optional unitPrice / lineDiscount; unit prices come from the catalog unless you pass a negotiated price. A showroom sale needs showroomKey unless the staff member behind this connection has a default showroom. paymentMethodId from list_payment_methods; b2bAccountId links a wholesale sale to a trade account. Amounts are whole NPR. Recorded against that staff member.`,
+      inputSchema: SaleDraftSchema.shape,
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const d = SaleDraftSchema.parse(args);
+        const staff = await requireMcpStaff(ctx);
+        const showroomKey =
+          d.channel === "showroom"
+            ? await resolveShowroomForStaff(staff, d.showroomKey)
+            : (d.showroomKey ?? null);
+        const sale = await createSaleDraft(
+          {
+            channel: d.channel,
+            showroomKey,
+            customerId: d.customerId ?? null,
+            b2bAccountId: d.b2bAccountId ?? null,
+            crmLeadId: d.crmLeadId ?? null,
+            lines: d.lines.map((l) => ({
+              productId: l.productId,
+              variationId: l.variationId ?? null,
+              qty: l.qty,
+              unitPrice: l.unitPrice,
+              lineDiscount: l.lineDiscount,
+              note: l.note ?? null,
+            })),
+            discountAmount: d.discountAmount,
+            deliveryFee: d.deliveryFee,
+            paymentMethodId: d.paymentMethodId ?? null,
+            paymentRef: d.paymentRef ?? null,
+            paymentEvidenceUrl: d.paymentEvidenceUrl ?? null,
+            inputSource: "mcp",
+            dateAd: d.dateAd ? new Date(d.dateAd) : undefined,
+            notes: d.notes ?? null,
+            staff: d.staff,
+          },
+          staff.id,
+        );
+        logAction({
+          actor: ctx.actor,
+          action: "create",
+          entity: "Sale",
+          entityId: sale.id,
+          summary: `draft ${sale.channel} sale, NPR ${sale.totalAmount}`,
+        });
+        return mcpJson({ sale });
+      } catch (err) {
+        return mcpError(err, "create_sale failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "confirm_sale",
+    {
+      title: "Confirm a draft sale",
+      description:
+        "Confirm a draft sale: allocates its sale number and takes the stock out of the showroom pool, one movement per line, all-or-nothing (it fails with the shortfall if a line is short). From then on the sale is immutable; correct it with void_sale. showroomKey is needed only if the draft has none; paymentMethodId / paymentRef / paymentEvidenceUrl may be set here; closeCrmLead=true marks the linked CRM lead as purchased. Recorded against the staff member behind this connection.",
+      inputSchema: { saleId: z.string().min(1), ...SaleConfirmSchema.shape },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const { saleId, ...rest } = args;
+        const d = SaleConfirmSchema.parse(rest);
+        const staff = await requireMcpStaff(ctx);
+        const sale = await confirmSale({
+          saleId,
+          showroomKey: d.showroomKey ?? null,
+          paymentMethodId: d.paymentMethodId,
+          paymentRef: d.paymentRef,
+          paymentEvidenceUrl: d.paymentEvidenceUrl,
+          confirmedByStaffId: staff.id,
+          closeCrmLead: d.closeCrmLead,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "update",
+          entity: "Sale",
+          entityId: sale.id,
+          summary: `confirmed ${sale.saleNo} · NPR ${sale.totalAmount} · ${sale.showroomKey}`,
+        });
+        return mcpJson({ sale });
+      } catch (err) {
+        return mcpError(err, "confirm_sale failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "void_sale",
+    {
+      title: "Void a confirmed sale",
+      description:
+        "Void a confirmed sale. The original is never edited: a reversing sale is appended (amounts negated, stock put back) and the original is marked void, so the month it happened in keeps its figure and the correction lands today. A reason is required. A sale can be reversed once. Returns the voided sale and the reversal. Recorded against the staff member behind this connection.",
+      inputSchema: { saleId: z.string().min(1), ...SaleVoidSchema.shape },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const { saleId, ...rest } = args;
+        const d = SaleVoidSchema.parse(rest);
+        const staff = await requireMcpStaff(ctx);
+        const { voided, reversal } = await voidSale({
+          saleId,
+          voidedByStaffId: staff.id,
+          reason: d.reason,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "update",
+          entity: "Sale",
+          entityId: voided.id,
+          summary: `voided ${voided.saleNo} via reversal ${reversal.saleNo}: ${d.reason}`,
+        });
+        return mcpJson({ sale: voided, reversal });
+      } catch (err) {
+        return mcpError(err, "void_sale failed");
       }
     },
   );

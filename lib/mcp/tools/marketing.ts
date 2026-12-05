@@ -6,7 +6,16 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { listFootfall, listSocialMetrics, listAdSpend } from "@/lib/marketing";
+import {
+  listFootfall,
+  listSocialMetrics,
+  listAdSpend,
+  listContentLog,
+  recordFootfall,
+} from "@/lib/marketing";
+import { FootfallSchema } from "@/lib/validation/schemas";
+import { resolveShowroomForStaff } from "@/lib/staff";
+import { logAction } from "@/lib/audit";
 import {
   AD_PLATFORMS,
   FOOTFALL_SOURCES,
@@ -16,6 +25,7 @@ import {
   type SocialPlatform,
 } from "@/lib/marketing/constants";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
+import { requireMcpStaff } from "../staff";
 import type { McpContext } from "../auth";
 
 const dateFilters = {
@@ -44,7 +54,7 @@ export function registerMarketingTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const r = await listFootfall({
           showroomKey: args.showroomKey,
           source: args.source as FootfallSource | undefined,
@@ -104,7 +114,7 @@ export function registerMarketingTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const r = await listSocialMetrics({
           platform: args.platform as SocialPlatform | undefined,
           from: args.from ? new Date(args.from) : undefined,
@@ -156,7 +166,7 @@ export function registerMarketingTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const r = await listAdSpend({
           platform: args.platform as AdPlatform | undefined,
           from: args.from ? new Date(args.from) : undefined,
@@ -194,6 +204,81 @@ export function registerMarketingTools(server: McpServer, ctx: McpContext) {
         });
       } catch (err) {
         return mcpError(err, "list_ad_spend failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_content_log",
+    {
+      title: "List the social content log",
+      description: `What was published and how it performed: one row per post (date, platform, contentType, topic, hashtags, reach, impressions, likes, comments, shares, saves, engagementRate, linkClicks) with the staff member who logged it, newest first. Filter by platform (${SOCIAL_PLATFORMS.join(" | ")}) and a date range. Paginated (limit 1-500, default 100).`,
+      inputSchema: {
+        platform: z.enum(SOCIAL_PLATFORMS).optional(),
+        ...dateFilters,
+        ...pageFilters,
+      },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const result = await listContentLog({
+          platform: args.platform as SocialPlatform | undefined,
+          from: args.from ? new Date(args.from) : undefined,
+          to: args.to ? new Date(args.to) : undefined,
+          page: args.page,
+          limit: args.limit,
+        });
+        return mcpJson(result);
+      } catch (err) {
+        return mcpError(err, "list_content_log failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "record_footfall",
+    {
+      title: "Record showroom footfall",
+      description: `Record one footfall entry: showroomKey, visitorsTotal, source (${FOOTFALL_SOURCES.join(" | ")}), optional dateAd, individuals / groups, convertedToSale, linkedSaleId, notes, and inquiries (each a variationId or a freeTextProduct, with inquiryType inquired | sold). A multi-product day is one entry with several inquiries. A staff member with a default showroom may pass the same one; a floater must name it. Recorded against the staff member behind this connection.`,
+      inputSchema: FootfallSchema.shape,
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const d = FootfallSchema.parse(args);
+        const staff = await requireMcpStaff(ctx);
+        const showroomKey =
+          (await resolveShowroomForStaff(staff, d.showroomKey)) ?? d.showroomKey;
+        const entry = await recordFootfall(
+          {
+            showroomKey,
+            dateAd: d.dateAd ? new Date(d.dateAd) : undefined,
+            visitorsTotal: d.visitorsTotal,
+            individuals: d.individuals ?? null,
+            groups: d.groups ?? null,
+            source: d.source,
+            convertedToSale: d.convertedToSale,
+            linkedSaleId: d.linkedSaleId ?? null,
+            notes: d.notes ?? null,
+            inquiries: d.inquiries?.map((q) => ({
+              variationId: q.variationId ?? null,
+              freeTextProduct: q.freeTextProduct ?? null,
+              inquiryType: q.inquiryType,
+            })),
+          },
+          staff.id,
+        );
+        logAction({
+          actor: ctx.actor,
+          action: "create",
+          entity: "FootfallEntry",
+          entityId: entry.id,
+          summary: `${entry.visitorsTotal} visitors · ${entry.source} · ${entry.showroomKey}`,
+        });
+        return mcpJson({ entry });
+      } catch (err) {
+        return mcpError(err, "record_footfall failed");
       }
     },
   );

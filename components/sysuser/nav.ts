@@ -109,6 +109,7 @@ export const NAV: NavSection[] = [
     icon: "Settings",
     items: [
       { href: "/sysuser/site", label: "Brand & SEO", icon: "Palette" },
+      { href: "/sysuser/brand-voice", label: "Brand voice", icon: "FileText" },
       { href: "/sysuser/modules", label: "Website modules", icon: "ToggleRight" },
       { href: "/sysuser/redirects", label: "Redirects", icon: "ArrowRightLeft" },
       { href: "/sysuser/staff", label: "Staff", icon: "IdCard", staff: true },

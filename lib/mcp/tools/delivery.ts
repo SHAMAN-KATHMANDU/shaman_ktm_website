@@ -1,18 +1,22 @@
 // MCP tool for the delivery log (reporting system, PR 4a).
 //
-// The thirteenth vault-sync tool. The other twelve cover CRM, sales, stock, B2B
+// list_delivery_log is the thirteenth vault-sync tool. The other twelve cover CRM, sales, stock, B2B
 // and marketing; this one answers the delivery half of the monthly report —
 // what went out, with whom, how much cash came back, and how often a parcel
-// failed to arrive first time.
+// failed to arrive first time. record_delivery_event (D-102) appends an event for
+// a staff member, through the same lib and schema as /api/sysuser/orders/[id]/delivery.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { listDeliveryLog, countDeliveryEvents } from "@/lib/fulfilment";
+import { listDeliveryLog, countDeliveryEvents, recordDeliveryEvent } from "@/lib/fulfilment";
+import { DeliveryEventSchema } from "@/lib/validation/schemas";
+import { logAction } from "@/lib/audit";
 import {
   DELIVERY_EVENTS,
   type DeliveryEventName,
 } from "@/lib/fulfilment/constants";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
+import { requireMcpStaff } from "../staff";
 import type { McpContext } from "../auth";
 
 export function registerDeliveryTools(server: McpServer, ctx: McpContext) {
@@ -34,7 +38,7 @@ export function registerDeliveryTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const filters = {
           orderId: args.orderId,
           courierId: args.courierId,
@@ -78,6 +82,45 @@ export function registerDeliveryTools(server: McpServer, ctx: McpContext) {
         });
       } catch (err) {
         return mcpError(err, "list_delivery_log failed");
+      }
+    },
+  );
+
+  server.registerTool(
+    "record_delivery_event",
+    {
+      title: "Record a delivery event",
+      description: `Append one event to an order's delivery log: ${DELIVERY_EVENTS.join(" | ")}. Pass orderId (the id from get_order / list_orders, not the order number) and event; optional courierId (list_couriers), trackingRef, codCollected (cash taken at the door, whole NPR), landmark, recipientPhone, note. A dispatch or delivery also moves the order's customer-facing status and may email the customer; the result carries statusWarning when the log was written but the status could not follow. Events cannot be edited or removed: record a correction as a new event. Recorded against the staff member behind this connection.`,
+      inputSchema: { orderId: z.string().min(1), ...DeliveryEventSchema.shape },
+    },
+    async (args) => {
+      try {
+        requireMcpRole(ctx, "staff");
+        const { orderId, ...rest } = args;
+        const d = DeliveryEventSchema.parse(rest);
+        const staff = await requireMcpStaff(ctx);
+        const { event, statusWarning } = await recordDeliveryEvent({
+          orderId,
+          event: d.event,
+          staffId: staff.id,
+          courierId: d.courierId ?? null,
+          trackingRef: d.trackingRef ?? null,
+          codCollected: d.codCollected ?? null,
+          landmark: d.landmark ?? null,
+          recipientPhone: d.recipientPhone ?? null,
+          note: d.note ?? null,
+          actor: ctx.actor,
+        });
+        logAction({
+          actor: ctx.actor,
+          action: "create",
+          entity: "DeliveryEvent",
+          entityId: event.id,
+          summary: `Delivery log: ${d.event} on order ${orderId}`,
+        });
+        return mcpJson({ event, statusWarning });
+      } catch (err) {
+        return mcpError(err, "record_delivery_event failed");
       }
     },
   );
