@@ -20,7 +20,9 @@ import { trackInitiateCheckout, trackPurchase } from "@/lib/pixel";
 import { catalogItemId } from "@/lib/catalog-id";
 import type { DeliveryZone } from "@/lib/api/types";
 
-const DELIVERY_ZONES: DeliveryZone[] = ["thamel", "jhamsikhel", "gongabu", "shipping"];
+// Jhamsikhel closed (R4-1, D-130): not offered for new orders; past orders keep
+// their zone label (lib/orders/constants still accepts it).
+const DELIVERY_ZONES: DeliveryZone[] = ["thamel", "gongabu", "shipping"];
 
 function CheckoutPageInner() {
   const router = useRouter();
