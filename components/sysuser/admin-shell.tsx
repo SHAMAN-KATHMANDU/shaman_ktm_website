@@ -54,6 +54,7 @@ import { CommandPalette, type CommandItem } from "@/components/ui/command-palett
 import { useOverlay } from "@/components/ui/use-overlay";
 import { activeNav, navForRole, type NavSection } from "./nav";
 import { useMe } from "./use-me";
+import { ThemeControl } from "./theme";
 
 const ICONS: Record<string, LucideIcon> = {
   ArrowRightLeft,
@@ -207,6 +208,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
           <div className="flex items-center gap-2 text-sm">
+            <span className="hidden md:inline-flex">
+              <ThemeControl iconOnly />
+            </span>
             <button
               type="button"
               onClick={openPalette}
@@ -496,6 +500,10 @@ function MenuSheet({
           className="flex flex-wrap items-center gap-2 border-t border-line bg-surface p-3"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
+          <div className="flex w-full items-center justify-between gap-3">
+            <span className="text-xs font-medium text-ink-soft">Theme</span>
+            <ThemeControl />
+          </div>
           {me?.email && <span className="min-w-0 flex-1 truncate text-xs text-ink-soft">{me.email}</span>}
           <Link
             href="/"
