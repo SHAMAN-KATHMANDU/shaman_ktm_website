@@ -13,6 +13,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Button } from "@/components/site/shared/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/auth-context";
 import { formatNpr } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -293,8 +294,15 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
 
   if (!hydrated || !user) {
     return (
-      <section className="px-6 py-20 text-center text-ink-soft">
-        {t.common.loading}
+      <section
+        role="status"
+        aria-busy="true"
+        aria-label={t.common.loading}
+        className="px-6 md:px-10 mx-auto max-w-[900px] py-12"
+      >
+        <Skeleton className="mb-3 h-10 w-72" />
+        <Skeleton className="mb-8 h-4 w-48" />
+        <Skeleton className="h-64 w-full" />
       </section>
     );
   }
@@ -303,7 +311,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
 
   return (
     <section className="px-6 md:px-10 mx-auto max-w-[900px] py-12">
-      <h1 className="font-display text-4xl text-ink mb-2">
+      <h1 className="font-display text-h1 text-ink mb-2">
         {t.payment.title}
       </h1>
       <p className="text-sm text-ink-soft mb-8">
@@ -316,17 +324,26 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
           <Button variant="primary" onClick={() => void loadSession(false)}>
             {t.payment.tryAgain}
           </Button>
+          <Button href={localizeHref(`/account/orders/${orderNumber}`, locale)} variant="ghost">
+            {t.payment.backToOrder}
+          </Button>
         </StatusCard>
       ) : state === "failed" ? (
         <StatusCard tone="error" message={t.payment.paymentFailed}>
           <Button variant="primary" onClick={() => void loadSession(true)}>
             {t.payment.tryAgain}
           </Button>
+          <Button href={localizeHref(`/account/orders/${orderNumber}`, locale)} variant="ghost">
+            {t.payment.backToOrder}
+          </Button>
         </StatusCard>
       ) : state === "timeout" ? (
         <StatusCard tone="error" message={t.payment.paymentTimeout}>
           <Button variant="primary" onClick={() => void loadSession(true)}>
             {t.payment.tryAgain}
+          </Button>
+          <Button href={localizeHref(`/account/orders/${orderNumber}`, locale)} variant="ghost">
+            {t.payment.backToOrder}
           </Button>
         </StatusCard>
       ) : state === "paid" ? (
@@ -347,7 +364,8 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                   value={bankQuery}
                   onChange={(e) => setBankQuery(e.target.value)}
                   placeholder={t.payment.searchBanks}
-                  className="w-full bg-transparent border border-line focus:border-metal-text outline-none px-3 py-2 text-sm text-ink"
+                  aria-label={t.payment.searchBanks}
+                  className="w-full bg-surface border border-line focus:border-accent outline-none px-3 h-11 text-base text-ink"
                 />
                 <ul className="max-h-64 overflow-y-auto divide-y divide-line">
                   {filteredBanks.map((bank) => (
@@ -355,7 +373,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                       <button
                         type="button"
                         onClick={() => openBankApp(bank)}
-                        className="w-full flex items-center gap-3 py-3 text-left text-sm text-ink hover:text-metal-text"
+                        className="w-full flex items-center gap-3 py-3 text-left text-sm text-ink hover:text-accent"
                       >
                         {bank.bankIcon ? (
                           // eslint-disable-next-line @next/next/no-img-element -- external bank logos, arbitrary hosts
@@ -378,7 +396,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                 <button
                   type="button"
                   onClick={() => setShowQrOnMobile((v) => !v)}
-                  className="text-xs underline text-ink-soft"
+                  className="min-h-11 text-xs underline text-ink-soft"
                 >
                   {showQrOnMobile ? t.payment.hideQr : t.payment.showQr}
                 </button>
@@ -407,7 +425,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
                 <span className="text-ink-soft">
                   {t.checkout.total}
                 </span>
-                <span className="font-display text-metal-text">
+                <span className="font-display text-ink tabular-nums">
                   {formatNpr(session.amount)}
                 </span>
               </div>
@@ -436,7 +454,7 @@ function PayPageInner({ orderNumber }: { orderNumber: string }) {
               </p>
               <LocaleLink
                 href={`/account/orders/${orderNumber}`}
-                className="block text-xs underline text-ink-soft"
+                className="inline-flex min-h-11 items-center text-xs underline text-ink-soft"
               >
                 {t.payment.backToOrder}
               </LocaleLink>
@@ -467,9 +485,12 @@ function StatusCard({
         ? "text-[#ce2027]"
         : "text-ink-soft";
   return (
-    <div className="border border-line bg-[var(--color-surface)] p-10 text-center space-y-6">
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className="border border-line bg-[var(--color-surface)] p-10 text-center space-y-6"
+    >
       <p className={`font-display text-xl ${color}`}>{message}</p>
-      {children}
+      {children && <div className="flex flex-wrap items-center justify-center gap-3">{children}</div>}
     </div>
   );
 }

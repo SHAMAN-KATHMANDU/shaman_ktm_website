@@ -2,9 +2,11 @@ import { listBlogPosts, listProducts, listCategories } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { pageMetadata } from "@/lib/seo";
+import { getSiteModules } from "@/lib/site-modules";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
+import { Suspense } from "react";
 import { SearchClient, type SearchEntry } from "./search-client";
 import {
   fetchAllPages,
@@ -24,7 +26,7 @@ export async function generateMetadata() {
 export default async function SearchPage() {
   const locale = await getLocale();
   const t = getDictionary(locale);
-  const [products, posts, categories] = await Promise.all([
+  const [products, posts, categories, modules] = await Promise.all([
     fetchAllPages(
       (page) => listProducts({ limit: PRODUCT_PAGE_SIZE, page }),
       (res) => res.products,
@@ -36,6 +38,7 @@ export default async function SearchPage() {
       POST_PAGE_SIZE,
     ),
     listCategories(),
+    getSiteModules(),
   ]);
   const catById = new Map(categories.map((c) => [c.id, c.name]));
   const entries: SearchEntry[] = [
@@ -51,6 +54,8 @@ export default async function SearchPage() {
           : []),
       ],
       thumbnail: p.thumbnailUrl,
+      // Whole NPR; absent when prices are hidden or the piece is price on enquiry.
+      price: modules.showPrices && !p.priceOnEnquiry ? p.price : undefined,
     })),
     ...posts.map((p) => ({
       type: "story" as const,
@@ -72,7 +77,9 @@ export default async function SearchPage() {
             ]}
           />
         </section>
-        <SearchClient entries={entries} />
+        <Suspense fallback={null}>
+          <SearchClient entries={entries} />
+        </Suspense>
       </SiteShell>
     </SiteProviders>
   );

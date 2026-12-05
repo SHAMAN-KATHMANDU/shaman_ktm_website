@@ -1,21 +1,21 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-// Trinity CTA grammar: gold buys (primary), jade confirms/WhatsApp,
-// rakta books/urgent. Max one gold + one rakta CTA per viewport,
-// never side by side. Text-bearing gold is metal-deep or darker —
-// pure metal never carries text.
+// CTA grammar (D-12, gold is for the seal only): primary is deep pine,
+// outline is pine on ground, jade confirms/WhatsApp (pine as well, ink
+// wipe), rakta books/urgent. Max one primary + one rakta CTA per viewport,
+// never side by side.
 type Variant = "primary" | "outline" | "ghost" | "jade" | "rakta" | "inverse";
 type Size = "sm" | "md" | "lg";
 
 // Each variant names its hover "wipe" colour (before:bg-*) — a fill that
 // slides in from the left on hover, square-edged like everything else.
 const VARIANT_CLASS: Record<Variant, string> = {
-  primary: "bg-metal-deep text-bone before:bg-metal-ink",
+  primary: "bg-accent text-bone before:bg-ink",
   outline:
-    "border border-metal-deep text-metal-text before:bg-metal-deep hover:text-bone",
+    "border border-accent text-accent before:bg-accent hover:text-bone",
   ghost: "border border-line text-ink-soft before:bg-cream hover:border-ink hover:text-ink",
-  jade: "bg-accent-deep text-bone before:bg-accent",
+  jade: "bg-accent-deep text-bone before:bg-ink",
   rakta: "bg-rakta text-bone before:bg-rakta-deep",
   // For ink/photo grounds only — bone-on-ink is the sanctioned dark pairing.
   inverse: "border border-bone/60 text-bone before:bg-bone hover:text-ink",

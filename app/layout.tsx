@@ -4,9 +4,10 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, DM_Sans, Mukta } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Marcellus, Mukta, Mulish } from "next/font/google";
 import Script from "next/script";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import "./globals.css";
 import { IS_COMING_SOON } from "@/lib/site-mode";
 import { META_PIXEL_ID_DEFAULT } from "@/lib/env";
@@ -17,23 +18,25 @@ import { siteUrl } from "@/lib/site-url";
 import { getBrandingExtras } from "@/lib/site-content";
 import { localeFromValue, LOCALE_HEADER } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { FxProvider } from "@/components/site/shared/fx-context";
+import { getFxRate, refreshFxRate } from "@/lib/fx/rate";
 
-// The @theme stacks in globals.css compose these three raw families into
-// --font-display / --font-body / --font-devanagari. Mukta sits behind DM Sans
-// and Cormorant in both stacks so Devanagari glyphs always shape in Mukta
-// (Cormorant must never set Devanagari).
-const fontCormorant = Cormorant_Garamond({
+// next/font/google self-hosts every family at build (served from our own
+// domain). Storefront: Marcellus (display, 400 only) and Mulish (text, variable
+// weight), preloaded; Mukta covers Devanagari on /ne. Cormorant and DM Sans
+// stay loaded only because the admin theme still uses them: no preload, so a
+// storefront page never fetches them. The stacks that compose these live in
+// globals.css (@theme for the admin, :root:has([data-storefront]) for the site).
+const fontMarcellus = Marcellus({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  weight: "400",
+  variable: "--font-marcellus",
   display: "swap",
 });
 
-const fontDmSans = DM_Sans({
+const fontMulish = Mulish({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-dm-sans",
+  variable: "--font-mulish",
   display: "swap",
 });
 
@@ -42,6 +45,24 @@ const fontMukta = Mukta({
   weight: ["400", "500", "600", "700"],
   variable: "--font-mukta",
   display: "swap",
+  preload: false,
+});
+
+const fontCormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+  preload: false,
+});
+
+const fontDmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-dm-sans",
+  display: "swap",
+  preload: false,
 });
 
 // Canonical origin (shared resolver — see lib/site-url.ts). Set SITE_ORIGIN to
@@ -116,7 +137,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: IS_COMING_SOON ? "#5e8872" : "#faf9f3",
+  // Browser chrome cannot read CSS variables: this literal mirrors --ground.
+  themeColor: IS_COMING_SOON ? "#5e8872" : "#ECEBE6",
 };
 
 export default async function RootLayout({
@@ -130,6 +152,12 @@ export default async function RootLayout({
   const locale = localeFromValue(h.get(LOCALE_HEADER));
   const pathname = h.get("x-pathname") || "";
   const isUpload = pathname.startsWith("/upload/") || pathname === "/upload";
+  // WP-07: the last good USD rate is a cached one-row read; the daily NRB fetch
+  // runs after the response is sent, so it never holds up a page. Neither runs
+  // during `next build` (the Docker build has no database).
+  const building = process.env.NEXT_PHASE === "phase-production-build";
+  const fx = building ? null : await getFxRate().catch(() => null);
+  if (!building) after(() => refreshFxRate());
   return (
     <html
       lang={locale}
@@ -139,20 +167,22 @@ export default async function RootLayout({
       // mid-page. This attribute restores instant scroll-to-top on navigation
       // while keeping smooth scrolling for in-page anchors.
       data-scroll-behavior="smooth"
-      className={`${fontCormorant.variable} ${fontDmSans.variable} ${fontMukta.variable}`}
+      className={`${fontMarcellus.variable} ${fontMulish.variable} ${fontMukta.variable} ${fontCormorant.variable} ${fontDmSans.variable}`}
     >
       <body className="min-h-screen antialiased">
-        {/* Flag JS before paint so scroll-reveal hidden states only apply
-            when JS can reveal them (no-JS visitors see content immediately). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "document.documentElement.classList.add('js')",
-          }}
-        />
         {!IS_COMING_SOON && !isUpload && (
           <>
+            {/* The two tracking libraries (about 280 KB between them, 700 ms of main-thread
+                work) used to download before the first photo. The stubs below (fbq,
+                dataLayer, gtag) are defined at once, so every event the page fires is
+                queued and sent when the library arrives. The libraries load on the
+                visitor's first touch, key press or scroll, or after 8 seconds (WP-12).
+                A visit that does neither in 8 seconds is not counted by either tool. The
+                loader also writes the _fbc cookie from a fbclid in the URL (the format Meta
+                documents), because the library used to do that on landing and checkout's
+                server-side events read it. */}
             <Script id="meta-pixel" strategy="afterInteractive">
-              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
+              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document);fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
             </Script>
             <noscript>
               <img
@@ -163,19 +193,18 @@ export default async function RootLayout({
                 alt=""
               />
             </noscript>
-            <Script
-              src="https://www.googletagmanager.com/gtag/js?id=G-ELKPQSLMPS"
-              strategy="afterInteractive"
-            />
             <Script id="ga-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-ELKPQSLMPS');`}
+              {`window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-ELKPQSLMPS', {page_location: location.href, page_referrer: document.referrer});`}
+            </Script>
+            <Script id="trackers-loader" strategy="afterInteractive">
+              {`(function(){var m=location.search.match(/[?&]fbclid=([^&]+)/);if(m&&!/(^|; )_fbc=/.test(document.cookie))document.cookie='_fbc=fb.1.'+Date.now()+'.'+m[1]+'; Max-Age=7776000; Path=/; SameSite=Lax';var d=false,ev=['pointerdown','keydown','scroll','touchstart'];function go(){if(d)return;d=true;ev.forEach(function(e){removeEventListener(e,go,true)});['https://connect.facebook.net/en_US/fbevents.js','https://www.googletagmanager.com/gtag/js?id=G-ELKPQSLMPS'].forEach(function(u){var s=document.createElement('script');s.async=true;s.src=u;document.head.appendChild(s)})}ev.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});setTimeout(go,8000)})();`}
             </Script>
             <PixelRouteEvents />
             <ClickTracking />
           </>
         )}
         <ScrollToTopOnNavigate />
-        {children}
+        <FxProvider value={fx}>{children}</FxProvider>
       </body>
     </html>
   );

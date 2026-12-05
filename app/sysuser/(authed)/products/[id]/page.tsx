@@ -43,6 +43,7 @@ import {
   emptyDimensions,
 } from "@/lib/sysuser/product-editor";
 import type { ElementSlug } from "@/lib/api/types";
+import { ProductDetailsFields } from "@/components/sysuser/rebuild/product-details-fields";
 
 // Fallback when /api/sysuser/elements fails; the real names and colours come
 // from there so renames made on the Elements page reach this editor.
@@ -831,7 +832,7 @@ export default function ProductEditorPage({
             <TabPanel value="description">
               <Card
                 title="Description"
-                description="Markdown. Use ## How to Use, ## Element Story and ## Care Instructions to fill the product page tabs."
+                description="Markdown, shown as written on the product page. Material, Dimensions, Element, Care and Finish have their own fields in Details."
               >
                 <NepaliPair label="Description" hasNe={!!state.descriptionNe?.trim()}>
                   <Field label="English">
@@ -956,6 +957,8 @@ export default function ProductEditorPage({
                   </FieldGrid>
                 </div>
               </Card>
+
+              <ProductDetailsFields value={state.details} onChange={(details) => set({ details })} />
 
               <Card title="Dimensions" description="Shown on the product page. Fill only what applies.">
                 <div className="space-y-4">

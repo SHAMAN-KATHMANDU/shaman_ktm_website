@@ -14,7 +14,11 @@
     "showroomOnly": "Showroom-only",
     "sku": "SKU",
     "view": "View",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "retry": "Try again",
+    "decreaseLabel": "One fewer",
+    "increaseLabel": "One more",
+    "clearSearch": "Clear search"
   },
   "product": {
     "enquireOnWhatsapp": "Enquire on WhatsApp",
@@ -33,7 +37,47 @@
     "dimHeight": "Height",
     "dimDiameter": "Diameter",
     "dimWeight": "Weight",
-    "members": "Members"
+    "detailsHeading": "Details",
+    "detailMaterial": "Material",
+    "detailElement": "Element",
+    "detailCare": "Care",
+    "detailFinish": "Finish",
+    "finishOiled": "Oiled",
+    "finishPolished": "Polished",
+    "finishBrushed": "Brushed",
+    "finishPainted": "Painted",
+    "finishPlated": "Plated",
+    "finishNatural": "Natural",
+    "photosLabel": "Photos of {name}",
+    "viewLarger": "View photo {n} larger",
+    "viewerClose": "Close",
+    "viewerPrev": "Previous photo",
+    "viewerNext": "Next photo",
+    "viewerCount": "Photo {n} of {total}",
+    "optionN": "Option {n}",
+    "wishlistAdd": "Add to wishlist",
+    "wishlistRemove": "Remove from wishlist",
+    "members": "Members",
+    "approxUsd": "approx. USD {n}",
+    "fxNote": "Dollar figures are approximate, at the Nepal Rastra Bank rate of {date}: NPR {rate} per USD. You pay in NPR.",
+    "reserve": "Reserve this piece",
+    "reserveShowroom": "Preferred showroom",
+    "reserveShowroomAny": "No preference",
+    "reserveNotePriced": "We will confirm availability and arrange pickup or shipping.",
+    "reserveNoteEnquiry": "Price on enquiry. We will reply with availability, price, and pickup or shipping details.",
+    "viewingLink": "Book a private viewing",
+    "viewingBody": "See this piece in person. Send us a message with the showroom and a day that suits you, and we will confirm by reply whether it can be there.",
+    "viewingCta": "Book on WhatsApp",
+    "deliveryLink": "Delivery and placement in the valley",
+    "deliveryBody": "We deliver pieces inside the Kathmandu Valley and can place them where you want them. Send us the area and the piece, and we will reply with the details.",
+    "deliveryCta": "Ask on WhatsApp",
+    "msgReserve": "Hello, I would like to reserve this piece: {name}",
+    "msgViewing": "Hello, I would like to book a private viewing of: {name}",
+    "msgDelivery": "Hello, I would like delivery and placement in the valley for: {name}",
+    "msgPrice": "Price: {price}",
+    "msgPriceOnEnquiry": "on enquiry",
+    "msgSku": "SKU: {sku}",
+    "msgShowroom": "Preferred showroom: {name}"
   },
   "search": {
     "title": "Search",
@@ -43,14 +87,21 @@
     "noMatches": "No matches. Try a different word.",
     "productsPlaceholder": "Search products…",
     "typeProduct": "product",
-    "typeStory": "story"
+    "typeStory": "story",
+    "label": "Search the shop and stories",
+    "filterLabel": "Show results from",
+    "filterProducts": "Shop",
+    "filterStories": "Stories",
+    "noMatchesHint": "Try a shorter word, or look through the shop.",
+    "browseShop": "Browse the shop",
+    "readStories": "Read the stories"
   },
   "breadcrumbs": {
     "home": "Home",
-    "ourProducts": "Natural Products",
+    "ourProducts": "Shop",
     "bundles": "Bundles",
     "nature": "Nature",
-    "energy": "Energy Sessions",
+    "energy": "Sessions",
     "contact": "Contact",
     "catalog": "Catalog",
     "search": "Search",
@@ -76,13 +127,55 @@
     "anyPrice": "Any price",
     "sortNewest": "Newest",
     "sortPriceAsc": "Price · Low to High",
-    "sortPriceDesc": "Price · High to Low"
+    "sortPriceDesc": "Price · High to Low",
+    "filters": "Filters",
+    "sortBy": "Sort",
+    "sortDefault": "Our order",
+    "category": "Category",
+    "element": "Element",
+    "price": "Price",
+    "material": "Material",
+    "availability": "Availability",
+    "readyToShip": "Ready to ship",
+    "clearAll": "Clear all",
+    "removeFilter": "Remove filter",
+    "searchFor": "Search",
+    "priceBands": {
+      "under1000": "Under NPR 1,000",
+      "from1000": "NPR 1,000 to 3,000",
+      "from3000": "NPR 3,000 to 10,000",
+      "from10000": "NPR 10,000 to 30,000",
+      "from30000": "NPR 30,000 and above",
+      "enquiry": "Price on enquiry"
+    },
+    "materials": {
+      "wood": "Wood",
+      "brassMetal": "Brass and metal",
+      "shellPearl": "Shell and pearl",
+      "stoneCrystal": "Stone and crystal",
+      "bambooRope": "Bamboo and rope",
+      "textile": "Textile",
+      "clay": "Clay",
+      "other": "Other materials"
+    },
+    "materialLines": {
+      "wood": "Statues, furniture, wall panels and small pieces in wood. Grain and tone vary from piece to piece.",
+      "brassMetal": "Rings, necklaces and home pieces in brass and other metal, polished or brushed.",
+      "shellPearl": "Cowrie and capiz shell, mother of pearl and pearls. Shell and pearl are natural, so each piece differs a little.",
+      "stoneCrystal": "Gemstones and crystals, set in rings or strung as beads.",
+      "bambooRope": "Bamboo, rattan, cane and rope, woven or bent into lamps, chimes, baskets and chairs.",
+      "textile": "Cotton and fabric pieces, crocheted, knotted or woven.",
+      "clay": "Pieces in clay and ceramic.",
+      "other": "Glass beads, resin, coconut shell and feathers: materials that sit outside the other groups."
+    },
+    "aboutElements": "About the elements"
   },
   "pagination": {
     "previous": "← Previous",
     "page": "Page",
     "of": "of",
-    "next": "Next →"
+    "next": "Next →",
+    "label": "Pages"
   },
   "services": {
     "perSession": "Per Session",
@@ -105,14 +198,17 @@
     "bundleInside": "What's inside",
     "qty": "Qty",
     "objectsFrom": "Objects from",
-    "bundleResponseNote": "We'll respond with availability, price, and pickup or shipping details."
+    "bundleResponseNote": "We'll respond with availability, price, and pickup or shipping details.",
+    "bundleEnquiryMessage": "Hello, I would like to ask about the {title} bundle."
   },
   "contact": {
     "email": "Email",
     "phone": "Phone",
     "address": "Address",
     "showroomUpdating": "Showroom directory is being updated. WhatsApp us in the meantime.",
-    "whatsappShowroom": "WhatsApp this showroom"
+    "whatsappShowroom": "WhatsApp this showroom",
+    "visitMessage": "Hello, I would like to visit the {name} showroom.",
+    "mapTitle": "Map of {name}"
   },
   "account": {
     "login": {
@@ -126,7 +222,9 @@
       "submit": "Login",
       "success": "Welcome back",
       "subtitle": "Sign in to your account",
-      "title": "Welcome back"
+      "title": "Welcome back",
+      "wrongCredentials": "The email or password is not right.",
+      "tooMany": "Too many attempts. Wait 15 minutes, then try again."
     },
     "register": {
       "confirmPassword": "Confirm password",
@@ -143,7 +241,8 @@
       "submit": "Create account",
       "success": "Welcome to Shaman Kathmandu",
       "subtitle": "Join us on this journey",
-      "title": "Create an account"
+      "title": "Create an account",
+      "emailTaken": "This email already has an account."
     },
     "forgot": {
       "backToLogin": "Back to login",
@@ -169,7 +268,10 @@
       "success": "Password updated successfully",
       "successMessage": "Your password has been updated. You can now login with your new password",
       "subtitle": "Enter a new password for your account",
-      "title": "Create a new password"
+      "title": "Create a new password",
+      "linkBroken": "This reset link is not complete",
+      "linkBrokenBody": "Ask for a new link and open it from your email.",
+      "askAgain": "Ask for a new link"
     },
     "dashboard": {
       "browseProducts": "Browse products",
@@ -206,12 +308,23 @@
       "orderSummary": "Summary",
       "paymentCompleted": "Payment received",
       "paymentDetails": "Payment",
-      "paymentPending": "Payment pending — cash on delivery",
+      "paymentPending": "Payment pending",
       "placedOn": "Placed {date}",
       "statusTimeline": "Status updates",
       "subtotal": "Subtotal",
       "title": "Order",
-      "total": "Total"
+      "total": "Total",
+      "each": "each",
+      "payNow": "Complete payment",
+      "placedTitle": "Order placed",
+      "placedBody": "Order {number} is in. You can follow it on this page.",
+      "paymentMethods": {
+        "cod": "Cash on delivery",
+        "bank": "Bank transfer",
+        "esewa": "eSewa",
+        "khalti": "Khalti",
+        "fonepay": "Fonepay"
+      }
     },
     "orderStatuses": {
       "pending": "Pending",
@@ -225,6 +338,29 @@
       "jhamsikhel": "Jhamsikhel",
       "gongabu": "Gongabu",
       "shipping": "Shipping (outside Kathmandu)"
+    },
+    "nav": {
+      "label": "Account sections",
+      "orders": "Orders",
+      "wishlist": "Wishlist",
+      "password": "Password"
+    },
+    "password": {
+      "title": "Change password",
+      "subtitle": "Enter your current password, then choose a new one.",
+      "wrongCurrent": "That is not your current password.",
+      "success": "Password updated",
+      "successBody": "You stay signed in on this device. Other devices are signed out.",
+      "failed": "Could not change the password",
+      "backToAccount": "Back to your account"
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "intro": "Saved on this device. Message us on WhatsApp when you are ready to enquire.",
+      "empty": "Nothing saved yet",
+      "emptyHint": "Tap the heart on any piece to keep it here.",
+      "browse": "Browse the shop",
+      "remove": "Remove {name} from wishlist"
     }
   },
   "cart": {
@@ -244,7 +380,12 @@
     "summary": "Summary",
     "title": "Shopping cart",
     "updateCart": "Update cart",
-    "variation": "Variation"
+    "variation": "Variation",
+    "removeItem": "Remove {name} from cart",
+    "quantityFor": "Quantity of {name}",
+    "removed": "{name} removed from cart",
+    "emptyHint": "Pieces you add will wait here.",
+    "maxNote": "Up to {n} of one piece per order."
   },
   "checkout": {
     "address": "Delivery address",
@@ -256,7 +397,7 @@
     "fullName": "Full name",
     "invalidPhone": "Please enter a valid phone number",
     "notes": "Special instructions (optional)",
-    "orderPlaced": "Order placed successfully!",
+    "orderPlaced": "Order placed",
     "orderSummary": "Order summary",
     "paymentMethod": "Payment method",
     "phone": "Phone number",
@@ -269,7 +410,12 @@
     "title": "Checkout",
     "total": "Total",
     "viewOrder": "View your order",
-    "zone": "Delivery zone"
+    "zone": "Delivery zone",
+    "backToCart": "Back to cart",
+    "errorTitle": "Your order was not placed",
+    "errorHint": "Your cart is unchanged. Check the details and try again.",
+    "phoneHint": "10 digits, for example 98XXXXXXXX",
+    "addressHint": "Area, street and a nearby landmark."
   },
   "payment": {
     "amountLabel": "Amount to pay",
@@ -282,7 +428,7 @@
     "payLater": "You can pay later from your order page. Unpaid orders may be cancelled.",
     "payWithBankApp": "Pay with your banking app",
     "paymentFailed": "The payment did not go through.",
-    "paymentReceived": "Payment received! Redirecting to your order…",
+    "paymentReceived": "Payment received. Taking you to your order…",
     "paymentTimeout": "This payment session timed out.",
     "qrLoadFailed": "Could not start the payment. Please try again.",
     "qrScanned": "QR scanned — confirm the payment in your banking app",
@@ -301,7 +447,33 @@
     "cart": "Cart",
     "account": "Account",
     "openMenu": "Open menu",
-    "close": "Close"
+    "close": "Close",
+    "shop": "Shop",
+    "sessions": "Sessions",
+    "stories": "Stories",
+    "showrooms": "Showrooms",
+    "shopAll": "Shop everything",
+    "collections": "Collections",
+    "categories": "Categories",
+    "byMaterial": "By material",
+    "materials": {
+      "wood": "Wood",
+      "brass-metal": "Brass and metal",
+      "shell-pearl": "Shell and pearl",
+      "stone-crystal": "Stone and crystal",
+      "bamboo-rope": "Bamboo and rope",
+      "textile": "Textile",
+      "clay": "Clay",
+      "other": "Other materials"
+    },
+    "primary": "Main",
+    "menu": "Menu",
+    "home": "Shaman Kathmandu, home",
+    "myAccount": "My account",
+    "signOut": "Sign out",
+    "switchToEnglish": "Switch to English",
+    "switchToNepali": "Switch to Nepali",
+    "language": "Language"
   },
   "whatsapp": {
     "enquire": "Enquire",
@@ -314,7 +486,9 @@
     "retry": "Try again",
     "backHome": "Back home",
     "notFoundTitle": "We couldn't find that page",
-    "notFoundBody": "The page you're looking for doesn't exist or has moved."
+    "notFoundBody": "The page you're looking for doesn't exist or has moved.",
+    "browseShop": "Browse the shop",
+    "searchSite": "Search the site"
   },
   "memberCircle": {
     "formSuccess": "Thank you — we've noted your details.",
@@ -323,7 +497,11 @@
   "blog": {
     "minRead": "min read",
     "by": "By",
-    "backToStories": "← Back to all stories"
+    "backToStories": "← Back to all stories",
+    "moreStories": "More stories",
+    "moreFrom": "More from {name}",
+    "filterLabel": "Filter stories by topic",
+    "loadFailed": "Could not load the stories for this topic."
   },
   "wholesale": {
     "title": "Wholesale",
@@ -351,7 +529,72 @@
     "formError": "Something went wrong — please try again."
   },
   "footer": {
-    "showrooms": "Showrooms"
+    "showrooms": "Showrooms",
+    "explore": "Explore",
+    "support": "Help",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "exchange": "Exchange Policy",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "bundles": "Bundles",
+    "wholesale": "Wholesale",
+    "whatsapp": "WhatsApp",
+    "whatsappShowroom": "WhatsApp {name}",
+    "social": "Social media",
+    "legal": "Legal"
+  },
+  "homeSections": {
+    "wallTitle": "Shaman Kathmandu",
+    "wallLabel": "Pieces from the shop",
+    "signature": "Signature pieces",
+    "collections": "Collections",
+    "collectionPieces": "{n} pieces",
+    "viewCollection": "View the collection",
+    "viewAll": "View all",
+    "newArrivals": "New arrivals",
+    "byMaterial": "By material",
+    "materialLink": "See the pieces",
+    "sessions": "Sound healing sessions",
+    "sessionsLine": "Sessions with Tibetan bowls and sound, in private or at the stupa.",
+    "sessionsLink": "All sessions",
+    "gifts": "Gifts under NPR 3,000",
+    "showrooms": "Showrooms",
+    "stories": "Stories",
+    "allStories": "All stories",
+    "readStory": "Read the story",
+    "railPrev": "Previous pieces",
+    "railNext": "Next pieces",
+    "valuesHeading": "How we work",
+    "magazineA": {
+      "heading": "Ganesha and Buddha, in wood",
+      "text": "Hand-carved from solid saur wood, a dense, warm-grained hardwood that holds fine detail. Most of the Buddhas are saur and teak with a distressed finish. Grain and tone vary from piece to piece."
+    },
+    "magazineB": {
+      "heading": "Furniture, walls and light",
+      "text": "Macramé chairs in cotton cord, wall pieces of cowrie shell and seed beads, lamps of bamboo and hand-woven rattan. Natural materials for the corners, walls and ceilings of a room."
+    },
+    "magazineC": {
+      "heading": "Gem rings",
+      "text": "Rings set with ruby, spinel, garnet, topaz and fluorite. Several are in sterling silver, and most listings give the weight of the stone in carats. Keep them dry and away from perfume."
+    },
+    "materialWood": {
+      "heading": "Saur wood",
+      "text": "A dense, warm-grained hardwood that holds fine detail and ages well. Keep it out of direct sun, because saur wood can dry or lighten. Every piece shows its own grain."
+    },
+    "materialBrassMetal": {
+      "heading": "Brass and hand-hammered metal",
+      "text": "Singing bowls are hand-hammered from a seven-metal alloy. Pendants are hand-cast and rings are handmade in brass. Brass darkens with wear, and a soft dry cloth is all it needs."
+    },
+    "materialShellPearl": {
+      "heading": "Cowrie",
+      "text": "Cowrie shells are strung on cords, set into rings, and packed with seed beads into wall medallions and mirrors. Along trade routes and coastlines they have long been carried or hung near a doorway. Keep shell pieces away from moisture."
+    },
+    "materialBambooRope": {
+      "heading": "Bamboo and rope",
+      "text": "Bamboo makes lamp shades, wind chime tubes and dreamcatcher frames, alongside cotton cord, jute and raffia. Keep bamboo away from damp, because it warps in humidity."
+    }
   },
   "homeFaq": {
     "eyebrow": "Questions",
@@ -360,46 +603,46 @@
   },
   "seo": {
     "home": {
-      "title": "Shaman Kathmandu | Handicraft & Wellness Store in Kathmandu, Nepal",
-      "description": "Handmade Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings. Visit our stores in Thamel, Jhamsikhel, Gongabu and Bhaktapur, or book sound healing."
+      "title": "Shaman Kathmandu | Handicrafts and Sound Healing",
+      "description": "Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings from Kathmandu. Visit a showroom or book sound healing."
     },
     "products": {
-      "title": "Shop Nepali Handicrafts, Singing Bowls & Jewellery | Shaman Kathmandu",
-      "description": "Browse handicrafts from Kathmandu: Tibetan singing bowls, crystal bracelets, rings, statues, dreamcatchers, wood carvings and home décor. Shop online or in our stores."
+      "title": "Nepali Handicrafts and Singing Bowls | Shaman Kathmandu",
+      "description": "Tibetan singing bowls, crystal jewellery, statues, dreamcatchers, wood carvings and home décor from Kathmandu. Shop online or visit a showroom."
     },
     "category": {
       "title": "{name} in Kathmandu, Nepal | Shaman Kathmandu",
-      "description": "Shop handcrafted {name} at Shaman Kathmandu — curated in Kathmandu, delivered across Nepal. See them in person at our showrooms in Thamel, Jhamsikhel, Gongabu and Bhaktapur."
+      "description": "Shop {name} curated in Kathmandu and delivered across Nepal. See them in person at a showroom."
     },
     "energy": {
-      "title": "Sound Healing & Singing Bowl Therapy in Kathmandu | Shaman Kathmandu",
-      "description": "Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm wellness session in the heart of the city, booked over WhatsApp."
+      "title": "Sound Healing in Kathmandu | Shaman Kathmandu",
+      "description": "Private sound healing, Tibetan singing bowl therapy and stupa sound baths in Kathmandu. A calm session, booked over WhatsApp."
     },
     "service": {
       "title": "{name} in Kathmandu | Shaman Kathmandu"
     },
     "stories": {
-      "title": "Stories on Nepali Craft, Crystals & Wellness | Shaman Kathmandu",
+      "title": "Stories on Nepali Craft and Wellness | Shaman Kathmandu",
       "description": "Guides and stories from Kathmandu: singing bowls, crystals, Himalayan craft traditions, sound healing and the elements of nature."
     },
     "bundles": {
-      "title": "Gift Sets & Curated Bundles from Kathmandu | Shaman Kathmandu",
+      "title": "Gift Sets from Kathmandu | Shaman Kathmandu",
       "description": "Ready-to-gift sets of singing bowls, crystals, jewellery and décor, curated in Kathmandu across the elements of nature."
     },
     "wholesale": {
-      "title": "Wholesale Nepali Handicrafts & Singing Bowls | Shaman Kathmandu",
+      "title": "Wholesale Nepali Handicrafts | Shaman Kathmandu",
       "description": "Trade pricing on Nepali handicrafts, singing bowls and décor for hotels, spas, interior studios and retailers. Sourced in Kathmandu. Enquire for rates."
     },
     "contact": {
-      "title": "Our Stores in Kathmandu & Bhaktapur | Shaman Kathmandu",
-      "description": "Visit Shaman Kathmandu in Thamel, Gongabu, Jhamsikhel (Lalitpur) and Bhaktapur for handicrafts, singing bowls and jewellery, or message us on WhatsApp."
+      "title": "Showrooms and Contact | Shaman Kathmandu",
+      "description": "Visit a Shaman Kathmandu showroom for handicrafts, singing bowls and jewellery, or message us on WhatsApp."
     },
     "search": {
       "title": "Search | Shaman Kathmandu"
     },
     "faq": {
-      "title": "FAQ — Ordering, Delivery, Showrooms & Singing Bowls | Shaman Kathmandu",
-      "description": "Answers on ordering online, cash on delivery, delivery in Kathmandu and across Nepal, international shipping, exchanges, our four showrooms, singing bowls and sound healing."
+      "title": "FAQ: Ordering, Delivery, Showrooms | Shaman Kathmandu",
+      "description": "Answers on ordering online, cash on delivery, delivery across Nepal, international shipping, exchanges, our showrooms, singing bowls and sound healing."
     }
   },
   "faqPage": {
@@ -439,5 +682,23 @@
     "thanks": "Your review will appear here once we have read it.",
     "pickRating": "Please choose a rating.",
     "error": "Something went wrong. Please try again, or message us on WhatsApp."
+  },
+  "nature": {
+    "eyebrow": "Elements",
+    "title": "The six elements",
+    "intro": "Pieces are grouped under six elements: metal, earth, wood, plant, water and air. Open an element to see its pieces.",
+    "seoDescription": "The six elements, metal, earth, wood, plant, water and air, and how the pieces are grouped under them."
+  },
+  "forms": {
+    "required": "Fill in this field.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "phoneInvalid": "Enter a phone number with at least 10 digits.",
+    "phoneInvalidTrade": "Enter a phone number of 7 to 20 characters: digits, spaces, dashes or a leading +.",
+    "passwordShort": "Use at least 8 characters.",
+    "passwordMismatch": "The two passwords do not match.",
+    "fixErrors": "Check the highlighted fields and try again.",
+    "loadFailedTitle": "We could not load this",
+    "loadFailedBody": "Check your connection and try again.",
+    "tooShort": "Add a little more detail (at least 5 characters)."
   }
 }

@@ -5,9 +5,9 @@
 // this must be a client component.
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { splitLocale } from "@/lib/i18n/locale";
+import { localizeHref, splitLocale } from "@/lib/i18n/locale";
+import { Button } from "@/components/site/shared/button";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 export default function GlobalRouteError({
@@ -26,8 +26,11 @@ export default function GlobalRouteError({
     console.error("[route error]", error);
   }, [error]);
 
+  // The root boundary also catches admin crashes, which keep their own theme.
+  const storefront = !(pathname ?? "").startsWith("/sysuser") && !(pathname ?? "").startsWith("/upload");
+
   return (
-    <section className="hero-bg min-h-[80vh] flex items-center justify-center px-6">
+    <section {...(storefront ? { "data-storefront": "" } : {})} className="hero-bg min-h-[80vh] flex items-center justify-center px-6">
       <div className="text-center max-w-xl">
         <p className="label-eyebrow mb-4">{t.errors.title}</p>
         <h1 className="display-heading font-display text-4xl md:text-5xl text-ink leading-tight">
@@ -37,18 +40,12 @@ export default function GlobalRouteError({
           {t.errors.body}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            onClick={reset}
-            className="px-8 py-3 border border-line text-ink label-nav hover:bg-surface transition-colors"
-          >
+          <Button onClick={reset} variant="primary">
             {t.errors.retry}
-          </button>
-          <Link
-            href="/"
-            className="px-8 py-3 border border-line text-ink label-nav hover:bg-surface transition-colors"
-          >
+          </Button>
+          <Button href={localizeHref("/", locale)} variant="outline">
             {t.errors.backHome}
-          </Link>
+          </Button>
         </div>
         {error.digest && (
           <p className="mt-8 text-xs text-ink-soft opacity-50">

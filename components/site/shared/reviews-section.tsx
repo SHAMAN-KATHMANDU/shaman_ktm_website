@@ -2,6 +2,7 @@ import { getProductReviews } from "@/lib/api";
 import { getServiceReviews } from "@/lib/api/server/products";
 import { SectionHeading } from "@/components/site/shared/section-heading";
 import { ReviewForm } from "@/components/site/shared/review-form";
+import { WriteReview } from "@/components/site/shared/write-review";
 import { getSiteModules } from "@/lib/site-modules";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -21,6 +22,9 @@ export async function ReviewsSection(props: Props) {
       : await getProductReviews(props.productSlug, { limit: 5 }).catch(() => null);
   const reviews = data?.reviews ?? [];
   const total = data?.total ?? 0;
+
+  // A product with no approved review shows a quiet link instead of a block.
+  if ("productId" in props && total === 0) return <WriteReview productId={props.productId} />;
 
   return (
     <section className="mt-20 border-t border-line pt-16">
@@ -43,7 +47,7 @@ export async function ReviewsSection(props: Props) {
               <article key={r.id} className="border-b border-line pb-6">
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className="text-metal-text"
+                    className="text-accent"
                     role="img"
                     aria-label={t.stars.replace("{n}", String(r.rating))}
                   >

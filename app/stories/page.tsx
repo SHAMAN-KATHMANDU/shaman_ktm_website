@@ -1,4 +1,5 @@
 import { listBlogCategories, listBlogPosts } from "@/lib/api";
+import Image from "next/image";
 import { getLocale } from "@/lib/i18n/server";
 import { pickLocalized } from "@/lib/i18n/locale";
 import { SiteShell } from "@/components/site/layout/site-shell";
@@ -34,11 +35,14 @@ export default async function StoriesPage() {
         {/* Banner — image only, text sits below */}
         <section className="relative w-full overflow-hidden">
           <div className="relative aspect-[21/9] md:aspect-[16/6] w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/stories-banner.jpeg"
               alt="Shaman Stories"
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
             />
           </div>
         </section>
@@ -57,7 +61,7 @@ export default async function StoriesPage() {
             </p>
           )}
           {pickLocalized(homeCopy, "storiesPageNepaliCouplet", locale) && (
-            <p className="mt-4 text-metal-text font-display text-base md:text-lg max-w-2xl leading-relaxed italic whitespace-pre-line">
+            <p className="mt-4 text-ink-soft font-display text-base md:text-lg max-w-2xl leading-relaxed whitespace-pre-line">
               {pickLocalized(homeCopy, "storiesPageNepaliCouplet", locale)}
             </p>
           )}
@@ -69,7 +73,7 @@ export default async function StoriesPage() {
               <p className="label-eyebrow text-accent-deep mb-3">
                 {t.pages.featured} · {top.category.name}
               </p>
-              <div className="relative w-full aspect-video border border-line overflow-hidden bg-black">
+              <div className="relative w-full aspect-video border border-line overflow-hidden bg-ink">
                 <iframe
                   src={top.heroVideoEmbedUrl}
                   title={top.title}

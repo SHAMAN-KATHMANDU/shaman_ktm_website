@@ -24,7 +24,7 @@ export function HeroArtWall({
         <li key={`${tile.href}-${i}`} className={i % 2 === 1 ? "lg:translate-y-10" : ""}>
           <Link
             href={localizeHref(tile.href, locale)}
-            className="@container group block bg-surface border border-line hover:border-metal p-2 md:p-3 shadow-card transition-all duration-500 hover:-translate-y-1"
+            className="@container group block bg-surface border border-line hover:border-mute p-2 md:p-3 shadow-card transition-all duration-500 hover:-translate-y-1"
           >
             <div className="relative aspect-[4/5] lg:[@media(max-height:760px)]:aspect-square overflow-hidden bg-cream ring-1 ring-inset ring-line/70">
               <Image
@@ -40,7 +40,7 @@ export function HeroArtWall({
               <span className="font-display text-sm sm:text-base md:text-lg leading-tight text-ink line-clamp-2 @[240px]:line-clamp-1">
                 {tile.label}
               </span>
-              <span className="hidden @[240px]:inline shrink-0 label-nav text-[10px] text-metal-text transition-transform duration-300 group-hover:translate-x-0.5">
+              <span className="hidden @[240px]:inline shrink-0 label-nav text-[10px] text-accent transition-transform duration-300 group-hover:translate-x-0.5">
                 {viewLabel} →
               </span>
             </div>

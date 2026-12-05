@@ -1,14 +1,16 @@
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/api";
+import { getProduct, listShowrooms } from "@/lib/api";
+import { getUniqueSkus } from "@/lib/api/server/products";
+import { WA_NUMBER } from "@/lib/contact";
 import { getSiteModules } from "@/lib/site-modules";
-import { getNavConfig } from "@/lib/site-content";
 import { getLocale } from "@/lib/i18n/server";
 import { prisma } from "@/lib/db";
 import {
   ONLINE_STOCK_LEVEL_SELECT,
 } from "@/lib/stock/constants";
-import { SITE_NAME, buildMetadata, metaDescription, siteUrl } from "@/lib/seo";
-import { ORGANIZATION_ID } from "@/lib/structured-data";
+import { buildMetadata, productSeoDescription, seoTitleFor, siteUrl } from "@/lib/seo";
+import { productJsonLd as productJsonLdOf } from "@/lib/structured-data";
+import { META_AVAILABILITY, availabilityOf, productUnits } from "@/lib/stock/availability";
 import { catalogItemId } from "@/lib/catalog-id";
 import { formatMetaPrice } from "@/lib/meta-format";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
@@ -17,9 +19,11 @@ import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
 import { ProductDetailView } from "@/components/site/product/product-detail-view";
-import { ProductTabs } from "@/components/site/product/product-tabs";
+import { ProductDetailsList, type DetailRow } from "@/components/site/product/product-details-list";
 import { RelatedProducts } from "@/components/site/product/related-products";
 import { ReviewsSection } from "@/components/site/shared/reviews-section";
+import { renderMarkdown } from "@/lib/markdown";
+import { dimensionsText, extractDetailLines, isFinish } from "@/lib/product-details";
 import type { ElementSlug } from "@/lib/api/types";
 
 interface Props {
@@ -38,6 +42,8 @@ export async function generateMetadata({ params }: Props) {
         description: true,
         descriptionNe: true,
         thumbnailUrl: true,
+        material: true,
+        materialNe: true,
         price: true,
         currency: true,
         priceOnEnquiry: true,
@@ -67,8 +73,8 @@ export async function generateMetadata({ params }: Props) {
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: `${name} — Shaman Kathmandu`,
-    fallbackDescription: metaDescription(description),
+    fallbackTitle: seoTitleFor(name, locale === "ne" ? "शमन काठमाडौं" : undefined),
+    fallbackDescription: productSeoDescription(description, pick(row.material, row.materialNe)),
     fallbackImage: row.thumbnailUrl,
     path: locale === "ne" ? `/ne/products/${slug}` : `/products/${slug}`,
     // The page component renders og:type=product + product:* microdata as
@@ -81,28 +87,53 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
   const t = await (await import("@/lib/i18n/getDictionary")).getDictionary(locale);
-  let product;
-  try {
-    product = await getProduct(slug, locale);
-  } catch {
-    notFound();
-  }
+  // getProduct answers null for an unknown or unpublished piece (it used to be
+  // read as a product, crash and show the error page with a 200).
+  const product = await getProduct(slug, locale).catch(() => null);
+  if (!product) notFound();
 
   const primaryElement = product.elementSlugs?.[0] as ElementSlug | undefined;
-  const elementMeta = primaryElement ? ELEMENT_BY_SLUG[primaryElement] : undefined;
-  const [modules, nav] = await Promise.all([
+  const [modules, showrooms, uniqueSkus] = await Promise.all([
     getSiteModules(),
-    getNavConfig(),
+    listShowrooms(locale).catch(() => []),
+    getUniqueSkus(product.id, [product.sku, ...product.variations.map((v) => v.sku)]).catch(
+      () => [],
+    ),
   ]);
+
+  // Description text and the details list (D-75). Listings written before the
+  // fields existed carry the details as "Material: ..." lines in the
+  // description: lift them out so nothing shows twice, and use them for a row
+  // whose own field is still empty (the field always wins).
+  const { text: descriptionText, lines: detailLines } = extractDetailLines(product.description);
+  const detailRows: DetailRow[] = [
+    { label: t.product.detailMaterial, value: product.material?.trim() || detailLines.Material },
+    {
+      label: t.product.dimensionsHeading,
+      value: dimensionsText(product.dimensions, t.product) || detailLines.Dimensions,
+    },
+    {
+      label: t.product.detailElement,
+      value: (product.elementSlugs ?? [])
+        .map((e) => (locale === "ne" ? ELEMENT_BY_SLUG[e]?.nameNe : undefined) ?? ELEMENT_BY_SLUG[e]?.name ?? e)
+        .join(", ") || detailLines.Element,
+    },
+    { label: t.product.detailCare, value: product.care?.trim() || detailLines.Care },
+    {
+      label: t.product.detailFinish,
+      value: isFinish(product.finish)
+        ? t.product[`finish${product.finish[0].toUpperCase()}${product.finish.slice(1)}` as "finishOiled"]
+        : detailLines.Finish,
+    },
+  ].filter((r): r is DetailRow => !!r.value);
 
   // The public DTO maps variation.stock from the Online pool, so this value is
   // exactly what checkout can honour (physical showroom stock is excluded).
-  // variation-less products fall back to product-level stockQuantity (null =
-  // untracked → available).
-  const inStock =
-    product.variations.length > 0
-      ? product.variations.reduce((sum, v) => sum + v.stock, 0) > 0
-      : product.stockQuantity == null || product.stockQuantity > 0;
+  // null = untracked: the page offers Reserve only (D-85), so it is not "in stock".
+  const units = productUnits(
+    product.stockQuantity,
+    product.variations.map((v) => v.stock),
+  );
 
   // schema.org dimension fields (QuantitativeValue), included only when present.
   const d = product.dimensions;
@@ -130,52 +161,28 @@ export default async function ProductPage({ params }: Props) {
     .catch(() => null);
   const reviewCount = ratings?._count._all ?? 0;
 
-  const productUrl = `${siteUrl}/products/${product.slug}`;
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${productUrl}#product`,
+  const productUrl = `${siteUrl}${locale === "ne" ? "/ne" : ""}/products/${product.slug}`;
+  const productJsonLd = productJsonLdOf({
     url: productUrl,
     name: product.name,
-    description: metaDescription(product.description, 500),
-    image: product.images.length ? product.images : [product.thumbnailUrl],
+    description: product.description,
+    images: product.images.length ? product.images : [product.thumbnailUrl],
     sku: product.variations[0]?.sku,
-    brand: { "@type": "Brand", name: SITE_NAME },
-    category: product.category?.name,
-    ...dimensionLd,
-    aggregateRating:
+    material: product.material,
+    categoryName: product.category?.name,
+    price: product.price,
+    currency: product.currency,
+    priceOnEnquiry: !!product.priceOnEnquiry,
+    units,
+    dimensions: dimensionLd,
+    rating:
       reviewCount > 0 && ratings?._avg.rating != null
-        ? {
-            "@type": "AggregateRating",
-            ratingValue: Math.round(ratings._avg.rating * 10) / 10,
-            reviewCount,
-          }
-        : undefined,
-    offers: product.priceOnEnquiry
-      ? undefined
-      : {
-          "@type": "Offer",
-          priceCurrency: product.currency,
-          price: product.price,
-          itemCondition: "https://schema.org/NewCondition",
-          availability: inStock
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-          url: productUrl,
-          seller: { "@id": ORGANIZATION_ID },
-        },
-  };
+        ? { value: ratings._avg.rating, count: reviewCount }
+        : null,
+  });
   const breadcrumbJsonLd = buildBreadcrumbList([
     { name: t.breadcrumbs.home, url: `${siteUrl}/` },
     { name: t.breadcrumbs.ourProducts, url: `${siteUrl}/products` },
-    ...(primaryElement && elementMeta
-      ? [
-          {
-            name: elementMeta.name,
-            url: `${siteUrl}/products?element=${primaryElement}`,
-          },
-        ]
-      : []),
     ...(product.category?.slug && product.category.name
       ? [
           {
@@ -202,7 +209,7 @@ export default async function ProductPage({ params }: Props) {
       <meta property="product:brand" content="Shaman Kathmandu" />
       <meta
         property="product:availability"
-        content={inStock ? "in stock" : "out of stock"}
+        content={META_AVAILABILITY[availabilityOf(units)]}
       />
       {!product.priceOnEnquiry && (
         <>
@@ -230,12 +237,6 @@ export default async function ProductPage({ params }: Props) {
               items={[
                 { href: "/", label: t.breadcrumbs.home },
                 { href: "/products", label: t.breadcrumbs.ourProducts },
-                primaryElement
-                  ? {
-                      href: `/products?element=${primaryElement}`,
-                      label: elementMeta?.name ?? primaryElement,
-                    }
-                  : { label: t.breadcrumbs.catalog },
                 ...(product.category?.slug && product.category.name
                   ? [
                       {
@@ -255,9 +256,22 @@ export default async function ProductPage({ params }: Props) {
             }
             showPrices={modules.showPrices}
             cartEnabled={modules.cart}
-            enquireLabel={nav.ctaProductEnquireLabel}
-          />
-          <ProductTabs description={product.description} />
+            concierge={{
+              // Absolute, on the canonical host (SITE_ORIGIN); this locale's path.
+              productUrl: `${siteUrl}${locale === "ne" ? "/ne" : ""}/products/${product.slug}`,
+              uniqueSkus,
+              showrooms: showrooms.map((r) => ({ key: r.key, name: r.name, whatsapp: r.whatsapp })),
+              mainNumber: WA_NUMBER,
+            }}
+          >
+            {descriptionText && (
+              <div
+                className="max-w-prose text-ink"
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(descriptionText) }}
+              />
+            )}
+            <ProductDetailsList heading={t.product.detailsHeading} rows={detailRows} />
+          </ProductDetailView>
           <RelatedProducts productSlug={product.slug} />
           <ReviewsSection productId={product.id} productSlug={product.slug} />
           <div className="h-20" />

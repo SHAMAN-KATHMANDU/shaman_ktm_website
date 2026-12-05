@@ -80,5 +80,11 @@ On the final branch: `pnpm typecheck` passes; `pnpm lint` 0 errors (39 warnings,
 - **Manual shop order (D-96) is built** (Products > Arrange order, `PUT /api/sysuser/products/order`, MCP `reorder_products`); the storefront's default order (WP-03, another branch) still has to read `Product.position`. Until the owner arranges it, every position is 0 and the order falls back to name. The owner must arrange all products once before arranging one category (the screen says so). Two saves at the same moment are not serialised (last writer wins per row).
 - **Jhamsikhel** can be marked closed once this branch is deployed (the setting now exists); no live data was changed.
 - **Cosmetic:** the command palette and colour picker keep small uppercase labels; a few bordered boxes inside editors are still square.
-- **Checkout and the public pages** get the same component rules in the storefront rebuild (WP-01 to WP-12, spec `docs/SHAMAN-LUXURY-REBUILD-SPEC.md`), which is under way as a separate pass.
+- ~~**Checkout and the public pages**~~ Done after this report (2026-12-05): the storefront rebuild applied the same rules to cart, checkout, account, contact, content pages, stories, sessions, search, bundles and wholesale (WP-14, `docs/rebuild/WP-14.md`), through a `storefront` variant of the shared kit; checkout and account requests are byte-identical to before.
 - **Not tested in a browser with a staff-role login** (only an owner login exists in the local data): role-dependent hiding was checked in code and tests.
+
+## After this report (2026-12-05)
+
+- **List search kept losing letters** typed while the list reloaded: `SearchInput` reset the box to the address-bar value on every navigation. Fixed in the shared component (commit `62fea27`): it ignores echoes of what it sent itself; Clear filters and Back still reset it. Found by the storefront WP-14 check.
+- **Arrange order (D-96)** and **staff approval of AI connections (D-101)** were added (see `decisions.md`).
+- **Combined with the storefront rebuild** on `rebuild/combined`: the homepage editor has a "Page blocks" tab for the new homepage, the product editor a Details card (Material, Care, Finish), and Settings > Brand voice. Both editors were clicked through and saved on the combined branch.

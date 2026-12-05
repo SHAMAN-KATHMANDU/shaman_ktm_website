@@ -28,7 +28,7 @@ export function WholesaleCard({
     <LocaleLink
       href={`/wholesale?product=${encodeURIComponent(product.slug)}#enquire`}
       data-element={element}
-      className="group block bg-surface border border-line hover:border-metal transition-all hover:-translate-y-1"
+      className="group block bg-surface border border-line hover:border-mute transition-all hover:-translate-y-1"
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-cream">
         {product.thumbnailUrl && (
@@ -57,7 +57,7 @@ export function WholesaleCard({
           {priceOnEnquiry}
         </p>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-metal-text text-sm">
+          <span className="text-accent text-sm">
             {enquireLabel}
           </span>
           <span className="label-nav text-[10px] text-ink-soft text-right tabular-nums">

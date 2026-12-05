@@ -15,14 +15,14 @@ export function Breadcrumbs({ items, className = "" }: Props) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`flex items-center gap-2 label-nav text-[10px] text-ink-soft ${className}`}
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1 label-nav text-[10px] text-ink-soft ${className}`}
     >
       {items.map((c, i) => {
         const last = i === items.length - 1;
         return (
-          <span key={`${c.label}-${i}`} className="flex items-center gap-2">
+          <span key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-2">
             {c.href && !last ? (
-              <LocaleLink href={c.href} className="hover:text-ink">
+              <LocaleLink href={c.href} className="inline-flex items-center hover:text-ink pointer-coarse:min-h-11">
                 {c.label}
               </LocaleLink>
             ) : (

@@ -1,12 +1,11 @@
 import { SectionHeading } from "@/components/site/shared/section-heading";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { ProductGrid } from "@/components/site/shared/product-grid";
 import { getSiteModules } from "@/lib/site-modules";
 import { getFeaturedProducts } from "@/lib/api/server/homepage";
 import { pickLocalized, type Locale } from "@/lib/i18n/locale";
 import type { NavConfig, HomeCopy } from "@/lib/site-content";
 
 export async function FeaturedProducts({
-  nav,
   homeCopy,
   locale,
 }: {
@@ -28,16 +27,7 @@ export async function FeaturedProducts({
           subtitle={pickLocalized(homeCopy, "featuredProductsSubheading", locale) || undefined}
           className="mb-12"
         />
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {products.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              ctaLabel={nav.ctaProductEnquireLabel}
-              showPrice={showPrices}
-            />
-          ))}
-        </div>
+        <ProductGrid products={products} showPrice={showPrices} />
       </div>
     </section>
   );

@@ -35,7 +35,7 @@ const Body = z.object({
     address: z.string().trim().min(5).max(500),
     zone: z.enum(DELIVERY_ZONES),
     // The checkout form sends null when "special instructions" is left empty,
-    // the common case; the schema used to refuse it ("Invalid order").
+    // which is the common case; the schema used to refuse it ("Invalid order").
     notes: z.string().trim().max(500).nullable().optional(),
   }),
   paymentMethod: z.enum(["cod", "fonepay"]).optional().default("cod"),

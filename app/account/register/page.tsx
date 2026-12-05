@@ -4,6 +4,9 @@ import { safeNext } from "@/lib/auth/safe-next";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@/components/site/shared/button";
+import { Banner } from "@/components/ui/banner";
+import { Field, TextInput } from "@/components/ui/field";
+import { isEmail } from "@/lib/form-checks";
 import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/context/toast-context";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -38,19 +41,26 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<"name" | "email" | "password" | "confirm", string | undefined>>({
+    name: undefined, email: undefined, password: undefined, confirm: undefined,
+  });
+  const [formError, setFormError] = useState<string | null>(null);
+  const clear = (k: keyof typeof errors) => errors[k] && setErrors((p) => ({ ...p, [k]: undefined }));
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !password) {
-      toast.show(t.account.register.requiredFields, { variant: "error" });
-      return;
-    }
-    if (password !== confirmPassword) {
-      toast.show(t.account.register.passwordMismatch, { variant: "error" });
-      return;
-    }
-    if (password.length < 8) {
-      toast.show(t.account.register.passwordTooShort, { variant: "error" });
+    const next: typeof errors = { name: undefined, email: undefined, password: undefined, confirm: undefined };
+    if (!name.trim()) next.name = t.forms.required;
+    if (!email.trim()) next.email = t.forms.required;
+    else if (!isEmail(email)) next.email = t.forms.emailInvalid;
+    if (!password) next.password = t.forms.required;
+    else if (password.length < 8) next.password = t.forms.passwordShort;
+    if (confirmPassword !== password) next.confirm = t.forms.passwordMismatch;
+    setErrors(next);
+    setFormError(null);
+    const firstBad = (["name", "email", "password", "confirm"] as const).find((k) => next[k]);
+    if (firstBad) {
+      document.getElementById({ name: "reg-name", email: "reg-email", password: "reg-password", confirm: "reg-confirm-password" }[firstBad])?.focus();
       return;
     }
     setLoading(true);
@@ -64,8 +74,11 @@ function RegisterForm() {
     if (result.ok) {
       toast.show(t.account.register.success, { variant: "success" });
       router.push(validatedNext);
+    } else if (result.status === 409) {
+      setErrors((p) => ({ ...p, email: t.account.register.emailTaken }));
+      document.getElementById("reg-email")?.focus();
     } else {
-      toast.show(result.message || t.account.register.failed, { variant: "error" });
+      setFormError(t.account.register.failed);
     }
   };
 
@@ -77,50 +90,83 @@ function RegisterForm() {
       <p className="text-center text-ink-soft mb-10 text-sm">
         {t.account.register.subtitle}
       </p>
-      <form onSubmit={onSubmit} className="space-y-4" aria-label="Register form">
-        <Field
-          label={t.account.register.name}
-          id="reg-name"
-          autoComplete="name"
-          value={name}
-          onChange={setName}
-          disabled={loading}
-        />
-        <Field
-          label={t.account.register.email}
-          id="reg-email"
-          autoComplete="email"
-          value={email}
-          onChange={setEmail}
-          type="email"
-          disabled={loading}
-        />
-        <Field
-          label={t.account.register.phone}
-          id="reg-phone"
-          autoComplete="tel"
-          value={phone}
-          onChange={setPhone}
-          disabled={loading}
-        />
+      {formError && (
+        <div className="mb-6">
+          <Banner tone="error" title={formError} />
+        </div>
+      )}
+      <form onSubmit={onSubmit} noValidate className="space-y-5" aria-label={t.account.register.title}>
+        <Field label={t.account.register.name} required eyebrow error={errors.name}>
+          <TextInput
+            variant="storefront"
+            id="reg-name"
+            name="name"
+            autoComplete="name"
+            aria-required="true"
+            value={name}
+            onChange={(e) => { setName(e.target.value); clear("name"); }}
+            disabled={loading}
+          />
+        </Field>
+        <Field label={t.account.register.email} required eyebrow error={errors.email}>
+          <TextInput
+            variant="storefront"
+            id="reg-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            aria-required="true"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); clear("email"); }}
+            disabled={loading}
+          />
+        </Field>
+        <Field label={t.account.register.phone} eyebrow>
+          <TextInput
+            variant="storefront"
+            id="reg-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            disabled={loading}
+          />
+        </Field>
         <Field
           label={t.account.register.password}
-          id="reg-password"
-          autoComplete="new-password"
-          value={password}
-          onChange={setPassword}
-          type="password"
-          disabled={loading}
-        />
-        <Field
-          label={t.account.register.confirmPassword}
-          id="reg-confirm-password"
-          autoComplete="new-password"
-          value={confirmPassword}
-          onChange={setConfirmPassword}
-          type="password"
-          disabled={loading}
-        />
+          required
+          eyebrow
+          error={errors.password}
+          hint={t.forms.passwordShort}
+        >
+          <TextInput
+            variant="storefront"
+            id="reg-password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            aria-required="true"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); clear("password"); }}
+            disabled={loading}
+          />
+        </Field>
+        <Field label={t.account.register.confirmPassword} required eyebrow error={errors.confirm}>
+          <TextInput
+            variant="storefront"
+            id="reg-confirm-password"
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            aria-required="true"
+            value={confirmPassword}
+            onChange={(e) => { setConfirmPassword(e.target.value); clear("confirm"); }}
+            disabled={loading}
+          />
+        </Field>
         <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
           {loading ? t.common.loading : t.account.register.submit}
         </Button>
@@ -133,48 +179,12 @@ function RegisterForm() {
               ? `/account/login?next=${encodeURIComponent(nextPath)}`
               : "/account/login"
           }
-          className="text-metal-text hover:underline"
+          className="inline-flex min-h-11 items-center text-accent hover:underline"
         >
           {t.account.register.login}
         </LocaleLink>
       </p>
     </section>
-  );
-}
-
-function Field({
-  label,
-  id,
-  value,
-  onChange,
-  type = "text",
-  autoComplete,
-  disabled = false,
-}: {
-  label: string;
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  type?: string;
-  autoComplete?: string;
-  disabled?: boolean;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="label-eyebrow block mb-2">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={id}
-        type={type}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-        className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
-      />
-    </div>
   );
 }
 

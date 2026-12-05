@@ -10,14 +10,15 @@
 
 import { usePathname } from "next/navigation";
 import { splitLocale, localizeHref, type Locale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 
 const LABEL: Record<Locale, string> = { en: "EN", ne: "नेपाली" };
-const FULL: Record<Locale, string> = { en: "English", ne: "Nepali" };
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const pathname = usePathname();
   const { locale, path } = splitLocale(pathname);
   const other: Locale = locale === "en" ? "ne" : "en";
+  const t = getDictionary(locale).nav;
 
   return (
     <a
@@ -31,10 +32,12 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         const { search, hash } = window.location;
         window.location.assign(localizeHref(path, other) + search + hash);
       }}
-      aria-label={`Switch to ${FULL[other]}`}
-      className={
-        className ?? "label-nav text-ink-soft hover:text-ink transition-colors"
-      }
+      aria-label={other === "ne" ? t.switchToNepali : t.switchToEnglish}
+      lang={other}
+      className={`${
+        className ??
+        "inline-flex min-h-11 min-w-11 items-center justify-center px-2 label-nav text-mute hover:text-ink transition-colors"
+      } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
     >
       {LABEL[other]}
     </a>

@@ -43,7 +43,7 @@ export async function OffersGrid({
             <Link
               key={`${card.heading}-${i}`}
               href={localizeHref(card.ctaHref, locale)}
-              className="group flex flex-col bg-surface border border-line hover:border-metal transition-all hover:-translate-y-1"
+              className="group flex flex-col bg-surface border border-line hover:border-mute transition-all hover:-translate-y-1"
             >
               {card.imageUrl ? (
                 <div className="relative aspect-[4/3] overflow-hidden bg-cream">

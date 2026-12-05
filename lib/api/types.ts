@@ -109,6 +109,11 @@ export interface ProductDetail extends ProductSummary {
   tags: string[];
   /** Physical dimensions spec, or null when none captured. */
   dimensions?: Dimensions | null;
+  /** Details block (D-97), resolved to the request locale (Nepali, else English). */
+  material?: string | null;
+  care?: string | null;
+  /** oiled | polished | brushed | painted | plated | natural, or null. */
+  finish?: string | null;
   /** MP3/M4A sound sample (e.g. a singing bowl), or null. */
   audioUrl?: string | null;
 }
@@ -172,6 +177,15 @@ export interface Collection {
   title: string;
   subtitle: string | null;
   products: ProductSummary[];
+}
+
+/** Collection list row (Shop panel, collection pages): no products inline. */
+export interface CollectionSummary {
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  heroImageUrl: string | null;
+  productCount: number;
 }
 
 // === API: /bundles ===

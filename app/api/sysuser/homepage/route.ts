@@ -7,7 +7,7 @@ import { HomepageConfigSchema } from "@/lib/validation/schemas";
 import { parseJson, bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
-import { assertHomepageReferences } from "@/lib/cms/homepage";
+import { saveHomepageConfig } from "@/lib/cms/homepage";
 import { CmsError, cmsErrorResponse } from "@/lib/cms/errors";
 
 export async function GET() {
@@ -22,23 +22,19 @@ export async function PUT(req: Request) {
   if (!g.ok) return g.response;
   const parsed = await parseJson(req, HomepageConfigSchema);
   if (!parsed.ok) return parsed.response;
+  let data: unknown;
   try {
-    const stored = await prisma.homepageConfig.findUnique({ where: { id: 1 } });
-    await assertHomepageReferences(parsed.data, stored?.data);
+    // Fields this save leaves out (the WP-04 blocks) keep their stored value.
+    data = await saveHomepageConfig(parsed.data, { tolerateStored: true });
   } catch (err) {
     if (err instanceof CmsError) return cmsErrorResponse(err);
     throw err;
   }
-  const row = await prisma.homepageConfig.upsert({
-    where: { id: 1 },
-    update: { data: parsed.data },
-    create: { id: 1, data: parsed.data },
-  });
   logAction({
     actor: g.session.email,
     action: "update",
     entity: "HomepageConfig",
   });
   bumpTags(CACHE_TAGS.homepage, CACHE_TAGS.products, CACHE_TAGS.blog);
-  return NextResponse.json({ message: "ok", homepage: row.data });
+  return NextResponse.json({ message: "ok", homepage: data });
 }

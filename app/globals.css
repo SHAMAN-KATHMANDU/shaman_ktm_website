@@ -11,6 +11,43 @@
   --radius-box: 0;
 }
 
+/* ============================================================
+   Gallery plaster (spec 3.2) — the single source of the storefront
+   palette. Plain variables so the contrast test and any inline style
+   read the same hex. The storefront re-points the Trinity names to
+   these under `:root:has([data-storefront])` below; the admin keeps
+   the Trinity values in @theme (it re-points them itself).
+   ============================================================ */
+:root {
+  /* light pages */
+  --ground: #ECEBE6;  /* page background */
+  --surface: #F8F7F3; /* tiles, cards, inputs */
+  --ink: #161714;     /* text, primary buttons on light */
+  --mute: #65665F;    /* secondary text */
+  --line: #D0CFC7;    /* hairlines, borders */
+  --accent: #2F4A3E;  /* deep pine: links, focus, primary CTA */
+  --accent-tint: #E4E6E1; /* pine wash on surface (10%): selected rows, success */
+  /* dark bands */
+  --band: #20262B;      /* band background */
+  --band-tile: #2C343A; /* tiles inside a band */
+  --band-ink: #E9E6DF;  /* text on band */
+  --band-mute: #A3A7A6;
+  /* reserved */
+  --seal-gold: #C4A35A; /* logo asset only (D-12) */
+}
+
+@theme inline {
+  /* New names only: ground, mute, band*, seal-gold. surface, ink, line and
+     accent already exist as Trinity colours and are re-pointed per scope. */
+  --color-ground: var(--ground);
+  --color-mute: var(--mute);
+  --color-band: var(--band);
+  --color-band-tile: var(--band-tile);
+  --color-band-ink: var(--band-ink);
+  --color-band-mute: var(--band-mute);
+  --color-seal-gold: var(--seal-gold);
+}
+
 @theme {
   /* ============================================================
      Stone Temple Trinity v3.0 — storefront tokens (light).
@@ -97,6 +134,24 @@
   --font-display: var(--font-cormorant), var(--font-mukta), ui-serif, Georgia, serif;
   --font-body: var(--font-dm-sans), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
   --font-devanagari: var(--font-mukta), "Noto Sans Devanagari", system-ui, sans-serif;
+
+  /* Type scale (spec 3.3): size / line-height. Utilities: text-display,
+     text-h1, text-h2, text-h3, text-body, text-small, text-label. */
+  --text-display: 3.5rem;
+  --text-display--line-height: 4rem;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 3rem;
+  --text-h2: 1.875rem;
+  --text-h2--line-height: 2.375rem;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.875rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.16em;
 
 }
 
@@ -221,6 +276,91 @@
   --el-text: var(--color-el-air-text);
 }
 
+/* ============================================================
+   Storefront scope. `data-storefront` is rendered by SiteShell (and
+   the loading/error fallbacks) on every storefront page and on no
+   admin page, so everything below leaves /sysuser untouched. The
+   Trinity names keep working in components; here they are re-pointed
+   to Gallery plaster. Gold is retired from the UI (D-12): the metal-*
+   names stay only so shared base rules (focus ring, checkboxes,
+   selection) pick up pine and ink instead.
+   ============================================================ */
+:root:has([data-storefront]) {
+  --color-bone: var(--ground);
+  --color-cream: var(--surface);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--mute);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+
+  --color-metal: var(--mute);
+  --color-metal-deep: var(--accent);
+  --color-metal-ink: var(--ink);
+  --color-metal-text: var(--accent);
+  --color-metal-tint: var(--accent-tint);
+
+  --shadow-card: 0 1px 0 rgba(22, 23, 20, 0.05), 0 10px 24px -18px rgba(22, 23, 20, 0.28);
+  --shadow-lift: 0 1px 0 rgba(22, 23, 20, 0.07), 0 18px 34px -22px rgba(22, 23, 20, 0.38);
+
+  /* Marcellus (one weight, no italic) for display, Mulish for text and UI.
+     Mukta sits behind both so Devanagari glyphs always shape in Mukta. */
+  --font-display: var(--font-marcellus), var(--font-mukta), ui-serif, Georgia, serif;
+  --font-body: var(--font-mulish), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* /ne: Marcellus has no Devanagari, so headings and text are Mukta. */
+:root:has([data-storefront]):lang(ne) {
+  --font-display: var(--font-mukta), "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: var(--font-mukta), "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+/* Never fake bold or italic on Marcellus: hierarchy comes from size, case
+   and spacing. (Unlayered, so it beats font-semibold / italic utilities.) */
+:root:has([data-storefront]) .font-display {
+  font-weight: 400;
+  font-style: normal;
+}
+:root:has([data-storefront]):lang(ne) .font-display {
+  font-weight: 600;
+}
+:root:has([data-storefront]) .display-heading em,
+:root:has([data-storefront]) .display-heading i {
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+/* Body 16/26; Devanagari needs more line-height. */
+:root:has([data-storefront]) body {
+  line-height: var(--text-body--line-height);
+}
+:root:has([data-storefront]):lang(ne) body {
+  line-height: 1.75;
+}
+
+/* D-54 photo grade, approved by the owner on 2026-12-05 (D-122): one mild
+   saturation and contrast normalisation so the three photo styles sit closer
+   together. On the product card photo (every tile: grids, rails, the wall),
+   never on the product page gallery. */
+.photo-grade {
+  filter: saturate(0.94) contrast(1.05);
+}
+
+/* Quiet by default: no motion for visitors who ask for none. */
+@media (prefers-reduced-motion: reduce) {
+  :root:has([data-storefront]),
+  :root:has([data-storefront]) *,
+  :root:has([data-storefront]) *::before,
+  :root:has([data-storefront]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -243,9 +383,8 @@ body {
   color: var(--color-ink);
 }
 
-/* Display serif weight: Cormorant reads thin at mid sizes; keep a
-   visible default weight so card titles carry contrast without
-   authoring every callsite. */
+/* Admin display weight: Cormorant reads thin at mid sizes. The storefront
+   overrides this (Marcellus has one weight) in its scope above. */
 .font-display {
   font-weight: 600;
 }
@@ -259,6 +398,10 @@ body {
   font-family: var(--font-devanagari);
   letter-spacing: 0;
   font-style: normal;
+}
+/* WP-02: 11px Devanagari is too small to read in the nav and footer labels. */
+:lang(ne) .label-nav {
+  font-size: 13px;
 }
 .dev {
   line-height: 1.75;
@@ -282,71 +425,37 @@ body {
 }
 
 /* Flat <select> — strips the native (macOS) glossy rounded control and
-   draws an ink-soft chevron so filter dropdowns match the flat surfaces. */
+   draws a mute chevron (stroke = --mute; a data-URI cannot read variables) so filter dropdowns match the flat surfaces. */
 .select-flat {
   -webkit-appearance: none;
   appearance: none;
   border-radius: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23575e59' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2365665F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   padding-right: 2rem;
 }
 
-/* Italic accents inside display headings read in AA gold (metal-text);
-   pure metal stays decorative-only. */
+/* Italic accents inside display headings (admin: AA gold; the storefront
+   scope above sets them upright in pine). */
 .display-heading em,
 .display-heading i {
   font-style: italic;
   color: var(--color-metal-text);
 }
 
-/* Light editorial hero: bone ground, faint gold washes, a soft cream
-   scrim over the banner so ink text stays legible on it. */
+/* Light editorial hero: page-ground scrim over the banner so ink text stays
+   legible on it. Scrim colour follows the active ground token. */
 .hero-bg {
   background:
-    radial-gradient(
-      ellipse at 50% 30%,
-      rgba(169, 142, 82, 0.1) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse at 20% 70%,
-      rgba(169, 142, 82, 0.06) 0%,
-      transparent 50%
-    ),
     linear-gradient(
       180deg,
-      rgba(250, 249, 243, 0.82) 0%,
-      rgba(250, 249, 243, 0.68) 50%,
-      rgba(250, 249, 243, 0.9) 100%
+      color-mix(in srgb, var(--color-bone) 82%, transparent) 0%,
+      color-mix(in srgb, var(--color-bone) 68%, transparent) 50%,
+      color-mix(in srgb, var(--color-bone) 90%, transparent) 100%
     ),
     url("/banner1.png") center/cover no-repeat,
     var(--color-bone);
-}
-
-.sk-rv {
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-}
-.sk-rv.sk-on {
-  opacity: 1;
-  transform: translateY(0);
-}
-.sk-d1.sk-on {
-  transition-delay: 0.05s;
-}
-.sk-d2.sk-on {
-  transition-delay: 0.12s;
-}
-.sk-d3.sk-on {
-  transition-delay: 0.2s;
-}
-.sk-d4.sk-on {
-  transition-delay: 0.3s;
 }
 
 @keyframes sk-toast-in {
@@ -1395,76 +1504,6 @@ body {
     box-shadow: none;
     border: 1px solid #ccc;
     animation: none;
-  }
-}
-
-/* ============================================================
-   Scroll reveal — subtle "Apple-style" fade-up as sections and
-   cards enter the viewport. Driven by <ScrollReveal> which adds
-   .is-visible once an element intersects. Everything is gated on
-   prefers-reduced-motion: no-preference, so motion-sensitive
-   visitors get the content immediately with no transforms.
-   ============================================================ */
-:root {
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* The hidden state is gated on `.js` (added before paint by the root
-   layout) so visitors without JavaScript always get the content, and on
-   no-preference so reduced-motion visitors do too. */
-@media (prefers-reduced-motion: no-preference) {
-  /* Whole-block reveal (section bands, banners). */
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.85s var(--ease-out-soft),
-      transform 0.85s var(--ease-out-soft);
-    transition-delay: var(--reveal-delay, 0s);
-    will-change: opacity, transform;
-  }
-  .js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Staggered children (card grids / rails): each child eases up in
-     sequence once the container is revealed. */
-  .js [data-reveal-stagger] > * {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 0.7s var(--ease-out-soft),
-      transform 0.7s var(--ease-out-soft);
-  }
-  .js [data-reveal-stagger].is-visible > * {
-    opacity: 1;
-    transform: none;
-  }
-  .js [data-reveal-stagger].is-visible > *:nth-child(1) { transition-delay: 0.05s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(2) { transition-delay: 0.11s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(3) { transition-delay: 0.17s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(4) { transition-delay: 0.23s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(5) { transition-delay: 0.29s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(6) { transition-delay: 0.35s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(7) { transition-delay: 0.41s; }
-  .js [data-reveal-stagger].is-visible > *:nth-child(n + 8) { transition-delay: 0.47s; }
-
-  /* Hero copy: a gentle fade-up on load (no scroll needed). */
-  .hero-load {
-    opacity: 0;
-    animation: sk-hero-in 0.9s var(--ease-out-soft) 0.1s both;
-  }
-}
-
-@keyframes sk-hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 

@@ -6,6 +6,7 @@
 // ordinary save erases it.
 
 import type { ElementSlug } from "@/lib/api/types";
+import { detailsFromApi, detailsToPayload, type DetailsState } from "@/components/sysuser/rebuild/product-details-fields";
 
 export interface SeoState {
   seoTitle: string;
@@ -83,6 +84,7 @@ export interface Editing {
   currency: string;
   stockQuantity: number | null;
   dimensions: DimensionsState;
+  details?: DetailsState; // unset until loaded; see product-details-fields
   thumbnailUrl: string;
   audioUrl: string;
   vendorId: string;
@@ -211,6 +213,7 @@ export function editingFromApi(p: any): Editing {
     currency: p.currency ?? "NPR",
     stockQuantity: p.stockQuantity ?? null,
     dimensions: dimensionsFromApi(p.dimensions),
+    details: detailsFromApi(p),
     thumbnailUrl: p.thumbnailUrl ?? "",
     audioUrl: p.audioUrl ?? "",
     vendorId: p.vendorId ?? "",
@@ -287,6 +290,7 @@ export function buildProductPayload(state: Editing, base: Editing | null) {
     stockQuantity: state.stockQuantity,
     ...(base ? { stockQuantityBase: base.stockQuantity } : {}),
     dimensions: dimensionsToPayload(state.dimensions),
+    ...detailsToPayload(state.details),
     thumbnailUrl: state.thumbnailUrl || null,
     audioUrl: state.audioUrl || null,
     vendorId: state.vendorId || null,

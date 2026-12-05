@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import type { Messages } from "@/lib/i18n/types";
+import { Banner } from "@/components/ui/banner";
+import { Field, TextInput, Textarea } from "@/components/ui/field";
+import { NumberInput } from "@/components/ui/number-input";
+import { splitLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/getDictionary";
+import { isEmail } from "@/lib/form-checks";
+import { LEAD_PHONE_PATTERN } from "@/lib/crm/constants";
 import { storeAttributionIfNew, getStoredAttribution, formatAttributionForSubmission } from "@/lib/attribution";
 import { trackGenerateLead } from "@/lib/analytics";
 import { track as pixelTrack } from "@/lib/pixel";
@@ -12,10 +20,6 @@ interface Props {
   initialProduct?: string;
 }
 
-const inputClass =
-  "mt-2 w-full bg-bone border border-line focus:border-metal-deep outline-none px-4 py-3 text-sm text-ink font-sans normal-case tracking-normal";
-const labelClass = "block label-nav text-[10px] text-metal-ink mb-2";
-
 // The only route to a wholesale price — the catalogue shows MOQ and nothing
 // else — so this is the front of the B2B pipeline rather than a contact form.
 // Carries a honeypot field ("website") that must stay empty.
@@ -25,7 +29,12 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
   const [productInterest, setProductInterest] = useState(initialProduct ?? "");
-  const [quantityNeeded, setQuantityNeeded] = useState("");
+  const [quantityNeeded, setQuantityNeeded] = useState<number | null>(null);
+  const [errors, setErrors] = useState<Record<"company" | "contact" | "whatsapp" | "email", string | undefined>>({
+    company: undefined, contact: undefined, whatsapp: undefined, email: undefined,
+  });
+  const f = getDictionary(splitLocale(usePathname()).locale);
+  const clear = (k: keyof typeof errors) => errors[k] && setErrors((p) => ({ ...p, [k]: undefined }));
   const [note, setNote] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [state, setState] = useState<"idle" | "submitting" | "done">("idle");
@@ -39,9 +48,22 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (state === "submitting") return;
+    const bad: typeof errors = { company: undefined, contact: undefined, whatsapp: undefined, email: undefined };
+    if (!companyName.trim()) bad.company = f.forms.required;
+    if (!contactName.trim()) bad.contact = f.forms.required;
+    if (!whatsapp.trim()) bad.whatsapp = f.forms.required;
+    else if (!LEAD_PHONE_PATTERN.test(whatsapp.trim())) bad.whatsapp = f.forms.phoneInvalidTrade; // same rule as the API
+    if (email.trim() && !isEmail(email)) bad.email = f.forms.emailInvalid;
+    setErrors(bad);
+    const firstBad = (["company", "contact", "whatsapp", "email"] as const).find((k) => bad[k]);
+    if (firstBad) {
+      setError(null);
+      document.getElementById(`ws-${firstBad}`)?.focus();
+      return;
+    }
     setState("submitting");
     setError(null);
-    const qty = Number(quantityNeeded);
+    const qty = quantityNeeded ?? NaN;
     try {
       const attribution = getStoredAttribution();
       const attributionStr = formatAttributionForSubmission(attribution);
@@ -78,8 +100,8 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
 
   if (state === "done") {
     return (
-      <div className="border border-metal bg-metal-tint p-8 md:p-10 text-center">
-        <p className="font-display italic text-2xl text-metal-text mb-3">
+      <div className="border border-accent bg-accent-tint p-8 md:p-10 text-center">
+        <p className="font-display text-2xl text-accent mb-3">
           {t.successHeading}
         </p>
         <p className="text-sm text-ink-soft leading-relaxed">
@@ -92,7 +114,8 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
   return (
     <form
       onSubmit={submit}
-      className="border border-metal bg-metal-tint p-8 md:p-10"
+      noValidate
+      className="border border-accent bg-accent-tint p-6 md:p-10"
     >
       <h3 className="font-display text-2xl text-ink mb-2">
         {t.formHeading}
@@ -101,82 +124,94 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
         {t.formDescription}
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
-        <label className={labelClass}>
-          {t.companyLabel}
-          <input
-            type="text"
-            required
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5">
+        <Field label={t.companyLabel} required eyebrow error={errors.company}>
+          <TextInput
+            variant="storefront"
+            id="ws-company"
+            name="company"
             maxLength={120}
+            autoComplete="organization"
+            aria-required="true"
             value={companyName}
-            onChange={(e) => setCompanyName(e.target.value)}
-            className={inputClass}
+            onChange={(e) => { setCompanyName(e.target.value); clear("company"); }}
           />
-        </label>
-        <label className={`${labelClass} mt-4 md:mt-0`}>
-          {t.contactLabel}
-          <input
-            type="text"
-            required
+        </Field>
+        <Field label={t.contactLabel} required eyebrow error={errors.contact}>
+          <TextInput
+            variant="storefront"
+            id="ws-contact"
+            name="name"
             maxLength={120}
+            autoComplete="name"
+            aria-required="true"
             value={contactName}
-            onChange={(e) => setContactName(e.target.value)}
-            className={inputClass}
+            onChange={(e) => { setContactName(e.target.value); clear("contact"); }}
           />
-        </label>
-        <label className={`${labelClass} mt-4`}>
-          {t.whatsappLabel}
-          <input
+        </Field>
+        <Field label={t.whatsappLabel} required eyebrow error={errors.whatsapp}>
+          <TextInput
+            variant="storefront"
+            id="ws-whatsapp"
+            name="whatsapp"
             type="tel"
-            required
+            inputMode="tel"
+            autoComplete="tel"
             placeholder="+977 98X-XXX-XXXX"
+            aria-required="true"
             value={whatsapp}
-            onChange={(e) => setWhatsapp(e.target.value)}
-            className={inputClass}
+            onChange={(e) => { setWhatsapp(e.target.value); clear("whatsapp"); }}
           />
-        </label>
-        <label className={`${labelClass} mt-4`}>
-          {t.emailLabel} <span className="normal-case">({t.optional})</span>
-          <input
+        </Field>
+        <Field label={`${t.emailLabel} (${t.optional})`} eyebrow error={errors.email}>
+          <TextInput
+            variant="storefront"
+            id="ws-email"
+            name="email"
             type="email"
+            inputMode="email"
+            autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={inputClass}
+            onChange={(e) => { setEmail(e.target.value); clear("email"); }}
           />
-        </label>
-        <label className={`${labelClass} mt-4`}>
-          {t.productLabel} <span className="normal-case">({t.optional})</span>
-          <input
-            type="text"
+        </Field>
+        <Field label={`${t.productLabel} (${t.optional})`} eyebrow>
+          <TextInput
+            variant="storefront"
+            id="ws-product"
+            name="product"
             maxLength={256}
             value={productInterest}
             onChange={(e) => setProductInterest(e.target.value)}
-            className={inputClass}
           />
-        </label>
-        <label className={`${labelClass} mt-4`}>
-          {t.quantityLabel} <span className="normal-case">({t.optional})</span>
-          <input
-            type="number"
+        </Field>
+        <Field label={`${t.quantityLabel} (${t.optional})`} eyebrow>
+          <NumberInput
+            variant="storefront"
+            id="ws-quantity"
             min={1}
             max={100000}
             value={quantityNeeded}
-            onChange={(e) => setQuantityNeeded(e.target.value)}
-            className={inputClass}
+            onChange={setQuantityNeeded}
+            decreaseLabel={f.common.decreaseLabel}
+            increaseLabel={f.common.increaseLabel}
           />
-        </label>
+        </Field>
       </div>
 
-      <label className={`${labelClass} mt-4`}>
-        {t.noteLabel} <span className="normal-case">({t.optional})</span>
-        <textarea
-          rows={3}
-          maxLength={500}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className={inputClass}
-        />
-      </label>
+      <div className="mt-5">
+        <Field label={`${t.noteLabel} (${t.optional})`} eyebrow>
+          <Textarea
+            variant="storefront"
+            id="ws-note"
+            name="note"
+            rows={3}
+            maxLength={500}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </Field>
+      </div>
 
       {/* Honeypot — hidden from real users, filled by bots. */}
       <input
@@ -191,15 +226,17 @@ export function WholesaleEnquiryForm({ t, initialProduct }: Props) {
       />
 
       {error && (
-        <p className="mt-4 text-sm text-rakta">{error}</p>
+        <div className="mt-5">
+          <Banner tone="error" title={error} />
+        </div>
       )}
 
       <button
         type="submit"
         disabled={state === "submitting"}
-        className="mt-6 w-full label-nav text-[11px] bg-metal-deep text-bone hover:bg-metal-ink transition-colors px-6 py-4 disabled:opacity-50 cursor-pointer"
+        className="mt-6 w-full min-h-14 label-nav text-[11px] bg-accent text-bone hover:bg-ink transition-colors px-6 py-4 disabled:opacity-50 cursor-pointer"
       >
-        {state === "submitting" ? "…" : t.submit}
+        {state === "submitting" ? f.common.loading : t.submit}
       </button>
       <p className="mt-4 text-[11px] text-ink-soft text-center">
         {t.finePrint}

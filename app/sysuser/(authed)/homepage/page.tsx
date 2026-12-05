@@ -22,6 +22,7 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { StickySaveBar } from "@/components/ui/sticky-save-bar";
 import { useToast } from "@/components/ui/toast";
 import { useListState, useScrollRestore } from "@/components/ui/use-list-state";
+import { HomepageV2Editor } from "@/components/sysuser/rebuild/homepage-v2-editor";
 import { ProductPicker } from "@/components/sysuser/product-picker";
 import { ImageField } from "@/components/sysuser/image-field";
 import { CurationPicker } from "@/components/sysuser/curation-picker";
@@ -155,8 +156,8 @@ const EMPTY_OFFER: OfferCard = {
 
 const ELEMENTS = ["metal", "earth", "wood", "plant", "water", "air"] as const;
 
-type TabKey = "hero" | "offers" | "picks" | "colours";
-const TAB_KEYS: TabKey[] = ["hero", "offers", "picks", "colours"];
+type TabKey = "blocks" | "hero" | "offers" | "picks" | "colours";
+const TAB_KEYS: TabKey[] = ["blocks", "hero", "offers", "picks", "colours"];
 
 // Short line under each curated list: is the site using your picks or the automatic fallback?
 function CurationStatus({ count, fallback, curated }: { count: number; fallback: string; curated: string }) {
@@ -256,8 +257,8 @@ function validate(s: HomepageState): { errors: Record<string, string>; tab: TabK
 
 function HomepageEditor() {
   const toast = useToast();
-  const { state: ls, set: setUrl } = useListState({ tab: "hero" });
-  const tab: TabKey = (TAB_KEYS as string[]).includes(ls.tab) ? (ls.tab as TabKey) : "hero";
+  const { state: ls, set: setUrl } = useListState({ tab: "blocks" });
+  const tab: TabKey = (TAB_KEYS as string[]).includes(ls.tab) ? (ls.tab as TabKey) : "blocks";
 
   const [state, setState] = useState<HomepageState | null>(null);
   const [snap, setSnap] = useState("");
@@ -456,13 +457,19 @@ function HomepageEditor() {
         </div>
       )}
 
-      <Tabs defaultValue="hero" value={tab} onValueChange={(v) => setUrl({ tab: v })}>
+      <Tabs defaultValue="blocks" value={tab} onValueChange={(v) => setUrl({ tab: v })}>
         <TabList>
+          <Tab value="blocks">Page blocks</Tab>
           <Tab value="hero">Hero</Tab>
           <Tab value="offers">Offers &amp; sales</Tab>
           <Tab value="picks">Picks</Tab>
           <Tab value="colours">Colours</Tab>
         </TabList>
+
+        {/* WP-04: the new homepage blocks (wall, signature, magazine, materials, stories), with their own load and Save. */}
+        <TabPanel value="blocks">
+          <HomepageV2Editor />
+        </TabPanel>
 
         <TabPanel value="hero">
           <Card title="Hero" description="The big block at the top. A video replaces the art wall.">

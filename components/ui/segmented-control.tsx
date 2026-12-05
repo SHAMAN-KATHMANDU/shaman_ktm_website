@@ -23,6 +23,7 @@ export function SegmentedControl<T extends string>({
   size = "md",
   fullWidth,
   disabled,
+  variant = "admin",
 }: {
   value: T | undefined;
   onChange: (next: T) => void;
@@ -33,7 +34,10 @@ export function SegmentedControl<T extends string>({
   size?: "sm" | "md";
   fullWidth?: boolean;
   disabled?: boolean;
+  /** "storefront": 44 px options on every device, hairline frame, the chosen one filled pine. */
+  variant?: "admin" | "storefront";
 }) {
+  const sf = variant === "storefront";
   const ref = useRef<HTMLDivElement>(null);
   const activeIndex = Math.max(
     0,
@@ -47,7 +51,7 @@ export function SegmentedControl<T extends string>({
     btns?.[next]?.focus();
   };
 
-  const h = size === "sm" ? "min-h-8" : "min-h-9";
+  const h = sf ? "min-h-11" : size === "sm" ? "min-h-8" : "min-h-9";
 
   return (
     <div
@@ -57,7 +61,7 @@ export function SegmentedControl<T extends string>({
       aria-label={ariaLabelledby ? undefined : ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
-      className={`${fullWidth ? "flex w-full" : "inline-flex max-w-full"} flex-wrap bg-cream p-0.5 ${disabled ? "opacity-50" : ""}`}
+      className={`${fullWidth ? "flex w-full" : "inline-flex max-w-full"} flex-wrap ${sf ? "gap-1 border border-line bg-surface p-1" : "bg-cream p-0.5"} ${disabled ? "opacity-50" : ""}`}
       onKeyDown={(e) => {
         if (disabled) return;
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
@@ -80,16 +84,20 @@ export function SegmentedControl<T extends string>({
             tabIndex={i === activeIndex ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(o.value)}
-            className={`flex ${h} items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium transition pointer-coarse:min-h-11 ${
-              fullWidth ? "flex-1" : ""
-            } ${
-              active ? "bg-bone text-ink shadow-card" : "text-ink-soft hover:text-ink"
+            className={`flex ${h} items-center justify-center gap-1.5 py-1.5 font-medium transition ${
+              sf ? "px-4 text-sm" : "px-3 text-xs pointer-coarse:min-h-11"
+            } ${fullWidth ? "flex-1" : ""} ${
+              active
+                ? sf
+                  ? "bg-accent text-surface"
+                  : "bg-bone text-ink shadow-card"
+                : "text-ink-soft hover:text-ink"
             }`}
           >
             {o.icon}
             {o.label}
             {o.count !== undefined && (
-              <span className="tabular-nums text-ink-soft">
+              <span className={`tabular-nums ${sf && active ? "text-surface" : "text-ink-soft"}`}>
                 {o.count}
               </span>
             )}

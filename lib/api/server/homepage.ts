@@ -71,6 +71,31 @@ interface HomepageConfigData {
   campaignRail?: CampaignRailData | null;
   clearance?: ClearanceData | null;
   sectionAccents?: SectionAccents;
+  // WP-04 homepage blocks (see HomepageConfigSchema).
+  wallProductIds?: string[] | null;
+  signatureProductIds?: string[] | null;
+  magazineBlocks?: MagazineBlockData[] | null;
+  materialPanels?: MaterialPanelData[] | null;
+  storySlugs?: string[] | null;
+}
+
+interface MagazineBlockData {
+  imageUrl?: string | null;
+  heading?: string | null;
+  headingNe?: string | null;
+  text?: string | null;
+  textNe?: string | null;
+  collectionSlug?: string | null;
+  productIds?: string[] | null;
+}
+
+interface MaterialPanelData {
+  family: string;
+  imageUrl?: string | null;
+  heading?: string | null;
+  headingNe?: string | null;
+  text?: string | null;
+  textNe?: string | null;
 }
 
 async function loadConfig(): Promise<HomepageConfigData> {

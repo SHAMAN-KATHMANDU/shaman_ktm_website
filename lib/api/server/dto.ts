@@ -27,6 +27,7 @@ import type {
 } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/locale";
 import { onlineStockOf } from "@/lib/stock/constants";
+import { isFinish } from "@/lib/product-details";
 
 const VALID_ELEMENT_SLUG = new Set<string>([
   "metal",
@@ -59,7 +60,7 @@ export function resolveI18nField(
 }
 
 /** Locale-aware resolver that preserves `null` for optional fields. */
-function resolveNullable(
+export function resolveNullable(
   row: Record<string, unknown>,
   key: string,
   locale: Locale,
@@ -142,6 +143,9 @@ type ProductRow = {
   currency: string;
   stockQuantity?: number | null;
   dimensions?: unknown;
+  material?: string | null;
+  care?: string | null;
+  finish?: string | null;
   thumbnailUrl: string | null;
   audioUrl?: string | null;
   categoryId: string | null;
@@ -223,6 +227,10 @@ export function productDetailFromRow(
     images: p.images.map((i) => i.url),
     audioUrl: p.audioUrl ?? null,
     dimensions: (p.dimensions as Dimensions | null) ?? null,
+    // Locale-resolved like name and description: Nepali when set, else English.
+    material: resolveNullable(p as Record<string, unknown>, "material", locale),
+    care: resolveNullable(p as Record<string, unknown>, "care", locale),
+    finish: isFinish(p.finish) ? p.finish : null,
     category: p.category
       ? {
           id: p.category.id,

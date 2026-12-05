@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
-import { listProducts, listCategories } from "@/lib/api";
+import { listCategories } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
 import { getSiteModules } from "@/lib/site-modules";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { CatalogueView } from "@/components/site/shop/catalogue-view";
+import { listElementsLive } from "@/lib/api/server/elements";
+import { listCatalogue } from "@/lib/api/server/catalogue";
+import { parseCatalogueQuery } from "@/lib/catalogue/filters";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { localizeHref } from "@/lib/i18n/locale";
@@ -17,25 +20,30 @@ import { FaqAccordion } from "@/components/site/shared/faq-accordion";
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { page } = parseCatalogueQuery(await searchParams);
   const locale = await getLocale();
   const cats = await listCategories(locale);
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) return {};
   return pageMetadata(
     fillSeo(getDictionary(locale).seo.category, cat.name),
-    `/categories/${slug}`,
+    // Only pagination is self-canonical, as on /products.
+    page > 1 ? `/categories/${slug}?page=${page}` : `/categories/${slug}`,
     locale,
     { image: cat.imageUrl },
   );
 }
 
-export default async function CategoryPage({ params }: Props) {
+export default async function CategoryPage({ params, searchParams }: Props) {
   const { showPrices } = await getSiteModules();
   const { slug } = await params;
+  // The page is the category; a stray ?category= is ignored.
+  const query = { ...parseCatalogueQuery(await searchParams), category: undefined };
   const locale = await getLocale();
   const [cats, t] = await Promise.all([
     listCategories(locale),
@@ -44,10 +52,12 @@ export default async function CategoryPage({ params }: Props) {
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) notFound();
 
-  const [{ products, total }, faqs] = await Promise.all([
-    listProducts({ categorySlug: slug, limit: 48 }, locale),
+  const [result, elements, faqs] = await Promise.all([
+    listCatalogue({ category: slug }, query, locale),
+    listElementsLive(),
     listFaqs({ categoryId: cat.id }, locale),
   ]);
+  const { products } = result;
 
   const url = `${siteUrl}${localizeHref(`/categories/${slug}`, locale)}`;
   const breadcrumbJsonLd = buildBreadcrumbList([
@@ -80,25 +90,20 @@ export default async function CategoryPage({ params }: Props) {
             ]}
           />
         </section>
-        <section className="px-6 md:px-10 mx-auto max-w-[1400px] py-12">
-          <h1 className="font-display text-4xl md:text-5xl text-ink mb-4">
-            {cat.name}
-          </h1>
-          <p className="label-nav text-[10px] text-ink-soft mb-10">
-            {total} {total === 1 ? t.common.object : t.common.objects}
-          </p>
-          {products.length === 0 ? (
-            <p className="py-20 text-center text-ink-soft">
-              {t.emptyStates.noProductsInCategory}
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} showPrice={showPrices} />
-              ))}
-            </div>
-          )}
+        <section className="px-6 md:px-10 mx-auto max-w-[1400px]">
+          <h1 className="font-display text-h1 text-ink">{cat.name}</h1>
         </section>
+        <CatalogueView
+          basePath={`/categories/${slug}`}
+          query={query}
+          result={result}
+          categories={cats}
+          elements={elements}
+          locale={locale}
+          showPrice={showPrices}
+          hideCategory
+          emptyMessage={t.emptyStates.noProductsInCategory}
+        />
         {faqs.length > 0 && (
           <section className="px-6 md:px-10 mx-auto max-w-[900px] pb-20">
             <h2 className="display-heading font-display text-3xl md:text-4xl text-ink mb-8">

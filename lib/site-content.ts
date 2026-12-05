@@ -140,7 +140,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = {
     },
     {
       title: "Sourced Globally. Served Globally.",
-      body: "Four showrooms in Kathmandu. WhatsApp delivery anywhere a parcel can travel.",
+      body: "Three showrooms in Kathmandu. WhatsApp delivery anywhere a parcel can travel.",
     },
     {
       title: "Rooted in Respect",
@@ -233,7 +233,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = {
   servicesSubheading:
     "Sound healing, breath work, and slow guided practice — at our showrooms or above the city in the pine.",
   footerTagline:
-    "Curated in Kathmandu. From the world. For the world. Four showrooms across the valley.",
+    "Curated in Kathmandu. From the world. For the world. Three showrooms across the valley.",
   footerCopyright: "Shaman Kathmandu",
   newsletterHeading: "Stay in touch",
   newsletterDescription:
@@ -353,7 +353,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = {
     },
     {
       title: "संसारभरिबाट संकलन, संसारभरि सेवा।",
-      body: "काठमाडौँमा चार शोरूम। जहाँसुकै पार्सल पुग्छ, यहीँ WhatsApp मार्फत डेलिभरी।",
+      body: "काठमाडौँमा तीन शोरूम। जहाँसुकै पार्सल पुग्छ, यहीँ WhatsApp मार्फत डेलिभरी।",
     },
     {
       title: "सम्मानमा जरा गाडिएको",
@@ -377,7 +377,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = {
   servicesSubheadingNe:
     "ध्वनि उपचार, श्वास अभ्यास, र बिस्तारै निर्देशित अभ्यास — हाम्रा शोरूममा वा सहरमाथि सल्लाको छहारीमा।",
   footerTaglineNe:
-    "काठमाडौँमा छानिएको। संसारबाट। संसारकै लागि। उपत्यकाभरि फैलिएका चार शोरूमहरू।",
+    "काठमाडौँमा छानिएको। संसारबाट। संसारकै लागि। उपत्यकाभरि फैलिएका तीन शोरूमहरू।",
   footerCopyrightNe: "शमन काठमाडौँ",
   newsletterHeadingNe: "सम्पर्कमा रहनुहोस्",
   newsletterDescriptionNe: "शोरूमका कुरा, नयाँ आगमन, कहिलेकाहीँका पत्रहरू।",
@@ -572,13 +572,13 @@ export const getHomeCopy = unstable_cache(
   { tags: [CACHE_TAGS.site], revalidate: 60 },
 );
 
-// The /nature routes were folded into /products (element chips). A nav config
-// saved in the DB before that change can still carry /nature hrefs, and the
-// shallow merge below would resurrect them — rewrite any such href onto its
+// The per-element /nature/<slug> routes were folded into /products (element
+// filter, D-47); bare /nature is the one explainer page and stays. A nav config
+// saved in the DB before that change can still carry /nature/<slug> hrefs, and
+// the shallow merge below would resurrect them — rewrite any such href onto its
 // /products equivalent so stored configs stay correct without a migration.
 export function repointLegacyNatureHrefs<T>(value: T): T {
   if (typeof value === "string") {
-    if (value === "/nature") return "/products" as T;
     const m = value.match(/^\/nature\/([^/?#]+)$/);
     if (m) {
       return (

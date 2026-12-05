@@ -7,6 +7,9 @@ import { listBlogPosts } from "@/lib/api/browser";
 import { splitLocale, type Locale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { StoryCard } from "@/components/site/cards/story-card";
+import { ErrorState } from "@/components/ui/error-state";
+import { Select } from "@/components/ui/select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 interface Props {
   initialPosts: BlogPostSummary[];
@@ -21,13 +24,20 @@ export function StoriesFilter({ initialPosts, categories, locale: initialLocale 
   const [active, setActive] = useState<string | undefined>(undefined);
   const [posts, setPosts] = useState(initialPosts);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setFailed(false);
     listBlogPosts({ categorySlug: active, limit: 24 }, locale)
       .then((res) => {
         if (!cancelled) setPosts(res.posts);
+      })
+      .catch(() => {
+        // The first load only refreshes what the server already drew: keep it on failure.
+        if (!cancelled && (active !== undefined || attempt > 0)) setFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -35,53 +45,59 @@ export function StoriesFilter({ initialPosts, categories, locale: initialLocale 
     return () => {
       cancelled = true;
     };
-  }, [active, locale]);
+  }, [active, locale, attempt]);
+
+  // One topic offers nothing to choose between, so no filter is drawn. Up to
+  // five choices (with "All") are a segmented control; more are a Select.
+  const options = [
+    { value: "", label: `${t.common.all} (${initialPosts.length})` },
+    ...categories.map((c) => ({ value: c.slug, label: `${c.name} (${c.postCount})` })),
+  ];
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 mb-10">
-        <button
-          type="button"
-          onClick={() => setActive(undefined)}
-          className={`label-nav text-[10px] px-3 py-2 transition-colors ${
-            !active
-              ? "bg-metal-tint text-metal-ink"
-              : "border border-line text-ink-soft hover:text-ink"
-          }`}
-        >
-          {t.common.all} ({initialPosts.length})
-        </button>
-        {categories.map((c) => (
-          <button
-            key={c.slug}
-            type="button"
-            onClick={() => setActive(c.slug)}
-            className={`label-nav text-[10px] px-3 py-2 transition-colors ${
-              active === c.slug
-                ? "bg-metal-tint text-metal-ink"
-                : "border border-line text-ink-soft hover:text-ink"
-            }`}
-          >
-            {c.name} ({c.postCount})
-          </button>
-        ))}
-      </div>
-      {posts.length === 0 ? (
-        <p className="py-20 text-center text-ink-soft">
-          {t.emptyStates.noStoriesInCategory}
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {posts.map((p) => (
-            <StoryCard key={p.id} post={p} />
-          ))}
+      {categories.length > 1 && (
+        <div className="mb-10">
+          {options.length <= 5 ? (
+            <SegmentedControl
+              variant="storefront"
+              aria-label={t.blog.filterLabel}
+              value={active ?? ""}
+              onChange={(v) => setActive(v || undefined)}
+              options={options}
+            />
+          ) : (
+            <div className="max-w-xs">
+              <Select
+                aria-label={t.blog.filterLabel}
+                value={active ?? ""}
+                onChange={(v) => setActive(v || undefined)}
+                options={options}
+              />
+            </div>
+          )}
         </div>
       )}
-      {loading && (
-        <p className="text-center label-nav text-[10px] text-ink-soft mt-6">
-          {t.common.loading}
-        </p>
-      )}
+      <div aria-busy={loading}>
+        {failed ? (
+          <ErrorState
+            title={t.blog.loadFailed}
+            description={t.forms.loadFailedBody}
+            retryLabel={t.common.retry}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        ) : posts.length === 0 ? (
+          <p className="py-20 text-center text-ink-soft">{t.emptyStates.noStoriesInCategory}</p>
+        ) : (
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 transition-opacity ${loading ? "opacity-60" : ""}`}
+          >
+            {posts.map((p) => (
+              <StoryCard key={p.id} post={p} />
+            ))}
+          </div>
+        )}
+      </div>
     </>
   );
 }

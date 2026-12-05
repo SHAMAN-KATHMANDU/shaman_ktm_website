@@ -20,5 +20,6 @@ export const listCategories = unstable_cache(
     return rows.map((r) => categoryFromRow(r, locale));
   },
   ["public-categories"],
-  { tags: [CACHE_TAGS.categories], revalidate: 60 },
+  // The product counts change whenever a product is saved, published or removed, so the products tag refreshes this too (WP-12).
+  { tags: [CACHE_TAGS.categories, CACHE_TAGS.products], revalidate: 60 },
 );

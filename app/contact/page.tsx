@@ -54,7 +54,7 @@ export default async function ContactPage() {
         <section className="px-6 md:px-10 mx-auto max-w-[1100px] py-16">
       <header className="mb-12 text-center">
         <p className="label-eyebrow mb-3">{t.breadcrumbs.contact}</p>
-        <h1 className="font-display text-4xl md:text-5xl text-ink mb-4">
+        <h1 className="font-display text-h1 text-ink mb-4">
           {pickLocalized(homeCopy, "contactHeading", locale)}
         </h1>
         {pickLocalized(homeCopy, "contactResponseNote", locale) && (
@@ -69,10 +69,10 @@ export default async function ContactPage() {
           {site.contact.email && (
             <a
               href={`mailto:${site.contact.email}`}
-              className="border border-line bg-surface p-5 hover:border-metal transition-colors"
+              className="border border-line bg-surface p-5 hover:border-mute transition-colors"
             >
               <p className="label-eyebrow mb-2">{t.contact.email}</p>
-              <p className="text-metal-text text-sm">
+              <p className="text-accent text-sm">
                 {site.contact.email}
               </p>
             </a>
@@ -80,10 +80,10 @@ export default async function ContactPage() {
           {site.contact.phone && (
             <a
               href={`tel:${site.contact.phone.replace(/\s+/g, "")}`}
-              className="border border-line bg-surface p-5 hover:border-metal transition-colors"
+              className="border border-line bg-surface p-5 hover:border-mute transition-colors"
             >
               <p className="label-eyebrow mb-2">{t.contact.phone}</p>
-              <p className="text-metal-text text-sm">
+              <p className="text-accent text-sm">
                 {site.contact.phone}
               </p>
             </a>
@@ -91,7 +91,7 @@ export default async function ContactPage() {
           {site.contact.address && (
             <div className="border border-line bg-surface p-5">
               <p className="label-eyebrow mb-2">{t.contact.address}</p>
-              <p className="text-metal-text text-sm">
+              <p className="text-accent text-sm">
                 {site.contact.address}
               </p>
             </div>
@@ -116,7 +116,7 @@ export default async function ContactPage() {
                   className="w-full h-56 border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title={`Map of ${s.name}`}
+                  title={t.contact.mapTitle.replace("{name}", s.name)}
                 />
               )}
               <div className="p-6">
@@ -129,7 +129,7 @@ export default async function ContactPage() {
                 <Button
                   href={buildWaLink(
                     s.whatsapp,
-                    `Hi, I'd like to visit the ${s.name} showroom.`,
+                    t.contact.visitMessage.replace("{name}", s.name),
                   )}
                   external
                   variant="jade"

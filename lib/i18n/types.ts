@@ -24,6 +24,10 @@ export interface Messages {
     sku: string;
     view: string;
     viewAll: string;
+    retry: string;
+    decreaseLabel: string;
+    increaseLabel: string;
+    clearSearch: string;
   };
   product: {
     enquireOnWhatsapp: string;
@@ -31,6 +35,28 @@ export interface Messages {
     priceOnEnquiry: string;
     /** Prefix before the computed member price on offer cards. */
     members: string;
+    /** "approx. USD {n}" — the dollar figure beside the NPR price. */
+    approxUsd: string;
+    /** Rate note: {date} the rate is for, {rate} NPR per USD. */
+    fxNote: string;
+    reserve: string;
+    reserveShowroom: string;
+    reserveShowroomAny: string;
+    reserveNotePriced: string;
+    reserveNoteEnquiry: string;
+    viewingLink: string;
+    viewingBody: string;
+    viewingCta: string;
+    deliveryLink: string;
+    deliveryBody: string;
+    deliveryCta: string;
+    msgReserve: string;
+    msgViewing: string;
+    msgDelivery: string;
+    msgPrice: string;
+    msgPriceOnEnquiry: string;
+    msgSku: string;
+    msgShowroom: string;
     showroomOnlyNote: string;
     addToCart: string;
     aboutTab: string;
@@ -44,6 +70,38 @@ export interface Messages {
     dimHeight: string;
     dimDiameter: string;
     dimWeight: string;
+    detailsHeading: string;
+    detailMaterial: string;
+    detailElement: string;
+    detailCare: string;
+    detailFinish: string;
+    finishOiled: string;
+    finishPolished: string;
+    finishBrushed: string;
+    finishPainted: string;
+    finishPlated: string;
+    finishNatural: string;
+    photosLabel: string;
+    viewLarger: string;
+    viewerClose: string;
+    viewerPrev: string;
+    viewerNext: string;
+    viewerCount: string;
+    optionN: string;
+    wishlistAdd: string;
+    wishlistRemove: string;
+  };
+  forms: {
+    tooShort: string;
+    required: string;
+    emailInvalid: string;
+    phoneInvalid: string;
+    phoneInvalidTrade: string;
+    passwordShort: string;
+    passwordMismatch: string;
+    fixErrors: string;
+    loadFailedTitle: string;
+    loadFailedBody: string;
   };
   account: {
     login: {
@@ -58,6 +116,8 @@ export interface Messages {
       success: string;
       subtitle: string;
       title: string;
+      wrongCredentials: string;
+      tooMany: string;
     };
     register: {
       confirmPassword: string;
@@ -75,6 +135,7 @@ export interface Messages {
       success: string;
       subtitle: string;
       title: string;
+      emailTaken: string;
     };
     forgot: {
       backToLogin: string;
@@ -101,6 +162,9 @@ export interface Messages {
       successMessage: string;
       subtitle: string;
       title: string;
+      linkBroken: string;
+      linkBrokenBody: string;
+      askAgain: string;
     };
     dashboard: {
       browseProducts: string;
@@ -143,6 +207,17 @@ export interface Messages {
       subtotal: string;
       title: string;
       total: string;
+      each: string;
+      payNow: string;
+      placedTitle: string;
+      placedBody: string;
+      paymentMethods: {
+        cod: string;
+        bank: string;
+        esewa: string;
+        khalti: string;
+        fonepay: string;
+      };
     };
     orderStatuses: {
       pending: string;
@@ -156,6 +231,29 @@ export interface Messages {
       jhamsikhel: string;
       gongabu: string;
       shipping: string;
+    };
+    nav: {
+      label: string;
+      orders: string;
+      wishlist: string;
+      password: string;
+    };
+    password: {
+      title: string;
+      subtitle: string;
+      wrongCurrent: string;
+      success: string;
+      successBody: string;
+      failed: string;
+      backToAccount: string;
+    };
+    wishlist: {
+      title: string;
+      intro: string;
+      empty: string;
+      emptyHint: string;
+      browse: string;
+      remove: string;
     };
   };
   cart: {
@@ -176,6 +274,11 @@ export interface Messages {
     title: string;
     updateCart: string;
     variation: string;
+    removeItem: string;
+    quantityFor: string;
+    removed: string;
+    emptyHint: string;
+    maxNote: string;
   };
   checkout: {
     address: string;
@@ -202,6 +305,11 @@ export interface Messages {
     total: string;
     viewOrder: string;
     zone: string;
+    backToCart: string;
+    errorTitle: string;
+    errorHint: string;
+    phoneHint: string;
+    addressHint: string;
   };
   /** Fonepay Dynamic QR pay page (/checkout/pay/[orderNumber]). */
   payment: {
@@ -235,6 +343,13 @@ export interface Messages {
     productsPlaceholder: string;
     typeProduct: string;
     typeStory: string;
+    label: string;
+    filterLabel: string;
+    filterProducts: string;
+    filterStories: string;
+    noMatchesHint: string;
+    browseShop: string;
+    readStories: string;
   };
   breadcrumbs: {
     home: string;
@@ -269,12 +384,63 @@ export interface Messages {
     sortNewest: string;
     sortPriceAsc: string;
     sortPriceDesc: string;
+    filters: string;
+    sortBy: string;
+    sortDefault: string;
+    category: string;
+    element: string;
+    price: string;
+    material: string;
+    availability: string;
+    readyToShip: string;
+    clearAll: string;
+    removeFilter: string;
+    searchFor: string;
+    priceBands: {
+      under1000: string;
+      from1000: string;
+      from3000: string;
+      from10000: string;
+      from30000: string;
+      enquiry: string;
+    };
+    materials: {
+      wood: string;
+      brassMetal: string;
+      shellPearl: string;
+      stoneCrystal: string;
+      bambooRope: string;
+      textile: string;
+      clay: string;
+      other: string;
+    };
+    /** One plain line under the family name when a material filter is on (WP-08). */
+    materialLines: {
+      wood: string;
+      brassMetal: string;
+      shellPearl: string;
+      stoneCrystal: string;
+      bambooRope: string;
+      textile: string;
+      clay: string;
+      other: string;
+    };
+    /** Link to the /nature explainer, next to the Element filter. */
+    aboutElements: string;
+  };
+  /** The /nature explainer page (D-47). */
+  nature: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    seoDescription: string;
   };
   pagination: {
     previous: string;
     page: string;
     of: string;
     next: string;
+    label: string;
   };
   services: {
     perSession: string;
@@ -298,6 +464,7 @@ export interface Messages {
     qty: string;
     objectsFrom: string;
     bundleResponseNote: string;
+    bundleEnquiryMessage: string;
   };
   /** /pages/faq and the per-category FAQ section. */
   faqPage: {
@@ -312,6 +479,37 @@ export interface Messages {
     /** Section heading per FAQ_TOPICS value. */
     topics: Record<FaqTopic, string>;
   };
+  /** Homepage sections (WP-04). The magazine and material entries are the drafted copy used when the CMS leaves a field empty. */
+  homeSections: {
+    wallTitle: string;
+    wallLabel: string;
+    signature: string;
+    collections: string;
+    collectionPieces: string;
+    viewCollection: string;
+    viewAll: string;
+    newArrivals: string;
+    byMaterial: string;
+    materialLink: string;
+    sessions: string;
+    sessionsLine: string;
+    sessionsLink: string;
+    gifts: string;
+    showrooms: string;
+    stories: string;
+    allStories: string;
+    readStory: string;
+    railPrev: string;
+    railNext: string;
+    valuesHeading: string;
+    magazineA: { heading: string; text: string };
+    magazineB: { heading: string; text: string };
+    magazineC: { heading: string; text: string };
+    materialWood: { heading: string; text: string };
+    materialBrassMetal: { heading: string; text: string };
+    materialShellPearl: { heading: string; text: string };
+    materialBambooRope: { heading: string; text: string };
+  };
   /** Home-page FAQ teaser (homeFaq module). */
   homeFaq: {
     eyebrow: string;
@@ -320,6 +518,22 @@ export interface Messages {
   };
   footer: {
     showrooms: string;
+    explore: string;
+    support: string;
+    about: string;
+    faq: string;
+    contact: string;
+    exchange: string;
+    privacy: string;
+    terms: string;
+    bundles: string;
+    wholesale: string;
+    email: string;
+    whatsapp: string;
+    /** "WhatsApp {name}" — accessible name of a showroom's WhatsApp link. */
+    whatsappShowroom: string;
+    social: string;
+    legal: string;
   };
   contact: {
     email: string;
@@ -327,6 +541,8 @@ export interface Messages {
     address: string;
     showroomUpdating: string;
     whatsappShowroom: string;
+    visitMessage: string;
+    mapTitle: string;
   };
   nav: {
     search: string;
@@ -337,6 +553,35 @@ export interface Messages {
     account: string;
     openMenu: string;
     close: string;
+    /** Main navigation (WP-02, D-83). */
+    shop: string;
+    sessions: string;
+    stories: string;
+    showrooms: string;
+    shopAll: string;
+    collections: string;
+    categories: string;
+    byMaterial: string;
+    /** D-106 families, keyed by the slug used in /products?material=. */
+    materials: {
+      wood: string;
+      "brass-metal": string;
+      "shell-pearl": string;
+      "stone-crystal": string;
+      "bamboo-rope": string;
+      textile: string;
+      clay: string;
+      other: string;
+    };
+    primary: string;
+    menu: string;
+    home: string;
+    myAccount: string;
+    signOut: string;
+    switchToEnglish: string;
+    switchToNepali: string;
+    language: string;
+    more: string;
   };
   whatsapp: {
     enquire: string;
@@ -350,6 +595,8 @@ export interface Messages {
     backHome: string;
     notFoundTitle: string;
     notFoundBody: string;
+    browseShop: string;
+    searchSite: string;
   };
   memberCircle: {
     formSuccess: string;
@@ -359,6 +606,10 @@ export interface Messages {
     minRead: string;
     by: string;
     backToStories: string;
+    moreStories: string;
+    moreFrom: string;
+    filterLabel: string;
+    loadFailed: string;
   };
   wholesale: {
     title: string;

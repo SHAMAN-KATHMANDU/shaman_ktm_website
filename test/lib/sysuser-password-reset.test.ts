@@ -223,11 +223,11 @@ describe("/sysuser/reset is reachable", () => {
     expect(existsSync("app/sysuser/reset/page.tsx")).toBe(true);
   });
 
-  it("is allow-listed in proxy.ts for a visitor with no session", () => {
+  it("is allow-listed in proxy.ts for a visitor with no session", async () => {
     const req = new NextRequest(
       new URL("https://example.test/sysuser/reset?uid=a&token=b"),
     );
-    const res = proxy(req);
+    const res = await proxy(req);
     // Not a redirect to /sysuser/login — the whole point is that you get here
     // precisely when you cannot log in.
     expect(res.headers.get("x-middleware-next")).toBe("1");

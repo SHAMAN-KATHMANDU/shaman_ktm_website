@@ -14,8 +14,10 @@ import type { User } from "@/lib/api/types";
 interface AuthContextValue {
   user: User | null;
   hydrated: boolean;
-  login: (email: string, password: string) => Promise<{ ok: boolean; message?: string }>;
-  register: (input: { email: string; password: string; name: string; phone?: string }) => Promise<{ ok: boolean; message?: string }>;
+  // `status` is the HTTP status of a refused request, so a page can show a
+  // message in the visitor's language instead of the server's English one.
+  login: (email: string, password: string) => Promise<{ ok: boolean; message?: string; status?: number }>;
+  register: (input: { email: string; password: string; name: string; phone?: string }) => Promise<{ ok: boolean; message?: string; status?: number }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -62,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(data.user);
           return { ok: true };
         }
-        return { ok: false, message: data.message || "Login failed" };
+        return { ok: false, message: data.message || "Login failed", status: res.status };
       } catch {
         return { ok: false, message: "Network error" };
       }
@@ -84,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(data.user);
           return { ok: true };
         }
-        return { ok: false, message: data.message || "Registration failed" };
+        return { ok: false, message: data.message || "Registration failed", status: res.status };
       } catch {
         return { ok: false, message: "Network error" };
       }

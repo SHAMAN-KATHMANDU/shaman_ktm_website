@@ -1,67 +1,56 @@
 import { notFound } from "next/navigation";
-import { getCollection } from "@/lib/api";
+import { listCategories } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
-import { prisma } from "@/lib/db";
-import { buildMetadata, siteUrl } from "@/lib/seo";
+import { buildMetadata, seoTitleFor, siteUrl } from "@/lib/seo";
 import { productListJsonLd } from "@/lib/structured-data";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
-import { SectionHeading } from "@/components/site/shared/section-heading";
+import { ListingHeader } from "@/components/site/shop/listing-header";
+import { getCollectionHead } from "@/lib/api/server/collections";
 import { getSiteModules } from "@/lib/site-modules";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { CatalogueView } from "@/components/site/shop/catalogue-view";
+import { listElementsLive } from "@/lib/api/server/elements";
+import { listCatalogue } from "@/lib/api/server/catalogue";
+import { parseCatalogueQuery } from "@/lib/catalogue/filters";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { page } = parseCatalogueQuery(await searchParams);
   const locale = await getLocale();
-  const row = await prisma.collection
-    .findUnique({
-      where: { slug },
-      select: {
-        title: true,
-        subtitle: true,
-        heroImageUrl: true,
-        seoTitle: true,
-        seoDescription: true,
-        ogImageUrl: true,
-        canonicalUrl: true,
-        noindex: true,
-        twitterCard: true,
-      },
-    })
-    .catch(() => null);
-  if (!row) return {};
+  const head = await getCollectionHead(slug, locale).catch(() => null);
+  if (!head) return {};
   return buildMetadata({
-    seoTitle: row.seoTitle,
-    seoDescription: row.seoDescription,
-    ogImageUrl: row.ogImageUrl,
-    canonicalUrl: row.canonicalUrl,
-    noindex: row.noindex,
-    twitterCard: row.twitterCard,
-    fallbackTitle: `${row.title} — Shaman Kathmandu`,
-    fallbackDescription: row.subtitle,
-    fallbackImage: row.heroImageUrl,
-    path: locale === "ne" ? `/ne/collections/${slug}` : `/collections/${slug}`,
+    ...head.seo,
+    fallbackTitle: seoTitleFor(head.title),
+    fallbackDescription: head.subtitle,
+    fallbackImage: head.heroImageUrl,
+    // Only pagination is self-canonical, as on /products.
+    path: `${locale === "ne" ? "/ne" : ""}/collections/${slug}${page > 1 ? `?page=${page}` : ""}`,
   });
 }
 
-export default async function CollectionPage({ params }: Props) {
+export default async function CollectionPage({ params, searchParams }: Props) {
   const { showPrices } = await getSiteModules();
   const { slug } = await params;
+  const query = parseCatalogueQuery(await searchParams);
   const locale = await getLocale();
   const t = await getDictionary(locale);
-  let collection;
-  try {
-    collection = await getCollection(slug, locale);
-  } catch {
-    notFound();
-  }
+  // Title, subtitle and cover only; the products on the page come from listCatalogue.
+  const collection = await getCollectionHead(slug, locale);
+  if (!collection) notFound();
+  const [result, categories, elements] = await Promise.all([
+    listCatalogue({ collection: slug }, query, locale),
+    listCategories(locale),
+    listElementsLive(),
+  ]);
   return (
     <SiteProviders>
       <SiteShell>
@@ -69,7 +58,7 @@ export default async function CollectionPage({ params }: Props) {
           data={productListJsonLd(
             collection.title,
             `${siteUrl}/collections/${slug}`,
-            collection.products,
+            result.products,
             collection.subtitle ?? undefined,
           )}
         />
@@ -87,26 +76,22 @@ export default async function CollectionPage({ params }: Props) {
             ]}
           />
         </section>
-        <section className="px-6 md:px-10 mx-auto max-w-[1400px] py-12">
-          <SectionHeading
-            eyebrow={t.collections.eyebrow}
-            title={collection.title}
-            subtitle={collection.subtitle ?? undefined}
-            className="mb-12"
-            as="h1"
-          />
-          {collection.products.length === 0 ? (
-            <p className="py-20 text-center text-ink-soft">
-              {t.emptyStates.noItemsInCollection}
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {collection.products.map((p) => (
-                <ProductCard key={p.id} product={p} showPrice={showPrices} />
-              ))}
-            </div>
-          )}
-        </section>
+        <ListingHeader
+          eyebrow={t.collections.eyebrow}
+          title={collection.title}
+          subtitle={collection.subtitle}
+          coverUrl={collection.heroImageUrl}
+        />
+        <CatalogueView
+          basePath={`/collections/${slug}`}
+          query={query}
+          result={result}
+          categories={categories}
+          elements={elements}
+          locale={locale}
+          showPrice={showPrices}
+          emptyMessage={t.emptyStates.noItemsInCollection}
+        />
       </SiteShell>
     </SiteProviders>
   );

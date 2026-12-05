@@ -1,29 +1,9 @@
 "use client";
 
-import { GripVertical, Plus, Trash2 } from "lucide-react";
-import {
-  DndContext,
-  PointerSensor,
-  KeyboardSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { Card } from "@/components/ui/card";
 import { FieldGrid } from "@/components/ui/section";
 import { Field, TextInput } from "@/components/ui/field";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { LinkDestinationPicker } from "@/components/sysuser/link-destination-picker";
 
@@ -133,6 +113,10 @@ interface Props {
   onChange: (next: NavConfig) => void;
 }
 
+// R4-9, R5-4 (D-131, D-133): the header and footer link lists and the product
+// enquire label no longer change the storefront (lib/site-nav.ts and "Reserve
+// this piece" are fixed in code), so they are not shown. Their stored values stay
+// in `nav` and are saved back unchanged.
 export function NavEditor({ nav, onChange }: Props) {
   const setCta = (key: keyof NavConfig, link: NavLink) =>
     onChange({ ...nav, [key]: link } as NavConfig);
@@ -193,36 +177,6 @@ export function NavEditor({ nav, onChange }: Props) {
       </Card>
 
       <Card
-        title="Header navigation"
-        description="Primary links shown in the top bar (and mobile drawer). Drag to reorder."
-        actions={
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<Plus size={12} />}
-            onClick={() =>
-              onChange({
-                ...nav,
-                headerLinks: [
-                  ...nav.headerLinks,
-                  { label: "New link", href: "" },
-                ],
-              })
-            }
-          >
-            Add link
-          </Button>
-        }
-      >
-        <SortableLinkList
-          idPrefix="hdr"
-          links={nav.headerLinks}
-          onChange={(next) => onChange({ ...nav, headerLinks: next })}
-          emptyMessage="No header links yet — add one to populate the top nav."
-        />
-      </Card>
-
-      <Card
         title="Header right-side actions"
         description="Clear a destination to hide that icon. Clear the login label or destination to hide the login link."
       >
@@ -261,32 +215,6 @@ export function NavEditor({ nav, onChange }: Props) {
         </FieldGrid>
       </Card>
 
-      <Card
-        title="Footer columns"
-        description="Each column is a heading + a list of links. Drag columns or links to reorder. Up to 3 columns (the 4th is reserved for showrooms)."
-        actions={
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<Plus size={12} />}
-            onClick={() =>
-              onChange({
-                ...nav,
-                footerColumns: [
-                  ...nav.footerColumns,
-                  { heading: "New column", links: [] },
-                ],
-              })
-            }
-            disabled={nav.footerColumns.length >= 3}
-          >
-            Add column
-          </Button>
-        }
-      >
-        <SortableColumnList nav={nav} onChange={onChange} />
-      </Card>
-
       <Card title="Footer bottom row">
         <Field label="Italic quote (above legal row)">
           <TextInput
@@ -296,36 +224,6 @@ export function NavEditor({ nav, onChange }: Props) {
             }
           />
         </Field>
-        <div className="mt-4">
-          <Field label="Legal links">
-            <SortableLinkList
-              idPrefix="legal"
-              links={nav.footerLegalLinks}
-              onChange={(next) =>
-                onChange({ ...nav, footerLegalLinks: next })
-              }
-              emptyMessage="No legal links yet."
-            />
-            <div className="mt-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={<Plus size={12} />}
-                onClick={() =>
-                  onChange({
-                    ...nav,
-                    footerLegalLinks: [
-                      ...nav.footerLegalLinks,
-                      { label: "New", href: "" },
-                    ],
-                  })
-                }
-              >
-                Add legal link
-              </Button>
-            </div>
-          </Field>
-        </div>
       </Card>
 
       <Card
@@ -374,14 +272,6 @@ export function NavEditor({ nav, onChange }: Props) {
 
       <Card title="Reusable button labels">
         <FieldGrid cols={2}>
-          <Field label="Product enquire CTA">
-            <TextInput
-              value={nav.ctaProductEnquireLabel}
-              onChange={(e) =>
-                onChange({ ...nav, ctaProductEnquireLabel: e.target.value })
-              }
-            />
-          </Field>
           <Field label="WhatsApp float button">
             <TextInput
               value={nav.ctaWhatsappFloatLabel}
@@ -417,272 +307,6 @@ export function NavEditor({ nav, onChange }: Props) {
           </FieldGrid>
         </AccordionItem>
       </Accordion>
-    </div>
-  );
-}
-
-function useDndSensors() {
-  return useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
-}
-
-function SortableLinkList({
-  idPrefix,
-  links,
-  onChange,
-  emptyMessage,
-}: {
-  idPrefix: string;
-  links: NavLink[];
-  onChange: (next: NavLink[]) => void;
-  emptyMessage: string;
-}) {
-  const sensors = useDndSensors();
-  const ids = links.map((_, i) => `${idPrefix}-${i}`);
-
-  const handleDragEnd = (e: DragEndEvent) => {
-    const { active, over } = e;
-    if (!over || active.id === over.id) return;
-    const from = ids.indexOf(String(active.id));
-    const to = ids.indexOf(String(over.id));
-    if (from < 0 || to < 0) return;
-    onChange(arrayMove(links, from, to));
-  };
-
-  if (links.length === 0) {
-    return (
-      <div className="border border-dashed border-line p-4 text-center text-xs text-ink-soft">
-        {emptyMessage}
-      </div>
-    );
-  }
-
-  return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
-    >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <div className="space-y-1.5">
-          {links.map((l, i) => (
-            <SortableLinkRow
-              key={ids[i]}
-              id={ids[i]}
-              link={l}
-              onChange={(next) => {
-                const arr = [...links];
-                arr[i] = next;
-                onChange(arr);
-              }}
-              onRemove={() =>
-                onChange(links.filter((_, idx) => idx !== i))
-              }
-            />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
-  );
-}
-
-function SortableLinkRow({
-  id,
-  link,
-  onChange,
-  onRemove,
-}: {
-  id: string;
-  link: NavLink;
-  onChange: (next: NavLink) => void;
-  onRemove: () => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.6 : 1,
-  } as const;
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      data-panel className="grid grid-cols-[minmax(0,1fr)] items-center gap-2 border border-line bg-bone p-2 md:grid-cols-[auto_1fr_2fr_auto_auto]"
-    >
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        className="flex h-8 w-8 cursor-grab touch-none items-center justify-center text-ink-soft hover:bg-cream hover:text-ink active:cursor-grabbing pointer-coarse:h-11 pointer-coarse:w-11"
-        aria-label="Drag to reorder"
-        title="Drag to reorder"
-      >
-        <GripVertical size={14} />
-      </button>
-      <TextInput
-        value={link.label}
-        placeholder="Label"
-        onChange={(e) => onChange({ ...link, label: e.target.value })}
-      />
-      <LinkDestinationPicker
-        value={link}
-        onChange={(next) => onChange({ ...link, ...next })}
-      />
-      <Checkbox
-        checked={!!link.external}
-        onChange={(v) => onChange({ ...link, external: v || undefined })}
-        label="New tab"
-      />
-      <div className="flex justify-end gap-1">
-        <IconButton icon={<Trash2 size={14} />} label="Remove link" tone="danger" onClick={onRemove} />
-      </div>
-    </div>
-  );
-}
-
-function SortableColumnList({
-  nav,
-  onChange,
-}: {
-  nav: NavConfig;
-  onChange: (next: NavConfig) => void;
-}) {
-  const sensors = useDndSensors();
-  const ids = nav.footerColumns.map((_, i) => `col-${i}`);
-
-  const handleDragEnd = (e: DragEndEvent) => {
-    const { active, over } = e;
-    if (!over || active.id === over.id) return;
-    const from = ids.indexOf(String(active.id));
-    const to = ids.indexOf(String(over.id));
-    if (from < 0 || to < 0) return;
-    onChange({ ...nav, footerColumns: arrayMove(nav.footerColumns, from, to) });
-  };
-
-  return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
-    >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <div className="space-y-4">
-          {nav.footerColumns.map((col, ci) => (
-            <SortableColumn
-              key={ids[ci]}
-              id={ids[ci]}
-              column={col}
-              columnIndex={ci}
-              onChangeColumn={(next) => {
-                const cols = [...nav.footerColumns];
-                cols[ci] = next;
-                onChange({ ...nav, footerColumns: cols });
-              }}
-              onRemove={() =>
-                onChange({
-                  ...nav,
-                  footerColumns: nav.footerColumns.filter(
-                    (_, idx) => idx !== ci,
-                  ),
-                })
-              }
-            />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
-  );
-}
-
-function SortableColumn({
-  id,
-  column,
-  columnIndex,
-  onChangeColumn,
-  onRemove,
-}: {
-  id: string;
-  column: FooterColumn;
-  columnIndex: number;
-  onChangeColumn: (next: FooterColumn) => void;
-  onRemove: () => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.6 : 1,
-  } as const;
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      data-panel className="border border-line bg-bone p-3"
-    >
-      <div className="mb-3 flex items-center gap-2">
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          className="flex h-8 w-8 cursor-grab touch-none items-center justify-center text-ink-soft hover:bg-cream hover:text-ink active:cursor-grabbing pointer-coarse:h-11 pointer-coarse:w-11"
-          aria-label="Drag column to reorder"
-          title="Drag column to reorder"
-        >
-          <GripVertical size={14} />
-        </button>
-        <Field label="Heading" className="flex-1">
-          <TextInput
-            value={column.heading}
-            onChange={(e) =>
-              onChangeColumn({ ...column, heading: e.target.value })
-            }
-          />
-        </Field>
-        <IconButton icon={<Trash2 size={14} />} label="Remove column" tone="danger" onClick={onRemove} />
-      </div>
-      <SortableLinkList
-        idPrefix={`col-${columnIndex}-link`}
-        links={column.links}
-        onChange={(next) => onChangeColumn({ ...column, links: next })}
-        emptyMessage="No links in this column yet."
-      />
-      <div className="mt-2">
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<Plus size={12} />}
-          onClick={() =>
-            onChangeColumn({
-              ...column,
-              links: [...column.links, { label: "New link", href: "" }],
-            })
-          }
-        >
-          Add link
-        </Button>
-      </div>
     </div>
   );
 }

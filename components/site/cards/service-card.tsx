@@ -7,7 +7,7 @@ import {
   DEFAULT_LOCALE,
   type Locale,
 } from "@/lib/i18n/locale";
-import { formatNpr } from "@/lib/format";
+import { PriceDual } from "@/components/site/shared/price-dual";
 
 export function ServiceCard({
   service,
@@ -23,17 +23,17 @@ export function ServiceCard({
     <Link
       href={localizeHref(`/energy/${service.slug}`, locale)}
       data-element={service.element}
-      className="group relative flex bg-surface border border-line hover:border-metal transition-colors overflow-hidden"
+      className="group relative flex bg-surface border border-line hover:border-mute transition-colors overflow-hidden"
     >
       <div
         className="w-1 self-stretch transition-all group-hover:w-2"
-        style={{ background: meta.accent }}
+        style={{ background: "var(--el)" }}
         aria-hidden
       />
       <div className="flex-1 p-6">
         <p
           className="label-eyebrow mb-2"
-          style={{ color: meta.accent }}
+          style={{ color: "var(--el-text)" }}
         >
           {pickLocalized(meta, "name", locale)} · {service.duration}
         </p>
@@ -44,11 +44,11 @@ export function ServiceCard({
           {service.summary}
         </p>
         {service.pricePerSession && service.pricePerSession > 0 && (
-          <p className="font-display text-lg text-metal-text mb-4">
-            {formatNpr(service.pricePerSession)}
+          <p className="font-display text-lg text-ink tabular-nums mb-4">
+            <PriceDual npr={service.pricePerSession} usdClassName="font-sans text-small" />
           </p>
         )}
-        <span className="text-metal-text text-sm">
+        <span className="text-accent text-sm">
           {ctaLabel ?? "Enquire on WhatsApp"}
         </span>
       </div>

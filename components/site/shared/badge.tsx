@@ -31,7 +31,7 @@ export function Badge({
   } else if (tone === "new") {
     cls += " border-accent text-accent-deep";
   } else if (tone === "member") {
-    cls += " border-metal text-metal-text";
+    cls += " border-accent text-accent";
   } else if (tone === "offer") {
     cls += " border-el-plant text-el-plant-text";
   } else if (tone === "final") {

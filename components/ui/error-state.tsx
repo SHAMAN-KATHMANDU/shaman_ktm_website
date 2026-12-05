@@ -6,11 +6,13 @@ export function ErrorState({
   title = "Could not load this",
   description = "Check your connection and try again.",
   onRetry,
+  retryLabel = "Try again",
   action,
 }: {
   title?: string;
   description?: string;
   onRetry?: () => void;
+  retryLabel?: string;
   action?: ReactNode;
 }) {
   return (
@@ -26,7 +28,7 @@ export function ErrorState({
               onClick={onRetry}
               className="h-9 border border-line bg-bone px-4 text-sm text-ink hover:border-ink pointer-coarse:h-11"
             >
-              Try again
+              {retryLabel}
             </button>
           )}
           {action}

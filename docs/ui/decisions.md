@@ -98,3 +98,9 @@ One line each, with the reason. Newest at the bottom of each section. Dates are 
 - **New products go last (decided):** a product created without a position gets `max(position) + 1`, so it does not jump to the top of an arranged shop; the owner moves it from Arrange order. A product created before this change and still at 0 beside an arranged catalogue shows the "share a place" hint until the next full Save.
 - Small: the drag handle is no tab stop (the Move menu is the keyboard path), Products shows no tab bar when only one view exists (staff, viewer), category-view copy says "first in this category", the consent hint says "Selected: Staff", and the staff-role 400 message no longer names roles.
 
+
+## Public pages on the rulebook (2026-12-05, WP-14)
+
+- The admin kit carries a `storefront` variant instead of a second kit: same components, same keyboard and ARIA, public size and look. Defaults render the admin as before. The card `RadioGroup` gained arrow keys and a single tab stop.
+- The Fonepay red, the four delivery zones and the request bodies of checkout and account forms are unchanged (D-113, R4-1, the brief).
+- `POST /api/customer/orders` accepts `delivery.notes: null` (the form sends it when the box is empty; the schema refused it). Account change-password has a screen at `/account/password`; the endpoint is unchanged.

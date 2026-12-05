@@ -45,19 +45,26 @@ describe("pageMetadata", () => {
 });
 
 describe("SEO copy", () => {
-  it("keeps titles inside what search results display", () => {
-    for (const [key, copy] of Object.entries(en.seo)) {
-      expect(copy.title.length, key).toBeLessThanOrEqual(70);
-      if ("description" in copy) {
-        expect(copy.description.length, key).toBeLessThanOrEqual(175);
+  it("keeps titles at 60 and descriptions at 155 characters (brand voice 9.11)", () => {
+    for (const [locale, seo] of [["en", en.seo], ["ne", ne.seo]] as const) {
+      for (const [key, copy] of Object.entries(seo)) {
+        expect(copy.title.length, `${locale} ${key}`).toBeLessThanOrEqual(60);
+        if ("description" in copy) {
+          expect((copy.description as string).length, `${locale} ${key}`).toBeLessThanOrEqual(155);
+        }
       }
     }
+  });
+
+  it("names no showroom and no showroom count: they come from the CMS (D-103)", () => {
+    const all = JSON.stringify([en.seo, ne.seo]);
+    expect(all).not.toMatch(/Thamel|Gongabu|Bhaktapur|Jhamsikhel|ठमेल|गोंगबु|भक्तपुर|three showrooms|तीन शोरुम/);
   });
 
   it("fills the category name into both fields", () => {
     const c = fillSeo(en.seo.category, "Singing Bowls");
     expect(c.title).toBe("Singing Bowls in Kathmandu, Nepal | Shaman Kathmandu");
-    expect(c.description).toContain("Singing Bowls at Shaman Kathmandu");
+    expect(c.description).toContain("Shop Singing Bowls curated in Kathmandu");
     expect(c.title + c.description).not.toContain("{name}");
   });
 });
@@ -125,7 +132,7 @@ describe("structured data", () => {
     const s = showroomJsonLd({
       key: "thamel",
       name: "Thamel",
-      address: "Mandala Street, Thamel, Kathmandu 44600",
+      address: "Sherbhawan, Thamel, Kathmandu 44600",
       whatsapp: "9779820151135",
       mapEmbedUrl: "",
     });

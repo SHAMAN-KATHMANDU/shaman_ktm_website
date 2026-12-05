@@ -4,8 +4,10 @@ import { use, useEffect, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/site/shared/button";
+import { Banner } from "@/components/ui/banner";
+import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/auth-context";
-import { useToast } from "@/context/toast-context";
 import { formatDate, formatNpr } from "@/lib/format";
 import { buildEnquireUrl } from "@/lib/whatsapp";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -19,16 +21,7 @@ import type {
   Order,
   OrderStatus,
   DeliveryZone,
-  PaymentMethod,
 } from "@/lib/api/types";
-
-const PAYMENT_LABEL: Record<PaymentMethod, string> = {
-  esewa: "eSewa",
-  khalti: "Khalti",
-  cod: "Cash on delivery",
-  bank: "Bank transfer",
-  fonepay: "Fonepay",
-};
 
 function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
   const router = useRouter();
@@ -36,10 +29,11 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
   const searchParams = useSearchParams();
   const { locale } = splitLocale(pathname);
   const t = getDictionary(locale);
-  const toast = useToast();
   const { user, hydrated } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const placed = searchParams.get("placed") === "1";
 
   useEffect(() => {
@@ -52,6 +46,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
     if (user && orderNumber) {
       const fetchOrder = async () => {
         setLoading(true);
+        setFailed(false);
         try {
           const res = await fetch(`/api/customer/orders/${orderNumber}`, {
             credentials: "same-origin",
@@ -62,16 +57,16 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
           } else if (res.status === 404) {
             setOrder(null);
           } else {
-            toast.show(t.account.orders.loadFailed, { variant: "error" });
+            setFailed(true);
           }
         } catch {
-          toast.show(t.common.networkError, { variant: "error" });
+          setFailed(true);
         }
         setLoading(false);
       };
       fetchOrder();
     }
-  }, [user, orderNumber, toast, locale]);
+  }, [user, orderNumber, attempt]);
 
   const getStatusLabel = (status: OrderStatus) => {
     const statusMap: Record<OrderStatus, string> = {
@@ -96,12 +91,41 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
 
   if (!hydrated || loading) {
     return (
-      <section className="px-6 py-20 text-center text-ink-soft">
-        {t.common.loading}
+      <section
+        role="status"
+        aria-busy="true"
+        aria-label={t.common.loading}
+        className="px-6 md:px-10 mx-auto max-w-[900px] py-12"
+      >
+        <Skeleton className="mb-3 h-3 w-32" />
+        <Skeleton className="mb-10 h-10 w-64" />
+        <div className="grid gap-8 md:grid-cols-[1fr_320px]">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       </section>
     );
   }
   if (!user) return null;
+
+  // A failed request is not "order not found": say what failed and offer a retry.
+  if (failed) {
+    return (
+      <section className="px-6 md:px-10 mx-auto max-w-[700px] py-20">
+        <ErrorState
+          title={t.account.orders.loadFailed}
+          description={t.forms.loadFailedBody}
+          retryLabel={t.common.retry}
+          onRetry={() => setAttempt((n) => n + 1)}
+          action={
+            <Button href={localizeHref("/account/dashboard", locale)} variant="ghost" size="sm">
+              {t.account.orders.backToDashboard}
+            </Button>
+          }
+        />
+      </section>
+    );
+  }
 
   if (order === null) {
     return (
@@ -112,11 +136,9 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
         <p className="text-ink-soft mb-8">
           {t.account.orders.notFoundMessage}
         </p>
-        <LocaleLink href="/account/dashboard">
-          <Button variant="primary">
-            {t.account.orders.backToDashboard}
-          </Button>
-        </LocaleLink>
+        <Button href={localizeHref("/account/dashboard", locale)} variant="primary">
+          {t.account.orders.backToDashboard}
+        </Button>
       </section>
     );
   }
@@ -128,22 +150,24 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
   return (
     <section className="px-6 md:px-10 mx-auto max-w-[900px] py-12">
       {placed && (
-        <div className="mb-6 p-4 bg-metal-tint border border-metal text-metal-text">
-          <p className="font-semibold">{t.checkout.orderPlaced}</p>
+        <div className="mb-6">
+          <Banner tone="success" title={t.account.orders.placedTitle}>
+            {t.account.orders.placedBody.replace("{number}", order.number)}
+          </Banner>
         </div>
       )}
 
       <LocaleLink
         href="/account/dashboard"
-        className="text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-metal-text inline-block"
+        className="inline-flex min-h-11 items-center label-nav text-ink-soft hover:text-accent"
       >
         ← {t.account.orders.backToDashboard}
       </LocaleLink>
 
-      <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-6 mb-10">
+      <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-2 mb-10">
         <div>
           <p className="label-eyebrow mb-2">{t.account.orders.title}</p>
-          <h1 className="font-display text-4xl text-ink">
+          <h1 className="font-display text-h1 text-ink">
             {order.number}
           </h1>
           <p className="text-sm text-ink-soft mt-1">
@@ -182,7 +206,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
               <div className="flex-1 min-w-0">
                 <LocaleLink
                   href={`/products/${item.productSlug}`}
-                  className="font-display text-lg text-ink hover:text-metal-text"
+                  className="font-display text-lg text-ink hover:text-accent"
                 >
                   {item.productName}
                 </LocaleLink>
@@ -200,7 +224,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
                   {formatNpr(item.priceAtOrder * item.quantity)}
                 </p>
                 <p className="text-xs text-ink-soft">
-                  {formatNpr(item.priceAtOrder)} ea
+                  {formatNpr(item.priceAtOrder)} {t.account.orders.each}
                 </p>
               </div>
             </div>
@@ -223,14 +247,14 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
                     <span
                       className={`absolute left-0 top-1.5 h-[11px] w-[11px] border ${
                         last
-                          ? "border-metal bg-metal"
+                          ? "border-accent bg-accent"
                           : "border-ink-soft bg-surface"
                       }`}
                     />
                     <p
                       className={`text-sm ${
                         last
-                          ? "text-metal-text"
+                          ? "text-accent"
                           : "text-ink"
                       }`}
                     >
@@ -262,7 +286,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
               <span className="font-display text-lg text-ink">
                 {t.account.orders.total}
               </span>
-              <span className="font-display text-lg text-metal-text tabular-nums">
+              <span className="font-display text-lg text-ink tabular-nums">
                 {formatNpr(order.total)}
               </span>
             </div>
@@ -292,7 +316,7 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
           <div className="border border-line bg-surface p-5 space-y-2">
             <h3 className="label-eyebrow">{t.account.orders.paymentDetails}</h3>
             <p className="text-sm text-ink">
-              {PAYMENT_LABEL[order.payment.method]}
+              {(t.account.orders.paymentMethods as Record<string, string>)[order.payment.method] ?? order.payment.method}
             </p>
             <p className="text-xs text-ink-soft">
               {order.payment.status === "completed"
@@ -301,8 +325,23 @@ function OrderDetailInner({ orderNumber }: { orderNumber: string }) {
             </p>
           </div>
 
+          {order.payment.method === "fonepay" &&
+            order.payment.status !== "completed" &&
+            order.status !== "cancelled" && (
+              <Button
+                href={localizeHref(`/checkout/pay/${order.number}`, locale)}
+                variant="primary"
+                className="w-full"
+              >
+                {t.account.orders.payNow}
+              </Button>
+            )}
+
           <Button href={enquireUrl} external variant="jade" className="w-full">
             {t.account.orders.askAboutOrder}
+          </Button>
+          <Button href={localizeHref("/products", locale)} variant="ghost" className="w-full">
+            {t.cart.continueShopping}
           </Button>
         </aside>
       </div>

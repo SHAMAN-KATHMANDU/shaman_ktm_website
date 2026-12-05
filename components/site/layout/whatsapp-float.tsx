@@ -14,11 +14,13 @@ export async function WhatsAppFloat({ label }: { label?: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-40 flex items-center justify-center w-13 h-13 bg-accent-deep text-bone shadow-lift outline outline-1 outline-bone/40 -outline-offset-4 transition-[transform,background-color] duration-500 ease-lux hover:-translate-y-0.5 hover:bg-accent"
+      // Quiet: a small plaster tile with a hairline, pine icon, no shadow, no
+      // motion. Hover and focus only darken the hairline.
+      className="fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center border border-line bg-surface text-accent transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       title={defaultLabel}
       aria-label={defaultLabel}
     >
-      <WaIcon size={26} />
+      <WaIcon size={22} />
     </a>
   );
 }

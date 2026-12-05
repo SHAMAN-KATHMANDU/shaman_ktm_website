@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { siteUrl } from "@/lib/site-url";
 import { getSiteModules } from "@/lib/site-modules";
 import { withLocales } from "@/lib/sitemap-locales";
+import { CATEGORY_MERGES } from "@/lib/category-merges";
 
 // Runtime-configurable canonical origin (shared resolver — see lib/site-url.ts).
 const BASE = siteUrl;
@@ -21,6 +22,8 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
   { url: trim(BASE) + "/stories", changeFrequency: "weekly" },
   { url: trim(BASE) + "/bundles", changeFrequency: "monthly" },
   { url: trim(BASE) + "/contact", changeFrequency: "monthly" },
+  // The one explainer for the six elements (D-47); /nature/<element> redirects to the filter.
+  { url: trim(BASE) + "/nature", changeFrequency: "monthly" },
   // Served from the Faq table by app/pages/faq, not a Page row.
   { url: trim(BASE) + "/pages/faq", changeFrequency: "monthly" },
   // No /search: robots.txt disallows it and the page is noindex, so listing
@@ -85,6 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
     for (const c of categories) {
+      if (c.slug in CATEGORY_MERGES) continue; // merged: the old address only redirects
       out.push({
         url: `${trim(BASE)}/categories/${c.slug}`,
         lastModified: c.updatedAt,

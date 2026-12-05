@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Logo } from "./logo";
 import {
   HeartIcon,
@@ -11,117 +11,147 @@ import {
   BagIcon,
 } from "@/components/site/icons";
 import { MobileMenu } from "./mobile-menu";
-import { AccountEntry } from "./account-entry";
+import { AccountMenu } from "./account-entry";
+import { FOCUS_RING, NavDisclosure } from "./nav-disclosure";
+import { ShopLinks } from "./shop-links";
 import type { NavConfig } from "@/lib/site-content";
 import { splitLocale, localizeHref } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { useCart } from "@/context/cart-context";
 import { LocaleLink } from "@/components/site/locale-link";
+import { PRIMARY_NAV, isSection, type ChromeData } from "@/lib/site-nav";
 
-export function Header({ nav }: { nav: NavConfig }) {
+const ICON_BTN = `inline-flex h-11 w-11 items-center justify-center text-mute hover:text-ink transition-colors ${FOCUS_RING}`;
+const NAV_ITEM = `relative inline-flex min-h-11 min-w-11 items-center justify-center label-nav transition-colors ${FOCUS_RING} after:absolute after:inset-x-0 after:bottom-2 after:h-px after:bg-accent after:transition-transform after:duration-500 after:ease-lux`;
+
+export function Header({
+  nav,
+  chrome,
+}: {
+  nav: NavConfig;
+  chrome: ChromeData;
+}) {
   const pathname = usePathname();
   const { locale, path } = splitLocale(pathname);
   const t = getDictionary(locale);
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, hydrated } = useCart();
 
-  // Nepali nav labels live in a parallel array; fall back to English.
-  const headerLinks =
-    locale === "ne" && nav.headerLinksNe?.length
-      ? nav.headerLinksNe
-      : nav.headerLinks;
+  // Any navigation closes the phone sheet.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setMenuOpen(false);
+  }
 
-  const isActive = (href: string) => {
-    if (href === "/") return path === "/";
-    return path === href || path.startsWith(`${href}/`);
-  };
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const itemClass = (active: boolean) =>
+    `${NAV_ITEM} ${
+      active
+        ? "text-accent after:scale-x-100"
+        : "text-mute hover:text-ink after:scale-x-0 hover:after:scale-x-100"
+    }`;
 
   return (
     <>
       <header
-        // Sticky, not fixed: it stays in flow under the announcement bar
-        // (a fixed header covered the bar and pushed the hero below the fold).
-        className={`sticky top-0 z-50 h-16 backdrop-blur-md border-b transition-colors ${
-          scrolled ? "bg-bone/90 border-line" : "bg-bone/60 border-transparent"
-        }`}
+        // Sticky, not fixed: it stays in flow under the announcement bar.
+        className="sticky top-0 z-50 h-16 border-b border-line bg-ground"
       >
-        <div className="mx-auto h-full max-w-[1400px] flex items-center justify-between px-6 md:px-10">
-          <Logo href={localizeHref(nav.logoHref, locale)} />
+        <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-4 md:px-10">
+          <Logo href={localizeHref(nav.logoHref, locale)} label={t.nav.home} />
+
           <nav
-            className="hidden md:flex flex-1 items-center justify-center gap-8 px-6"
-            aria-label="Primary"
+            className="hidden flex-1 items-center justify-center gap-6 px-4 md:flex lg:gap-10"
+            aria-label={t.nav.primary}
           >
-            {headerLinks.map((l) => {
-              const active = !l.external && isActive(l.href);
+            {PRIMARY_NAV.map((item) => {
+              const active = isSection(path, item.sections);
+              if (item.panel) {
+                return (
+                  <NavDisclosure
+                    key={item.key}
+                    trigger={t.nav[item.key]}
+                    triggerClassName={itemClass(active)}
+                    panelClassName="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-surface shadow-card"
+                  >
+                    {(close) => (
+                      <div className="mx-auto max-w-[1400px] px-10 py-8">
+                        <ShopLinks
+                          chrome={chrome}
+                          locale={locale}
+                          onNavigate={close}
+                          layout="panel"
+                        />
+                      </div>
+                    )}
+                  </NavDisclosure>
+                );
+              }
               return (
                 <Link
-                  key={`${l.href}-${l.label}`}
-                  href={l.external ? l.href : localizeHref(l.href, locale)}
-                  target={l.external ? "_blank" : undefined}
-                  rel={l.external ? "noopener noreferrer" : undefined}
+                  key={item.key}
+                  href={localizeHref(item.href, locale)}
                   aria-current={active ? "page" : undefined}
-                  // Hairline underline that grows from the centre on hover
-                  // and stays drawn on the active page.
-                  className={`relative label-nav py-1 transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:bg-metal-deep after:transition-transform after:duration-500 after:ease-lux ${
-                    active
-                      ? "text-metal-text font-semibold after:scale-x-100"
-                      : "text-ink-soft hover:text-ink after:scale-x-0 hover:after:scale-x-100"
-                  }`}
+                  className={itemClass(active)}
                 >
-                  {l.label}
+                  {t.nav[item.key]}
                 </Link>
               );
             })}
           </nav>
-          <div className="flex items-center gap-4 text-ink-soft">
+
+          <div className="flex items-center">
             {nav.headerSearchHref && (
               <Link
                 href={localizeHref(nav.headerSearchHref, locale)}
                 aria-label={t.nav.search}
-                className="hidden sm:inline-flex p-1 hover:text-ink transition-colors"
+                className={ICON_BTN}
               >
-                <SearchIcon size={18} />
+                <SearchIcon size={20} />
               </Link>
             )}
-            {nav.headerWishlistHref && (
-              <Link
-                href={localizeHref(nav.headerWishlistHref, locale)}
-                aria-label={t.nav.wishlist}
-                className="hidden sm:inline-flex p-1 hover:text-ink transition-colors"
-              >
-                <HeartIcon size={18} />
-              </Link>
-            )}
+            <div className="hidden items-center md:flex">
+              <AccountMenu nav={nav} />
+              {nav.headerWishlistHref && (
+                <Link
+                  href={localizeHref(nav.headerWishlistHref, locale)}
+                  aria-label={t.nav.wishlist}
+                  className={ICON_BTN}
+                >
+                  <HeartIcon size={20} />
+                </Link>
+              )}
+            </div>
             <LocaleLink
               href="/cart"
-              aria-label={t.nav.cart}
-              className="hidden sm:inline-flex p-1 hover:text-ink transition-colors relative"
+              aria-label={
+                hydrated && count > 0
+                  ? `${t.nav.cart} (${count})`
+                  : t.nav.cart
+              }
+              className={`${ICON_BTN} relative`}
             >
-              <BagIcon size={18} />
+              <BagIcon size={20} />
               {hydrated && count > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 bg-metal-deep text-bone text-[9px] font-semibold tabular-nums flex items-center justify-center outline outline-1 outline-bone">
+                <span
+                  aria-hidden
+                  className="absolute right-0.5 top-1 flex h-4 min-w-4 items-center justify-center bg-accent px-1 text-[10px] font-semibold tabular-nums text-surface"
+                >
                   {count}
                 </span>
               )}
             </LocaleLink>
-            <AccountEntry nav={nav} variant="header" />
-            <LanguageSwitcher />
+            <LanguageSwitcher className="hidden min-h-11 min-w-11 items-center justify-center px-2 label-nav text-mute hover:text-ink md:inline-flex" />
             <button
               type="button"
-              className="md:hidden p-1 hover:text-ink"
-              aria-label="Open menu"
+              className={`${ICON_BTN} md:hidden`}
+              aria-label={t.nav.openMenu}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
             >
-              <MenuIcon size={22} />
+              <MenuIcon size={24} />
             </button>
           </div>
         </div>
@@ -130,6 +160,7 @@ export function Header({ nav }: { nav: NavConfig }) {
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         nav={nav}
+        chrome={chrome}
       />
     </>
   );

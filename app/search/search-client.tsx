@@ -1,11 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { splitLocale } from "@/lib/i18n/locale";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo } from "react";
+import { Button } from "@/components/site/shared/button";
+import { LocaleLink } from "@/components/site/locale-link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { localizeHref, splitLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { trackSearch } from "@/lib/pixel";
+import { PriceDual } from "@/components/site/shared/price-dual";
 
 export interface SearchEntry {
   type: "product" | "story";
@@ -13,6 +18,7 @@ export interface SearchEntry {
   href: string;
   tags: string[];
   thumbnail: string;
+  price?: number;
 }
 
 interface Props {
@@ -38,12 +44,36 @@ const score = (entry: SearchEntry, query: string): number => {
   return s;
 };
 
+type TypeFilter = "all" | "product" | "story";
+
 export function SearchClient({ entries }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
+  const params = useSearchParams();
   const { locale } = splitLocale(pathname);
   const t = getDictionary(locale);
-  const [q, setQ] = useState("");
-  const results = useMemo(() => {
+
+  // Search and filter live in the URL (rulebook section 4): a reload, the back
+  // button and a shared link all keep the same results.
+  const q = params.get("q") ?? "";
+  const rawType = params.get("type");
+  const type: TypeFilter = rawType === "product" || rawType === "story" ? rawType : "all";
+  const setParams = useCallback(
+    (next: { q?: string; type?: TypeFilter }) => {
+      const sp = new URLSearchParams(params.toString());
+      const nq = next.q ?? q;
+      const nt = next.type ?? type;
+      if (nq) sp.set("q", nq);
+      else sp.delete("q");
+      if (nt !== "all") sp.set("type", nt);
+      else sp.delete("type");
+      const qs = sp.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [params, q, type, pathname, router],
+  );
+
+  const matches = useMemo(() => {
     if (!q.trim()) return entries.slice(0, 12);
     return entries
       .map((e) => ({ e, s: score(e, q) }))
@@ -51,6 +81,12 @@ export function SearchClient({ entries }: Props) {
       .sort((a, b) => b.s - a.s)
       .map((x) => x.e);
   }, [q, entries]);
+  const counts = {
+    all: matches.length,
+    product: matches.filter((m) => m.type === "product").length,
+    story: matches.filter((m) => m.type === "story").length,
+  };
+  const results = type === "all" ? matches : matches.filter((m) => m.type === type);
 
   // Meta Pixel Search — debounced so it fires once the user pauses typing,
   // not on every keystroke.
@@ -63,47 +99,73 @@ export function SearchClient({ entries }: Props) {
 
   return (
     <section className="px-6 md:px-10 mx-auto max-w-[1100px] py-8">
-      <h1 className="font-display text-4xl text-ink mb-6">
-        {t.search.title}
-      </h1>
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={t.search.placeholder}
-        className="w-full bg-surface border border-line focus:border-metal outline-none px-4 py-4 text-ink mb-8"
-        autoFocus
-      />
-      <p className="label-eyebrow mb-6">
+      <h1 className="font-display text-h1 text-ink mb-6">{t.search.title}</h1>
+      <div className="mb-6 space-y-4">
+        <SearchInput
+          variant="storefront"
+          value={q}
+          onChange={(v) => setParams({ q: v })}
+          placeholder={t.search.placeholder}
+          aria-label={t.search.label}
+          clearLabel={t.common.clearSearch}
+          autoFocus
+        />
+        <SegmentedControl
+          variant="storefront"
+          aria-label={t.search.filterLabel}
+          value={type}
+          onChange={(v) => setParams({ type: v })}
+          options={[
+            { value: "all" as const, label: t.common.all, count: counts.all },
+            { value: "product" as const, label: t.search.filterProducts, count: counts.product },
+            { value: "story" as const, label: t.search.filterStories, count: counts.story },
+          ]}
+        />
+      </div>
+      <p className="label-eyebrow mb-6" role="status" aria-live="polite">
         {q ? `${results.length} ${t.search.results}` : t.search.browsePrompt}
       </p>
       {results.length === 0 ? (
-        <p className="py-20 text-center text-ink-soft">
-          {t.search.noMatches}
-        </p>
+        <EmptyState
+          surface
+          title={t.search.noMatches}
+          description={t.search.noMatchesHint}
+          action={
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button href={localizeHref("/products", locale)} variant="primary">
+                {t.search.browseShop}
+              </Button>
+              <Button href={localizeHref("/stories", locale)} variant="ghost">
+                {t.search.readStories}
+              </Button>
+            </div>
+          }
+        />
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {results.map((r) => (
             <li key={r.href}>
-              <Link
+              <LocaleLink
                 href={r.href}
-                className="group flex gap-3 items-start p-3 border border-line hover:border-metal bg-surface transition-colors"
+                className="group flex gap-3 items-start p-3 border border-line hover:border-mute bg-surface transition-colors"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={r.thumbnail}
                   alt=""
-                  className="w-16 h-20 object-cover flex-shrink-0"
+                  loading="lazy"
+                  className="w-16 h-20 object-cover flex-shrink-0 bg-cream"
                 />
                 <div className="min-w-0">
                   <p className="label-eyebrow mb-1">
                     {r.type === "product" ? t.search.typeProduct : t.search.typeStory}
                   </p>
-                  <p className="font-display font-medium text-lg text-ink group-hover:text-metal-text line-clamp-2 leading-tight">
+                  <p className="font-display text-lg text-ink group-hover:text-accent line-clamp-2 leading-tight">
                     {r.title}
                   </p>
+                  {r.price != null && <PriceDual npr={r.price} className="mt-1 text-small text-ink" />}
                 </div>
-              </Link>
+              </LocaleLink>
             </li>
           ))}
         </ul>

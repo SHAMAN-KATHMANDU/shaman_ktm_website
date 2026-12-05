@@ -1,6 +1,6 @@
 import { SectionHeading } from "@/components/site/shared/section-heading";
 import { Button } from "@/components/site/shared/button";
-import { ProductCard } from "@/components/site/cards/product-card";
+import { ProductGrid } from "@/components/site/shared/product-grid";
 import { getCuratedNewReleases } from "@/lib/api/server/homepage";
 import { getSiteModules } from "@/lib/site-modules";
 import { pickLocalized, localizeHref, type Locale } from "@/lib/i18n/locale";
@@ -29,16 +29,7 @@ export async function NewReleases({
           subtitle={pickLocalized(homeCopy, "newReleasesSubheading", locale) || undefined}
           className="mb-12"
         />
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {products.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              ctaLabel={nav.ctaProductEnquireLabel}
-              showPrice={modules.showPrices}
-            />
-          ))}
-        </div>
+        <ProductGrid products={products} showPrice={modules.showPrices} />
         {pickLocalized(nav, "newReleasesAllCta", locale).label && (
           <div className="mt-12 text-center">
             <Button

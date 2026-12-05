@@ -4,7 +4,7 @@ export const mockShowrooms: Showroom[] = [
   {
     key: "thamel",
     name: "Thamel",
-    address: "Mandala Street, Thamel, Kathmandu 44600",
+    address: "Sherbhawan, Thamel, Kathmandu 44600",
     whatsapp: "9779820151135",
     mapEmbedUrl:
       // Empty until a real embed URL is pasted from Google Maps → Share →

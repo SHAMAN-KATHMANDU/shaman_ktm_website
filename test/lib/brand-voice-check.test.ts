@@ -1,5 +1,7 @@
 // Brand voice checker (lib/brand-voice/check.ts): both worked examples of the
-// guide must pass; crafted failures must each be caught with a reason.
+// guide must pass; crafted failures must each be caught with a reason. R5-5
+// (D-115): the description is prose only; Material, Care and Finish lines in it
+// are flagged as duplicated.
 
 import { describe, it, expect } from "vitest";
 import { checkListing, wordCount, type ListingInput } from "@/lib/brand-voice/check";
@@ -10,31 +12,20 @@ const GANESHA: ListingInput = {
   elementSlugs: ["wood"],
   description: `AnantaVriksha Ganapati is a Ganesha (Gaṇeśa) hand-carved from solid saur wood.
 
-The name means the eternal tree. Trunk and root lines overlap around the figure and run past the edge of the piece, as if the carving were still growing. Saur is a dense, warm-grained hardwood that holds fine detail. The amber-brown colour is the wood's own, brought forward with a light natural oil.
+The name means the eternal tree. Trunk and root lines overlap around the figure and run past the edge of the piece, as if the carving were still growing. Saur is a dense, warm-grained hardwood that holds fine detail. The amber-brown colour is the wood's own, brought forward with a light natural oil. Nothing is painted on top: what you see is the wood.
 
 In Nepal, Ganesha is asked before any beginning. He is kept at the entrance, on a work desk, or wherever the next thing starts.
 
 At 60 cm it holds an entrance table on its own. It sits well beside plain plaster, stone and brass.
 
-Grain, tone and the root pattern vary from piece to piece.
-
-- Material: Solid saur wood
-- Dimensions: Height 60 cm
-- Element: Wood
-- Care: Dust with a soft, dry cloth. Keep out of direct sun and damp. If the wood looks dry, rub in a little teak or coconut oil and leave it overnight.
-- Finish: Natural oil`,
+Grain, tone and the root pattern vary from piece to piece.`,
 };
 
 const BRACELET: ListingInput = {
   name: "Shell Bracelet, Woven Cord",
   price: 550,
   elementSlugs: ["water"],
-  description: `Three small natural shells threaded on a coloured woven cord. It is light on the wrist and easy to stack with other bracelets. Shells carry the calm of the sea. Choose the cord colour at checkout.
-
-- Material: Natural shell, woven cord
-- Element: Water
-- Care: Keep away from water and perfume. Wipe with a soft, dry cloth.
-- Finish: Natural`,
+  description: `Three small natural shells threaded on a coloured woven cord. It is light on the wrist and easy to stack with other bracelets. The shells are natural, so size and tone vary a little. Shells carry the calm of the sea. Choose the cord colour at checkout.`,
 };
 
 const rules = (l: ListingInput) => checkListing(l).map((f) => f.rule);
@@ -106,8 +97,9 @@ describe("brand voice checker: description", () => {
 });
 
 describe("brand voice checker: fix round", () => {
-  it("flags a missing details block", () => {
-    expect(withDesc("Three small natural shells threaded on a coloured woven cord. It is light on the wrist and easy to stack with other bracelets. Choose the cord colour at checkout.")).toContain("details");
+  it("does not require a details block (the fields carry it)", () => {
+    expect(withDesc(BRACELET.description)).not.toContain("details");
+    expect(withDesc(BRACELET.description)).not.toContain("duplicated");
   });
   it("checks the name for banned words and punctuation", () => {
     expect(withName("Premium Singing Bowl, Bronze")).toContain("banned-word");
@@ -122,28 +114,37 @@ describe("brand voice checker: fix round", () => {
     expect(withDesc(`Good vibe. ${ok}`)).toContain("banned-word");
     expect(rules({ ...BRACELET, seoDescription: "Heals and calms." })).toContain("promise");
   });
-  it("cross-checks the Element line with the slugs", () => {
-    expect(rules({ ...BRACELET, elementSlugs: ["metal"] })).toContain("element");
-  });
   it("accepts a curly apostrophe in the name", () => {
     expect(withName("Buddha’s Hand Bowl, Brass")).not.toContain("name");
   });
 });
 
 describe("brand voice checker: details, element, SEO, tags", () => {
-  it("rejects the old Energy line and unknown labels", () => {
-    expect(rules({ ...BRACELET, description: BRACELET.description + "\n- Energy: Calm · Clarity · Focus" })).toContain("details");
-    expect(rules({ ...BRACELET, description: BRACELET.description.replace("- Finish: Natural", "Origin: Made in Kathmandu") })).toContain("details");
+  const lines = "\n\n- Material: Natural shell, woven cord\n- Element: Water\n- Care: Wipe.\n- Finish: Natural";
+  it("flags Material, Care and Finish lines in the description as duplicated, one per line", () => {
+    const r = checkListing({ ...BRACELET, description: BRACELET.description + lines });
+    const dup = r.filter((f) => f.rule === "duplicated").map((f) => f.message);
+    expect(dup).toHaveLength(4);
+    expect(dup.join(" ")).toMatch(/material field/);
+    expect(dup.join(" ")).toMatch(/care field/);
+    expect(dup.join(" ")).toMatch(/finish field/);
+    expect(dup.join(" ")).toMatch(/elementSlugs/);
   });
-  it("rejects out-of-order and repeated lines", () => {
-    const d = "Shells.\n\n- Care: Wipe.\n- Material: Shell";
-    expect(rules({ ...BRACELET, description: d })).toContain("details");
+  it("flags a plain 'Finish:' line too", () => {
+    expect(withDesc(BRACELET.description + "\nFinish: Natural oil")).toContain("duplicated");
   });
-  it("rejects Fire and Ether", () => {
+  it("does not count the lines when it measures the length", () => {
+    const r = checkListing({ ...BRACELET, description: BRACELET.description + lines });
+    expect(r.some((f) => f.rule === "length")).toBe(false);
+    expect(wordCount(BRACELET.description)).toBe(47);
+  });
+  it("still rejects the old Energy line and unknown labels", () => {
+    expect(withDesc(BRACELET.description + "\n- Energy: Calm · Clarity · Focus")).toContain("details");
+    expect(withDesc(BRACELET.description + "\nOrigin: Made in Kathmandu")).toContain("details");
+  });
+  it("rejects Fire and Ether element slugs", () => {
     expect(rules({ ...BRACELET, elementSlugs: ["fire"] })).toContain("element");
-    expect(
-      rules({ ...BRACELET, description: BRACELET.description.replace("Element: Water", "Element: Ether") }),
-    ).toContain("element");
+    expect(rules({ ...BRACELET, elementSlugs: ["ether"] })).toContain("element");
     expect(rules({ ...BRACELET, elementSlugs: ["water", "air", "earth"] })).toContain("element");
   });
   it("checks SEO lengths", () => {

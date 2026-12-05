@@ -1,4 +1,4 @@
-import { ProductCard } from "@/components/site/cards/product-card";
+import { ProductGrid } from "@/components/site/shared/product-grid";
 import { getClearanceSection } from "@/lib/api/server/homepage";
 import { getSiteModules } from "@/lib/site-modules";
 import { pickLocalized, type Locale } from "@/lib/i18n/locale";
@@ -57,17 +57,11 @@ export async function ClearanceSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-          {clearance.products.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              showPrice={modules.showPrices}
-              badgeLabel={clearance.badgeLabel}
-              badgeColor={accentColor("clay")}
-            />
-          ))}
-        </div>
+        <ProductGrid
+          products={clearance.products}
+          showPrice={modules.showPrices}
+          className="grid-cols-2 md:grid-cols-3"
+        />
 
         {note && (
           <p className="mt-8 text-center text-xs text-ink-soft">

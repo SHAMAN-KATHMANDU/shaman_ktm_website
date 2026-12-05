@@ -61,7 +61,7 @@ export async function WhoWeAre({
           ))}
           {passportQuote && (
             <p
-              className="font-display italic text-xl md:text-2xl my-8"
+              className="font-display text-xl md:text-2xl my-8"
               style={{ color: accentCss }}
             >
               {passportQuote}

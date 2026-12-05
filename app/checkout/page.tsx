@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/site/shared/button";
+import { Banner } from "@/components/ui/banner";
+import { Field, TextInput, Textarea } from "@/components/ui/field";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { Skeleton } from "@/components/ui/skeleton";
+import { isPhone } from "@/lib/form-checks";
+import { LocaleLink } from "@/components/site/locale-link";
 import { useCart } from "@/context/cart-context";
 import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/context/toast-context";
@@ -14,8 +20,8 @@ import { trackInitiateCheckout, trackPurchase } from "@/lib/pixel";
 import { catalogItemId } from "@/lib/catalog-id";
 import type { DeliveryZone } from "@/lib/api/types";
 
-// Jhamsikhel closed (owner decision R4-1, 5 Dec 2026): no longer offered for new
-// orders; past orders keep their zone label (lib/orders/constants still accepts it).
+// Jhamsikhel closed (R4-1, D-130): not offered for new orders; past orders keep
+// their zone label (lib/orders/constants still accepts it).
 const DELIVERY_ZONES: DeliveryZone[] = ["thamel", "gongabu", "shipping"];
 
 function CheckoutPageInner() {
@@ -36,6 +42,14 @@ function CheckoutPageInner() {
   const [loading, setLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "fonepay">("cod");
   const [fonepayEnabled, setFonepayEnabled] = useState(false);
+  // Inline errors sit next to their field and stay until the field is fixed.
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
+  // A refused order is a banner at the top of the form, not a toast that fades.
+  const [formError, setFormError] = useState<string | null>(null);
+  // Set once the order is accepted: clearing the cart empties `items`, and the
+  // "nothing in your cart" redirect below must not win over the order page.
+  const [placed, setPlaced] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   // Offer Fonepay only when the server has gateway credentials configured.
   useEffect(() => {
@@ -66,16 +80,12 @@ function CheckoutPageInner() {
     }
   }, [hydrated, user, router, locale]);
 
-  // Set when an order is placed: clear() empties the cart, and the redirect
-  // below must not beat router.push to the order (or pay) page.
-  const placedRef = useRef(false);
-
   // Redirect if no items in cart
   useEffect(() => {
-    if (hydrated && items.length === 0 && !placedRef.current) {
+    if (hydrated && items.length === 0 && !placed) {
       router.replace(localizeHref("/cart", locale));
     }
-  }, [hydrated, items, router, locale]);
+  }, [hydrated, items, router, locale, placed]);
 
   // Meta Pixel InitiateCheckout — once, when the customer reaches checkout
   // with a non-empty cart.
@@ -93,18 +103,27 @@ function CheckoutPageInner() {
     );
   }, [hydrated, items, subtotal]);
 
+  useEffect(() => {
+    if (formError) bannerRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [formError]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!fullName.trim() || !phone.trim() || !address.trim()) {
-      toast.show(t.checkout.requiredFields, { variant: "error" });
-      return;
-    }
-
-    // Basic phone validation (at least 10 digits)
-    const phoneDigits = phone.replace(/\D/g, "");
-    if (phoneDigits.length < 10) {
-      toast.show(t.checkout.invalidPhone, { variant: "error" });
+    // Same rules as before (all three required, phone of 10 or more digits),
+    // now said next to the field.
+    const next: typeof errors = {};
+    if (!fullName.trim()) next.name = t.forms.required;
+    if (!phone.trim()) next.phone = t.forms.required;
+    else if (!isPhone(phone)) next.phone = t.forms.phoneInvalid;
+    // The order API asks for at least 5 characters of address.
+    if (!address.trim()) next.address = t.forms.required;
+    else if (address.trim().length < 5) next.address = t.forms.tooShort;
+    setErrors(next);
+    setFormError(null);
+    if (Object.keys(next).length > 0) {
+      const first = next.name ? "full-name" : next.phone ? "phone" : "address";
+      document.getElementById(first)?.focus();
       return;
     }
 
@@ -141,7 +160,7 @@ function CheckoutPageInner() {
         if (paymentMethod === "fonepay") {
           // The order isn't a purchase until Fonepay confirms the payment —
           // the Purchase pixel fires on the pay page after settlement.
-          placedRef.current = true;
+          setPlaced(true);
           clear();
           router.push(localizeHref(`/checkout/pay/${orderNumber}`, locale));
           return;
@@ -166,15 +185,15 @@ function CheckoutPageInner() {
             value: order.total,
           });
         }
-        placedRef.current = true;
+        setPlaced(true);
         clear();
         toast.show(t.checkout.orderPlaced, { variant: "success" });
         router.push(localizeHref(`/account/orders/${orderNumber}?placed=1`, locale));
       } else {
-        toast.show(data.message || t.checkout.failed, { variant: "error" });
+        setFormError(data.message || t.checkout.failed);
       }
     } catch {
-      toast.show(t.common.networkError, { variant: "error" });
+      setFormError(t.common.networkError);
     }
     setLoading(false);
   };
@@ -189,209 +208,205 @@ function CheckoutPageInner() {
     return zoneMap[z] || z;
   };
 
-  if (!hydrated || !user || items.length === 0) {
+  if (!hydrated || !user || (items.length === 0 && !placed)) {
     return (
-      <section className="px-6 py-20 text-center text-ink-soft">
-        {t.common.loading}
+      <section
+        role="status"
+        aria-busy="true"
+        aria-label={t.common.loading}
+        className="px-6 md:px-10 mx-auto max-w-[1100px] py-12"
+      >
+        <Skeleton className="mb-10 h-10 w-56" />
+        <div className="grid gap-8 md:grid-cols-[1fr_320px]">
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
       </section>
     );
   }
 
   return (
     <section className="px-6 md:px-10 mx-auto max-w-[1100px] py-12">
-      <h1 className="font-display text-4xl text-ink mb-10">
-        {t.checkout.title}
-      </h1>
+      <LocaleLink
+        href="/cart"
+        className="inline-flex min-h-11 items-center label-nav text-ink-soft hover:text-accent"
+      >
+        ← {t.checkout.backToCart}
+      </LocaleLink>
+      <h1 className="font-display text-h1 text-ink mt-2 mb-8">{t.checkout.title}</h1>
 
-      <form onSubmit={handleSubmit} className="grid md:grid-cols-[1fr_320px] gap-8">
-        <div className="space-y-8">
+      {formError && (
+        <div ref={bannerRef} className="mb-8">
+          <Banner tone="error" title={t.checkout.errorTitle}>
+            {formError}
+            <span className="block">{t.checkout.errorHint}</span>
+          </Banner>
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={loading}
+        className="grid md:grid-cols-[1fr_320px] gap-8"
+      >
+        <div className="space-y-10">
           {/* Order Summary */}
           <div>
-            <h2 className="font-display text-2xl text-ink mb-4">
-              {t.checkout.orderSummary}
-            </h2>
-            <div className="space-y-4">
+            <h2 className="font-display text-h2 text-ink mb-4">{t.checkout.orderSummary}</h2>
+            <ul className="space-y-4">
               {items.map((item) => (
-                <div
+                <li
                   key={`${item.productId}:${item.variationId ?? "default"}`}
                   className="flex gap-4 border border-line bg-surface p-4"
                 >
                   {item.thumbnailAtAdd ? (
                     <Image
                       src={item.thumbnailAtAdd}
-                      alt={item.nameAtAdd}
-                      width={60}
-                      height={60}
+                      alt=""
+                      width={64}
+                      height={64}
                       className="w-16 h-16 object-cover flex-shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-16 bg-surface flex-shrink-0" />
+                    <div className="w-16 h-16 bg-cream flex-shrink-0" />
                   )}
-                  <div className="flex-1">
-                    <p className="font-display text-ink">
-                      {item.nameAtAdd}
-                    </p>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-display text-ink">{item.nameAtAdd}</p>
                     <p className="text-xs text-ink-soft">
                       {t.cart.quantity}: {item.quantity}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-metal-text font-display tabular-nums">
-                      {formatNpr(item.priceAtAdd * item.quantity)}
-                    </p>
-                  </div>
-                </div>
+                  <p className="text-ink font-display tabular-nums">
+                    {formatNpr(item.priceAtAdd * item.quantity)}
+                  </p>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
           {/* Delivery Info */}
-          <div>
-            <h2 className="font-display text-2xl text-ink mb-4">
-              {t.checkout.deliveryInfo}
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="full-name" className="label-eyebrow block mb-2">
-                  {t.checkout.fullName}
-                </label>
-                <input
-                  id="full-name"
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50"
-                />
-              </div>
-              <div>
-                <label htmlFor="phone" className="label-eyebrow block mb-2">
-                  {t.checkout.phone}
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50"
-                />
-              </div>
-              <div>
-                <label htmlFor="address" className="label-eyebrow block mb-2">
-                  {t.checkout.address}
-                </label>
-                <textarea
-                  id="address"
-                  required
-                  rows={3}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50 resize-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="zone" className="label-eyebrow block mb-2">
-                  {t.checkout.zone}
-                </label>
-                <select
-                  id="zone"
-                  value={zone}
-                  onChange={(e) => setZone(e.target.value as DeliveryZone)}
-                  disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50"
-                >
-                  {DELIVERY_ZONES.map((z) => (
-                    <option key={z} value={z}>
-                      {getZoneLabel(z)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="notes" className="label-eyebrow block mb-2">
-                  {t.checkout.notes}
-                </label>
-                <textarea
-                  id="notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  disabled={loading}
-                  className="w-full bg-surface border border-line focus:border-metal-deep outline-none px-4 py-3 text-ink disabled:opacity-50 resize-none"
-                />
-              </div>
-            </div>
-          </div>
+          <fieldset disabled={loading} className="min-w-0 space-y-5">
+            <legend className="font-display text-h2 text-ink mb-4">{t.checkout.deliveryInfo}</legend>
+            <Field label={t.checkout.fullName} required eyebrow error={errors.name}>
+              <TextInput
+                variant="storefront"
+                id="full-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                aria-required="true"
+                value={fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
+                }}
+              />
+            </Field>
+            <Field
+              label={t.checkout.phone}
+              required
+              eyebrow
+              error={errors.phone}
+              hint={t.checkout.phoneHint}
+            >
+              <TextInput
+                variant="storefront"
+                id="phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                aria-required="true"
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (errors.phone) setErrors((p) => ({ ...p, phone: undefined }));
+                }}
+              />
+            </Field>
+            <Field
+              label={t.checkout.address}
+              required
+              eyebrow
+              error={errors.address}
+              hint={t.checkout.addressHint}
+            >
+              <Textarea
+                variant="storefront"
+                id="address"
+                name="address"
+                rows={3}
+                autoComplete="street-address"
+                aria-required="true"
+                value={address}
+                onChange={(e) => {
+                  setAddress(e.target.value);
+                  if (errors.address) setErrors((p) => ({ ...p, address: undefined }));
+                }}
+              />
+            </Field>
+            <Field label={t.checkout.zone} required eyebrow>
+              <RadioGroup
+                id="zone"
+                variant="card"
+                tone="storefront"
+                value={zone}
+                onChange={setZone}
+                options={DELIVERY_ZONES.map((z) => ({ value: z, label: getZoneLabel(z) }))}
+              />
+            </Field>
+            <Field label={t.checkout.notes} eyebrow>
+              <Textarea
+                variant="storefront"
+                id="notes"
+                name="notes"
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </Field>
+          </fieldset>
 
           {/* Payment Method */}
-          <div>
-            <h2 className="font-display text-2xl text-ink mb-4">
-              {t.checkout.paymentMethod}
-            </h2>
-            <div className="border border-line bg-surface p-4 space-y-4">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="radio"
-                  name="payment"
-                  value="cod"
-                  checked={paymentMethod === "cod"}
-                  onChange={() => setPaymentMethod("cod")}
-                  className="w-4 h-4"
-                  disabled={loading}
-                />
-                <span className="text-ink">{t.checkout.cod}</span>
-              </label>
-              {fonepayEnabled ? (
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="fonepay"
-                    checked={paymentMethod === "fonepay"}
-                    onChange={() => setPaymentMethod("fonepay")}
-                    className="w-4 h-4 mt-1"
-                    disabled={loading}
-                  />
-                  <span>
-                    <span className="text-ink">
-                      {t.checkout.fonepay}
-                      <span
-                        aria-hidden
-                        className="ml-2 inline-block w-2 h-2 bg-[#ce2027] align-middle"
-                      />
-                    </span>
-                    <span className="block text-xs text-ink-soft">
-                      {t.checkout.fonepayHint}
-                    </span>
-                  </span>
-                </label>
-              ) : null}
-            </div>
-          </div>
+          <fieldset disabled={loading} className="min-w-0">
+            <legend className="font-display text-h2 text-ink mb-4">{t.checkout.paymentMethod}</legend>
+            <RadioGroup
+              variant="card"
+              tone="storefront"
+              aria-label={t.checkout.paymentMethod}
+              value={paymentMethod}
+              onChange={setPaymentMethod}
+              options={[
+                { value: "cod" as const, label: t.checkout.cod },
+                ...(fonepayEnabled
+                  ? [
+                      {
+                        value: "fonepay" as const,
+                        label: t.checkout.fonepay,
+                        description: t.checkout.fonepayHint,
+                        // Fonepay's own red: their brand mark, exempt from the token rule (D-113).
+                        icon: <span aria-hidden className="inline-block h-2 w-2 bg-[#ce2027]" />,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </fieldset>
         </div>
 
         {/* Order Total Sidebar */}
         <aside>
-          <div className="border border-line bg-surface p-5 space-y-4 sticky top-24">
-            <h3 className="label-eyebrow">{t.checkout.summary}</h3>
+          <div className="border border-line bg-surface p-5 space-y-4 md:sticky md:top-24">
+            <h2 className="label-eyebrow">{t.checkout.summary}</h2>
             <div className="flex justify-between text-sm">
               <span className="text-ink-soft">{t.checkout.subtotal}</span>
-              <span className="text-ink tabular-nums">
-                {formatNpr(subtotal)}
-              </span>
+              <span className="text-ink tabular-nums">{formatNpr(subtotal)}</span>
             </div>
             <div className="pt-4 border-t border-line">
               <div className="flex justify-between mb-4">
-                <span className="font-display text-lg text-ink">
-                  {t.checkout.total}
-                </span>
-                <span className="font-display text-lg text-metal-text tabular-nums">
-                  {formatNpr(subtotal)}
-                </span>
+                <span className="font-display text-lg text-ink">{t.checkout.total}</span>
+                <span className="font-display text-lg text-ink tabular-nums">{formatNpr(subtotal)}</span>
               </div>
               <Button
                 type="submit"
@@ -400,7 +415,7 @@ function CheckoutPageInner() {
                 className="w-full"
                 disabled={loading}
               >
-                {loading ? t.common.loading : t.checkout.placeOrder}
+                {loading ? t.checkout.processing : t.checkout.placeOrder}
               </Button>
             </div>
           </div>
@@ -411,7 +426,5 @@ function CheckoutPageInner() {
 }
 
 export default function CheckoutPage() {
-  return (
-    <CheckoutPageInner />
-  );
+  return <CheckoutPageInner />;
 }

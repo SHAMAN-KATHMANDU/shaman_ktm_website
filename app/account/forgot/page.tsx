@@ -3,27 +3,33 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/site/shared/button";
-import { useToast } from "@/context/toast-context";
+import { Banner } from "@/components/ui/banner";
+import { Field, TextInput } from "@/components/ui/field";
+import { isEmail } from "@/lib/form-checks";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { splitLocale } from "@/lib/i18n/locale";
+import { localizeHref, splitLocale } from "@/lib/i18n/locale";
 import { LocaleLink } from "@/components/site/locale-link";
 
 function ForgotForm() {
   const pathname = usePathname();
   const { locale } = splitLocale(pathname);
   const t = getDictionary(locale);
-  const toast = useToast();
   const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [devUrl, setDevUrl] = useState<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
-      toast.show(t.account.forgot.emailRequired, { variant: "error" });
+    setFormError(null);
+    if (!email.trim() || !isEmail(email)) {
+      setError(!email.trim() ? t.forms.required : t.forms.emailInvalid);
+      document.getElementById("forgot-email")?.focus();
       return;
     }
+    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/customer/auth/request-reset", {
@@ -40,10 +46,10 @@ function ForgotForm() {
           setDevUrl(data.devResetUrl);
         }
       } else {
-        toast.show(data.message || t.account.forgot.failed, { variant: "error" });
+        setFormError(t.account.forgot.failed);
       }
     } catch {
-      toast.show(t.common.networkError, { variant: "error" });
+      setFormError(t.common.networkError);
     }
     setLoading(false);
   };
@@ -58,21 +64,19 @@ function ForgotForm() {
           {t.account.forgot.checkEmail}
         </p>
         {devUrl && (
-          <div className="mb-8 p-4 bg-surface border border-metal">
+          <div className="mb-8 p-4 bg-surface border border-accent">
             <p className="text-xs text-ink-soft mb-2">Dev: Reset link</p>
             <a
               href={devUrl}
-              className="text-metal-text hover:underline break-all text-sm"
+              className="text-accent hover:underline break-all text-sm"
             >
               {devUrl}
             </a>
           </div>
         )}
-        <LocaleLink href="/account/login" className="block">
-          <Button variant="primary" size="lg" className="w-full">
-            {t.account.forgot.backToLogin}
-          </Button>
-        </LocaleLink>
+        <Button href={localizeHref("/account/login", locale)} variant="primary" size="lg" className="w-full">
+          {t.account.forgot.backToLogin}
+        </Button>
       </section>
     );
   }
@@ -85,29 +89,35 @@ function ForgotForm() {
       <p className="text-center text-ink-soft mb-10 text-sm">
         {t.account.forgot.subtitle}
       </p>
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="forgot-email" className="label-eyebrow block mb-2">
-            {t.account.forgot.email}
-          </label>
-          <input
+      {formError && (
+        <div className="mb-6">
+          <Banner tone="error" title={formError} />
+        </div>
+      )}
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <Field label={t.account.forgot.email} required eyebrow error={error}>
+          <TextInput
+            variant="storefront"
             id="forgot-email"
             name="email"
             type="email"
+            inputMode="email"
             autoComplete="email"
-            required
+            aria-required="true"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
             disabled={loading}
-            className="w-full bg-bone border border-line focus:border-accent outline-none px-4 py-3 text-ink disabled:opacity-50"
           />
-        </div>
+        </Field>
         <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
           {loading ? t.common.loading : t.account.forgot.submit}
         </Button>
       </form>
       <p className="text-center text-sm mt-8 text-ink-soft">
-        <LocaleLink href="/account/login" className="text-metal-text hover:underline">
+        <LocaleLink href="/account/login" className="inline-flex min-h-11 items-center text-accent hover:underline">
           {t.account.forgot.backToLogin}
         </LocaleLink>
       </p>

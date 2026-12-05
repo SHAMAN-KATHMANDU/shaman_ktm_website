@@ -7,6 +7,7 @@ import type { Service, Showroom } from "@/lib/api/types";
 import type { SiteContact, SocialLink } from "@/lib/site-content";
 import { absoluteUrl } from "@/lib/image";
 import { SITE_NAME, metaDescription, siteUrl } from "@/lib/seo";
+import { SCHEMA_AVAILABILITY, availabilityOf } from "@/lib/stock/availability";
 
 const CONTEXT = "https://schema.org";
 
@@ -112,7 +113,7 @@ export function websiteJsonLd() {
 }
 
 /**
- * Split a showroom address like "Mandala Street, Thamel, Kathmandu 44600"
+ * Split a showroom address like "Sherbhawan, Thamel, Kathmandu 44600"
  * into PostalAddress parts. The last comma segment carries the city and
  * postcode; anything that doesn't fit that shape stays in streetAddress.
  */
@@ -204,5 +205,63 @@ export function productListJsonLd(
         name: p.name,
       })),
     },
+  };
+}
+
+/**
+ * Product with an offer that matches the page's buttons: `units` is the online
+ * stock (null = no count recorded, so the page offers Reserve only and the
+ * offer says InStoreOnly, never InStock; see lib/stock/availability.ts).
+ * A price-on-enquiry piece has no offer at all.
+ */
+export function productJsonLd(p: {
+  url: string;
+  name: string;
+  description: string;
+  images: (string | null | undefined)[];
+  sku?: string | null;
+  material?: string | null;
+  categoryName?: string | null;
+  price: number;
+  currency: string;
+  priceOnEnquiry: boolean;
+  units: number | null;
+  dimensions?: Record<string, unknown>;
+  rating?: { value: number; count: number } | null;
+}) {
+  const images = p.images.map((i) => absoluteUrl(i)).filter((i): i is string => !!i);
+  return {
+    "@context": CONTEXT,
+    "@type": "Product",
+    "@id": `${p.url}#product`,
+    url: p.url,
+    name: p.name,
+    description: metaDescription(p.description, 500),
+    image: images.length ? images : undefined,
+    // sku stays: Merchant listings read it; it is machine data, never shown on the page.
+    sku: p.sku || undefined,
+    material: p.material || undefined,
+    brand: { "@type": "Brand", name: SITE_NAME },
+    category: p.categoryName || undefined,
+    ...p.dimensions,
+    aggregateRating:
+      p.rating && p.rating.count > 0
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: Math.round(p.rating.value * 10) / 10,
+            reviewCount: p.rating.count,
+          }
+        : undefined,
+    offers: p.priceOnEnquiry
+      ? undefined
+      : {
+          "@type": "Offer",
+          priceCurrency: p.currency,
+          price: p.price,
+          itemCondition: "https://schema.org/NewCondition",
+          availability: SCHEMA_AVAILABILITY[availabilityOf(p.units)],
+          url: p.url,
+          seller: { "@id": ORGANIZATION_ID },
+        },
   };
 }

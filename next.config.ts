@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./lib/category-merges";
 
 const s3PublicHost = (() => {
   try {
@@ -66,6 +67,12 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Metadata in the <head> for every client (WP-12). By default Next streams the
+  // title, description and canonical of a page whose metadata awaits the database
+  // (every product page) into the <body> for ordinary browsers, so Lighthouse,
+  // link unfurlers and any crawler that skips JavaScript saw no description.
+  // The cost is one cached-by-Prisma lookup before the first byte.
+  htmlLimitedBots: /.*/,
   serverExternalPackages: ["@prisma/client", "bcryptjs", "sharp"],
   images: {
     // WebP only: AVIF encoding is several times slower and CPU-bound on the
@@ -77,6 +84,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "img.youtube.com" },
       { protocol: "https", hostname: "i.vimeocdn.com" },
     ],
+  },
+  // R5-9, R4-7: merged categories and the renamed showrooms story keep their old address (see lib/category-merges.ts).
+  async redirects() {
+    return legacyRedirects();
   },
   async headers() {
     return [
