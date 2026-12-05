@@ -500,7 +500,7 @@ Not in the brief, but empty today. D-103 says showrooms come from the CMS, so th
 | Key | Field | English | Nepali proposed | Note |
 | --- | --- | --- | --- | --- |
 | thamel | nameNe | Thamel | ठमेल |  |
-| thamel | addressNe | Mandala Street, Thamel, Kathmandu 44600 | मण्डला स्ट्रिट, ठमेल, काठमाडौं ४४६०० |  |
+| thamel | addressNe | Sherbhawan, Thamel, Kathmandu 44600 | शेरभवन, ठमेल, काठमाडौं ४४६०० | The owner moved the English address from Mandala Street to Sherbhawan (D-123, 5 Dec 2026). The Nepali spelling शेरभवन is a transliteration: the reader should check it. |
 | gongabu | nameNe | Gongabu | गोंगबु |  |
 | gongabu | addressNe | Ghalepul, Gongabu, Kathmandu 44600 | घलेपुल, गोंगबु, काठमाडौं ४४६०० |  |
 | jhamsikhel | nameNe | Jhamsikhel | झम्सिखेल | Closed per D-103 and to be unpublished; drafted so the row is not left empty. |

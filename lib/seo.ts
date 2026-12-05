@@ -156,27 +156,25 @@ export function seoTitleFor(name: string, brand: string = SITE_NAME): string {
 }
 
 /**
- * Product description per 9.11: the opening line, then the material and
- * Kathmandu, 155 characters at most. Without a material it is the opening
+ * Product description per 9.11: the opening line, then the material, 155
+ * characters at most. No city after the material: it can read as a claim about
+ * where the piece was made (D-88, D-120). Without a material it is the opening
  * line alone. Nothing here is invented: every word comes from the listing.
  */
 export function productSeoDescription(
   description: string | null | undefined,
   material?: string | null,
-  city: string = KATHMANDU,
 ): string {
   const flat = metaDescription(description, 1000).replace(/…$/, "");
   const opening = (flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? flat).trim();
   const mat = material?.replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
   if (!mat) return metaDescription(opening, SEO_DESCRIPTION_MAX);
-  const tail = ` ${mat}, ${city}.`;
+  const tail = ` ${mat}.`;
   if (opening.length + tail.length <= SEO_DESCRIPTION_MAX) return `${opening}${tail}`;
   const room = SEO_DESCRIPTION_MAX - tail.length;
   // metaDescription cuts at a word and adds an ellipsis; keep the tail whole.
   return room >= 40 ? `${metaDescription(opening, room)}${tail}` : metaDescription(opening, SEO_DESCRIPTION_MAX);
 }
-
-const KATHMANDU = "Kathmandu";
 
 /** A built title cut to 60 characters: "{name} | Shaman Kathmandu" keeps its tail and the name is cut at a word. */
 export function fitSeoTitle(title: string): string {

@@ -30,10 +30,10 @@ describe("buildLlmsTxt", () => {
       ...base,
       tagline: "Curated in Kathmandu.",
       contact: { phone: "+977 982-015-1135", email: "a@b.com" },
-      showrooms: [{ name: "Thamel", address: "Mandala Street, Thamel, Kathmandu 44600" }],
+      showrooms: [{ name: "Thamel", address: "Sherbhawan, Thamel, Kathmandu 44600" }],
     });
     expect(txt).toContain("> Curated in Kathmandu. Shop and sound-healing studio with 1 showroom in the Kathmandu Valley, Nepal.");
-    expect(txt).toContain("- Thamel: Mandala Street, Thamel, Kathmandu 44600");
+    expect(txt).toContain("- Thamel: Sherbhawan, Thamel, Kathmandu 44600");
     expect(txt).toContain("- Phone / WhatsApp: +977 982-015-1135");
   });
 

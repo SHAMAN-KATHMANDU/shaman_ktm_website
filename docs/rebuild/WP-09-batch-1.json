@@ -613,9 +613,9 @@
     "entityType": "Showroom",
     "slug": "thamel",
     "field": "addressNe",
-    "english": "Mandala Street, Thamel, Kathmandu 44600",
+    "english": "Sherbhawan, Thamel, Kathmandu 44600",
     "nepaliCurrent": null,
-    "nepaliProposed": "मण्डला स्ट्रिट, ठमेल, काठमाडौं ४४६००",
+    "nepaliProposed": "शेरभवन, ठमेल, काठमाडौं ४४६००",
     "action": "fill",
     "note": ""
   },

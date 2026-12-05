@@ -2,7 +2,7 @@
 
 Applied in code as defaults (the pages read them from `lib/i18n/messages/en.json` and `ne.json`), so they can be reverted in one commit. **Draft: the owner approves the English, and a Nepali reader approves the Nepali (D-111).** Rule: brand voice 9.11, title 60 characters at most, description 155 at most; no showroom name and no showroom count in any of them (D-103), because the showrooms come from the CMS.
 
-Product, story and CMS-page titles and descriptions are not in this list: they are built from the listing itself (`Name | Shaman Kathmandu`, and the opening line plus material and Kathmandu) and use the Nepali fields when they exist.
+Product, story and CMS-page titles and descriptions are not in this list: they are built from the listing itself (`Name | Shaman Kathmandu`, and the opening line plus the material, no city: D-120) and use the Nepali fields when they exist.
 
 ## English
 

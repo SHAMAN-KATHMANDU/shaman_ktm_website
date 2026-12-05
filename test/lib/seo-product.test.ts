@@ -42,27 +42,28 @@ describe("built titles and descriptions are cut to 9.11, typed CMS values are no
   });
 });
 
-describe("productSeoDescription (9.11: opening line plus material and Kathmandu, 155 at most)", () => {
-  it("adds the material and Kathmandu after the opening line", () => {
+describe("productSeoDescription (9.11, D-120: opening line plus the material, no city, 155 at most)", () => {
+  it("adds the material after the opening line, with no city", () => {
     expect(productSeoDescription("A quiet bowl for the table. More text follows here.", "Bronze")).toBe(
-      "A quiet bowl for the table. Bronze, Kathmandu.",
+      "A quiet bowl for the table. Bronze.",
     );
   });
-  it("takes the city for the Nepali page", () => {
-    expect(productSeoDescription("A quiet bowl.", "कांसा", "काठमाडौं")).toBe("A quiet bowl. कांसा, काठमाडौं.");
+  it("never ends with Kathmandu, in English or Nepali", () => {
+    expect(productSeoDescription("A quiet bowl.", "कांसा")).toBe("A quiet bowl. कांसा.");
+    expect(productSeoDescription("A quiet bowl.", "Brass")).not.toMatch(/Kathmandu|काठमाडौं/);
   });
   it("without a material it is the opening line alone", () => {
     expect(productSeoDescription("A quiet bowl for the table. More text.", null)).toBe("A quiet bowl for the table.");
   });
-  it("never passes 155 characters, and keeps the material and Kathmandu when it cuts", () => {
+  it("never passes 155 characters, and keeps the material when it cuts", () => {
     const long = "word ".repeat(80) + ".";
     const d = productSeoDescription(long, "Saur wood");
     expect(d.length).toBeLessThanOrEqual(155);
-    expect(d.endsWith("Saur wood, Kathmandu.")).toBe(true);
+    expect(d.endsWith("Saur wood.")).toBe(true);
   });
   it("flattens markdown", () => {
     expect(productSeoDescription("A [bowl](https://x.test) for **you**. Next.", "Brass")).toBe(
-      "A bowl for you. Brass, Kathmandu.",
+      "A bowl for you. Brass.",
     );
   });
 });
@@ -131,7 +132,7 @@ describe("JSON-LD of the other page kinds", () => {
 
   it("each showroom is a LocalBusiness (Store is its schema.org subtype) with an address and a parent", () => {
     const s = roundTrip(
-      showroomJsonLd({ key: "thamel", name: "Thamel", address: "Mandala Street, Thamel, Kathmandu 44600", whatsapp: "9779820151135" } as never),
+      showroomJsonLd({ key: "thamel", name: "Thamel", address: "Sherbhawan, Thamel, Kathmandu 44600", whatsapp: "9779820151135" } as never),
     );
     expect(["Store", "LocalBusiness"]).toContain(s["@type"]);
     expect(s.address).toMatchObject({ "@type": "PostalAddress", postalCode: "44600", addressCountry: "NP" });

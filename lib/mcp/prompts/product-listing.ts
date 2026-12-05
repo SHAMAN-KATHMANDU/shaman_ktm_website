@@ -66,7 +66,7 @@ Once listings are approved, create each product using the shamanktmwebsite MCP w
 - elementSlugs: only these six slugs: metal, earth, wood, plant, water, air. Match the Element lines of the description. Never fire or ether.
 - tags: material, object type, motif. No codes, no brand name.
 - seoTitle: "[Name] | Shaman Kathmandu", 60 characters at most
-- seoDescription: the opening line plus material and Kathmandu, 155 characters at most
+- seoDescription: the opening line plus the material, 155 characters at most. No city after the material.
 - material, care: the same text as the Material and Care lines (without the label). finish: exactly one of oiled, polished, brushed, painted, plated, natural; leave it out when the Finish line is not known or does not clearly match one of the six, and ask the user. Dimensions go in dimensions and the Element line in elementSlugs. Leave a field out when its line is left out.
 - nameNe, descriptionNe, materialNe, careNe, seoTitleNe, seoDescriptionNe: fill every Nepali twin for the English fields you fill
 - slug: lowercase hyphenated version of product name, max 96 chars

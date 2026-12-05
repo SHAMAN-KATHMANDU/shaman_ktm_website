@@ -69,7 +69,7 @@ Every listing ends with these five lines, in this order. Leave a line out when t
 ## 11. Nepali, search and images
 - Nepali is written fresh in natural Nepali: same facts, same order, not word for word. तपाईं form throughout. Each product name is transliterated the same way every time. Every filled English field has its Nepali twin filled.
 - seoTitle: Name | Shaman Kathmandu, 60 characters at most.
-- seoDescription: the opening line plus material and Kathmandu, 155 characters at most.
+- seoDescription: the opening line plus the material, 155 characters at most. No city after the material: it reads as a claim about where the piece was made.
 - Image alt: the name, then the view. Example: Ganesha Statue, Saur Wood, front view.
 - Tags: material, object type, motif. No codes and no "Shaman Kathmandu" in tags.
 

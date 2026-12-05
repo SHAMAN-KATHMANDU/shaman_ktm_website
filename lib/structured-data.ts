@@ -113,7 +113,7 @@ export function websiteJsonLd() {
 }
 
 /**
- * Split a showroom address like "Mandala Street, Thamel, Kathmandu 44600"
+ * Split a showroom address like "Sherbhawan, Thamel, Kathmandu 44600"
  * into PostalAddress parts. The last comma segment carries the city and
  * postcode; anything that doesn't fit that shape stays in streetAddress.
  */

@@ -132,7 +132,7 @@ describe("structured data", () => {
     const s = showroomJsonLd({
       key: "thamel",
       name: "Thamel",
-      address: "Mandala Street, Thamel, Kathmandu 44600",
+      address: "Sherbhawan, Thamel, Kathmandu 44600",
       whatsapp: "9779820151135",
       mapEmbedUrl: "",
     });

@@ -29,8 +29,8 @@ describe("faq/extractFaqItems", () => {
 describe("faq/markdownToText", () => {
   it("drops links, emphasis and list markers but keeps the words", () => {
     expect(
-      markdownToText("See the [Exchange Policy](/pages/exchange).\n\n- **Thamel** — Mandala St\n- Gongabu"),
-    ).toBe("See the Exchange Policy. Thamel — Mandala St. Gongabu.");
+      markdownToText("See the [Exchange Policy](/pages/exchange).\n\n- **Thamel** — Sherbhawan\n- Gongabu"),
+    ).toBe("See the Exchange Policy. Thamel — Sherbhawan. Gongabu.");
   });
 });
 
