@@ -14,7 +14,9 @@ import { trackInitiateCheckout, trackPurchase } from "@/lib/pixel";
 import { catalogItemId } from "@/lib/catalog-id";
 import type { DeliveryZone } from "@/lib/api/types";
 
-const DELIVERY_ZONES: DeliveryZone[] = ["thamel", "jhamsikhel", "gongabu", "shipping"];
+// Jhamsikhel closed (owner decision R4-1, 5 Dec 2026): no longer offered for new
+// orders; past orders keep their zone label (lib/orders/constants still accepts it).
+const DELIVERY_ZONES: DeliveryZone[] = ["thamel", "gongabu", "shipping"];
 
 function CheckoutPageInner() {
   const router = useRouter();
@@ -64,9 +66,13 @@ function CheckoutPageInner() {
     }
   }, [hydrated, user, router, locale]);
 
+  // Set when an order is placed: clear() empties the cart, and the redirect
+  // below must not beat router.push to the order (or pay) page.
+  const placedRef = useRef(false);
+
   // Redirect if no items in cart
   useEffect(() => {
-    if (hydrated && items.length === 0) {
+    if (hydrated && items.length === 0 && !placedRef.current) {
       router.replace(localizeHref("/cart", locale));
     }
   }, [hydrated, items, router, locale]);
@@ -135,6 +141,7 @@ function CheckoutPageInner() {
         if (paymentMethod === "fonepay") {
           // The order isn't a purchase until Fonepay confirms the payment —
           // the Purchase pixel fires on the pay page after settlement.
+          placedRef.current = true;
           clear();
           router.push(localizeHref(`/checkout/pay/${orderNumber}`, locale));
           return;
@@ -159,6 +166,7 @@ function CheckoutPageInner() {
             value: order.total,
           });
         }
+        placedRef.current = true;
         clear();
         toast.show(t.checkout.orderPlaced, { variant: "success" });
         router.push(localizeHref(`/account/orders/${orderNumber}?placed=1`, locale));
