@@ -33,7 +33,7 @@ D-101 gives AI connections exactly the rights of the approving person's admin ro
 - Migrations applied (all add columns or tables only): `20261204230000_brand_voice`, `20261205090000_fx_rates`, `20261205100000_product_details` and the earlier ones in `prisma/migrations`. An image rollback does not undo them.
 - The box can reach `nrb.org.np` (WP-07): a product card shows `approx. USD` under the NPR price. If it only shows NPR, the rate fetch is blocked.
 - `get_modules` returns `{}` today: no flag is stored, so the code defaults apply (every homepage section on, campaign and clearance off, Member Circle off, see C9).
-- Redirects (R5-9, R4-7) work: `curl -sI https://<site>/categories/mirrors` answers `308` with `location: /categories/wall-decor`.
+- Redirects (R5-9, R4-7) ship switched OFF (`lib/category-merges.ts`: the live maps are empty) so no old address points at a page that does not hold the content yet. After C5 (products moved, Furniture renamed) and C6f (story renamed), switch them on in a small follow-up deploy: set `CATEGORY_MERGES = PLANNED_CATEGORY_MERGES` and `STORY_SLUG_REDIRECTS = PLANNED_STORY_SLUG_REDIRECTS`, then `curl -sI https://<site>/categories/mirrors` answers `308` with `location: /categories/wall-decor`.
 
 ### C1. Homepage picks (D-80, D-129)
 
@@ -100,11 +100,11 @@ If `set_entity_image` is stopped by the session's safety check, the owner change
 3. `gatthaghar`: `nameNe` = `गठ्ठाघर, भक्तपुर`; `addressNe` = `ब्लिङ ब्लिङ होम्स, गठ्ठाघर, भक्तपुर ४४८००`.
 4. `jhamsikhel`: `active` = `false` (kept in the CMS, never deleted, history kept); fill `nameNe` = `झम्सिखेल` and `addressNe` = `रुबीज कलेक्सन, झम्सिखेल, ललितपुर ४४७००` so the row is not left empty.
 
-Check `/contact`, `/ne/contact` and the homepage showrooms section: three showrooms, no Jhamsikhel, no count printed. **Open: checkout (R4-1).** Checkout still offers Jhamsikhel as a delivery zone (`app/checkout/page.tsx`); the owner has not answered R4-1, so it stays until answered. The delivery FAQ text (C6, R4-5) says "Thamel or Gongabu": use it only once the zone is removed.
+Check `/contact`, `/ne/contact` and the homepage showrooms section: three showrooms, no Jhamsikhel, no count printed. **Checkout (R4-1, D-130):** Jhamsikhel is no longer offered as a delivery zone (live since PR #161). Earlier note: (`app/checkout/page.tsx`); the owner has not answered R4-1, so it stays until answered. The delivery FAQ text (C6, R4-5) says "Thamel or Gongabu": use it only once the zone is removed.
 
 ### C5. Categories (R5-9, D-119)
 
-The old addresses already redirect (C0). Now the data:
+The old addresses redirect only after the follow-up deploy that switches the maps on (see C0). First the data:
 
 1. Move the 6 published products to their new categories (admin product editor, Category field, or `update_product` after `get_product`, whole object back):
    - `cowrie-shell-wall-mirror` (Mirrors) to **Wall Decor** (`wall-decor`, id `cmpmcvvev002tn3012t8orygp`)
@@ -159,7 +159,7 @@ Nepali: `भक्तपुरमा हाम्रो शोरुम गठ�
 
 (The Nepali has no link where the live one has `[सम्पर्क पृष्ठ](/contact)`; use the live link form: `ठेगाना हाम्रो [सम्पर्क पृष्ठ](/contact) मा छन्।`)
 
-**C6d. HOLD until checkout drops Jhamsikhel: FAQ "Do you deliver inside Kathmandu Valley?"** (`faq-delivery-kathmandu-valley`; R4-5, which follows R4-1).
+**C6d. FAQ "Do you deliver inside Kathmandu Valley?"** (checkout no longer offers Jhamsikhel since PR #161, D-130) (`faq-delivery-kathmandu-valley`; R4-5, which follows R4-1).
 
 English: `Yes. At checkout, choose the delivery zone closest to you — Thamel or Gongabu — and we deliver from that showroom.`
 Nepali: `गर्छौं। चेकआउटमा आफूनजिकको डेलिभरी क्षेत्र — ठमेल वा गोंगबु — छान्नुहोस्, हामी सोही शोरुमबाट डेलिभरी गर्छौं।`
@@ -181,9 +181,9 @@ Three locations: Thamel and Gongabu in Kathmandu, and Gatthaghar in Bhaktapur. W
 `seoDescription`: `Curated in Kathmandu. From the world. For the world. Three showrooms across the valley.`
 Nepali body and search description: the Nepali is already written for three showrooms in `WP-09-batch-1.json` (`about`, `bodyMarkdownNe` and `seoDescriptionNe`); apply them in C7.
 
-**C6f. The showrooms story** (slug `visit-our-four-showrooms-in-the-kathmandu-valley`; R4-7, chosen: new text, new address, redirect). **Do this first after deploy.** `update_blog_post` (whole post back):
+**C6f. The showrooms story** (slug `visit-our-four-showrooms-in-the-kathmandu-valley`; R4-7, chosen: new text, new address, redirect). **Pair it with the redirect switch-on deploy (C0).** `update_blog_post` (whole post back):
 
-- `slug`: `visit-our-showrooms-in-the-kathmandu-valley` (the old address redirects in code, English and `/ne`)
+- `slug`: `visit-our-showrooms-in-the-kathmandu-valley`. The old address redirects only once the follow-up deploy switches on `STORY_SLUG_REDIRECTS` (C0): do the rename and that deploy together, or keep the old slug until then.
 - `title`: `Visit Us: Our Showrooms in the Kathmandu Valley`
 - `excerpt`: `Thamel, Gongabu and Gatthaghar, Bhaktapur: where our showrooms are, what to expect, and how to plan your visit.`
 - `seoTitle`: `Shaman Kathmandu Showrooms: Thamel, Gongabu, Bhaktapur` (54 characters)
@@ -270,4 +270,4 @@ It stays behind its module flag `homeMemberCircle` (the old homepage form; the n
 
 ## Still open (owner questions without an answer in this batch)
 
-R4-1 (Jhamsikhel at checkout; blocks C6d), R4-9 and R5-4 (admin fields that no longer change the site), R5-3 (language of the Reserve message), R5-10 (Tags lines and element retagging in the listing rewrite), R5-11 (brand strip, tagline strip, offers grid: stay off), R7-1 (trackers load after the first scroll, kept as built), R7-3 (Meta feed "available for order" for untracked pieces, built that way; check the first catalogue import in Commerce Manager).
+All round 4 to 7 questions are answered (D-114 to D-138).
