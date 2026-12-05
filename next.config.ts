@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { categoryMergeRedirects } from "./lib/category-merges";
 
 const s3PublicHost = (() => {
   try {
@@ -83,6 +84,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "img.youtube.com" },
       { protocol: "https", hostname: "i.vimeocdn.com" },
     ],
+  },
+  // R5-9: merged categories keep their old address (see lib/category-merges.ts).
+  async redirects() {
+    return categoryMergeRedirects();
   },
   async headers() {
     return [
