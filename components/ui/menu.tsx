@@ -18,11 +18,14 @@ export function Menu({
   label = "More",
   iconOnly = false,
   align = "end",
+  icon,
 }: {
   items: MenuItem[];
   label?: string;
   iconOnly?: boolean;
   align?: "start" | "end";
+  /** Replaces the "more" dots in the trigger (the top bar's account menu uses the staff initial). */
+  icon?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [hl, setHl] = useState(0);
@@ -99,7 +102,7 @@ export function Menu({
           iconOnly ? "w-9 pointer-coarse:w-11" : "px-3"
         }`}
       >
-        <MoreHorizontal size={16} aria-hidden />
+        {icon ?? <MoreHorizontal size={16} aria-hidden />}
         {!iconOnly && label}
       </button>
       {open && (

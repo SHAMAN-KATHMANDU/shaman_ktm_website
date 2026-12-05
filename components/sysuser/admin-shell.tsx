@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRightLeft,
   ArrowUpRight,
@@ -52,7 +52,8 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { CommandPalette, type CommandItem } from "@/components/ui/command-palette";
 import { useOverlay } from "@/components/ui/use-overlay";
-import { activeNav, navForRole, type NavSection } from "./nav";
+import { Menu } from "@/components/ui/menu";
+import { activeNav, navForRole, sectionPages, type NavSection } from "./nav";
 import { useMe } from "./use-me";
 import { ThemeControl } from "./theme";
 
@@ -107,10 +108,12 @@ async function signOut(router: ReturnType<typeof useRouter>) {
   router.push("/sysuser/login");
 }
 
-// Layout: header on top. From 1024px a sidebar of seven sections, the active
-// one opened to show its pages (collapsible to an icon rail). Below 1024px a
-// bottom bar (Home, Sell, Stock, Customers, Menu) and, above the page, a strip
-// with the pages of the current section.
+// Layout: the top bar holds the sections as tabs (from 768px, scrolling
+// sideways when they do not all fit), search, the theme control and the account
+// menu. From 1024px a sidebar lists only the pages of the current section
+// (collapsible to an icon rail; left out for one-page sections). Below 1024px
+// those pages are a strip above the page. Phones (below 768px) keep a bottom
+// bar (Home, Sell, Stock, Customers, Menu) and the Menu sheet with every section.
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/sysuser";
   const router = useRouter();
@@ -140,6 +143,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const sections = useMemo(() => navForRole(me?.role), [me?.role]);
   const active = activeNav(pathname, sections);
+  const side = sectionPages(pathname, sections);
 
   const paletteItems: CommandItem[] = useMemo(() => {
     // Mirrors the visible nav, so nobody is offered a page their role can't open.
@@ -186,28 +190,33 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <CommandPalette items={paletteItems} />
 
       <header className="sticky top-0 z-40 border-b border-line bg-bone/95 backdrop-blur">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-5">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              className="hidden h-8 w-8 items-center justify-center text-ink-soft transition hover:bg-cream hover:text-ink lg:inline-flex"
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-            </button>
+        <div className="flex h-14 items-center gap-2 px-4 lg:px-5">
+          <div className="flex shrink-0 items-center gap-2">
+            {side && (
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                className="hidden h-8 w-8 items-center justify-center text-ink-soft transition hover:bg-cream hover:text-ink lg:inline-flex"
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+              </button>
+            )}
             <Link
               href="/sysuser"
-              className="flex items-center gap-2 text-sm font-semibold text-ink"
+              className="flex items-center gap-2 text-sm font-semibold text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"
             >
               <span aria-hidden className="flex h-6 w-6 items-center justify-center bg-ink text-[11px] font-bold text-bone">
                 S
               </span>
-              Shaman Kathmandu
+              <span className="md:max-xl:sr-only">Shaman Kathmandu</span>
             </Link>
           </div>
-          <div className="flex items-center gap-2 text-sm">
+
+          <TopTabs sections={sections} activeId={active?.section.id} />
+
+          <div className="ml-auto flex shrink-0 items-center gap-2 text-sm md:ml-0">
             <span className="hidden md:inline-flex">
               <ThemeControl iconOnly />
             </span>
@@ -218,56 +227,55 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="inline-flex h-9 items-center gap-2 border border-line bg-bone px-3 text-ink-soft transition hover:border-ink hover:text-ink pointer-coarse:h-11"
             >
               <Search size={14} aria-hidden />
-              <span className="hidden text-xs sm:inline">Search</span>
-              <span className="hidden md:inline">
+              <span className="hidden text-xs sm:inline md:max-xl:hidden">Search</span>
+              <span className="hidden xl:inline">
                 <Kbd>⌘K</Kbd>
               </span>
             </button>
             <Link
               href="/"
               target="_blank"
-              className="hidden h-9 items-center gap-1 px-2 text-ink-soft transition hover:text-ink lg:inline-flex"
+              className="hidden h-9 items-center gap-1 px-2 text-ink-soft transition hover:text-ink xl:inline-flex"
             >
               View site <ArrowUpRight size={12} aria-hidden />
             </Link>
-            {me?.email && (
-              <Link
-                href="/sysuser/account"
-                className="hidden h-9 items-center gap-2 px-1 transition hover:text-metal-text lg:inline-flex"
-                title="My account"
-              >
-                <span className="flex h-7 w-7 items-center justify-center bg-cream text-[11px] font-semibold uppercase text-ink-soft">
-                  {me.email[0]}
-                </span>
-                <span className="hidden text-xs text-ink-soft xl:inline">{me.email}</span>
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => signOut(router)}
-              className="hidden h-9 items-center gap-1.5 border border-line px-3 text-xs text-ink hover:bg-surface lg:inline-flex"
-            >
-              <LogOut size={12} aria-hidden />
-              Sign out
-            </button>
+            <span className="hidden md:inline-flex">
+              <Menu
+                iconOnly
+                align="end"
+                label={me?.email ? `Account: ${me.email}` : "Account"}
+                icon={
+                  <span aria-hidden className="text-xs font-semibold uppercase">
+                    {me?.email?.[0] ?? "?"}
+                  </span>
+                }
+                items={[
+                  { label: "My account", icon: <CircleUser size={14} aria-hidden />, onSelect: () => router.push("/sysuser/account") },
+                  { label: "View site", icon: <ArrowUpRight size={14} aria-hidden />, onSelect: () => window.open("/", "_blank") },
+                  { label: "Sign out", icon: <LogOut size={14} aria-hidden />, onSelect: () => signOut(router) },
+                ]}
+              />
+            </span>
           </div>
         </div>
       </header>
 
       <div className="flex">
-        <nav
-          aria-label="Admin sections"
-          className={`admin-scrollbar sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-line bg-surface lg:block ${
-            collapsed ? "w-14" : "w-56"
-          }`}
-        >
-          <Sidebar sections={sections} active={active} collapsed={collapsed} />
-        </nav>
+        {side && (
+          <nav
+            aria-label={`${side.section.label} pages`}
+            className={`admin-scrollbar sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 overflow-y-auto border-r border-line bg-surface lg:block ${
+              collapsed ? "w-14" : "w-56"
+            }`}
+          >
+            <Sidebar section={side.section} activeHref={side.activeHref} collapsed={collapsed} />
+          </nav>
+        )}
 
-        <main id="admin-main" className="admin-scrollbar min-w-0 flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-6 lg:pb-8">
+        <main id="admin-main" className="admin-scrollbar min-w-0 flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-6 md:pb-8">
           {/* Pages of the current section, where the sidebar isn't showing them. */}
-          {active && active.section.items.length > 1 && (
-            <SectionStrip section={active.section} activeHref={active.item.href} hideAtLg={!collapsed} />
+          {side && (
+            <SectionStrip section={side.section} activeHref={side.activeHref} hideAtLg={!collapsed} />
           )}
           {me?.role === "viewer" && (
             <div className="mb-4 border border-metal/40 bg-metal-tint px-4 py-3 text-sm text-metal-text">
@@ -282,7 +290,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Phone and tablet: bottom bar in thumb reach. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-bone/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-bone/95 backdrop-blur md:hidden"
         style={{
           gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))`,
           paddingBottom: "env(safe-area-inset-bottom)",
@@ -334,60 +342,112 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Notion-like: the section's name, then its pages, the current one highlighted.
 function Sidebar({
-  sections,
-  active,
+  section,
+  activeHref,
   collapsed,
 }: {
-  sections: NavSection[];
-  active: ReturnType<typeof activeNav>;
+  section: NavSection;
+  activeHref: string;
   collapsed: boolean;
 }) {
   return (
-    <div className="space-y-1 p-2">
+    <div className="p-2">
+      {!collapsed && (
+        <div className="flex min-h-8 items-center gap-2 px-2 text-xs font-medium text-ink-soft">
+          <Icon name={section.icon} size={14} />
+          {section.label}
+        </div>
+      )}
+      <ul className="space-y-0.5">
+        {section.items.map((item) => {
+          const on = item.href === activeHref;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                title={collapsed ? item.label : undefined}
+                aria-label={collapsed ? item.label : undefined}
+                aria-current={on ? "page" : undefined}
+                className={`relative flex min-h-8 items-center gap-2.5 px-2 text-sm transition ${
+                  on ? "bg-cream font-medium text-ink" : "text-ink-soft hover:bg-cream hover:text-ink"
+                }`}
+              >
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                  <Icon name={item.icon} />
+                </span>
+                {!collapsed && <span>{item.label}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+// The sections as tabs in the top bar (md and up). They are links, so
+// keyboard and screen readers get a nav landmark and aria-current. When they do
+// not all fit the row scrolls sideways, with a fade on the side that has more.
+function TopTabs({ sections, activeId }: { sections: NavSection[]; activeId?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const [fade, setFade] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () =>
+      setFade({
+        left: el.scrollLeft > 1,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+      });
+    el.addEventListener("scroll", measure, { passive: true });
+    const ro = new ResizeObserver(measure); // fires once on observe, so no first call here
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      ro.disconnect();
+    };
+  }, [sections]);
+
+  // Bring the current section into view when the page changes or the bar is narrow.
+  useEffect(() => {
+    const el = ref.current;
+    const on = el?.querySelector<HTMLElement>("[aria-current]");
+    if (!el || !on) return;
+    const left = on.offsetLeft - el.offsetLeft;
+    if (left < el.scrollLeft) el.scrollLeft = Math.max(0, left - 24);
+    else if (left + on.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollLeft = left + on.offsetWidth - el.clientWidth + 24;
+  }, [activeId, sections]);
+
+  const edge = (on: boolean) => (on ? "transparent 0, #000 28px" : "#000 0, #000 0");
+  const mask = `linear-gradient(to right, ${edge(fade.left)}, ${fade.right ? "#000 calc(100% - 28px), transparent 100%" : "#000 100%, #000 100%"})`;
+
+  return (
+    <nav
+      ref={ref}
+      aria-label="Sections"
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
+      className="hidden min-w-0 flex-1 items-stretch gap-0.5 self-stretch overflow-x-auto md:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {sections.map((s) => {
-        const isActive = active?.section.id === s.id;
-        const single = s.items.length === 1;
+        const on = s.id === activeId;
         return (
-          <div key={s.id}>
-            <Link
-              href={s.items[0].href}
-              title={collapsed ? s.label : undefined}
-              aria-label={collapsed ? s.label : undefined}
-              aria-current={single && isActive ? "page" : undefined}
-              className={`relative flex min-h-8 items-center gap-2.5 px-2 text-sm transition ${
-                isActive ? "font-medium text-ink" : "text-ink-soft hover:bg-cream hover:text-ink"
-              } ${isActive && (single || collapsed) ? "bg-cream" : ""}`}
-            >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-                <Icon name={s.icon} />
-              </span>
-              {!collapsed && <span>{s.label}</span>}
-            </Link>
-            {(isActive || s.bottomBar) && !single && !collapsed && (
-              <ul className="mb-2 mt-0.5 space-y-0.5 pl-7">
-                {s.items.map((item) => {
-                  const on = active?.item.href === item.href;
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={on ? "page" : undefined}
-                        className={`relative flex min-h-7 items-center px-2 text-[13px] transition ${
-                          on ? "bg-cream font-medium text-ink" : "text-ink-soft hover:bg-cream hover:text-ink"
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+          <Link
+            key={s.id}
+            href={s.items[0].href}
+            aria-current={on ? "page" : undefined}
+            className={`relative inline-flex shrink-0 items-center whitespace-nowrap px-3 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-metal ${
+              on ? "font-medium text-ink" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            {s.label}
+            {on && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 bg-ink" />}
+          </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -445,7 +505,7 @@ function MenuSheet({
   const { panelRef, onKeyDown } = useOverlay(open, onClose);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[700] lg:hidden" onKeyDown={onKeyDown}>
+    <div className="fixed inset-0 z-[700] md:hidden" onKeyDown={onKeyDown}>
       <div className="absolute inset-0 bg-ink/55 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}

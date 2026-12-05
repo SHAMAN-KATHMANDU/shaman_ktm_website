@@ -47,7 +47,7 @@ Every field sits in a `Field` with a visible label. Required fields are marked. 
 | Sequence with real dependencies (sale: items, then payment) | One page with numbered sections in the order of the job; a stepper only when a later step truly cannot be shown before an earlier one is done | A stepper for a simple form; one giant unordered form |
 | Status change (order, sale, lead, deal, review) | `StatusActions`: one button per valid next state, labelled with the verb ("Mark shipped"), one tap; the destructive ones (cancel, void, reject) confirm first | A dropdown plus Save; a status picker followed by an Update button |
 | Views of one record or one list | `Tabs` (status views, record sections such as Details / Stock / History) | Sidebar entries |
-| Top-level sections | The sidebar in `AdminShell`; on phone the bottom bar plus the Menu sheet | `Tabs` |
+| Top-level sections | The tabs in the top bar of `AdminShell` (links in a `nav`, `aria-current`); on phone the bottom bar plus the Menu sheet | `Tabs`; sidebar entries for sections |
 | Reorder | `ReorderControls` (`components/sysuser/reorder-row.tsx`) or drag handle with up/down buttons for keyboard | Typing sort numbers when the list is short |
 | Reorder a long list (the shop order, hundreds of rows) | Drag handle plus a Move `Menu` (to top, up, down) on each row, a live-region announcement, the sticky save bar (`products/arrange`) | Typing sort numbers; saving on every drop |
 
@@ -91,9 +91,11 @@ Every field sits in a `Field` with a visible label. Required fields are marked. 
 
 ## 5. Navigation
 
-- At most seven top-level sections in the sidebar, grouped by the job: **Home, Sell, Stock, Customers, Products, Website, Settings** (`components/sysuser/nav.ts` is the one source; the command palette and the phone menu read it too).
-- Each section lists its pages under it. The pages of one area that are views of the same thing (Blog posts, categories and tags) are one sidebar item with `Tabs` on the page.
-- Phone: a bottom bar with Home, Sell, Stock, Customers and Menu; Menu opens a sheet with every section the role can see.
+- At most seven top-level sections, grouped by the job: **Home, Sell, Stock, Customers, Products, Website, Settings** (`components/sysuser/nav.ts` is the one source; the command palette and the phone menu read it too).
+- **The top bar segregates the sections** (from 768 px): one tab per section, each a link to the section's first page; the section of the current page is marked (`aria-current`). The row scrolls sideways, with a fade on the side that has more, when the tabs do not all fit; it never wraps. Search, View site (from 1280 px), the theme control and the account menu sit at its right; View site and Sign out are always in the account menu.
+- **The sidebar lists only the pages of the current section** (section name, then its pages, the current one highlighted; collapsible to an icon rail). A one-page section (Home, Stock) has no sidebar, and neither has a page without a nav home (`sectionPages` in `nav.ts`). Below 1024 px those pages are a strip above the page. The pages of one area that are views of the same thing (Blog posts, categories and tags) are one item with `Tabs` on the page.
+- Phone (below 768 px): a bottom bar with Home, Sell, Stock, Customers and Menu; Menu opens a sheet with every section the role can see, the theme control, View site and Sign out.
+- **Colour theme:** System, Light or Dark (`ThemeControl`, a `SegmentedControl`), remembered per browser, set before first paint. Components use the tokens only; a literal colour is allowed only where it is real output (the announcement bar preview, colour swatches, a white icon over a photo).
 - Role filtering (`staff` sees the operations sections; owner-only pages) lives in `nav.ts` and is mirrored by the server checks, which stay the real gate.
 - Routes never move without a redirect.
 
