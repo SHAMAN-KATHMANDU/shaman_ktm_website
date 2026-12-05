@@ -21,6 +21,7 @@ export const SALE_INPUT_SOURCES = [
   "telegram",
   "web_form",
   "import",
+  "mcp", // recorded by an AI connection on behalf of a staff member
   "website", // bridged from a paid storefront order — no staff entered it
 ] as const;
 

@@ -7,6 +7,7 @@ import { SiteConfigSchema } from "@/lib/validation/schemas";
 import { parseJson, bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
+import { saveSiteConfig } from "@/lib/cms/site-config";
 
 export async function GET() {
   const g = await requireRole("viewer");
@@ -20,11 +21,7 @@ export async function PUT(req: Request) {
   if (!g.ok) return g.response;
   const parsed = await parseJson(req, SiteConfigSchema);
   if (!parsed.ok) return parsed.response;
-  const row = await prisma.siteConfig.upsert({
-    where: { id: 1 },
-    update: { data: parsed.data },
-    create: { id: 1, data: parsed.data },
-  });
+  const row = await saveSiteConfig(parsed.data);
   logAction({
     actor: g.session.email,
     action: "update",

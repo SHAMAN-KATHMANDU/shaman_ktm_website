@@ -24,7 +24,7 @@ export function registerCustomerTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         const page = args.page ?? 1;
         const limit = args.limit ?? 25;
         const search = args.search?.trim();
@@ -87,7 +87,7 @@ export function registerCustomerTools(server: McpServer, ctx: McpContext) {
     },
     async (args) => {
       try {
-        requireMcpRole(ctx, "viewer");
+        requireMcpRole(ctx, "staff");
         if (!args.id === !args.email) {
           throw new CmsError("Pass exactly one of id or email", {
             statusCode: 400,

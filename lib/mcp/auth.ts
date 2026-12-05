@@ -12,6 +12,12 @@ export interface McpContext {
   role: AdminRole;
   /** Audit-log actor string, e.g. "mcp:claude-desktop". */
   actor: string;
+  /**
+   * The admin who created or approved the token (null for legacy tokens). Staff
+   * attribution for MCP writes is resolved from it; see lib/mcp/staff.ts.
+   */
+  adminUserId?: string | null;
+  adminEmail?: string | null;
 }
 
 export function hashMcpToken(token: string): string {
@@ -38,13 +44,15 @@ export async function verifyMcpToken(
   // than that admin can do today, and dies with them. Legacy rows with no
   // creator id keep their stored role.
   let role = row.role as AdminRole;
+  let adminEmail: string | null = null;
   if (row.createdByUserId) {
     const creator = await prisma.adminUser.findUnique({
       where: { id: row.createdByUserId },
-      select: { role: true },
+      select: { role: true, email: true },
     });
     if (!creator) return null;
     role = lowerRole(row.role, creator.role);
+    adminEmail = creator.email ?? null;
   }
 
   // Fire-and-forget usage stamp — same rationale as logAction().
@@ -57,5 +65,7 @@ export async function verifyMcpToken(
     tokenName: row.name,
     role,
     actor: `mcp:${row.name}`,
+    adminUserId: row.createdByUserId ?? null,
+    adminEmail,
   };
 }

@@ -1,15 +1,17 @@
 export const dynamic = "force-dynamic";
 
 // Consent detail + decision for a pending OAuth authorization request.
-// Owner-only (matches manual MCP-token creation): approving here mints the
-// single-use code and stamps the grant with this admin + the chosen role, so
-// tokens issued from it act with exactly that authority.
+// Staff and above (D-101: an AI connection gets exactly the rights of the
+// person's own admin role). Approving here mints the single-use code and stamps
+// the grant with this admin + the chosen role, capped at the approver's own
+// role, so tokens issued from it never act with more than that person can.
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/guard";
 import { parseJson } from "@/lib/api/server/respond";
 import { logAction } from "@/lib/audit";
+import { lowerRole } from "@/lib/auth/roles";
 import {
   approveConsent,
   denyConsent,
@@ -19,13 +21,13 @@ import { rateLimit } from "@/lib/oauth/rate-limit";
 
 const DecisionSchema = z.object({
   approved: z.boolean(),
-  role: z.enum(["owner", "editor", "viewer"]).default("editor"),
+  role: z.enum(["owner", "editor", "staff", "viewer"]).default("editor"),
 });
 
 type Params = { params: Promise<{ requestId: string }> };
 
 export async function GET(_req: Request, ctx: Params) {
-  const guard = await requireRole("owner");
+  const guard = await requireRole("staff");
   if (!guard.ok) return guard.response;
 
   const { requestId } = await ctx.params;
@@ -47,7 +49,7 @@ export async function GET(_req: Request, ctx: Params) {
 }
 
 export async function POST(req: Request, ctx: Params) {
-  const guard = await requireRole("owner");
+  const guard = await requireRole("staff");
   if (!guard.ok) return guard.response;
 
   if (!rateLimit(`consent:${guard.session.userId}`, 10, 15 * 60 * 1000)) {
@@ -73,9 +75,11 @@ export async function POST(req: Request, ctx: Params) {
     return NextResponse.json({ redirectTo: denied.redirectTo });
   }
 
+  // Never grant more than the approver holds (verifyMcpToken caps it again).
+  const granted = lowerRole(parsed.data.role, guard.role);
   const approved = await approveConsent({
     requestId,
-    role: parsed.data.role,
+    role: granted,
     adminEmail: guard.session.email,
     adminUserId: guard.session.userId,
   });
@@ -91,7 +95,7 @@ export async function POST(req: Request, ctx: Params) {
     action: "create",
     entity: "OAuthGrant",
     entityId: requestId,
-    summary: `approved ${approved.clientName ?? "OAuth client"} (${parsed.data.role})`,
+    summary: `approved ${approved.clientName ?? "OAuth client"} (${granted})`,
   });
 
   return NextResponse.json({ redirectTo: approved.redirectTo });

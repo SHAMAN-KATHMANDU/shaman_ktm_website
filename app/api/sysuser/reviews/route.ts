@@ -3,9 +3,9 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guard";
-import { parseJson, bumpTags } from "@/lib/api/server/respond";
-import { CACHE_TAGS } from "@/lib/api/server/tags";
-import { logAction } from "@/lib/audit";
+import { parseJson } from "@/lib/api/server/respond";
+import { createStaffReview } from "@/lib/cms/reviews";
+import { CmsError, cmsErrorResponse } from "@/lib/cms/errors";
 import { StaffReviewSchema } from "@/lib/validation/schemas";
 import type { Prisma } from "@prisma/client";
 
@@ -60,39 +60,11 @@ export async function POST(req: Request) {
   if (!g.ok) return g.response;
   const parsed = await parseJson(req, StaffReviewSchema);
   if (!parsed.ok) return parsed.response;
-  const d = parsed.data;
-
-  const exists = d.productId
-    ? await prisma.product.count({ where: { id: d.productId } })
-    : await prisma.service.count({ where: { slug: d.serviceSlug } });
-  if (!exists) {
-    return NextResponse.json(
-      { message: d.productId ? "Unknown product" : "Unknown service" },
-      { status: 404 },
-    );
+  try {
+    const review = await createStaffReview(parsed.data, g.session.email);
+    return NextResponse.json({ message: "ok", review }, { status: 201 });
+  } catch (err) {
+    if (err instanceof CmsError) return cmsErrorResponse(err);
+    throw err;
   }
-
-  const review = await prisma.review.create({
-    data: {
-      productId: d.productId ?? null,
-      serviceSlug: d.serviceSlug ?? null,
-      source: d.source,
-      rating: d.rating,
-      title: d.title,
-      body: d.body,
-      authorName: d.authorName,
-      isApproved: true,
-      approvedAt: new Date(),
-      approvedBy: g.session.email,
-    },
-  });
-  logAction({
-    actor: g.session.email,
-    action: "create",
-    entity: "Review",
-    entityId: review.id,
-    summary: `${review.rating}★ "${review.title}" (${d.source})`,
-  });
-  bumpTags(CACHE_TAGS.products, CACHE_TAGS.services);
-  return NextResponse.json({ message: "ok", review }, { status: 201 });
 }

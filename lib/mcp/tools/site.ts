@@ -14,7 +14,9 @@ import {
 import { bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
-import { CmsError } from "@/lib/cms/errors";
+import { assertHomepageReferences } from "@/lib/cms/homepage";
+import { saveSiteConfig } from "@/lib/cms/site-config";
+import { DEFAULT_MODULES } from "@/lib/site-modules";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
 import type { McpContext } from "../auth";
 
@@ -51,11 +53,7 @@ export function registerSiteConfigTools(server: McpServer, ctx: McpContext) {
       try {
         requireMcpRole(ctx, "editor");
         const d = SiteConfigSchema.parse(args);
-        const row = await prisma.siteConfig.upsert({
-          where: { id: 1 },
-          update: { data: d },
-          create: { id: 1, data: d },
-        });
+        const row = await saveSiteConfig(d);
         logAction({
           actor: ctx.actor,
           action: "update",
@@ -104,162 +102,7 @@ export function registerSiteConfigTools(server: McpServer, ctx: McpContext) {
         requireMcpRole(ctx, "editor");
         const d = HomepageConfigSchema.parse(args);
 
-        // Validate that referenced product ids exist (new releases + hero tiles)
-        const productIds = [
-          ...(d.newReleasesProductIds ?? []),
-          ...d.heroTiles
-            .map((t) => t.productId)
-            .filter((id): id is string => !!id),
-        ];
-        if (productIds.length > 0) {
-          const products = await prisma.product.findMany({
-            where: { id: { in: productIds } },
-            select: { id: true },
-          });
-          const foundIds = products.map((p) => p.id);
-          const missing = productIds.filter(
-            (id) => !foundIds.includes(id),
-          );
-          if (missing.length > 0) {
-            const available = await prisma.product.findMany({
-              orderBy: { name: "asc" },
-              select: { id: true, name: true },
-            });
-            const options = available.map((p) => `${p.id} (${p.name})`);
-            throw new CmsError(
-              `Product ids not found: ${missing.join(", ")}.`,
-              {
-                statusCode: 404,
-                referenceKind: "Product",
-                availableOptions: options,
-              },
-            );
-          }
-        }
-
-        // Validate that referenced post ids exist
-        if (d.featuredPostIds && d.featuredPostIds.length > 0) {
-          const posts = await prisma.blogPost.findMany({
-            where: { id: { in: d.featuredPostIds } },
-            select: { id: true },
-          });
-          const foundIds = posts.map((p) => p.id);
-          const missing = d.featuredPostIds.filter(
-            (id) => !foundIds.includes(id),
-          );
-          if (missing.length > 0) {
-            const available = await prisma.blogPost.findMany({
-              orderBy: { title: "asc" },
-              select: { id: true, title: true },
-            });
-            const options = available.map((p) => `${p.id} (${p.title})`);
-            throw new CmsError(`Post ids not found: ${missing.join(", ")}.`, {
-              statusCode: 404,
-              referenceKind: "BlogPost",
-              availableOptions: options,
-            });
-          }
-        }
-
-        // Validate element spotlight products
-        if (
-          d.elementSpotlightProductIds &&
-          Object.keys(d.elementSpotlightProductIds).length > 0
-        ) {
-          const allProductIds = Object.values(
-            d.elementSpotlightProductIds,
-          ).flat();
-          if (allProductIds.length > 0) {
-            const products = await prisma.product.findMany({
-              where: { id: { in: allProductIds } },
-              select: { id: true },
-            });
-            const foundIds = products.map((p) => p.id);
-            const missing = allProductIds.filter(
-              (id) => !foundIds.includes(id),
-            );
-            if (missing.length > 0) {
-              const available = await prisma.product.findMany({
-                orderBy: { name: "asc" },
-                select: { id: true, name: true },
-              });
-              const options = available.map((p) => `${p.id} (${p.name})`);
-              throw new CmsError(
-                `Element spotlight product ids not found: ${missing.join(", ")}.`,
-                {
-                  statusCode: 404,
-                  referenceKind: "Product",
-                  availableOptions: options,
-                },
-              );
-            }
-          }
-        }
-
-        // Validate services preview slugs
-        if (d.servicesPreviewSlugs && d.servicesPreviewSlugs.length > 0) {
-          const services = await prisma.service.findMany({
-            where: { slug: { in: d.servicesPreviewSlugs } },
-            select: { slug: true },
-          });
-          const foundSlugs = services.map((s) => s.slug);
-          const missing = d.servicesPreviewSlugs.filter(
-            (slug) => !foundSlugs.includes(slug),
-          );
-          if (missing.length > 0) {
-            const available = await prisma.service.findMany({
-              orderBy: { name: "asc" },
-              select: { slug: true, name: true },
-            });
-            const options = available.map((s) => `${s.slug} (${s.name})`);
-            throw new CmsError(
-              `Service slugs not found: ${missing.join(", ")}.`,
-              {
-                statusCode: 404,
-                referenceKind: "Service",
-                availableOptions: options,
-              },
-            );
-          }
-        }
-
-        // Validate referenced collection slugs (offers cards + campaign + clearance + hero tiles)
-        const collectionSlugs = [
-          ...d.heroTiles
-            .map((t) => t.collectionSlug)
-            .filter((s): s is string => !!s),
-          ...d.offersCards
-            .filter((c) => c.type === "collection")
-            .map((c) => c.collectionSlug)
-            .filter((s): s is string => !!s),
-          ...(d.campaignRail ? [d.campaignRail.collectionSlug] : []),
-          ...(d.clearance ? [d.clearance.collectionSlug] : []),
-        ];
-        if (collectionSlugs.length > 0) {
-          const found = await prisma.collection.findMany({
-            where: { slug: { in: collectionSlugs } },
-            select: { slug: true },
-          });
-          const foundSlugs = found.map((c) => c.slug);
-          const missing = collectionSlugs.filter(
-            (s) => !foundSlugs.includes(s),
-          );
-          if (missing.length > 0) {
-            const available = await prisma.collection.findMany({
-              orderBy: { title: "asc" },
-              select: { slug: true, title: true },
-            });
-            const options = available.map((c) => `${c.slug} (${c.title})`);
-            throw new CmsError(
-              `Collection slugs not found: ${missing.join(", ")}.`,
-              {
-                statusCode: 404,
-                referenceKind: "Collection",
-                availableOptions: options,
-              },
-            );
-          }
-        }
+        await assertHomepageReferences(d);
 
         const row = await prisma.homepageConfig.upsert({
           where: { id: 1 },
@@ -284,7 +127,7 @@ export function registerSiteConfigTools(server: McpServer, ctx: McpContext) {
     {
       title: "Get modules",
       description:
-        "Fetch the modules configuration (feature flags for homepage sections, blog, bundles, collections, services, reviews, cart, search, announcement bar, etc.). Call this before update_modules.",
+        "Fetch the modules configuration, stored flags over the code defaults (feature flags for homepage sections, blog, bundles, collections, services, reviews, cart, search, announcement bar, etc.). Call this before update_modules.",
       inputSchema: {},
     },
     async () => {
@@ -295,10 +138,7 @@ export function registerSiteConfigTools(server: McpServer, ctx: McpContext) {
           row?.data && typeof row.data === "object" && "modules" in row.data
             ? ((row.data as { modules?: Record<string, boolean> }).modules ?? {})
             : {};
-        // Import DEFAULT_MODULES would require a circular dependency or moving
-        // it, so we just return stored modules; the frontend will merge with
-        // defaults on read.
-        return mcpJson({ modules: stored });
+        return mcpJson({ modules: { ...DEFAULT_MODULES, ...stored } });
       } catch (err) {
         return mcpError(err, "get_modules failed");
       }
@@ -322,7 +162,7 @@ export function registerSiteConfigTools(server: McpServer, ctx: McpContext) {
         const data = (row?.data as Record<string, unknown> | null) ?? {};
         const next = {
           ...data,
-          modules: { ...(data.modules as object), ...d },
+          modules: { ...DEFAULT_MODULES, ...(data.modules as object), ...d },
         };
 
         await prisma.siteConfig.upsert({
