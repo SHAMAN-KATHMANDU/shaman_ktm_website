@@ -88,3 +88,9 @@ On the final branch: `pnpm typecheck` passes; `pnpm lint` 0 errors (39 warnings,
 - **List search kept losing letters** typed while the list reloaded: `SearchInput` reset the box to the address-bar value on every navigation. Fixed in the shared component (commit `62fea27`): it ignores echoes of what it sent itself; Clear filters and Back still reset it. Found by the storefront WP-14 check.
 - **Arrange order (D-96)** and **staff approval of AI connections (D-101)** were added (see `decisions.md`).
 - **Combined with the storefront rebuild** on `rebuild/combined`: the homepage editor has a "Page blocks" tab for the new homepage, the product editor a Details card (Material, Care, Finish), and Settings > Brand voice. Both editors were clicked through and saved on the combined branch.
+
+## After this report, part 2 (2026-12-05)
+
+- **Dark mode** for the admin (System, Light, Dark) and **top bar tabs for the sections** with a sidebar that lists only the pages of the current section: see the two entries at the end of `decisions.md`, and section 5 of `component-rules.md`.
+- Checked in a browser, light and dark, at 375, 768 and 1280 px, on 21 admin routes (dashboard, new sale, orders list and order, stock, customers, leads, products list and editor, arrange order, homepage editor, pages, blog post editor, site, staff, AI connections, account, photos, announcement, modules, activity): no horizontal overflow, an h1 on each; in dark no element with a near-white background or text under 4.5:1 apart from the deliberate logo tile and the announcement colour swatch. Palette, confirm, drawer, select popover, menu and the phone sheet were opened in dark.
+- **Left:** the toast, the date picker and the AI approval screen were verified through their tokens and the contrast test, not opened in a browser; the palette and colour picker keep their small uppercase labels.
