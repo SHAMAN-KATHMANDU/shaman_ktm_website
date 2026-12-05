@@ -237,7 +237,9 @@ const stockCheck = (label, target) =>
       else await admin("PUT", `/products/${target.id}`, { ...full, stockQuantity: n, stockQuantityBase: current });
       current = n;
     };
-    const startUnits = v ? (v.stockLevels?.find((s) => s.showroomKey === "online" || s.showroom?.key === "online")?.qty ?? v.stock ?? 0) : full.stockQuantity;
+    // The admin API's variation `stock` adds every pool together; `onlineStock` is the Online count the check writes.
+    // Unknown start count (null) means no restore, never a guess.
+    const startUnits = v ? (v.onlineStock ?? null) : full.stockQuantity;
     const ready = async () => {
       for (let n = 1; n <= 30; n++) {
         const slugs = slugsIn(await page(`/products?ready=1&page=${n}`));

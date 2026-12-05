@@ -163,12 +163,13 @@ export function seoTitleFor(name: string, brand: string = SITE_NAME): string {
 export function productSeoDescription(
   description: string | null | undefined,
   material?: string | null,
+  city: string = KATHMANDU,
 ): string {
   const flat = metaDescription(description, 1000).replace(/…$/, "");
   const opening = (flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? flat).trim();
   const mat = material?.replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
   if (!mat) return metaDescription(opening, SEO_DESCRIPTION_MAX);
-  const tail = ` ${mat}, ${KATHMANDU}.`;
+  const tail = ` ${mat}, ${city}.`;
   if (opening.length + tail.length <= SEO_DESCRIPTION_MAX) return `${opening}${tail}`;
   const room = SEO_DESCRIPTION_MAX - tail.length;
   // metaDescription cuts at a word and adds an ellipsis; keep the tail whole.

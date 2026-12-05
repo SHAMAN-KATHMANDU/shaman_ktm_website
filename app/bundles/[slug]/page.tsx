@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getBundle } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
 import { prisma } from "@/lib/db";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, seoTitleFor } from "@/lib/seo";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props) {
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: `${row.title} — Shaman Kathmandu`,
+    fallbackTitle: seoTitleFor(row.title),
     fallbackDescription: row.description?.slice(0, 160) ?? null,
     fallbackImage: row.thumbnailUrl,
     path: locale === "ne" ? `/ne/bundles/${slug}` : `/bundles/${slug}`,

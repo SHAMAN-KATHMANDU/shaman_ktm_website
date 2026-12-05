@@ -73,8 +73,8 @@ export async function generateMetadata({ params }: Props) {
     canonicalUrl: row.canonicalUrl,
     noindex: row.noindex,
     twitterCard: row.twitterCard,
-    fallbackTitle: seoTitleFor(name),
-    fallbackDescription: productSeoDescription(description, pick(row.material, row.materialNe)),
+    fallbackTitle: seoTitleFor(name, locale === "ne" ? "शमन काठमाडौं" : undefined),
+    fallbackDescription: productSeoDescription(description, pick(row.material, row.materialNe), locale === "ne" ? "काठमाडौं" : undefined),
     fallbackImage: row.thumbnailUrl,
     path: locale === "ne" ? `/ne/products/${slug}` : `/products/${slug}`,
     // The page component renders og:type=product + product:* microdata as

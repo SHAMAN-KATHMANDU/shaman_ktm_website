@@ -6,7 +6,7 @@ interface Props {
   showPrice?: boolean;
   /** Replaces the default 2 / 3 / 4 column layout. */
   className?: string;
-  /** The first N cards load at once (the ones above the fold); the rest are lazy. */
+  /** The first N cards load at once (the ones above the fold); the rest are lazy. Only the first two ask for high priority (one row at 375 px). */
   eagerFirst?: number;
 }
 
@@ -20,7 +20,7 @@ export function ProductGrid({
   return (
     <div className={`grid gap-x-5 gap-y-10 ${className}`}>
       {products.map((p, i) => (
-        <ProductCard key={p.id} product={p} showPrice={showPrice} eager={i < eagerFirst} />
+        <ProductCard key={p.id} product={p} showPrice={showPrice} eager={i < eagerFirst} priority={i < Math.min(eagerFirst, 2)} />
       ))}
     </div>
   );

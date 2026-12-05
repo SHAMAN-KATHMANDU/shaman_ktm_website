@@ -48,6 +48,9 @@ describe("productSeoDescription (9.11: opening line plus material and Kathmandu,
       "A quiet bowl for the table. Bronze, Kathmandu.",
     );
   });
+  it("takes the city for the Nepali page", () => {
+    expect(productSeoDescription("A quiet bowl.", "कांसा", "काठमाडौं")).toBe("A quiet bowl. कांसा, काठमाडौं.");
+  });
   it("without a material it is the opening line alone", () => {
     expect(productSeoDescription("A quiet bowl for the table. More text.", null)).toBe("A quiet bowl for the table.");
   });

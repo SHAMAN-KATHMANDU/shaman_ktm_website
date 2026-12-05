@@ -18,6 +18,8 @@ interface Props {
   sizes?: string;
   /** Above the fold: load the photo now instead of lazily (first wall row only). */
   eager?: boolean;
+  /** fetchpriority high; defaults to eager. A grid sets it on the first row only. */
+  priority?: boolean;
   /** Tighter text for the narrow product-wall tiles (homepage hero). */
   compact?: boolean;
 }
@@ -29,6 +31,7 @@ export function ProductCard({
   showPrice = false,
   sizes = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px",
   eager = false,
+  priority = eager,
   compact = false,
 }: Props) {
   const { locale } = splitLocale(usePathname());
@@ -49,7 +52,7 @@ export function ProductCard({
             fill
             sizes={sizes}
             loading={eager ? "eager" : "lazy"}
-            fetchPriority={eager ? "high" : undefined}
+            fetchPriority={priority ? "high" : undefined}
             className="object-cover object-center motion-safe:transition-transform motion-safe:duration-[600ms] motion-safe:ease-lux motion-safe:group-hover:scale-[1.03]"
           />
         )}

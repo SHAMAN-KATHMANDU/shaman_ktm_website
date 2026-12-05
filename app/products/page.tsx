@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
 import { CatalogueView } from "@/components/site/shop/catalogue-view";
 import { getSiteModules } from "@/lib/site-modules";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { buildMetadata, pageMetadata } from "@/lib/seo";
+import { buildMetadata, pageMetadata, seoTitleFor } from "@/lib/seo";
 import { localizeHref } from "@/lib/i18n/locale";
 import { ListingHeader } from "@/components/site/shop/listing-header";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ searchParams }: Props) {
   if (material) {
     const t = getDictionary(locale);
     return buildMetadata({
-      fallbackTitle: `${t.filters.materials[MATERIAL_KEY[material]]} — Shaman Kathmandu`,
+      fallbackTitle: seoTitleFor(t.filters.materials[MATERIAL_KEY[material]]),
       fallbackDescription: t.filters.materialLines[MATERIAL_KEY[material]],
       path: localizeHref(`/products?material=${material}${page > 1 ? `&page=${page}` : ""}`, locale),
     });

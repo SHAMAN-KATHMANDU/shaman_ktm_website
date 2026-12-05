@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { listCategories } from "@/lib/api";
 import { getLocale } from "@/lib/i18n/server";
-import { buildMetadata, siteUrl } from "@/lib/seo";
+import { buildMetadata, seoTitleFor, siteUrl } from "@/lib/seo";
 import { productListJsonLd } from "@/lib/structured-data";
 import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { SiteShell } from "@/components/site/layout/site-shell";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (!head) return {};
   return buildMetadata({
     ...head.seo,
-    fallbackTitle: `${head.title} — Shaman Kathmandu`,
+    fallbackTitle: seoTitleFor(head.title),
     fallbackDescription: head.subtitle,
     fallbackImage: head.heroImageUrl,
     // Only pagination is self-canonical, as on /products.

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { pickLocalized } from "@/lib/i18n/locale";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, seoTitleFor } from "@/lib/seo";
 import { listElementsLive } from "@/lib/api/server/elements";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
@@ -17,7 +17,7 @@ export async function generateMetadata() {
   const locale = await getLocale();
   const t = getDictionary(locale);
   return pageMetadata(
-    { title: `${t.nature.title} — Shaman Kathmandu`, description: t.nature.seoDescription },
+    { title: seoTitleFor(t.nature.title), description: t.nature.seoDescription },
     "/nature",
     locale,
   );
