@@ -28,4 +28,8 @@ describe("checkout notes", () => {
     expect(page).toMatch(/items\.length === 0 && !placedRef\.current/);
     expect(page.match(/placedRef\.current = true;\s*clear\(\);/g)?.length).toBe(2);
   });
+  it("checkout no longer offers the closed Jhamsikhel zone (R4-1)", () => {
+    const page = readFileSync("app/checkout/page.tsx", "utf8");
+    expect(page).toContain('const DELIVERY_ZONES: DeliveryZone[] = ["thamel", "gongabu", "shipping"];');
+  });
 });
