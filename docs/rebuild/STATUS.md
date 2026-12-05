@@ -60,7 +60,7 @@ One row per work package. Updated as each WP moves. Spec: `docs/SHAMAN-LUXURY-RE
 
 - **Homepage picks and photo grade (D-80, D-54).** On https://claude.ai/artifact/DdedxF8kMBNyMSmWagevnp: 8 signature pieces and 12 wall pieces are pre-ticked; adjust and Confirm. The same page asks whether the mild photo grade goes on every product tile.
 - **Footer tagline.** The live CMS copy says "Four showrooms across the valley" (`homeCopy.footerTagline`); part of the D-103 text batch.
-- **Publishing (R3-1, R3-2 on the decision page).** The GitHub repository is public, and the docs list weaknesses that are fixed only once WP-13 is merged and deployed. Nothing is pushed until the owner chooses how.
+- **Publishing (R3-1, R3-2, R3-3; D-138).** Done 5 Dec 2026: PR #161 (sign-in and checkout fix), #162 (MCP and brand voice) and #163 (admin) merged and deployed. Access findings stay in the owner's private note; with #162 live they are closed.
 - **Applying approved listings (WP-11).** Writing approved copy to the live CMS needs the owner to allow the Shaman Kathmandu MCP write tools (update_product and set_nepali_fields) for this work; the session's safety check stops them otherwise.
 
 ## Owner decisions of 5 Dec 2026 (branch `rebuild/owner-decisions-1205`, D-114 to D-129)
