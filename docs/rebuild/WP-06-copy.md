@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page C-5), English and Nepali.
+
 # WP-06 copy (drafts for the owner)
 
 New customer-facing strings of the concierge. The code uses the English and Nepali below as defaults (`lib/i18n/messages`). The owner approves before merge. Panel text promises no day, hour, price or timing, names no person, and counts no showrooms (the choice lists the active ones from the CMS).

@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page C-1, C-2, C-3), English and Nepali.
+
 # WP-04 copy drafts (for the owner's approval, D-93, D-94, D-111)
 
 Every text below is new customer-facing copy written for the homepage. It is **a draft**: it is the code default (dictionary keys `homeSections.*` in `lib/i18n/messages/en.json` and `ne.json`), shown only where the CMS leaves the field empty. Each one can be replaced from the admin (Homepage blocks) or through `update_homepage_config`. The owner (and a Nepali reader, D-111) approves before merge.

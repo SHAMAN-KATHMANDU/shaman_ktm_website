@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page C-4), English and Nepali.
+
 # WP-05 copy (drafts for the owner)
 
 New customer-facing strings on the product page. All are labels, not marketing text, and rest on facts the page already shows. The code uses the English and Nepali below as defaults (`lib/i18n/messages`). The owner approves before merge.

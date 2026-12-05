@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page N-1 to N-5), English and Nepali. One later owner correction: the Thamel address reads Sherbhawan, not Mandala Street (D-123, same day).
+
 # WP-09 Nepali parity, batch 1 (draft for the Nepali reader)
 
 Drafted 2026-12-05 for owner decisions D-70 (full parity) and D-111 (a draft is written to the live site only after the owner or a Nepali reader approves it). **Nothing here has been written live.** Machine-readable twin: `WP-09-batch-1.json` (one object per field: entityType, slug, field, english, nepaliCurrent, nepaliProposed, action, note).

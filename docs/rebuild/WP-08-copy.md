@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page C-6), English and Nepali.
+
 # WP-08 copy (drafts for the owner)
 
 New customer-facing text on the material pages and the /nature page. Every line rests on facts already on the listings or on the brand voice guide (section 6, elements); none names a maker, an origin, an age or an hour. The code uses the English and Nepali below as defaults (`lib/i18n/messages`, keys `filters.materialLines.*`, `filters.aboutElements`, `nature.*`). The owner approves before merge; the Nepali goes to the D-111 reader batch.

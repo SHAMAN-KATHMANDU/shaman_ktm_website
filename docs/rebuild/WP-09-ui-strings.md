@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page N-6), English and Nepali.
+
 # WP-09 Nepali UI strings added or changed in the rebuild
 
 For the Nepali reader. Source: `lib/i18n/messages/en.json` and `ne.json` on `rebuild/combined` compared with `main`: **172 keys added and 6 changed by the rebuild**, plus 33 older strings touched only by this commit's consistency fixes ("fixed here"). 211 rows below. The Nepali column is the text **after** this commit's consistency fixes; where a fix touched the row, "was" shows the earlier text. Rows with a flag are judgement calls and were **not** changed: please say yes or no to the suggestion.

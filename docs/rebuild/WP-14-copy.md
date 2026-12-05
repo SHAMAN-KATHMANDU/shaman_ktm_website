@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page C-7), English and Nepali. Later owner change: order pages say Payment pending, and Cash on delivery only for cash orders (R7-4, D-121).
+
 # WP-14 interface text, drafted for approval (D-86, D-111)
 
 Functional interface text only, in the brand voice (plain, no exclamation marks, no questions to the reader). Natural Nepali in the तपाईं form. Nothing here is marketing copy. A Nepali reader approves the Nepali before it is final. Two existing strings lost their exclamation marks.

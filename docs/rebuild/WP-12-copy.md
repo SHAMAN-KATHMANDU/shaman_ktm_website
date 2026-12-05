@@ -1,3 +1,5 @@
+Approved by the owner on 2026-12-05 (decision page C-8), English and Nepali. Later owner change: product search descriptions no longer end with the city (R7-2, D-120).
+
 # WP-12 copy drafts for the owner
 
 Applied in code as defaults (the pages read them from `lib/i18n/messages/en.json` and `ne.json`), so they can be reverted in one commit. **Draft: the owner approves the English, and a Nepali reader approves the Nepali (D-111).** Rule: brand voice 9.11, title 60 characters at most, description 155 at most; no showroom name and no showroom count in any of them (D-103), because the showrooms come from the CMS.
