@@ -157,7 +157,7 @@ async function load(locale: Locale): Promise<HomeData> {
   const { wall, signature } = resolveWallAndSignature(shop.products, wallCfg, signatureCfg);
   const used = new Set([...wall, ...signature].map((p) => p.id));
 
-  // Magazine blocks: configured picks or the block's collection (next 4 pieces
+  // Magazine blocks: configured picks or the block's collection (next 3 pieces
   // not already shown above), config text for this locale, config image or the
   // collection cover or the first piece's photo.
   const magazines: HomeMagazine[] = [];

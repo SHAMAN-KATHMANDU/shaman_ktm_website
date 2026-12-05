@@ -66,7 +66,7 @@ Once listings are approved, create each product using the shamanktmwebsite MCP w
 - isFeatured: false
 - categoryId: use list_categories to confirm the correct id
 - price: 0 with priceOnEnquiry: true (unless user specifies price)
-- elementSlugs: only these six slugs: metal, earth, wood, plant, water, air. Match the Element lines of the description. Never fire or ether.
+- elementSlugs: only these six slugs: metal, earth, wood, plant, water, air. Match the elements you chose for the listing. Never fire or ether.
 - tags: material, object type, motif. No codes, no brand name.
 - seoTitle: "[Name] | Shaman Kathmandu", 60 characters at most
 - seoDescription: the opening line plus the material, 155 characters at most. No city after the material.

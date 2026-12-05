@@ -210,7 +210,7 @@ export function orderConfirmationEmail(args: {
       `Order ${args.number} confirmed`,
       `<p>Hi ${esc(args.name)}, thank you for your order.</p>
   <table style="width:100%;border-collapse:collapse;margin:16px 0;color:${C.ink}">${rows}
-    <tr><td style="padding:10px 0;border-top:1px solid ${C.line}"><strong>Total (cash on delivery)</strong></td><td style="padding:10px 0;border-top:1px solid ${C.line};text-align:right"><strong>NPR ${args.total.toLocaleString("en-US")}</strong></td></tr>
+    <tr><td style="padding:10px 0;border-top:1px solid ${C.line}"><strong>Total</strong></td><td style="padding:10px 0;border-top:1px solid ${C.line};text-align:right"><strong>NPR ${args.total.toLocaleString("en-US")}</strong></td></tr>
   </table>
   <p>Delivery to: ${esc(args.deliveryAddress)}</p>
   <p>We'll confirm your order shortly. Track it any time: <a href="${esc(args.orderUrl)}" style="color:${C.accent}">${esc(args.orderUrl)}</a></p>`,

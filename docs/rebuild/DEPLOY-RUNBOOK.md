@@ -4,7 +4,7 @@ Branch `rebuild/owner-decisions-1205` (the owner's answers of 5 Dec 2026, D-114 
 
 Rules for every step: read the row first (`get_*`/`list_*`) and send back the **full** object (update tools replace); prices, stock, orders and payments are never touched; write each change down in `Inbox/Updates.md` as one line; check the page on the live site afterwards. A merge to `main` deploys to production and runs migrations (D-99), so deploy deliberately.
 
-Ordering note: sections A and B are about the two PRs that carry the MCP and admin changes; section C is the storefront deploy. If all three ship together, do A and B's checks first, then C in order. Within C, do step C0 first and **step C6d (the renamed showrooms story) immediately after the deploy**: its old address redirects in code to the new one, so it answers 404 until the CMS row is renamed.
+Ordering note: sections A and B are about the two PRs that carry the MCP and admin changes; section C is the storefront deploy. If all three ship together, do A and B's checks first, then C in order. Within C, do step C0 first and **step C6f (the renamed showrooms story) immediately after the deploy** (C6d is on hold until R4-1): its old address redirects in code to the new one, so it answers 404 until the CMS row is renamed.
 
 ---
 
@@ -113,7 +113,7 @@ The old addresses already redirect (C0). Now the data:
    - `rattan-macrame-storage-basket-large`, `woven-basket-macrame-fringe`, `woven-basket-rope-spike-trim-medium` (Boxes & Storage) to **Furniture** (`furniture`, id `cmpt7qelg009vn301187vig5j`)
 2. Rename Furniture: `update_category` for `furniture` with `name` = `Furniture and Storage`, `nameNe` = `फर्निचर र भण्डारण` (new Nepali wording: Nepali reader to check). Keep the slug `furniture`: the redirect points there.
 3. Wellness (1 piece) stays. Do not delete the four emptied categories (there is no delete tool, and the old addresses redirect); a category with no published piece drops out of the Shop panel by itself.
-4. Check `/categories/wall-decor` (19 pieces), `/categories/home-and-altar` (24), `/categories/furniture` (10) and that the Shop panel no longer lists the four.
+4. Do this soon after the deploy: until the products move, the Shop panel still lists the four small categories and their links open the bigger category without the piece. Check `/categories/wall-decor` (19 pieces), `/categories/home-and-altar` (24), `/categories/furniture` (10) and that the Shop panel no longer lists the four.
 
 ### C6. The approved round 4 texts (D-124)
 
@@ -237,7 +237,7 @@ Then: the Nepali title, excerpt and body for this post do not exist yet (`titleN
 
 All approved (D-126). The rows are in `docs/rebuild/WP-09-batch-1.json` (68 rows: `entityType`, `slug`, `field`, `nepaliProposed`, `action` fill/change/keep). Write only `fill` and `change` rows with `set_nepali_fields` (`entityType`, `id` = slug or key, `fields` = `{ <field>: <nepaliProposed> }`; one call per entity, several fields at once). `Category` rows address by **id**, not slug (take the ids from `list_categories`); `Collection` rows by id (from `list_collections`); `Showroom` by key; `Service` and `Page` by slug.
 
-- 10 Category rows (nameNe), 12 Collection rows (titleNe, subtitleNe), 8 Showroom rows (C4 covers them), 21 Page rows (about, exchange, privacy, terms), 9 Service rows.
+- By entity, rows in the file and rows to write (fill + change): Category 21 rows, 10 to write (nameNe); Collection 18 rows, 12 to write (2 change, 10 fill; titleNe, subtitleNe); Page 12 rows, 12 to write (about, exchange, privacy, terms); Service 9 rows, 6 to write (all change, the D-109 renames); Showroom 8 rows, 8 to write (C4 covers them). Total 68 rows, 48 to write; the other 20 are `keep`.
 - The Thamel `addressNe` in the file already reads शेरभवन (D-123).
 - The `about` Nepali body and search description are already the three-showroom text; do not use the English `english` column of the file as the live text (it is the old four-showroom text; use C6e).
 - The 211 new UI strings (N-6) are already in the code (`ne.json`).
