@@ -145,9 +145,12 @@ export function Footer({
             <ul className="space-y-4">
               {showrooms.map((s) => (
                 <li key={s.key} className="text-small">
-                  <strong className="block font-normal text-band-ink">
+                  <Link
+                    href={localizeHref(`/showrooms/${s.key}`, locale)}
+                    className="block text-band-ink hover:underline underline-offset-4"
+                  >
                     {s.name}
-                  </strong>
+                  </Link>
                   <span>{s.address}</span>
                   {s.whatsapp && (
                     <a

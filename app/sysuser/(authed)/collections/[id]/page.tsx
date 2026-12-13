@@ -27,6 +27,8 @@ interface State {
   titleNe: string | null;
   subtitle: string;
   subtitleNe: string | null;
+  description: string;
+  descriptionNe: string | null;
   heroImageUrl: string;
   position: number;
   productIds: string[];
@@ -42,6 +44,8 @@ const BLANK: State = {
   titleNe: null,
   subtitle: "",
   subtitleNe: null,
+  description: "",
+  descriptionNe: null,
   heroImageUrl: "",
   position: 0,
   productIds: [],
@@ -56,6 +60,8 @@ interface Loaded {
   titleNe?: string | null;
   subtitle?: string | null;
   subtitleNe?: string | null;
+  description?: string | null;
+  descriptionNe?: string | null;
   heroImageUrl?: string | null;
   position?: number;
   products?: { productId: string }[];
@@ -76,6 +82,8 @@ function fromServer(c: Loaded): State {
     titleNe: c.titleNe ?? null,
     subtitle: c.subtitle ?? "",
     subtitleNe: c.subtitleNe ?? null,
+    description: c.description ?? "",
+    descriptionNe: c.descriptionNe ?? null,
     heroImageUrl: c.heroImageUrl ?? "",
     position: c.position ?? 0,
     productIds: (c.products ?? []).map((p) => p.productId),
@@ -161,6 +169,8 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
           titleNe: state.titleNe || null,
           subtitle: state.subtitle || null,
           subtitleNe: state.subtitleNe || null,
+          description: state.description.trim() || null,
+          descriptionNe: state.descriptionNe || null,
           heroImageUrl: state.heroImageUrl || null,
           position: state.position,
           productIds: state.productIds,
@@ -279,6 +289,14 @@ export default function CollectionEditorPage({ params }: { params: Promise<{ id:
               neValue={state.subtitleNe}
               onEnChange={(v) => patch({ subtitle: v })}
               onNeChange={(v) => patch({ subtitleNe: v })}
+            />
+            <BilingualField
+              label="Intro (shown above the pieces; 150 to 300 words help it rank)"
+              multiline
+              enValue={state.description}
+              neValue={state.descriptionNe}
+              onEnChange={(v) => patch({ description: v })}
+              onNeChange={(v) => patch({ descriptionNe: v })}
             />
             <Field
               label="Address"

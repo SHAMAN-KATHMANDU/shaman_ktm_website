@@ -30,6 +30,10 @@ interface Row {
   name: string;
   nameNe: string | null;
   imageUrl: string | null;
+  description?: string | null;
+  descriptionNe?: string | null;
+  seoDescription?: string | null;
+  seoDescriptionNe?: string | null;
   position: number;
   _count?: { products: number };
 }
@@ -330,6 +334,10 @@ function CategoryDrawer({
   const [nameNe, setNameNe] = useState<string | null>(row?.nameNe ?? null);
   const [slug, setSlug] = useState(row?.slug ?? "");
   const [imageUrl, setImageUrl] = useState(row?.imageUrl ?? "");
+  const [description, setDescription] = useState(row?.description ?? "");
+  const [descriptionNe, setDescriptionNe] = useState<string | null>(row?.descriptionNe ?? null);
+  const [seoDescription, setSeoDescription] = useState(row?.seoDescription ?? "");
+  const [seoDescriptionNe, setSeoDescriptionNe] = useState<string | null>(row?.seoDescriptionNe ?? null);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; slug?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -342,7 +350,11 @@ function CategoryDrawer({
     name !== (row?.name ?? "") ||
     (nameNe ?? "") !== (row?.nameNe ?? "") ||
     slug !== (row?.slug ?? "") ||
-    imageUrl !== (row?.imageUrl ?? "");
+    imageUrl !== (row?.imageUrl ?? "") ||
+    description !== (row?.description ?? "") ||
+    (descriptionNe ?? "") !== (row?.descriptionNe ?? "") ||
+    seoDescription !== (row?.seoDescription ?? "") ||
+    (seoDescriptionNe ?? "") !== (row?.seoDescriptionNe ?? "");
   useUnsavedGuard(dirty);
 
   const save = async () => {
@@ -357,15 +369,19 @@ function CategoryDrawer({
       const res = await fetch(row ? `/api/sysuser/categories/${row.id}` : "/api/sysuser/categories", {
         method: row ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          body({
+        body: JSON.stringify({
+          ...body({
             slug,
             name: name.trim(),
             nameNe: nameNe?.trim() ? nameNe : null,
             imageUrl: imageUrl || null,
             position: row ? row.position : nextPosition,
           }),
-        ),
+          description: description.trim() || null,
+          descriptionNe: descriptionNe?.trim() ? descriptionNe : null,
+          seoDescription: seoDescription.trim() || null,
+          seoDescriptionNe: seoDescriptionNe?.trim() ? seoDescriptionNe : null,
+        }),
       });
       if (!res.ok) {
         setFormError(await apiErrorMessage(res, "The category was not saved. Check the address is unique."));
@@ -450,6 +466,22 @@ function CategoryDrawer({
         <Field label="Picture">
           <ImageField label="Category picture" aspect="aspect-[16/9]" value={imageUrl} onChange={setImageUrl} />
         </Field>
+        <BilingualField
+          label="Intro (shown above the pieces; 150 to 300 words help it rank)"
+          multiline
+          enValue={description}
+          neValue={descriptionNe}
+          onEnChange={setDescription}
+          onNeChange={setDescriptionNe}
+        />
+        <BilingualField
+          label="Search description (under 155 characters)"
+          multiline
+          enValue={seoDescription}
+          neValue={seoDescriptionNe}
+          onEnChange={setSeoDescription}
+          onNeChange={setSeoDescriptionNe}
+        />
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Drawer>

@@ -1,3 +1,4 @@
+import { definedOnly } from "./defined-only";
 // Shared collection write logic, called by BOTH the REST routes
 // (/api/sysuser/collections) and the MCP tools (lib/mcp/tools/collections.ts) so the
 // two surfaces can never drift. Throws CmsError on reference/uniqueness
@@ -51,6 +52,7 @@ export async function createCollection(d: CollectionInput) {
       titleNe: d.titleNe ?? null,
       subtitle: d.subtitle ?? null,
       subtitleNe: d.subtitleNe ?? null,
+      ...definedOnly(d, ["description", "descriptionNe"] as const),
       heroImageUrl: d.heroImageUrl ?? null,
       position: d.position,
       seoTitle: d.seoTitle ?? null,
@@ -96,6 +98,7 @@ export async function updateCollection(
         titleNe: d.titleNe ?? null,
         subtitle: d.subtitle ?? null,
         subtitleNe: d.subtitleNe ?? null,
+        ...definedOnly(d, ["description", "descriptionNe"] as const),
         heroImageUrl: d.heroImageUrl ?? null,
         position: d.position,
         seoTitle: d.seoTitle ?? null,

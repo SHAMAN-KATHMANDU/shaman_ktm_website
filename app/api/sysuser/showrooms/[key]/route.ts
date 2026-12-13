@@ -8,6 +8,7 @@ import { parseJson, bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
 import { ONLINE_POOL_KEY } from "@/lib/stock/constants";
+import { showroomData } from "@/lib/cms/showrooms";
 
 export async function PUT(
   req: Request,
@@ -27,17 +28,7 @@ export async function PUT(
   const d = parsed.data;
   const row = await prisma.showroom.update({
     where: { key },
-    data: {
-      key: d.key,
-      name: d.name,
-      nameNe: d.nameNe ?? null,
-      address: d.address,
-      addressNe: d.addressNe ?? null,
-      whatsapp: d.whatsapp,
-      mapEmbedUrl: d.mapEmbedUrl ?? null,
-      position: d.position,
-      ...(d.active !== undefined && { active: d.active }),
-    },
+    data: showroomData(d),
   });
   logAction({
     actor: g.session.email,

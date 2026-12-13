@@ -105,6 +105,11 @@ model Category {
   name      String
   nameNe    String? // Nepali translation; falls back to `name`
   imageUrl  String?
+  /// Intro copy shown on /categories/[slug] (markdown). SEO audit 2026-12.
+  description      String?
+  descriptionNe    String?
+  seoDescription   String?
+  seoDescriptionNe String?
   position  Int       @default(0)
   products  Product[]
   faqs      Faq[]
@@ -303,6 +308,9 @@ model Collection {
   titleNe          String?
   subtitle         String?
   subtitleNe       String?
+  /// Intro copy shown on /collections/[slug] (markdown). SEO audit 2026-12.
+  description      String?
+  descriptionNe    String?
   heroImageUrl     String?
   position         Int                 @default(0)
   seoTitle         String?
@@ -462,6 +470,20 @@ model Showroom {
   addressNe   String?
   whatsapp    String
   mapEmbedUrl String?
+  // Showroom page and Store schema (SEO audit 2026-12); null = not shown.
+  /// Opening hours as people read them, e.g. "Daily 10:00 to 19:00".
+  hours        String?
+  hoursNe      String?
+  /// The same in schema.org form, e.g. "Mo-Su 10:00-19:00".
+  openingHours String?
+  latitude     Float?
+  longitude    Float?
+  /// A Google Maps place link (directions and Store hasMap).
+  mapUrl       String?
+  /// How to find it from a landmark.
+  directions   String?
+  directionsNe String?
+  imageUrl     String?
   position    Int      @default(0)
   // ── Reporting-system fields ──
   type        String   @default("showroom") // showroom | warehouse

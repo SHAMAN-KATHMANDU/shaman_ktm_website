@@ -8,6 +8,7 @@ import { siteUrl } from "@/lib/site-url";
 import { getSiteModules } from "@/lib/site-modules";
 import { withLocales } from "@/lib/sitemap-locales";
 import { CATEGORY_MERGES } from "@/lib/category-merges";
+import { PHYSICAL_SHOWROOM_WHERE } from "@/lib/stock/constants";
 
 // Runtime-configurable canonical origin (shared resolver — see lib/site-url.ts).
 const BASE = siteUrl;
@@ -111,6 +112,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${trim(BASE)}/collections/${c.slug}`,
         lastModified: c.updatedAt,
       });
+    }
+    // One page per open showroom (SEO audit 2026-12).
+    const showrooms = await prisma.showroom
+      .findMany({ where: { ...PHYSICAL_SHOWROOM_WHERE, active: true }, select: { key: true, updatedAt: true } })
+      .catch(() => []);
+    for (const r of showrooms) {
+      out.push({ url: `${trim(BASE)}/showrooms/${r.key}`, lastModified: r.updatedAt });
     }
     for (const p of pages) {
       out.push({
