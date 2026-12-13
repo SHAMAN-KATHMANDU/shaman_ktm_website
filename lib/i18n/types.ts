@@ -481,7 +481,10 @@ export interface Messages {
   };
   /** Homepage sections (WP-04). The magazine and material entries are the drafted copy used when the CMS leaves a field empty. */
   homeSections: {
-    wallTitle: string;
+    introTitle: string;
+    introLine: string;
+    introShop: string;
+    introBook: string;
     wallLabel: string;
     signature: string;
     collections: string;

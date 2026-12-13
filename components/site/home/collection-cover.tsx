@@ -21,7 +21,7 @@ export function CollectionCover({
       <div className="relative aspect-[4/3] overflow-hidden bg-surface">
         <Image
           src={imageUrl}
-          alt=""
+          alt={title}
           fill
           sizes="(max-width: 768px) 62vw, 260px"
           loading="lazy"

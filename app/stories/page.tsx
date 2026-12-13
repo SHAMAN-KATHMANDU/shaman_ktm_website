@@ -9,6 +9,9 @@ import { StoriesFilter } from "./stories-filter";
 import { getHomeCopy } from "@/lib/site-content";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { pageMetadata } from "@/lib/seo";
+import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
+import { productListJsonLd } from "@/lib/structured-data";
+import { siteUrl } from "@/lib/seo";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -28,6 +31,21 @@ export default async function StoriesPage() {
   return (
     <SiteProviders>
       <SiteShell>
+        <JsonLd
+          data={[
+            productListJsonLd(
+              t.breadcrumbs.stories,
+              `${siteUrl}/stories`,
+              list.posts.map((p) => ({ slug: p.slug, name: p.title })),
+              t.seo.stories.description,
+              "/stories",
+            ),
+            buildBreadcrumbList([
+              { name: t.breadcrumbs.home, url: `${siteUrl}/` },
+              { name: t.breadcrumbs.stories, url: `${siteUrl}/stories` },
+            ]),
+          ]}
+        />
         <section className="px-6 md:px-10 pt-10 pb-6 mx-auto max-w-[1400px]">
           <Breadcrumbs items={[{ href: "/", label: t.breadcrumbs.home }, { label: t.breadcrumbs.stories }]} />
         </section>

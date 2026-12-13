@@ -28,7 +28,7 @@ export function MaterialPanel({
         {imageUrl && (
           <Image
             src={imageUrl}
-            alt=""
+            alt={heading}
             fill
             sizes="(max-width: 768px) 75vw, (max-width: 1280px) 25vw, 300px"
             loading="lazy"

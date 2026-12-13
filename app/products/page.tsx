@@ -12,6 +12,9 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { buildMetadata, pageMetadata, seoTitleFor } from "@/lib/seo";
 import { localizeHref } from "@/lib/i18n/locale";
 import { ListingHeader } from "@/components/site/shop/listing-header";
+import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
+import { productListJsonLd } from "@/lib/structured-data";
+import { siteUrl } from "@/lib/seo";
 
 interface Props {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -55,6 +58,20 @@ export default async function ProductsPage({ searchParams }: Props) {
   return (
     <SiteProviders>
       <SiteShell>
+        <JsonLd
+          data={[
+            productListJsonLd(
+              materialName ?? t.breadcrumbs.ourProducts,
+              `${siteUrl}${localizeHref("/products", locale)}`,
+              result.products,
+              t.seo.products.description,
+            ),
+            buildBreadcrumbList([
+              { name: t.breadcrumbs.home, url: `${siteUrl}/` },
+              { name: t.breadcrumbs.ourProducts, url: `${siteUrl}/products` },
+            ]),
+          ]}
+        />
         <section className="px-6 md:px-10 pt-10 pb-6 mx-auto max-w-[1400px]">
           <Breadcrumbs
             items={

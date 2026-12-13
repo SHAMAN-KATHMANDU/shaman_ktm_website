@@ -9,6 +9,8 @@ import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
 import { LocaleLink } from "@/components/site/locale-link";
 import { ListingHeader } from "@/components/site/shop/listing-header";
+import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
+import { siteUrl } from "@/lib/seo";
 
 // D-47: the six elements are told once, here, and used as a filter in the shop.
 // Not in the main navigation; reached from the "About the elements" link in the
@@ -38,6 +40,12 @@ export default async function NaturePage() {
   return (
     <SiteProviders>
       <SiteShell>
+        <JsonLd
+          data={buildBreadcrumbList([
+            { name: t.breadcrumbs.home, url: `${siteUrl}/` },
+            { name: t.nature.title, url: `${siteUrl}/nature` },
+          ])}
+        />
         <section className="px-6 md:px-10 pt-10 pb-6 mx-auto max-w-[1400px]">
           <Breadcrumbs
             items={[{ href: "/", label: t.breadcrumbs.home }, { label: t.nature.title }]}

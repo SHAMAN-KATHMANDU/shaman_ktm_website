@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/site/cards/product-card";
+import { Button } from "@/components/site/shared/button";
 import { ProductWall } from "./product-wall";
 import { Rail } from "./rail";
 import { DarkBand } from "./dark-band";
@@ -91,7 +92,15 @@ export async function HomePage({ locale }: Props) {
 
   return (
     <>
-      <h1 className="sr-only">{t.wallTitle}</h1>
+      {/* Visible H1 and the two main actions (SEO audit 2026-12): says what the shop is before the wall. */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-8 pb-6 md:px-10 md:pt-12 md:pb-8">
+        <h1 className="max-w-3xl font-display text-h2 text-ink md:text-h1">{t.introTitle}</h1>
+        <p className="mt-3 max-w-2xl text-body text-ink-soft">{t.introLine}</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button href={localizeHref("/products", locale)}>{t.introShop}</Button>
+          <Button href={localizeHref("/energy", locale)} variant="outline">{t.introBook}</Button>
+        </div>
+      </section>
 
       {/* 1. Product wall */}
       {modules.homeHero && data.wall.length > 0 && (
