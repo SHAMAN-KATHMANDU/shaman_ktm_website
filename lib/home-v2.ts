@@ -119,9 +119,10 @@ export function resolveWallAndSignature<T extends { id: string }>(
 
 /** Grid classes for the wall by piece count: three, four or six across, never a ragged last row if avoidable. */
 export function wallColumns(n: number): string {
-  if (n >= 12 && n % 6 === 0) return "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6";
+  // Two columns on phones (SEO audit 2026-12): three left names cut off at 390 px.
+  if (n >= 12 && n % 6 === 0) return "grid-cols-2 sm:grid-cols-4 lg:grid-cols-6";
   if (n % 4 === 0) return "grid-cols-2 sm:grid-cols-4";
-  if (n % 3 === 0) return "grid-cols-3 sm:grid-cols-3 lg:grid-cols-5";
+  if (n % 3 === 0) return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5";
   return "grid-cols-2 sm:grid-cols-4";
 }
 
