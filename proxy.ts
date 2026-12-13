@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { ELEMENT_SLUGS } from "@/data/mock/elements";
 import { guardedSlug, slugExists } from "@/lib/slug-guard";
+import { cmsRedirectFor } from "@/lib/cms-redirects";
 
 const SESSION_COOKIE = "sk_sysuser";
 const CUSTOMER_SESSION_COOKIE = "sk_customer";
@@ -196,6 +197,18 @@ export async function proxy(req: NextRequest) {
     url.search = "";
     url.searchParams.set("next", pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
+  }
+
+  // Redirects from the admin / MCP (Redirect table), before the 404 guard so an
+  // old address that no longer exists still lands somewhere.
+  const cms = await cmsRedirectFor(normalized);
+  if (cms) {
+    const url = req.nextUrl.clone();
+    if (/^https?:\/\//.test(cms.to)) return NextResponse.redirect(cms.to, cms.status);
+    const [path, query = ""] = cms.to.split("?");
+    url.pathname = isNe && path.startsWith("/") ? (path === "/" ? "/ne" : `/ne${path}`) : path;
+    url.search = query ? `?${query}` : "";
+    return NextResponse.redirect(url, cms.status);
   }
 
   // Unknown product, collection or category slug → a real 404. A page-level notFound()
