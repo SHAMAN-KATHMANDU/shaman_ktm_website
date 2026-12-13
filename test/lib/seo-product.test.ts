@@ -166,6 +166,9 @@ describe("JSON-LD of the other page kinds", () => {
 });
 
 describe("SEO audit 2026-12: titles and descriptions", () => {
+  it("never leaves an en dash where a long name is cut", () => {
+    expect(seoTitleFor("Laughing Buddha Wooden Sculpture – 22×22×22 cm")).toBe("Laughing Buddha Wooden Sculpture | Shaman Kathmandu");
+  });
   it("drops a dangling dash from a title", () => {
     expect(seoTitleFor("Laughing Buddha Wooden Sculpture –")).toBe("Laughing Buddha Wooden Sculpture | Shaman Kathmandu");
   });

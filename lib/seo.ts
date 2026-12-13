@@ -153,7 +153,7 @@ export function seoTitleFor(name: string, brand: string = SITE_NAME): string {
   if (clean.length <= room) return `${clean}${suffix}`;
   const cut = clean.slice(0, room);
   const space = cut.lastIndexOf(" ");
-  return `${(space > room * 0.5 ? cut.slice(0, space) : cut).replace(/[\s,.;:—|-]+$/, "")}${suffix}`;
+  return `${(space > room * 0.5 ? cut.slice(0, space) : cut).replace(/[\s,.;:—–|-]+$/, "")}${suffix}`;
 }
 
 /**
@@ -192,6 +192,6 @@ export function productSeoDescription(
 export function fitSeoTitle(title: string): string {
   if (title.length <= SEO_TITLE_MAX) return title;
   const i = title.lastIndexOf(" | ");
-  if (i <= 0) return title.slice(0, SEO_TITLE_MAX).replace(/[\s,.;:—|-]+$/, "");
+  if (i <= 0) return title.slice(0, SEO_TITLE_MAX).replace(/[\s,.;:—–|-]+$/, "");
   return seoTitleFor(title.slice(0, i), title.slice(i + 3));
 }
