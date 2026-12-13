@@ -14,7 +14,7 @@ export function StoryCard({ post, locale }: { post: BlogPostSummary; locale: Loc
     <Link href={localizeHref(`/stories/${post.slug}`, locale)} className="group flex items-center gap-4">
       <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden bg-surface md:w-36">
         {post.heroImageUrl && (
-          <Image src={post.heroImageUrl} alt="" fill sizes="144px" loading="lazy" className="object-cover" />
+          <Image src={post.heroImageUrl} alt={post.title} fill sizes="144px" loading="lazy" className="object-cover" />
         )}
       </div>
       <div>

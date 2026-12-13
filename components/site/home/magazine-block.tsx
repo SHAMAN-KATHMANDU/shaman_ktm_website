@@ -49,7 +49,7 @@ export function MagazineBlock({
           {imageUrl && (
             <Image
               src={imageUrl}
-              alt=""
+              alt={heading}
               fill
               sizes="(max-width: 1024px) 100vw, 480px"
               loading="lazy"

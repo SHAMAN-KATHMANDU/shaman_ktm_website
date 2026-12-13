@@ -146,3 +146,26 @@ describe("JSON-LD of the other page kinds", () => {
     expect(b.itemListElement.map((i: { position: number }) => i.position)).toEqual([1, 2]);
   });
 });
+
+describe("SEO audit 2026-12: titles and descriptions", () => {
+  it("drops a dangling dash from a title", () => {
+    expect(seoTitleFor("Laughing Buddha Wooden Sculpture –")).toBe("Laughing Buddha Wooden Sculpture | Shaman Kathmandu");
+  });
+  it("leads with the name, so two pieces sharing a description differ", () => {
+    const text = "Hand-carved from solid saur wood. It ages well.";
+    const a = productSeoDescription(text, "Saur wood", "Pushpamala Ganapati");
+    const b = productSeoDescription(text, "Saur wood", "Vrikshaadhipa Ganapati");
+    expect(a.startsWith("Pushpamala Ganapati. Hand-carved")).toBe(true);
+    expect(a).not.toBe(b);
+  });
+  it("replaces a symbol-only description with the name and stays within 155", () => {
+    expect(productSeoDescription("ॐ.", "Wood", "Om Wood Wall Art")).toBe("Om Wood Wall Art. Wood.");
+    expect(productSeoDescription("", null, "Cowrie Earrings")).toBe("Cowrie Earrings.");
+    expect(productSeoDescription("word ".repeat(80) + ".", "Saur wood", "Name").length).toBeLessThanOrEqual(155);
+  });
+  it("adds the next sentences while under 70 characters", () => {
+    expect(productSeoDescription("An owl. Made of cowrie shells. Hangs on a wall. Extra sentence that is long enough to stop.", null, "Cowrie Owl")).toBe(
+      "Cowrie Owl. An owl. Made of cowrie shells. Hangs on a wall. Extra sentence that is long enough to stop.",
+    );
+  });
+});

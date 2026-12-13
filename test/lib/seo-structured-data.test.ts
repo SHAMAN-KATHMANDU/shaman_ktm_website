@@ -122,8 +122,10 @@ describe("structured data", () => {
       ],
       { instagram: "@shamankathmandu", tiktok: "@shamankathmandu", whatsapp: "+977 982-015-1135" },
     );
+    // An empty footer link uses the profile the footer shows (SEO audit 2026-12: Facebook was missing).
     expect(urls).toEqual([
       "https://instagram.com/shamankathmandu/",
+      "https://www.facebook.com/shaman.kathmandu/",
       "https://www.tiktok.com/@shamankathmandu",
     ]);
   });

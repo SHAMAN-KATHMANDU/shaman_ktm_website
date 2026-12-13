@@ -1,3 +1,4 @@
+import { SOCIAL } from "@/lib/contact";
 // schema.org builders shared by the storefront pages. Everything here is
 // derived from CMS data the page already renders — no invented opening hours,
 // ratings or coordinates, since Google penalises structured data that doesn't
@@ -48,8 +49,10 @@ export function socialProfileUrls(
   footerSocials: SocialLink[],
   handles: Record<string, string> = {},
 ): string[] {
+  // An empty footer link falls back to the profile the footer itself shows (lib/contact SOCIAL).
+  const fallback: Record<string, string> = SOCIAL;
   const urls = footerSocials
-    .map((s) => s.href.trim())
+    .map((s) => (s.href.trim() || fallback[s.key] || ""))
     .filter((href) => /^https?:\/\//.test(href) && !/wa\.me|whatsapp/i.test(href));
   for (const [key, raw] of Object.entries(handles)) {
     const toUrl = SOCIAL_PROFILE[key];

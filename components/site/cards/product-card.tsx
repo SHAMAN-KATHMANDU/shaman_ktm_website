@@ -47,8 +47,8 @@ export function ProductCard({
         {product.thumbnailUrl && (
           <Image
             src={product.thumbnailUrl}
-            // The name is the heading right below; an empty alt keeps it from being read twice.
-            alt=""
+            // Named for Google Images (SEO audit 2026-12); screen readers hear the name twice, which is acceptable.
+            alt={product.name}
             fill
             sizes={sizes}
             loading={eager ? "eager" : "lazy"}

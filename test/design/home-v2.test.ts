@@ -31,9 +31,11 @@ describe("new homepage (WP-04)", () => {
     }
   });
 
-  it("HomePage holds the only h1, visually hidden, outside any switchable section", () => {
+  // SEO audit 2026-12: the h1 is visible (it was sr-only) and names what the shop sells.
+  it("HomePage holds the only h1, visible, outside any switchable section", () => {
     const page = read("components/site/home/home-page.tsx");
-    expect(page).toMatch(/<h1 className="sr-only">/);
+    expect(page).toMatch(/<h1 className="[^"]*font-display[^"]*">\{t\.introTitle\}/);
+    expect(page).not.toMatch(/<h1 className="sr-only">/);
     expect(page.indexOf("<h1")).toBeLessThan(page.indexOf("modules.homeHero"));
     for (const f of FILES.filter((x) => !x.includes("home-page"))) {
       expect(read(f), f).not.toContain("<h1");

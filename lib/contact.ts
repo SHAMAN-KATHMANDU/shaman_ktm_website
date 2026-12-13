@@ -8,6 +8,6 @@ export const FORMSUBMIT_URL = `https://formsubmit.co/ajax/${EMAIL}`;
 export const SOCIAL = {
   instagram: "https://www.instagram.com/shaman_kathmandu",
   tiktok: "https://www.tiktok.com/@shamankathmandu",
-  facebook: "https://www.facebook.com/share/16rU6zLdu9/",
+  facebook: "https://www.facebook.com/shaman.kathmandu/",
   youtube: "https://www.youtube.com/@ShamanKathmandu",
 } as const;

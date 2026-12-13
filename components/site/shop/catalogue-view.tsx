@@ -60,6 +60,15 @@ export function CatalogueView({
   // A page past the end goes to the last one instead of repeating it under a new URL.
   if (q.page > result.pageCount) redirect(localizeHref(href({ page: result.page }), locale));
   const catName = new Map(categories.map((c) => [c.slug, c.name]));
+  // SEO audit 2026-12: with no other filter on, a category opens its indexable
+  // /categories/ page instead of /products?category= (canonicalised away).
+  const otherFilter = q.search || q.element || q.price || q.maxPrice || q.material || q.ready;
+  const categoryHref = (slug: string) =>
+    q.category === slug
+      ? href({ category: undefined })
+      : basePath === "/products" && !otherFilter
+        ? `/categories/${slug}`
+        : href({ category: slug });
 
   const chips: { label: string; href: string }[] = [];
   if (q.search) chips.push({ label: `${f.searchFor}: ${q.search}`, href: href({ search: undefined }) });
@@ -106,7 +115,7 @@ export function CatalogueView({
             .map((c) => (
             <Option
               key={c.slug}
-              href={href({ category: q.category === c.slug ? undefined : c.slug })}
+              href={categoryHref(c.slug)}
               active={q.category === c.slug}
               count={facets.category[c.slug] ?? 0}
             >
