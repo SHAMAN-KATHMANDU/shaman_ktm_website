@@ -1,6 +1,6 @@
 // A real HTTP 404 for an unknown /products/<slug>, /collections/<slug>,
 // /categories/<slug>, /pages/<slug>, /stories/<slug>, /energy/<slug> or
-// /bundles/<slug>. app/loading.tsx makes every page stream, so a page-level
+// /bundles/<slug> or /showrooms/<key>. app/loading.tsx makes every page stream, so a page-level
 // notFound() can only send a 200 with a noindex tag (Next docs, "Status Codes").
 // The proxy asks this before the page starts rendering.
 //
@@ -14,6 +14,7 @@
 // "exists" and is not remembered, so an outage never turns real pages into 404s.
 
 import { prisma } from "@/lib/db";
+import { PHYSICAL_SHOWROOM_WHERE } from "@/lib/stock/constants";
 
 export type GuardedKind =
   | "products"
@@ -22,7 +23,8 @@ export type GuardedKind =
   | "pages"
   | "stories"
   | "energy"
-  | "bundles";
+  | "bundles"
+  | "showrooms";
 
 const FOUND_MS = 5 * 60_000;
 const MISSING_MS = 10_000;
@@ -39,7 +41,7 @@ export function clearSlugGuard(): void {
 
 /** The kind and slug when `path` (locale already stripped) is exactly /<kind>/<slug>. */
 export function guardedSlug(path: string): { kind: GuardedKind; slug: string } | null {
-  const m = path.match(/^\/(products|collections|categories|pages|stories|energy|bundles)\/([^/]+)\/?$/);
+  const m = path.match(/^\/(products|collections|categories|pages|stories|energy|bundles|showrooms)\/([^/]+)\/?$/);
   if (!m) return null;
   // /pages/faq is a route of its own, not a CMS page.
   if (m[1] === "pages" && m[2] === "faq") return null;
@@ -75,6 +77,14 @@ async function lookup(kind: GuardedKind, slug: string): Promise<boolean> {
       return (await prisma.service.findUnique({ where: { slug }, ...select })) !== null;
     case "bundles":
       return (await prisma.bundle.findUnique({ where: { slug }, ...select })) !== null;
+    case "showrooms":
+      // listShowrooms: physical and active, by key.
+      return (
+        (await prisma.showroom.findFirst({
+          where: { key: slug, ...PHYSICAL_SHOWROOM_WHERE, active: true },
+          select: { key: true },
+        })) !== null
+      );
   }
 }
 
