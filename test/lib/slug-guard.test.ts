@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { collection, category, product, page, blogPost, service, bundle } = vi.hoisted(() => ({
+const { collection, category, product, page, blogPost, service, bundle, showroom } = vi.hoisted(() => ({
   collection: { findUnique: vi.fn() },
   category: { findUnique: vi.fn() },
   product: { findFirst: vi.fn() },
@@ -8,8 +8,9 @@ const { collection, category, product, page, blogPost, service, bundle } = vi.ho
   blogPost: { findFirst: vi.fn() },
   service: { findUnique: vi.fn() },
   bundle: { findUnique: vi.fn() },
+  showroom: { findFirst: vi.fn() },
 }));
-vi.mock("@/lib/db", () => ({ prisma: { collection, category, product, page, blogPost, service, bundle } }));
+vi.mock("@/lib/db", () => ({ prisma: { collection, category, product, page, blogPost, service, bundle, showroom } }));
 
 import { clearSlugGuard, guardedSlug, slugExists } from "@/lib/slug-guard";
 
@@ -37,6 +38,16 @@ describe("slugExists", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearSlugGuard();
+  });
+
+  it("covers /showrooms/<key>: only physical, active showrooms exist", async () => {
+    expect(guardedSlug("/showrooms/thamel")).toEqual({ kind: "showrooms", slug: "thamel" });
+    showroom.findFirst.mockResolvedValueOnce(null);
+    expect(await slugExists("showrooms", "jhamsikhel")).toBe(false);
+    expect(showroom.findFirst).toHaveBeenCalledWith({
+      where: { key: "jhamsikhel", type: "showroom", active: true },
+      select: { key: true },
+    });
   });
 
   it("covers /products/<slug> and asks the page's own question: published, by id or slug", async () => {
