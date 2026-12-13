@@ -58,7 +58,7 @@ export function ProductCard({
         )}
       </div>
       <h3
-        className={`font-display leading-snug text-ink line-clamp-2 ${
+        className={`font-display leading-snug text-ink ${
           compact ? "mt-2 px-2 text-[12px] sm:text-small" : "mt-4 text-body"
         }`}
       >

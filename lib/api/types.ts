@@ -169,6 +169,9 @@ export interface Category {
   name: string;
   productCount: number;
   imageUrl: string | null;
+  /** Intro copy (markdown) and search snippet; null until written. */
+  description?: string | null;
+  seoDescription?: string | null;
 }
 
 // === API: /collections/:slug ===
@@ -309,6 +312,14 @@ export interface Showroom {
   /** E.164 without leading +. */
   whatsapp: string;
   mapEmbedUrl: string;
+  /** Showroom page fields (SEO audit 2026-12); null until the owner fills them in. */
+  hours?: string | null;
+  openingHours?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapUrl?: string | null;
+  directions?: string | null;
+  imageUrl?: string | null;
 }
 
 // ============================================================

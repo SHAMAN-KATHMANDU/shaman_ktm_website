@@ -46,7 +46,7 @@ export const NE_FIELDS = {
   Category: {
     idField: "id",
     labelField: "name",
-    fields: ["nameNe"],
+    fields: ["nameNe", "descriptionNe", "seoDescriptionNe"],
     tags: [CACHE_TAGS.categories, CACHE_TAGS.products],
   },
   Element: {
@@ -64,7 +64,7 @@ export const NE_FIELDS = {
   Collection: {
     idField: "id",
     labelField: "title",
-    fields: ["titleNe", "subtitleNe", "seoTitleNe", "seoDescriptionNe"],
+    fields: ["titleNe", "subtitleNe", "descriptionNe", "seoTitleNe", "seoDescriptionNe"],
     tags: [CACHE_TAGS.collections],
   },
   BlogPost: {
@@ -118,7 +118,7 @@ export const NE_FIELDS = {
   Showroom: {
     idField: "key",
     labelField: "name",
-    fields: ["nameNe", "addressNe"],
+    fields: ["nameNe", "addressNe", "hoursNe", "directionsNe"],
     tags: [CACHE_TAGS.showrooms],
   },
   Announcement: {

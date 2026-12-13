@@ -7,6 +7,7 @@ import { CategorySchema } from "@/lib/validation/schemas";
 import { parseJson, bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
+import { definedOnly } from "@/lib/cms/defined-only";
 
 export async function GET() {
   const g = await requireRole("viewer");
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
       name: parsed.data.name,
       nameNe: parsed.data.nameNe ?? null,
       imageUrl: parsed.data.imageUrl ?? null,
+      ...definedOnly(parsed.data, ["description", "descriptionNe", "seoDescription", "seoDescriptionNe"] as const),
       position: parsed.data.position,
     },
   });

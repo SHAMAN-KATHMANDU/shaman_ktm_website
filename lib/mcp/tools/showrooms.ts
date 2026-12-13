@@ -12,6 +12,7 @@ import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
 import type { McpContext } from "../auth";
+import { showroomData } from "@/lib/cms/showrooms";
 import {
   ONLINE_POOL_KEY,
   PHYSICAL_SHOWROOM_WHERE,
@@ -23,7 +24,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
     {
       title: "List showrooms",
       description:
-        "List customer-facing physical showrooms (key, name, address, whatsapp, mapEmbedUrl, position). Inventory-only warehouse pools such as Online are deliberately excluded. Ordered by position then name.",
+        "List customer-facing physical showrooms (key, name, address, whatsapp, mapEmbedUrl, hours, openingHours, latitude, longitude, mapUrl, directions, imageUrl, position, active). Inventory-only warehouse pools such as Online are deliberately excluded. Ordered by position then name.",
       inputSchema: {},
     },
     async () => {
@@ -45,7 +46,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
     {
       title: "Create showroom",
       description:
-        "Create a showroom. key is a unique identifier (e.g., 'kathmandu-main'). Position defaults to 0. mapEmbedUrl is optional. active is optional: false closes it (taken off the website, history kept); omit to leave it as is.",
+        "Create a showroom. key is a unique identifier (e.g., 'kathmandu-main'). Position defaults to 0. mapEmbedUrl is optional. Page fields (all optional; omitted = left as is): hours/hoursNe (as people read them), openingHours (schema.org form \"Mo-Su 10:00-19:00\"), latitude/longitude, mapUrl (a Google Maps place link), directions/directionsNe (from a landmark), imageUrl. Never invent hours or coordinates: ask. active is optional: false closes it (taken off the website, history kept); omit to leave it as is.",
       inputSchema: ShowroomSchema.shape,
     },
     async (args) => {
@@ -53,17 +54,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
         requireMcpRole(ctx, "editor");
         const d = ShowroomSchema.parse(args);
         const showroom = await prisma.showroom.create({
-          data: {
-            key: d.key,
-            name: d.name,
-            nameNe: d.nameNe ?? null,
-            address: d.address,
-            addressNe: d.addressNe ?? null,
-            whatsapp: d.whatsapp,
-            mapEmbedUrl: d.mapEmbedUrl ?? null,
-            position: d.position,
-            ...(d.active !== undefined && { active: d.active }),
-          },
+          data: showroomData(d),
         });
         logAction({
           actor: ctx.actor,
@@ -98,17 +89,7 @@ export function registerShowroomTools(server: McpServer, ctx: McpContext) {
         const d = ShowroomSchema.parse(rest);
         const showroom = await prisma.showroom.update({
           where: { key: currentKey },
-          data: {
-            key: d.key,
-            name: d.name,
-            nameNe: d.nameNe ?? null,
-            address: d.address,
-            addressNe: d.addressNe ?? null,
-            whatsapp: d.whatsapp,
-            mapEmbedUrl: d.mapEmbedUrl ?? null,
-            position: d.position,
-            ...(d.active !== undefined && { active: d.active }),
-          },
+          data: showroomData(d),
         });
         logAction({
           actor: ctx.actor,

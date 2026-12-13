@@ -546,6 +546,16 @@ export interface Messages {
     whatsappShowroom: string;
     visitMessage: string;
     mapTitle: string;
+    /** Showroom pages (SEO audit 2026-12). */
+    hours: string;
+    directions: string;
+    getDirections: string;
+    otherShowrooms: string;
+    viewShowroom: string;
+    showroomTitle: string;
+    showroomLead: string;
+    seoTitle: string;
+    seoDescription: string;
   };
   nav: {
     search: string;

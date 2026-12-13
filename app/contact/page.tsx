@@ -11,6 +11,7 @@ import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { getBrandingExtras, getHomeCopy } from "@/lib/site-content";
 import { showroomJsonLd } from "@/lib/structured-data";
+import { LocaleLink } from "@/components/site/locale-link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -121,11 +122,20 @@ export default async function ContactPage() {
               )}
               <div className="p-6">
                 <h2 className="font-display text-2xl text-ink mb-2">
-                  {s.name}
+                  <LocaleLink href={`/showrooms/${s.key}`} className="hover:text-accent underline-offset-4 hover:underline">
+                    {s.name}
+                  </LocaleLink>
                 </h2>
-                <p className="text-sm text-ink-soft mb-4">
+                <p className="text-sm text-ink-soft mb-2">
                   {s.address}
                 </p>
+                {s.hours && <p className="text-sm text-ink-soft mb-2 whitespace-pre-line">{s.hours}</p>}
+                <LocaleLink
+                  href={`/showrooms/${s.key}`}
+                  className="mb-4 inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
+                >
+                  {t.contact.viewShowroom.replace("{name}", s.name)}
+                </LocaleLink>
                 <Button
                   href={buildWaLink(
                     s.whatsapp,

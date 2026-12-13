@@ -208,7 +208,16 @@
     "showroomUpdating": "Showroom directory is being updated. WhatsApp us in the meantime.",
     "whatsappShowroom": "WhatsApp this showroom",
     "visitMessage": "Hello, I would like to visit the {name} showroom.",
-    "mapTitle": "Map of {name}"
+    "mapTitle": "Map of {name}",
+    "hours": "Opening hours",
+    "directions": "How to find us",
+    "getDirections": "Get directions",
+    "otherShowrooms": "Other showrooms",
+    "viewShowroom": "See the {name} showroom",
+    "showroomTitle": "{name} showroom",
+    "showroomLead": "Shaman Kathmandu in {name}: hand-carved statues, home pieces and jewellery to see in person. Message the showroom on WhatsApp before you come.",
+    "seoTitle": "Shaman Kathmandu {name} | Handicraft Showroom",
+    "seoDescription": "Visit Shaman Kathmandu in {name}: {address}. Hand-carved statues, home décor and jewellery. WhatsApp the showroom or get directions."
   },
   "account": {
     "login": {

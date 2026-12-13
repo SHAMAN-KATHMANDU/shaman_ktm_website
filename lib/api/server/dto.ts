@@ -123,6 +123,8 @@ export function categoryFromRow(
     name: resolveI18nField(row as Record<string, unknown>, "name", locale),
     imageUrl: row.imageUrl,
     productCount: row._count?.products ?? 0,
+    description: resolveI18nField(row as Record<string, unknown>, "description", locale) || null,
+    seoDescription: resolveI18nField(row as Record<string, unknown>, "seoDescription", locale) || null,
   };
 }
 
@@ -457,6 +459,11 @@ type ShowroomRow = {
   address: string;
   whatsapp: string;
   mapEmbedUrl: string | null;
+  openingHours?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapUrl?: string | null;
+  imageUrl?: string | null;
 };
 
 export function showroomFromRow(
@@ -469,5 +476,12 @@ export function showroomFromRow(
     address: resolveI18nField(s as Record<string, unknown>, "address", locale),
     whatsapp: s.whatsapp,
     mapEmbedUrl: s.mapEmbedUrl ?? "",
+    hours: resolveI18nField(s as Record<string, unknown>, "hours", locale) || null,
+    openingHours: s.openingHours ?? null,
+    latitude: s.latitude ?? null,
+    longitude: s.longitude ?? null,
+    mapUrl: s.mapUrl ?? null,
+    directions: resolveI18nField(s as Record<string, unknown>, "directions", locale) || null,
+    imageUrl: s.imageUrl ?? null,
   };
 }

@@ -21,6 +21,7 @@ import { BilingualField } from "@/components/sysuser/bilingual-field";
 import { useRecordDrawer } from "@/components/sysuser/use-record-drawer";
 import { useUnsavedGuard } from "@/components/sysuser/use-unsaved-guard";
 import { readApiError } from "@/components/sysuser/api-error";
+import { ImageField } from "@/components/sysuser/image-uploader";
 
 interface Row {
   key: string;
@@ -30,6 +31,15 @@ interface Row {
   addressNe: string | null;
   whatsapp: string;
   mapEmbedUrl: string | null;
+  hours?: string | null;
+  hoursNe?: string | null;
+  openingHours?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapUrl?: string | null;
+  directions?: string | null;
+  directionsNe?: string | null;
+  imageUrl?: string | null;
   position: number;
   /** false = closed: not listed on the website. */
   active?: boolean;
@@ -43,9 +53,20 @@ interface Form {
   addressNe: string | null;
   whatsapp: string;
   mapEmbedUrl: string;
+  hours: string;
+  hoursNe: string | null;
+  openingHours: string;
+  latitude: string;
+  longitude: string;
+  mapUrl: string;
+  directions: string;
+  directionsNe: string | null;
+  imageUrl: string;
   position: number;
   active: boolean;
 }
+
+const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
 // Every save sends the whole showroom: the route replaces all fields, the
 // Nepali name and address included.
@@ -57,6 +78,15 @@ const payload = (f: Form) => ({
   addressNe: f.addressNe || null,
   whatsapp: f.whatsapp.trim(),
   mapEmbedUrl: f.mapEmbedUrl.trim() || null,
+  hours: f.hours.trim() || null,
+  hoursNe: f.hoursNe || null,
+  openingHours: f.openingHours.trim() || null,
+  latitude: num(f.latitude),
+  longitude: num(f.longitude),
+  mapUrl: f.mapUrl.trim() || null,
+  directions: f.directions.trim() || null,
+  directionsNe: f.directionsNe || null,
+  imageUrl: f.imageUrl || null,
   position: f.position,
   active: f.active,
 });
@@ -69,6 +99,15 @@ const toForm = (r: Row): Form => ({
   addressNe: r.addressNe ?? null,
   whatsapp: r.whatsapp,
   mapEmbedUrl: r.mapEmbedUrl ?? "",
+  hours: r.hours ?? "",
+  hoursNe: r.hoursNe ?? null,
+  openingHours: r.openingHours ?? "",
+  latitude: r.latitude == null ? "" : String(r.latitude),
+  longitude: r.longitude == null ? "" : String(r.longitude),
+  mapUrl: r.mapUrl ?? "",
+  directions: r.directions ?? "",
+  directionsNe: r.directionsNe ?? null,
+  imageUrl: r.imageUrl ?? "",
   position: r.position,
   active: r.active !== false,
 });
@@ -128,6 +167,15 @@ function Showrooms() {
       addressNe: null,
       whatsapp: "",
       mapEmbedUrl: "",
+      hours: "",
+      hoursNe: null,
+      openingHours: "",
+      latitude: "",
+      longitude: "",
+      mapUrl: "",
+      directions: "",
+      directionsNe: null,
+      imageUrl: "",
       position: sorted.length ? Math.max(...sorted.map((r) => r.position)) + 1 : 0,
       active: true,
     }),
@@ -416,6 +464,40 @@ function Showrooms() {
             <Field label="Google Maps embed link" error={fieldErrors.mapEmbedUrl} hint="Google Maps, Share, Embed a map: paste the link.">
               <Textarea rows={3} value={form.mapEmbedUrl} onChange={(e) => patch({ mapEmbedUrl: e.target.value })} />
             </Field>
+            <BilingualField
+              label="Opening hours (as visitors read them)"
+              enValue={form.hours}
+              neValue={form.hoursNe}
+              onEnChange={(v) => patch({ hours: v })}
+              onNeChange={(v) => patch({ hoursNe: v })}
+            />
+            <Field
+              label="Opening hours for Google"
+              error={fieldErrors.openingHours}
+              hint='The same hours in this form: "Mo-Su 10:00-19:00", or "Mo-Fr 10:00-19:00, Sa 11:00-17:00".'
+            >
+              <TextInput value={form.openingHours} onChange={(e) => patch({ openingHours: e.target.value })} placeholder="Mo-Su 10:00-19:00" />
+            </Field>
+            <Field label="Google Maps place link" error={fieldErrors.mapUrl} hint="Google Maps, Share, Copy link. Used for the Directions button.">
+              <TextInput type="url" value={form.mapUrl} onChange={(e) => patch({ mapUrl: e.target.value })} />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Latitude" error={fieldErrors.latitude} hint="In Google Maps, right-click the pin.">
+                <TextInput inputMode="decimal" value={form.latitude} onChange={(e) => patch({ latitude: e.target.value })} placeholder="27.7151" />
+              </Field>
+              <Field label="Longitude" error={fieldErrors.longitude}>
+                <TextInput inputMode="decimal" value={form.longitude} onChange={(e) => patch({ longitude: e.target.value })} placeholder="85.3123" />
+              </Field>
+            </div>
+            <BilingualField
+              label="How to find it (from a landmark)"
+              multiline
+              enValue={form.directions}
+              neValue={form.directionsNe}
+              onEnChange={(v) => patch({ directions: v })}
+              onNeChange={(v) => patch({ directionsNe: v })}
+            />
+            <ImageField label="Showroom photo" aspect="aspect-[4/3]" value={form.imageUrl} onChange={(v) => patch({ imageUrl: v })} />
           </div>
         )}
       </Drawer>

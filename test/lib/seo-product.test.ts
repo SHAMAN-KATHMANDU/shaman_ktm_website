@@ -137,7 +137,25 @@ describe("JSON-LD of the other page kinds", () => {
     expect(["Store", "LocalBusiness"]).toContain(s["@type"]);
     expect(s.address).toMatchObject({ "@type": "PostalAddress", postalCode: "44600", addressCountry: "NP" });
     expect(s.parentOrganization).toBeTruthy();
-    expect(s["@id"]).toMatch(/#thamel$/);
+    expect(s["@id"]).toMatch(/\/showrooms\/thamel#store$/);
+    expect(s.url).toMatch(/\/showrooms\/thamel$/);
+    // Nothing invented: no hours, geo or map until the owner enters them.
+    expect(s.openingHours).toBeUndefined();
+    expect(s.geo).toBeUndefined();
+    expect(s.hasMap).toBeUndefined();
+  });
+
+  it("a showroom with hours, coordinates and a map link carries them (SEO audit 2026-12)", () => {
+    const s = roundTrip(
+      showroomJsonLd({
+        key: "thamel", name: "Thamel", address: "Sherbhawan, Thamel, Kathmandu 44600", whatsapp: "9779820151135",
+        openingHours: "Mo-Fr 10:00-19:00, Sa 11:00-17:00", latitude: 27.7152, longitude: 85.3101,
+        mapUrl: "https://maps.app.goo.gl/abc",
+      } as never),
+    );
+    expect(s.openingHours).toEqual(["Mo-Fr 10:00-19:00", "Sa 11:00-17:00"]);
+    expect(s.geo).toEqual({ "@type": "GeoCoordinates", latitude: 27.7152, longitude: 85.3101 });
+    expect(s.hasMap).toBe("https://maps.app.goo.gl/abc");
   });
 
   it("BreadcrumbList numbers its items from 1", () => {
@@ -148,6 +166,9 @@ describe("JSON-LD of the other page kinds", () => {
 });
 
 describe("SEO audit 2026-12: titles and descriptions", () => {
+  it("never leaves an en dash where a long name is cut", () => {
+    expect(seoTitleFor("Laughing Buddha Wooden Sculpture – 22×22×22 cm")).toBe("Laughing Buddha Wooden Sculpture | Shaman Kathmandu");
+  });
   it("drops a dangling dash from a title", () => {
     expect(seoTitleFor("Laughing Buddha Wooden Sculpture –")).toBe("Laughing Buddha Wooden Sculpture | Shaman Kathmandu");
   });

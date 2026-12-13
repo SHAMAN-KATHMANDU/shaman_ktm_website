@@ -15,6 +15,7 @@ import { listElementsLive } from "@/lib/api/server/elements";
 import { listCatalogue } from "@/lib/api/server/catalogue";
 import { parseCatalogueQuery } from "@/lib/catalogue/filters";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { Markdown } from "@/components/site/blog/markdown";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -30,7 +31,8 @@ export async function generateMetadata({ params, searchParams }: Props) {
   return buildMetadata({
     ...head.seo,
     fallbackTitle: seoTitleFor(head.title),
-    fallbackDescription: head.subtitle,
+    // A one-line subtitle is too thin for a snippet (SEO audit 2026-12): the intro is used when it is short.
+    fallbackDescription: (head.subtitle?.length ?? 0) >= 70 ? head.subtitle : (head.description ?? head.subtitle),
     fallbackImage: head.heroImageUrl,
     // Only pagination is self-canonical, as on /products.
     path: `${locale === "ne" ? "/ne" : ""}/collections/${slug}${page > 1 ? `?page=${page}` : ""}`,
@@ -59,7 +61,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             collection.title,
             `${siteUrl}/collections/${slug}`,
             result.products,
-            collection.subtitle ?? undefined,
+            collection.seo.seoDescription ?? collection.subtitle ?? undefined,
           )}
         />
         <JsonLd
@@ -82,6 +84,11 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           subtitle={collection.subtitle}
           coverUrl={collection.heroImageUrl}
         />
+        {collection.description && (
+          <section className="px-6 md:px-10 mx-auto max-w-[1400px] pt-6 text-body text-ink-soft">
+            <Markdown source={collection.description} />
+          </section>
+        )}
         <CatalogueView
           basePath={`/collections/${slug}`}
           query={query}
