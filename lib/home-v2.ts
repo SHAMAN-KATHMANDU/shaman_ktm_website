@@ -91,12 +91,19 @@ export function interleaveUnseen<T extends { id: string }>(
  * that are no longer published drop out; the wall is topped up to 8, and the
  * signature list to 8, from the shop's default order so neither is ever
  * thin). Unconfigured, the wall is the shop's first 12 and the signature list the next 8 not already on the wall.
+ * Pieces taken from the shop order show one tile per photo.
  */
-export function resolveWallAndSignature<T extends { id: string }>(
-  defaultOrder: readonly T[],
+export function resolveWallAndSignature<T extends { id: string; thumbnailUrl?: string | null }>(
+  shopOrder: readonly T[],
   wall: readonly T[],
   signature: readonly T[],
 ): { wall: T[]; signature: T[] } {
+  // Sizes of one piece often share one photo (S/M/L): the shop order gives one tile per photo, owner picks stay as picked.
+  const seenPhoto = new Set<string>();
+  const defaultOrder = shopOrder.filter((p) => {
+    const key = p.thumbnailUrl || p.id;
+    return seenPhoto.has(key) ? false : (seenPhoto.add(key), true);
+  });
   const w = uniqueById(wall).slice(0, WALL_SIZE);
   const finalWall =
     w.length === 0
