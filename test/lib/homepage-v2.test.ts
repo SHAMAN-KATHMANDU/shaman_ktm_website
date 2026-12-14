@@ -209,6 +209,16 @@ describe("page rules", () => {
     expect(resolveWallAndSignature(shop, shop.slice(0, 12), sig).signature).toEqual(sig);
   });
 
+  it("shop-order pieces show one tile per photo; owner picks stay as picked", () => {
+    const photo = (id: string, thumbnailUrl: string) => ({ id, thumbnailUrl });
+    const sized = [photo("l", "a.png"), photo("m", "a.png"), photo("s", "a.png"), ...shop.map((x) => photo(x.id, `${x.id}.png`))];
+    const r = resolveWallAndSignature(sized, [], []);
+    expect(r.wall.map((x) => x.id).slice(0, 3)).toEqual(["l", "s0", "s1"]);
+    expect(r.signature.some((x) => x.thumbnailUrl === "a.png")).toBe(false);
+    const picked = [sized[0], sized[1]];
+    expect(resolveWallAndSignature(sized, picked, []).wall.slice(0, 2)).toEqual(picked);
+  });
+
   it("interleaveUnseen prefers unseen pieces and still returns n", () => {
     const used = new Set(["s0", "s1"]);
     expect(interleaveUnseen([shop.slice(0, 6)], used, 4).map((x) => x.id)).toEqual(["s2", "s3", "s4", "s5"]);
