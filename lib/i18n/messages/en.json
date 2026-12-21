@@ -208,7 +208,16 @@
     "showroomUpdating": "Showroom directory is being updated. WhatsApp us in the meantime.",
     "whatsappShowroom": "WhatsApp this showroom",
     "visitMessage": "Hello, I would like to visit the {name} showroom.",
-    "mapTitle": "Map of {name}"
+    "mapTitle": "Map of {name}",
+    "hours": "Opening hours",
+    "directions": "How to find us",
+    "getDirections": "Get directions",
+    "otherShowrooms": "Other showrooms",
+    "viewShowroom": "See the {name} showroom",
+    "showroomTitle": "{name} showroom",
+    "showroomLead": "Shaman Kathmandu in {name}: hand-carved statues, home pieces and jewellery to see in person. Message the showroom on WhatsApp before you come.",
+    "seoTitle": "Shaman Kathmandu {name} | Handicraft Showroom",
+    "seoDescription": "Visit Shaman Kathmandu in {name}: {address}. Hand-carved statues, home décor and jewellery. WhatsApp the showroom or get directions."
   },
   "account": {
     "login": {
@@ -546,8 +555,11 @@
     "legal": "Legal"
   },
   "homeSections": {
-    "wallTitle": "Shaman Kathmandu",
     "wallLabel": "Pieces from the shop",
+    "introTitle": "Hand-carved statues, home pieces and sound healing in Kathmandu",
+    "introLine": "Saur wood Ganesha and Buddha statues, cowrie, brass and bamboo pieces for the home, and Tibetan bowl sessions. Three showrooms in the valley; we ship across Nepal and abroad.",
+    "introShop": "Shop the pieces",
+    "introBook": "Book a session",
     "signature": "Signature pieces",
     "collections": "Collections",
     "collectionPieces": "{n} pieces",
@@ -604,11 +616,11 @@
   "seo": {
     "home": {
       "title": "Shaman Kathmandu | Handicrafts and Sound Healing",
-      "description": "Nepali handicrafts, Tibetan singing bowls, crystal jewellery and wood carvings from Kathmandu. Visit a showroom or book sound healing."
+      "description": "Hand-carved Ganesha and Buddha statues, cowrie, brass and bamboo home pieces and crystal jewellery from Kathmandu. Visit a showroom or book sound healing."
     },
     "products": {
-      "title": "Nepali Handicrafts and Singing Bowls | Shaman Kathmandu",
-      "description": "Tibetan singing bowls, crystal jewellery, statues, dreamcatchers, wood carvings and home décor from Kathmandu. Shop online or visit a showroom."
+      "title": "Nepali Handicrafts and Wood Statues | Shaman Kathmandu",
+      "description": "Hand-carved wooden statues, home décor, crystal and gem jewellery, dreamcatchers and singing bowls from Kathmandu. Shop online or visit a showroom."
     },
     "category": {
       "title": "{name} in Kathmandu, Nepal | Shaman Kathmandu",

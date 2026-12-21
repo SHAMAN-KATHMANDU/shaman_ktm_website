@@ -11,6 +11,7 @@ import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
 import { mcpJson, mcpError, requireMcpRole } from "../respond";
 import type { McpContext } from "../auth";
+import { definedOnly } from "@/lib/cms/defined-only";
 
 export function registerCategoryTools(server: McpServer, ctx: McpContext) {
   server.registerTool(
@@ -40,7 +41,7 @@ export function registerCategoryTools(server: McpServer, ctx: McpContext) {
     {
       title: "Create category",
       description:
-        "Create a category. Slug must be unique, lower-kebab-case. imageUrl is optional. position defaults to 0 (for ordering in UI).",
+        "Create a category. Slug must be unique, lower-kebab-case. imageUrl is optional. description/descriptionNe is the intro copy (markdown, 150 to 300 words) shown above the products; seoDescription/seoDescriptionNe the search snippet (under 155 characters); all four optional, omitted = left as is. position defaults to 0 (for ordering in UI).",
       inputSchema: CategorySchema.shape,
     },
     async (args) => {
@@ -53,6 +54,7 @@ export function registerCategoryTools(server: McpServer, ctx: McpContext) {
             name: d.name,
             nameNe: d.nameNe ?? null,
             imageUrl: d.imageUrl ?? null,
+            ...definedOnly(d, ["description", "descriptionNe", "seoDescription", "seoDescriptionNe"] as const),
             position: d.position,
           },
         });
@@ -91,6 +93,7 @@ export function registerCategoryTools(server: McpServer, ctx: McpContext) {
             name: d.name,
             nameNe: d.nameNe ?? null,
             imageUrl: d.imageUrl ?? null,
+            ...definedOnly(d, ["description", "descriptionNe", "seoDescription", "seoDescriptionNe"] as const),
             position: d.position,
           },
         });

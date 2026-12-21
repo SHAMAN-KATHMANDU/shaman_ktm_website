@@ -1,3 +1,4 @@
+import { SOCIAL } from "@/lib/contact";
 // schema.org builders shared by the storefront pages. Everything here is
 // derived from CMS data the page already renders — no invented opening hours,
 // ratings or coordinates, since Google penalises structured data that doesn't
@@ -48,8 +49,10 @@ export function socialProfileUrls(
   footerSocials: SocialLink[],
   handles: Record<string, string> = {},
 ): string[] {
+  // An empty footer link falls back to the profile the footer itself shows (lib/contact SOCIAL).
+  const fallback: Record<string, string> = SOCIAL;
   const urls = footerSocials
-    .map((s) => s.href.trim())
+    .map((s) => (s.href.trim() || fallback[s.key] || ""))
     .filter((href) => /^https?:\/\//.test(href) && !/wa\.me|whatsapp/i.test(href));
   for (const [key, raw] of Object.entries(handles)) {
     const toUrl = SOCIAL_PROFILE[key];
@@ -134,16 +137,22 @@ export function parseShowroomAddress(address: string) {
 }
 
 export function showroomJsonLd(s: Showroom, imageUrl?: string | null) {
-  const image = absoluteUrl(imageUrl) ?? `${siteUrl}/icon.png`;
+  const image = absoluteUrl(s.imageUrl || imageUrl) ?? `${siteUrl}/icon.png`;
+  const page = `${siteUrl}/showrooms/${s.key}`;
+  // Hours, coordinates and the map link appear only once the owner has entered them.
+  const hasGeo = s.latitude != null && s.longitude != null;
   return {
     "@context": CONTEXT,
     "@type": "Store",
-    "@id": `${siteUrl}/contact#${s.key}`,
+    "@id": `${page}#store`,
     name: `${SITE_NAME} — ${s.name}`,
     image,
-    url: `${siteUrl}/contact`,
+    url: page,
     telephone: e164(s.whatsapp),
     address: parseShowroomAddress(s.address),
+    openingHours: s.openingHours ? s.openingHours.split(/,\s*/) : undefined,
+    geo: hasGeo ? { "@type": "GeoCoordinates", latitude: s.latitude, longitude: s.longitude } : undefined,
+    hasMap: s.mapUrl || undefined,
     parentOrganization: { "@id": ORGANIZATION_ID },
   };
 }

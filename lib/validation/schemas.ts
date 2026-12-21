@@ -464,6 +464,11 @@ export const CategorySchema = z.object({
   name: z.string().min(1),
   nameNe: neString,
   imageUrl: optionalUrl,
+  /** Intro copy (markdown) shown above the products. */
+  description: z.string().nullable().optional(),
+  descriptionNe: neString,
+  seoDescription: z.string().nullable().optional(),
+  seoDescriptionNe: neString,
   position: z.number().int().nonnegative().default(0),
 });
 
@@ -963,6 +968,9 @@ export const CollectionSchema = z.object({
   titleNe: neString,
   subtitle: z.string().nullable().optional(),
   subtitleNe: neString,
+  /** Intro copy (markdown) shown above the products. */
+  description: z.string().nullable().optional(),
+  descriptionNe: neString,
   heroImageUrl: optionalUrl,
   position: z.number().int().nonnegative().default(0),
   productIds: z.array(z.string()).default([]),
@@ -1105,6 +1113,22 @@ export const ShowroomSchema = z.object({
   addressNe: neString,
   whatsapp: z.string().min(1),
   mapEmbedUrl: z.string().nullable().optional(),
+  /** Opening hours as people read them, e.g. "Daily 10:00 to 19:00". */
+  hours: z.string().nullable().optional(),
+  hoursNe: neString,
+  /** The same in schema.org form, e.g. "Mo-Su 10:00-19:00" (several separated by ", "). */
+  openingHours: z
+    .string()
+    .regex(/^(Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))? \d{2}:\d{2}-\d{2}:\d{2}(, (Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))? \d{2}:\d{2}-\d{2}:\d{2})*$/, 'Use the schema.org form, e.g. "Mo-Su 10:00-19:00"')
+    .nullable()
+    .optional(),
+  latitude: z.number().min(26).max(31).nullable().optional(),
+  longitude: z.number().min(80).max(89).nullable().optional(),
+  /** A Google Maps place link, used for directions. */
+  mapUrl: z.string().url().nullable().optional(),
+  directions: z.string().nullable().optional(),
+  directionsNe: neString,
+  imageUrl: optionalUrl,
   position: z.number().int().nonnegative().default(0),
   /** Open (listed on the website) or closed. Omitted = unchanged. */
   active: z.boolean().optional(),

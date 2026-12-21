@@ -31,7 +31,7 @@ export function ListingHeader({ eyebrow, title, subtitle, coverUrl, meta }: Prop
           <div className="relative order-1 aspect-[4/3] overflow-hidden bg-surface md:order-2 md:aspect-[16/10]">
             <Image
               src={cover}
-              alt=""
+              alt={title}
               fill
               priority
               sizes="(max-width: 768px) 100vw, 640px"

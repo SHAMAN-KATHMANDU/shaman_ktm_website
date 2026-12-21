@@ -37,6 +37,8 @@ export interface CollectionHead {
   slug: string;
   title: string;
   subtitle: string | null;
+  /** Intro copy (markdown) under the header. */
+  description: string | null;
   heroImageUrl: string | null;
   seo: {
     seoTitle: string | null;
@@ -59,6 +61,7 @@ export const getCollectionHead = cache(
       slug: row.slug,
       title: resolveI18nField(r, "title", locale),
       subtitle: resolveNullable(r, "subtitle", locale),
+      description: resolveNullable(r, "description", locale),
       heroImageUrl: row.heroImageUrl,
       seo: {
         seoTitle: resolveNullable(r, "seoTitle", locale),

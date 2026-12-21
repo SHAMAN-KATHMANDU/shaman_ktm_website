@@ -31,7 +31,7 @@ export const PRIMARY_NAV: readonly PrimaryNavItem[] = [
   },
   { key: "sessions", href: "/energy", sections: ["/energy"] },
   { key: "stories", href: "/stories", sections: ["/stories"] },
-  { key: "showrooms", href: "/contact", sections: ["/contact"] },
+  { key: "showrooms", href: "/contact", sections: ["/contact", "/showrooms"] },
 ] as const;
 
 // D-106: the material families, seven plus "other" (defined once in lib/catalogue/filters).

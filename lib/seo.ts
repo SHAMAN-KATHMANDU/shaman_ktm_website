@@ -148,11 +148,12 @@ export const siteUrl = SITE_URL;
 export function seoTitleFor(name: string, brand: string = SITE_NAME): string {
   const suffix = ` | ${brand}`;
   const room = SEO_TITLE_MAX - suffix.length;
-  const clean = name.replace(/\s+/g, " ").trim();
+  // A name left with a dangling dash (a size never filled in) must not show as "Name – |".
+  const clean = name.replace(/\s+/g, " ").trim().replace(/[\s,.;:—–|-]+$/, "");
   if (clean.length <= room) return `${clean}${suffix}`;
   const cut = clean.slice(0, room);
   const space = cut.lastIndexOf(" ");
-  return `${(space > room * 0.5 ? cut.slice(0, space) : cut).replace(/[\s,.;:—|-]+$/, "")}${suffix}`;
+  return `${(space > room * 0.5 ? cut.slice(0, space) : cut).replace(/[\s,.;:—–|-]+$/, "")}${suffix}`;
 }
 
 /**
@@ -164,9 +165,20 @@ export function seoTitleFor(name: string, brand: string = SITE_NAME): string {
 export function productSeoDescription(
   description: string | null | undefined,
   material?: string | null,
+  name?: string | null,
 ): string {
   const flat = metaDescription(description, 1000).replace(/…$/, "");
-  const opening = (flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? flat).trim();
+  const sentences = flat.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((x) => x.trim()) ?? [];
+  let opening = sentences[0] ?? flat.trim();
+  // SEO audit 2026-12: lead with the name so pieces sharing a description stay unique,
+  // and add the listing's next sentences while the snippet is under 70 characters.
+  const cleanName = name?.replace(/\s+/g, " ").trim().replace(/[\s,.;:—–|-]+$/, "");
+  if (cleanName) {
+    const letters = opening.replace(/[^\p{L}\p{N}]/gu, "").length;
+    if (letters < 3) opening = `${cleanName}.`;
+    else if (!opening.toLowerCase().includes(cleanName.toLowerCase())) opening = `${cleanName}. ${opening}`;
+    for (let i = 1; opening.length < 70 && i < sentences.length; i++) opening = `${opening} ${sentences[i]}`;
+  }
   const mat = material?.replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
   if (!mat) return metaDescription(opening, SEO_DESCRIPTION_MAX);
   const tail = ` ${mat}.`;
@@ -180,6 +192,6 @@ export function productSeoDescription(
 export function fitSeoTitle(title: string): string {
   if (title.length <= SEO_TITLE_MAX) return title;
   const i = title.lastIndexOf(" | ");
-  if (i <= 0) return title.slice(0, SEO_TITLE_MAX).replace(/[\s,.;:—|-]+$/, "");
+  if (i <= 0) return title.slice(0, SEO_TITLE_MAX).replace(/[\s,.;:—–|-]+$/, "");
   return seoTitleFor(title.slice(0, i), title.slice(i + 3));
 }

@@ -8,6 +8,7 @@ import { parseJson, bumpTags } from "@/lib/api/server/respond";
 import { CACHE_TAGS } from "@/lib/api/server/tags";
 import { logAction } from "@/lib/audit";
 import { PHYSICAL_SHOWROOM_WHERE } from "@/lib/stock/constants";
+import { showroomData } from "@/lib/cms/showrooms";
 
 export async function GET() {
   const g = await requireRole("viewer");
@@ -26,17 +27,7 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.response;
   const d = parsed.data;
   const row = await prisma.showroom.create({
-    data: {
-      key: d.key,
-      name: d.name,
-      nameNe: d.nameNe ?? null,
-      address: d.address,
-      addressNe: d.addressNe ?? null,
-      whatsapp: d.whatsapp,
-      mapEmbedUrl: d.mapEmbedUrl ?? null,
-      position: d.position,
-      ...(d.active !== undefined && { active: d.active }),
-    },
+    data: showroomData(d),
   });
   logAction({
     actor: g.session.email,

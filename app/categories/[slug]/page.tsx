@@ -17,6 +17,7 @@ import { productListJsonLd } from "@/lib/structured-data";
 import { listFaqs } from "@/lib/faq-data";
 import { buildFaqPage, FAQ_SCHEMA_MIN_ITEMS } from "@/lib/faq";
 import { FaqAccordion } from "@/components/site/shared/faq-accordion";
+import { Markdown } from "@/components/site/blog/markdown";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -30,8 +31,9 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const cats = await listCategories(locale);
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) return {};
+  const seo = fillSeo(getDictionary(locale).seo.category, cat.name);
   return pageMetadata(
-    fillSeo(getDictionary(locale).seo.category, cat.name),
+    cat.seoDescription ? { ...seo, description: cat.seoDescription } : seo,
     // Only pagination is self-canonical, as on /products.
     page > 1 ? `/categories/${slug}?page=${page}` : `/categories/${slug}`,
     locale,
@@ -75,7 +77,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               cat.name,
               url,
               products,
-              fillSeo(t.seo.category, cat.name).description,
+              cat.seoDescription ?? fillSeo(t.seo.category, cat.name).description,
             ),
             breadcrumbJsonLd,
             ...(faqs.length >= FAQ_SCHEMA_MIN_ITEMS ? [buildFaqPage(faqs)] : []),
@@ -92,6 +94,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </section>
         <section className="px-6 md:px-10 mx-auto max-w-[1400px]">
           <h1 className="font-display text-h1 text-ink">{cat.name}</h1>
+          {cat.description && (
+            <div className="mt-4 max-w-3xl text-body text-ink-soft">
+              <Markdown source={cat.description} />
+            </div>
+          )}
         </section>
         <CatalogueView
           basePath={`/categories/${slug}`}

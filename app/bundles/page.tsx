@@ -5,7 +5,7 @@ import { getHomeCopy } from "@/lib/site-content";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { productListJsonLd } from "@/lib/structured-data";
-import { JsonLd } from "@/components/site/shared/json-ld";
+import { JsonLd, buildBreadcrumbList } from "@/components/site/shared/json-ld";
 import { SiteShell } from "@/components/site/layout/site-shell";
 import { SiteProviders } from "@/context/providers";
 import { Breadcrumbs } from "@/components/site/shared/breadcrumbs";
@@ -27,6 +27,12 @@ export default async function BundlesPage() {
   return (
     <SiteProviders>
       <SiteShell>
+        <JsonLd
+          data={buildBreadcrumbList([
+            { name: t.breadcrumbs.home, url: `${siteUrl}/` },
+            { name: t.breadcrumbs.bundles, url: `${siteUrl}/bundles` },
+          ])}
+        />
         {bundles.length > 0 && (
           <JsonLd
             data={productListJsonLd(

@@ -47,8 +47,8 @@ export function ProductCard({
         {product.thumbnailUrl && (
           <Image
             src={product.thumbnailUrl}
-            // The name is the heading right below; an empty alt keeps it from being read twice.
-            alt=""
+            // Named for Google Images (SEO audit 2026-12); screen readers hear the name twice, which is acceptable.
+            alt={product.name}
             fill
             sizes={sizes}
             loading={eager ? "eager" : "lazy"}
@@ -58,7 +58,7 @@ export function ProductCard({
         )}
       </div>
       <h3
-        className={`font-display leading-snug text-ink line-clamp-2 ${
+        className={`font-display leading-snug text-ink ${
           compact ? "mt-2 px-2 text-[12px] sm:text-small" : "mt-4 text-body"
         }`}
       >
