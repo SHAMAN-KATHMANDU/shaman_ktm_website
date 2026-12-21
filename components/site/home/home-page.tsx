@@ -93,10 +93,13 @@ export async function HomePage({ locale }: Props) {
   return (
     <>
       {/* Visible H1 and the two main actions (SEO audit 2026-12): says what the shop is before the wall. */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-8 pb-6 md:px-10 md:pt-12 md:pb-8">
-        <h1 className="max-w-3xl font-display text-h2 text-ink md:text-h1">{t.introTitle}</h1>
-        <p className="mt-3 max-w-2xl text-body text-ink-soft">{t.introLine}</p>
-        <div className="mt-5 flex flex-wrap gap-3">
+      {/* Desktop: words left, actions right on the same baseline, so the band stays short and the wall sits higher. */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-8 pb-6 md:px-10 md:pt-12 md:pb-8 xl:flex xl:items-end xl:justify-between xl:gap-12">
+        <div>
+          <h1 className="max-w-3xl font-display text-h2 text-ink md:text-h1">{t.introTitle}</h1>
+          <p className="mt-3 max-w-2xl text-body text-ink-soft">{t.introLine}</p>
+        </div>
+        <div className="mt-5 flex shrink-0 flex-wrap gap-3 xl:mt-0">
           <Button href={localizeHref("/products", locale)}>{t.introShop}</Button>
           <Button href={localizeHref("/energy", locale)} variant="outline">{t.introBook}</Button>
         </div>
