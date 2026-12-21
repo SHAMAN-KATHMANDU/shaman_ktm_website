@@ -546,7 +546,7 @@ export default function NewSalePage() {
       <div
         role="region"
         aria-label="Sale total"
-        className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-bone/95 px-4 py-3 shadow-card backdrop-blur sm:-mx-6 sm:px-6 lg:bottom-0"
+        className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-bone/95 px-4 py-3 shadow-card backdrop-blur sm:-mx-6 sm:px-6 md:bottom-0"
       >
         <div>
           <div className="text-xs font-medium text-ink-soft">

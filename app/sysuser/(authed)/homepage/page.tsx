@@ -928,7 +928,7 @@ function HomepageEditor() {
       </Tabs>
 
       {/* Sticks above the phone bottom bar (3.5rem), which would otherwise cover it. */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 md:bottom-0">
         <StickySaveBar visible={dirty} saving={saving} onSave={save} onDiscard={discard} lastSavedAt={savedAt} />
       </div>
     </div>

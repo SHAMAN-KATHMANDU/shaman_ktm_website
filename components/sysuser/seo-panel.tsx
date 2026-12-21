@@ -140,25 +140,25 @@ export function SeoPanel({
 
       <aside className="space-y-4">
         <Section eyebrow="Live preview" title="Google result">
-          <div data-panel className="border border-line bg-white p-4 text-black">
-            <div className="text-xs text-[#202124]">
+          <div data-panel className="border border-line bg-bone p-4 text-ink">
+            <div className="text-xs text-ink">
               {url
                 .replace(/^https?:\/\//, "")
                 .split("/")
                 .map((p, i, arr) => (
                   <span key={i}>
                     {i > 0 && (
-                      <span className="mx-1 text-[#5f6368]">›</span>
+                      <span className="mx-1 text-ink-soft">›</span>
                     )}
                     {p}
                     {i === arr.length - 1 ? "" : ""}
                   </span>
                 ))}
             </div>
-            <div className="mt-1 line-clamp-1 text-[18px] leading-snug text-[#1a0dab]">
+            <div className="mt-1 line-clamp-1 text-[18px] leading-snug text-metal-text">
               {titleForPreview || "Untitled"}
             </div>
-            <div className="mt-1 line-clamp-2 text-[13px] text-[#4d5156]">
+            <div className="mt-1 line-clamp-2 text-[13px] text-ink-soft">
               {descForPreview || "—"}
             </div>
           </div>

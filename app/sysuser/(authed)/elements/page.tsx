@@ -161,7 +161,7 @@ function Elements() {
         <span className="flex items-center gap-3">
           <span
             aria-hidden
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-bone"
+            className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-white"
             style={{ background: r.accent }}
           >
             {r.icon}
